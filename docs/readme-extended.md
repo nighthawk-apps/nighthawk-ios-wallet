@@ -1,0 +1,156 @@
+# Nighthawk iOS — Extended Documentation
+
+Detailed privacy architecture, workspace layout, build scripts, tooling, wallet/chat/DAO behavior, UniFFI bridge, TLS pinning, sync/OMR matrices, known issues, disclosure policy, and disclaimers moved out of [`README.md`](../README.md).
+
+## Privacy architecture
+
+- **Shielded-only ZK base layer (DarkFi Halo2):** Every transfer, custom token mint/send, and DAO governance action is shielded inside Halo2 zero-knowledge proofs against the global Merkle tree. Unlike Zcash, there are no transparent `t-addr` pools, no multi-pool value splits, and no TEX-style forced deshielding; unlike Monero (pre-FCMP++), anonymity sets are not limited to finite decoy ring signatures; unlike Namada/Penumbra/Pirate Chain, full-stack privacy extends seamlessly from shielded assets and DAOs into native P2P chat.
+- **Network privacy on by default:** Routes wallet sync, broadcast, DarkIRC chat, and SPKI-pinned fiat quotes over the **Nym mixnet** by default, with atomic switching to embedded **Arti (Tor)** and a persistent **Settings → Advanced → Disable Direct Connections** lock. Release builds suppress unified logs; zero telemetry SDKs are included.
+- **Private light-client sync:** Padded trial decryption runs by default; opt-in **UnifOMR v2 (Param2, ePrint 2026/910) + streaming Batch PIR** uses power-of-2 padded windows, decoy clue directories with ≥250 ms timing padding, and fail-closed full-window streaming on PIR errors.
+- **Encrypted P2P chat & BLE mesh:** In-process DarkIRC over Nym or Tor `.onion` seeds with `ChaChaBox` DMs upgraded automatically for Nighthawk contacts via a wallet-level **Double Ratchet (`NHDR1:`)**, plus offline BLE EventGraph gossip with optional peer static-key pinning.
+
+## Repository layout & prerequisites
+
+```text
+parent/
+  blackhawk/                 # standalone FFI + UnifOMR core + third_party/darkfi (required)
+  darkfi-lightwalletd/       # gRPC lightwalletd
+  nighthawk-ios-wallet/      # this repo
+  nighthawk-android-wallet/
+  nighthawk-desktop/
+  moonshine/
+```
+
+| Requirement | Notes |
+|---|---|
+| **macOS + Xcode** | Minimum deployment target iOS `17.0`; uses latest installed iOS base SDK |
+| **Rust + iOS targets** | Stable toolchain + `aarch64-apple-ios` & `aarch64-apple-ios-sim` (uses local `CARGO_HOME=.cargo-home`) |
+| **SwiftGen & SwiftLint** | `brew install swiftgen swiftlint` (symlink to `/usr/local/bin` if Xcode build phases expect it; see [`SWIFTLINT.md`](../SWIFTLINT.md)) |
+| **Code signing** | Apple Development certificate + `DEVELOPMENT_TEAM` in Xcode project |
+
+## Build scripts & CLI commands
+
+| Script | Purpose |
+|---|---|
+| [`scripts/build-darkfi-mobile-ffi-ios.sh`](../scripts/build-darkfi-mobile-ffi-ios.sh) | Cross-compiles `blackhawk` (`--features darkirc,nym`) for device + simulator, regenerates `blackhawk.swift` / `blackhawkFFI.h`, and packages `DarkfiCore.xcframework` |
+| [`scripts/deploy-ios-device.sh`](../scripts/deploy-ios-device.sh) | Clean device FFI rebuild, Xcode build, install, and launch (`stealth-testnet` by default) |
+| [`scripts/pre_publish_checks.sh`](../scripts/pre_publish_checks.sh) | Verifies no stray debug logs, no secrets near logging, and no UI placeholders |
+| [`scripts/build-darkirc-ios.sh`](../scripts/build-darkirc-ios.sh) | Optional standalone `darkirc_exec` (not used by default in-process chat) |
+
+Environment variables:
+
+| Variable | Default | Description |
+|---|---|---|
+| `SCHEME` | `stealth-testnet` | Or `stealth-mainnet` |
+| `DEVICE_ID` | first connected iPhone | UDID from `xcrun xctrace list devices` |
+| `DERIVED_DATA` | `build/DerivedData` | Xcode derived data path |
+| `SIM_ONLY` | `0` | `1` = simulator-only XCFramework slice (omit before device/TestFlight builds) |
+| `DEVICE_ONLY` | `0` | `1` = device-only XCFramework slice |
+| `IPHONEOS_DEPLOYMENT_TARGET` | `17.0` | Minimum iOS version |
+
+Simulator & device CLI builds:
+
+```bash
+# Simulator build
+xcodebuild -project stealth.xcodeproj -scheme stealth-testnet \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+  -derivedDataPath build/DerivedData -skipMacroValidation build
+
+# Physical device build
+xcodebuild -project stealth.xcodeproj -scheme stealth-testnet \
+  -destination 'id=<DEVICE_UDID>' \
+  -derivedDataPath build/DerivedData -skipMacroValidation -allowProvisioningUpdates build
+```
+
+`DarkfiCore` links `SystemConfiguration.framework` (preconfigured in `modules/Package.swift`). If `codesign` hangs in an IDE-embedded shell, run from **Terminal.app** or Xcode.
+
+## Wallet & recovery phrase (22 words)
+
+DarkFi uses a **22-word English recovery phrase** generated and validated in `blackhawk` (`generateDarkfiMnemonic` / `validateDarkfiMnemonic`; restore also accepts 12-word legacy phrases).
+- **Create:** Welcome → Create wallet (stored in Keychain) → mandatory backup confirmation (no skip path; relaunch returns to backup if interrupted) → Home.
+- **Restore:** Welcome → Restore → enter 22-word phrase (marks backup complete).
+- **Settings → Backup your wallet:** Re-displays the stored phrase without resetting onboarding state.
+
+## Chat (DarkIRC) & DAO Hub
+
+In-process DarkIRC via UniFFI (`DarkircEventCallback` → Swift `AsyncStream`; see [`docs/darkirc-ios.md`](darkirc-ios.md)):
+- **Transport:** Follows app privacy network — **Nym** (default, clearnet seeds over mixnet with **Continue without Nym** session-only override), **Tor** (onion seeds via in-process Arti), or **Direct**.
+- **Public channels:** `#nighthawk` (default), `#dev`, `#media`, `#hackers`, `#memes`, `#philosophy`, `#markets`, `#math`, `#random`, `#lunardao`; per-room drafts persist across room switches.
+- **E2E DMs & wallet fusion:** `ChaChaBox` + Double Ratchet (`NHDR1:`), inline `drk:` invoice cards, composer Send/Request/Tip sheet with receipt cards, `NighthawkContactStore` + `DeviceAddressBook` (`nighthawk://contact?...` QR & safety numbers), encrypted offline outbox, connection diagnostics sheet, and clearnet link guard.
+- **DAO Hub:** Interactive governance via UniFFI from the **DAO** tab — `list_daos`, `list_proposals`, `get_proposal`, `dao_treasury`, `dao_create`, `dao_import`, `dao_fund`, `dao_export_role`, `dao_propose_transfer`, `dao_vote`, `dao_exec`, plus custom tokens (`token_generate`, `token_mint`, `token_freeze`, `list_mint_authorities`).
+
+## Architecture & UniFFI bridge
+
+- **UI:** SwiftUI + [TCA](https://github.com/pointfreeco/swift-composable-architecture). Tabs: **Chat → Wallet → DEX → DAO → Settings** (opens on Chat). Themes: Cyberpunk (default), Stealth, Midnight, Light, Paper; fonts Outfit, DejaVu Sans Mono / Source Sans 3, Source Serif 4 (Paper), IBM Plex Mono.
+- **SDK:** `SDKSynchronizerLive` / `WalletHandleManager` wrapping `DarkfiWalletHandle` from `blackhawk.swift`, publishing Combine streams into TCA.
+
+| Piece | Role |
+|---|---|
+| `../blackhawk/crates/blackhawk` | Shared UniFFI `0.32.2` `staticlib` (`blackhawk.udl`) |
+| `modules/Sources/DarkfiCore/blackhawk.swift` | Generated Swift bindings + `blackhawkFFI.h` / `blackhawkFFI.modulemap` |
+| `DarkfiCore.xcframework` | SwiftPM binary target (`blackhawkFFI`) linking `libblackhawk.a` |
+| `DarkfiWalletHandle` | Wallet sync, transfers, history, tokens, DAO, addresses |
+| `start_darkirc` / `start_nym_proxy` / `start_arti_proxy` | In-process chat, Nym mixnet, and Arti Tor daemons |
+
+## Privacy, TLS pinning & UnifOMR
+
+Compute leaf certificate SHA-256 pin:
+
+```bash
+openssl x509 -in lightwalletd.crt -outform DER | openssl dgst -sha256 -hex
+```
+
+- Xcode / xcconfig: `LIGHTWALLET_TLS_PIN_SHA256 = <64hex>` → `Info.plist` `LightwalletTlsPinSha256` (`LIGHTWALLET_TLS_PIN_PREVIOUS_SHA256` for rotation).
+- Runtime override: UserDefaults `lightwallet_tls_pin_sha256`.
+- Loopback may omit a pin; remote HTTPS fails closed without one.
+
+| Area | Status | Notes |
+|---|---|---|
+| No direct `darkfid` | ✅ | Wallet talks only to `darkfi-lightwalletd` |
+| Range padding & jitter | ✅ | Power-of-2 buckets (min 1024), ±30% polling jitter |
+| TLS pin & cleartext guard | ✅ | Leaf SHA-256; non-loopback `http://` refused |
+| Keychain secrets & redaction | ✅ | Keychain wallet pass, seed, PIN, and chat secrets; RAM-only memo keystream; log redaction |
+| Reorg & `chain_name` guard | ✅ | Reorg callback, scheme → network binding, `chain_name` verification |
+| Opt-in UnifOMR (`unifomr-v2`) | optional | Requires `darkfi-lightwalletd --features unifomr`; `~30 MiB` raw-NTT det-keys, `40 KiB` digests, `FetchPirBatchStream` |
+
+| Sync mode | Server learns | Server does not learn |
+|---|---|---|
+| **Trial decrypt (default)** | Padded / gap ranges | Which notes decrypt, spend keys |
+| **UnifOMR v2 (opt-in)** | Encrypted digest + PIR window | Notes, spend keys |
+
+## Verification
+
+| Step | Command |
+|---|---|
+| Rust check | `cd ../blackhawk && cargo check -p blackhawk --features darkirc,nym` |
+| FFI + XCFramework | `./scripts/build-darkfi-mobile-ffi-ios.sh` |
+| Simulator tests | `xcodebuild test -project stealth.xcodeproj -scheme stealth-testnet -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:stealthTests -skipMacroValidation` |
+| SwiftLint | `swiftlint lint --strict` and `swiftlint lint --strict --config .swiftlint_tests.yml stealthTests` |
+| Privacy gates | `./scripts/pre_publish_checks.sh` |
+
+## Known issues
+
+1. First P2P/DAG sync for in-process DarkIRC can take several minutes.
+2. Arti Tor startup adds ~10–15 s on first enable; rebuild `DarkfiCore.xcframework` after `blackhawk` changes.
+3. DRK fiat quotes may show unavailable until pricing endpoints support DRK.
+4. Default scheme is `stealth-testnet`; select `stealth-mainnet` for mainnet.
+5. `SIM_ONLY=1` omits the device slice — run a full `./scripts/build-darkfi-mobile-ffi-ios.sh` before device/TestFlight builds.
+6. DarkIRC over Nym can stall on "waiting for peers" if clearnet seed handshakes fail over mixnet exits; switch to Tor or **Continue without Nym**.
+7. `git.dark.fi` returns HTTP 504; DarkFi pin `b87318e80` and its git deps come from GitHub/GitLab/Codeberg mirrors.
+
+## Disclosure policy
+
+Do not disclose vulnerabilities publicly before coordinated disclosure and a fix. Do not exploit vulnerabilities.
+
+Email `nighthawkwallet@protonmail.com` with:
+- Short summary of potential impact
+- Steps to reproduce / exploit outline
+- Optional name for credit, contact details, and PGP fingerprint for encrypted replies
+
+Prefer PGP encryption. PGP fingerprint: `8c07e1261c5d9330287f4ec35aff0fd018b01972`.
+
+## Disclaimers
+
+- Funding/on-ramp and third-party exchange shortcuts were removed; acquire DRK through channels you trust.
+- Fiat hints depend on public APIs and may be unavailable.
+- Traffic analysis can leak metadata as with other cryptocurrency wallets; accurate chain display depends on the connected `darkfi-lightwalletd` / `darkfid` stack.
