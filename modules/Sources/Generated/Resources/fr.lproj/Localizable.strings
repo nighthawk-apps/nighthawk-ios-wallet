@@ -499,7 +499,7 @@
 "nighthawk.daoHub.walletStopped" = "La synchro du portefeuille est arrêtée. Reprenez-la dans l'onglet Portefeuille, puis rouvrez DAO Hub.";
 "nighthawk.daoHub.walletSyncing" = "La synchro du portefeuille est encore en cours. Rouvrez DAO Hub une fois votre portefeuille à jour.";
 "nighthawk.daoHub.walletSyncFailed" = "Échec de la synchro du portefeuille : %@";
-"nighthawk.walletCompanion.shieldedNote" = "Les transferts restent protégés. Le déchiffrement d'essai est le mode par défaut. UnifOMR, encore expérimental, se choisit dans les réglages avancés et nécessite un lightwalletd fhe-omr.";
+"nighthawk.walletCompanion.shieldedNote" = "Les transferts restent protégés. Le déchiffrement d'essai est le mode par défaut. UnifOMR, encore expérimental, se choisit dans les réglages avancés et nécessite un lightwalletd unifomr.";
 "nighthawk.walletCompanion.trialDecrypt" = "Déchiffrement d'essai";
 "nighthawk.walletCompanion.unifOmr" = "UnifOMR";
 "nighthawk.walletCompanion.blockHeight" = "Bloc %@";

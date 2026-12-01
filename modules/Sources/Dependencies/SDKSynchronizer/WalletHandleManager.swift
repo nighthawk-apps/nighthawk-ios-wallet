@@ -34,7 +34,7 @@ public enum WalletSyncPrivacy {
 final class WalletHandleManager: @unchecked Sendable {
     static let shared = WalletHandleManager()
 
-    /// Default lightwalletd gRPC endpoint (standalone fhe-omr on :9067).
+    /// Default testnet lightwalletd (Cloudflare Tunnel, port 443).
     static let defaultDarkfidEndpoint = "https://testnet.lightwalletd.com"
     /// UserDefaults key for custom server endpoint (set by ChangeServer feature).
     static let serverEndpointKey = "darkfi_server_endpoint"

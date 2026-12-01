@@ -499,7 +499,7 @@
 "nighthawk.daoHub.walletStopped" = "توقفت مزامنة المحفظة. استأنف المزامنة من تبويب المحفظة، ثم افتح مركز DAO مرة أخرى.";
 "nighthawk.daoHub.walletSyncing" = "مزامنة المحفظة ما زالت جارية. افتح مركز DAO مرة أخرى عندما تصبح محفظتك محدَّثة.";
 "nighthawk.daoHub.walletSyncFailed" = "فشلت مزامنة المحفظة: ‎%@";
-"nighthawk.walletCompanion.shieldedNote" = "تبقى التحويلات محمية. فك التشفير التجريبي هو الافتراضي. يُختار UnifOMR التجريبي من الإعدادات المتقدمة ويحتاج إلى lightwalletd من نوع fhe-omr.";
+"nighthawk.walletCompanion.shieldedNote" = "تبقى التحويلات محمية. فك التشفير التجريبي هو الافتراضي. يُختار UnifOMR التجريبي من الإعدادات المتقدمة ويحتاج إلى lightwalletd من نوع unifomr.";
 "nighthawk.walletCompanion.trialDecrypt" = "فك تجريبي";
 "nighthawk.walletCompanion.unifOmr" = "UnifOMR";
 "nighthawk.walletCompanion.blockHeight" = "الكتلة ‎%@";

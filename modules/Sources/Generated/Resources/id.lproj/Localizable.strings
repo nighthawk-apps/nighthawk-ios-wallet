@@ -499,7 +499,7 @@
 "nighthawk.daoHub.walletStopped" = "Sinkronisasi dompet berhenti. Lanjutkan dari tab Dompet, lalu buka DAO Hub lagi.";
 "nighthawk.daoHub.walletSyncing" = "Sinkronisasi dompet masih berjalan. Buka DAO Hub lagi setelah dompet mutakhir.";
 "nighthawk.daoHub.walletSyncFailed" = "Sinkronisasi dompet gagal: %@";
-"nighthawk.walletCompanion.shieldedNote" = "Transfer tetap terlindungi. Dekripsi percobaan adalah bawaan. UnifOMR eksperimental hanya aktif jika Anda memilihnya di Pengaturan lanjutan dan memerlukan lightwalletd fhe-omr.";
+"nighthawk.walletCompanion.shieldedNote" = "Transfer tetap terlindungi. Dekripsi percobaan adalah bawaan. UnifOMR eksperimental hanya aktif jika Anda memilihnya di Pengaturan lanjutan dan memerlukan lightwalletd unifomr.";
 "nighthawk.walletCompanion.trialDecrypt" = "Dekripsi percobaan";
 "nighthawk.walletCompanion.unifOmr" = "UnifOMR";
 "nighthawk.walletCompanion.blockHeight" = "Blok %@";

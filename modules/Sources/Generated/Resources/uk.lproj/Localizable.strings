@@ -499,7 +499,7 @@
 "nighthawk.daoHub.walletStopped" = "Синхронізацію гаманця зупинено. Відновіть її на вкладці «Гаманець», потім знову відкрийте DAO Hub.";
 "nighthawk.daoHub.walletSyncing" = "Синхронізація гаманця ще триває. Відкрийте DAO Hub знову, коли гаманець буде актуальним.";
 "nighthawk.daoHub.walletSyncFailed" = "Збій синхронізації гаманця: %@";
-"nighthawk.walletCompanion.shieldedNote" = "Перекази залишаються захищеними. За замовчуванням використовується пробне розшифрування. Експериментальний UnifOMR вмикається в додаткових параметрах і потребує lightwalletd з fhe-omr.";
+"nighthawk.walletCompanion.shieldedNote" = "Перекази залишаються захищеними. За замовчуванням використовується пробне розшифрування. Експериментальний UnifOMR вмикається в додаткових параметрах і потребує lightwalletd з unifomr.";
 "nighthawk.walletCompanion.trialDecrypt" = "Пробне розшифрування";
 "nighthawk.walletCompanion.unifOmr" = "UnifOMR";
 "nighthawk.walletCompanion.blockHeight" = "Блок %@";

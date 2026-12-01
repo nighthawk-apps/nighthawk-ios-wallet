@@ -499,7 +499,7 @@
 "nighthawk.daoHub.walletStopped" = "A sincronização da carteira parou. Retome pela aba Carteira e abra o DAO Hub de novo.";
 "nighthawk.daoHub.walletSyncing" = "A sincronização da carteira ainda está em andamento. Abra o DAO Hub de novo quando ela estiver atualizada.";
 "nighthawk.daoHub.walletSyncFailed" = "Falha ao sincronizar a carteira: %@";
-"nighthawk.walletCompanion.shieldedNote" = "As transferências continuam shielded. A descriptografia por tentativa é o padrão. O UnifOMR experimental só entra se você ativar nas Configurações avançadas e precisa de um lightwalletd fhe-omr.";
+"nighthawk.walletCompanion.shieldedNote" = "As transferências continuam shielded. A descriptografia por tentativa é o padrão. O UnifOMR experimental só entra se você ativar nas Configurações avançadas e precisa de um lightwalletd unifomr.";
 "nighthawk.walletCompanion.trialDecrypt" = "Descriptografia por tentativa";
 "nighthawk.walletCompanion.unifOmr" = "UnifOMR";
 "nighthawk.walletCompanion.blockHeight" = "Bloco %@";

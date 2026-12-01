@@ -499,7 +499,7 @@
 "nighthawk.daoHub.walletStopped" = "ウォレットの同期は止まっています。ウォレットのタブで同期を再開してから、DAO Hub を開き直してください。";
 "nighthawk.daoHub.walletSyncing" = "ウォレットの同期はまだ続いています。最新になってから、DAO Hub を開き直してください。";
 "nighthawk.daoHub.walletSyncFailed" = "ウォレットの同期に失敗しました: %@";
-"nighthawk.walletCompanion.shieldedNote" = "送金はシールドされたままです。トライアル復号がデフォルトです。実験的な UnifOMR は詳細設定で自分で選んだときだけ有効で、fhe-omr の lightwalletd が必要です。";
+"nighthawk.walletCompanion.shieldedNote" = "送金はシールドされたままです。トライアル復号がデフォルトです。実験的な UnifOMR は詳細設定で自分で選んだときだけ有効で、unifomr の lightwalletd が必要です。";
 "nighthawk.walletCompanion.trialDecrypt" = "トライアル復号";
 "nighthawk.walletCompanion.unifOmr" = "UnifOMR";
 "nighthawk.walletCompanion.blockHeight" = "ブロック %@";

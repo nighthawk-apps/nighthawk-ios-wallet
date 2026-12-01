@@ -499,7 +499,7 @@
 "nighthawk.daoHub.walletStopped" = "La sincronizzazione del portafoglio è ferma. Riprendila dalla scheda Portafoglio, poi riapri DAO Hub.";
 "nighthawk.daoHub.walletSyncing" = "La sincronizzazione del portafoglio è ancora in corso. Riapri DAO Hub quando il portafoglio è aggiornato.";
 "nighthawk.daoHub.walletSyncFailed" = "Sincronizzazione del portafoglio non riuscita: %@";
-"nighthawk.walletCompanion.shieldedNote" = "I trasferimenti restano schermati. La decifrazione di prova è l'impostazione predefinita. UnifOMR sperimentale è facoltativo nelle impostazioni avanzate e richiede un lightwalletd fhe-omr.";
+"nighthawk.walletCompanion.shieldedNote" = "I trasferimenti restano schermati. La decifrazione di prova è l'impostazione predefinita. UnifOMR sperimentale è facoltativo nelle impostazioni avanzate e richiede un lightwalletd unifomr.";
 "nighthawk.walletCompanion.trialDecrypt" = "Decifrazione di prova";
 "nighthawk.walletCompanion.unifOmr" = "UnifOMR";
 "nighthawk.walletCompanion.blockHeight" = "Blocco %@";
