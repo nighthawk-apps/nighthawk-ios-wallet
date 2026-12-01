@@ -54,11 +54,18 @@ public enum SecurityPinStore {
         pin.count == pinLength && pin.unicodeScalars.allSatisfy { CharacterSet.decimalDigits.contains($0) }
     }
 
+    /// `errSecItemNotFound` means no PIN is stored. Any other Keychain status
+    /// stays locked so a failed read does not look like an unset PIN.
+    public static func isPinSet(keychainStatus: OSStatus) -> Bool {
+        keychainStatus != errSecItemNotFound
+    }
+
     public static func isPinSet(
         service: String = defaultKeychainService,
         account: String = defaultKeychainAccount
     ) -> Bool {
-        readRecord(service: service, account: account) != nil
+        let (status, _) = copyKeychainItem(service: service, account: account)
+        return isPinSet(keychainStatus: status)
     }
 
     @discardableResult
@@ -254,8 +261,12 @@ private extension SecurityPinStore {
 
     private static func readRecord(service: String, account: String) -> StoredPinRecord? {
         let (status, data) = copyKeychainItem(service: service, account: account)
-        guard status == errSecSuccess,
-              let data,
+        guard status == errSecSuccess else { return nil }
+        return storedPinRecord(from: data)
+    }
+
+    private static func storedPinRecord(from data: Data?) -> StoredPinRecord? {
+        guard let data,
               let record = try? JSONDecoder().decode(StoredPinRecord.self, from: data),
               record.salt.count == 16,
               record.hash.count == 32 else {

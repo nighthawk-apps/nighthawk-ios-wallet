@@ -10,6 +10,7 @@ import AppVersion
 import ComposableArchitecture
 import LocalAuthenticationClient
 import Models
+import Security
 import UserPreferencesStorage
 import XCTest
 @testable import Home
@@ -45,6 +46,29 @@ final class SettingsTests: XCTestCase {
 
         SecurityPinStore.clearPin(service: testService, account: testAccount)
         XCTAssertFalse(SecurityPinStore.isPinSet(service: testService, account: testAccount))
+    }
+
+    func testKeychainFailureStaysLocked() {
+        XCTAssertFalse(SecurityPinStore.isPinSet(keychainStatus: errSecItemNotFound))
+        XCTAssertTrue(SecurityPinStore.isPinSet(keychainStatus: errSecSuccess))
+        XCTAssertTrue(SecurityPinStore.isPinSet(keychainStatus: errSecInteractionNotAllowed))
+        XCTAssertTrue(SecurityPinStore.isPinSet(keychainStatus: errSecAuthFailed))
+    }
+
+    func testRetiredNgrokEndpointMigratesToCloudflareTestnet() {
+        XCTAssertNil(UserPreferencesStorage.migrateRetiredEndpoint(nil))
+        XCTAssertEqual(
+            UserPreferencesStorage.migrateRetiredEndpoint("https://epidermis-sandbox-marshland.ngrok-free.dev"),
+            UserPreferencesStorage.migratedTestnetEndpoint
+        )
+        XCTAssertEqual(
+            UserPreferencesStorage.migrateRetiredEndpoint("HTTPS://EPIDERMIS-SANDBOX-MARSHLAND.NGROK-FREE.DEV:443/"),
+            UserPreferencesStorage.migratedTestnetEndpoint
+        )
+        XCTAssertEqual(
+            UserPreferencesStorage.migrateRetiredEndpoint("http://127.0.0.1:9067"),
+            "http://127.0.0.1:9067"
+        )
     }
 
     func testSecurityReducerPinSetupVerifyChangeAndDisable() async {
