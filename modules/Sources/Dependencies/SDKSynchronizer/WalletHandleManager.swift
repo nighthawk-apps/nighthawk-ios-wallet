@@ -35,7 +35,7 @@ final class WalletHandleManager: @unchecked Sendable {
     static let shared = WalletHandleManager()
 
     /// Default lightwalletd gRPC endpoint (standalone fhe-omr on :9067).
-    static let defaultDarkfidEndpoint = "tcp://127.0.0.1:9067"
+    static let defaultDarkfidEndpoint = "https://testnet.lightwalletd.com"
     /// UserDefaults key for custom server endpoint (set by ChangeServer feature).
     static let serverEndpointKey = "darkfi_server_endpoint"
 

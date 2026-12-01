@@ -33,8 +33,8 @@ public struct ChangeServer {
         public static let testnetTlsPreset = ServerPreset(
             id: "testnet-tls",
             title: L10n.Nighthawk.SettingsTab.ChangeServer.presetTestnet,
-            subtitle: "https://epidermis-sandbox-marshland.ngrok-free.dev:443",
-            endpoint: "https://epidermis-sandbox-marshland.ngrok-free.dev:443",
+            subtitle: "https://testnet.lightwalletd.com:443",
+            endpoint: "https://testnet.lightwalletd.com:443",
             useTls: true
         )
 

@@ -30,13 +30,13 @@ final class ChangeServerPortTests: XCTestCase {
     func testCustomServer_HttpsPort443_IsValidWithoutWarning() {
         var state = ChangeServer.State()
         state.serverOption = .custom
-        state.customServerAddress = "https://epidermis-sandbox-marshland.ngrok-free.dev:443"
+        state.customServerAddress = "https://testnet.lightwalletd.com:443"
         XCTAssertTrue(state.isTlsEndpoint)
         XCTAssertTrue(state.isValidHostAndPort)
         XCTAssertTrue(state.isExpectedDarkFiPort)
         XCTAssertEqual(
             state.effectiveCustomEndpoint,
-            "https://epidermis-sandbox-marshland.ngrok-free.dev:443"
+            "https://testnet.lightwalletd.com:443"
         )
     }
 
@@ -71,26 +71,26 @@ final class ChangeServerPortTests: XCTestCase {
 
         await store.send(.presetSelected(ChangeServer.State.testnetTlsPreset)) {
             $0.serverOption = .custom
-            $0.customServerAddress = "https://epidermis-sandbox-marshland.ngrok-free.dev:443"
+            $0.customServerAddress = "https://testnet.lightwalletd.com:443"
             $0.useTls = true
         }
         XCTAssertTrue(store.state.canSave)
 
         await store.send(.useTlsToggled(false)) {
             $0.useTls = false
-            $0.customServerAddress = "epidermis-sandbox-marshland.ngrok-free.dev:443"
+            $0.customServerAddress = "testnet.lightwalletd.com:443"
         }
 
         await store.send(.useTlsToggled(true)) {
             $0.useTls = true
-            $0.customServerAddress = "https://epidermis-sandbox-marshland.ngrok-free.dev:443"
+            $0.customServerAddress = "https://testnet.lightwalletd.com:443"
         }
     }
 
     func testChangeSucceededUpdatesSavedState() async {
         var initial = ChangeServer.State()
         initial.serverOption = .custom
-        initial.customServerAddress = "https://epidermis-sandbox-marshland.ngrok-free.dev:443"
+        initial.customServerAddress = "https://testnet.lightwalletd.com:443"
         initial.useTls = true
         initial.isChangingServer = true
 
@@ -102,12 +102,12 @@ final class ChangeServerPortTests: XCTestCase {
         await store.send(
             .changeSucceeded(
                 savedUsesCustom: true,
-                savedCustomServer: "https://epidermis-sandbox-marshland.ngrok-free.dev:443"
+                savedCustomServer: "https://testnet.lightwalletd.com:443"
             )
         ) {
             $0.isChangingServer = false
             $0.savedUsesCustom = true
-            $0.savedCustomServer = "https://epidermis-sandbox-marshland.ngrok-free.dev:443"
+            $0.savedCustomServer = "https://testnet.lightwalletd.com:443"
         }
         XCTAssertFalse(store.state.canSave)
     }
@@ -128,12 +128,12 @@ final class ChangeServerPortTests: XCTestCase {
 
         // Empty bundle + empty defaults -> fail-closed on remote HTTPS.
         let emptyBundle = Bundle(for: ChangeServerPortTests.self)
-        XCTAssertTrue(LightwalletTlsPin.requiresPin(forEndpoint: "https://epidermis-sandbox-marshland.ngrok-free.dev:443"))
+        XCTAssertTrue(LightwalletTlsPin.requiresPin(forEndpoint: "https://testnet.lightwalletd.com:443"))
         XCTAssertFalse(LightwalletTlsPin.requiresPin(forEndpoint: "tcp://127.0.0.1:9067"))
         XCTAssertFalse(LightwalletTlsPin.requiresPin(forEndpoint: "https://127.0.0.1:443"))
         XCTAssertFalse(
             LightwalletTlsPin.validateEndpoint(
-                "https://epidermis-sandbox-marshland.ngrok-free.dev:443",
+                "https://testnet.lightwalletd.com:443",
                 defaults: defaults,
                 bundle: emptyBundle
             )
@@ -158,7 +158,7 @@ final class ChangeServerPortTests: XCTestCase {
         XCTAssertFalse(LightwalletTlsPin.matches(leafCertSha256: wrongData, defaults: defaults, bundle: emptyBundle))
         XCTAssertTrue(
             LightwalletTlsPin.validateEndpoint(
-                "https://epidermis-sandbox-marshland.ngrok-free.dev:443",
+                "https://testnet.lightwalletd.com:443",
                 defaults: defaults,
                 bundle: emptyBundle
             )
@@ -177,7 +177,7 @@ final class ChangeServerPortTests: XCTestCase {
         XCTAssertFalse(LightwalletTlsPin.matches(leafCertSha256: previousData, defaults: defaults, bundle: emptyBundle))
         XCTAssertFalse(
             LightwalletTlsPin.validateEndpoint(
-                "https://epidermis-sandbox-marshland.ngrok-free.dev:443",
+                "https://testnet.lightwalletd.com:443",
                 defaults: defaults,
                 bundle: emptyBundle
             )
@@ -217,7 +217,7 @@ final class ChangeServerPortTests: XCTestCase {
         )
         XCTAssertFalse(
             LightwalletTlsPin.validateEndpoint(
-                "https://epidermis-sandbox-marshland.ngrok-free.dev:443",
+                "https://testnet.lightwalletd.com:443",
                 defaults: defaults,
                 bundle: emptyBundle,
                 allowUserDefaultsOverride: false
