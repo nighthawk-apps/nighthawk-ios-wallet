@@ -45,22 +45,6 @@
 "nighthawk.app.launch.alert.error.message" = "오류: %@ (코드: %@)";
 "nighthawk.app.deleteWallet.alert.failed.title" = "지갑 삭제 실패";
 
-// MARK: - Privacy (formerly Autoshield — DarkFi has no transparent pool)
-"nighthawk.autoshield.title1" = "Nighthawk는";
-"nighthawk.autoshield.shieldedByDefault" = "기본이 비공개.";
-"nighthawk.autoshield.title2" = "DarkFi의 모든 거래는 비공개입니다. 투명 주소나 실드 풀은 없으며, 모든 것이 비공개입니다.";
-"nighthawk.autoshield.autoshielding" = "프라이버시";
-"nighthawk.autoshield.detail1" = "모든 자금은 항상 비공개입니다. DarkFi에는 투명 주소라는 개념이 없습니다.";
-"nighthawk.autoshield.detail2" = "최신 프라이버시 보호 방법과 권장 사항을 정기적으로 전해 드리겠습니다.";
-"nighthawk.autoshield.buttonPositive" = "좋습니다!";
-"nighthawk.autoshield.buttonNeutral" = "자세히 알아보기";
-"nighthawk.autoshield.alert.redirecting.title" = "DarkFi로 이동";
-"nighthawk.autoshield.alert.redirecting.details" = "DarkFi 프라이버시를 더 알아보도록 기기 브라우저를 열지 확인해 주세요.";
-"nighthawk.autoshield.alert.redirecting.openBrowser" = "브라우저 열기";
-"nighthawk.autoshield.shielding" = "처리 중…";
-"nighthawk.autoshield.shieldingMemo" = "Nighthawk 🛡️";
-"nighthawk.autoshield.shieldingSuccess" = "성공";
-"nighthawk.autoshield.shieldingFailed" = "실패";
 
 // MARK: - Splash Screen
 "nighthawk.splash.title" = "Nighthawk";
@@ -157,16 +141,12 @@
 // MARK: - Home Screen - Wallet tab
 "nighthawk.walletTab.swipeToShowBalances" = "왼쪽으로 스와이프하면 잔액이 보입니다";
 "nighthawk.walletTab.totalBalance" = "총 잔액";
-"nighthawk.walletTab.shieldedBalance" = "비공개 잔액";
-"nighthawk.walletTab.transparentBalance" = "비공개 잔액";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "최근 활동";
 "nighthawk.walletTab.viewTransactionHistory" = "거래 내역 보기";
-"nighthawk.walletTab.shieldNow" = "새로고침";
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "프라이버시 주소";
-"nighthawk.walletTab.addresses.transparentAddress" = "프라이버시 주소";
 "nighthawk.walletTab.addresses.topUpYourWallet" = "지갑 충전";
 "nighthawk.walletTab.addresses.topUpYourWalletDescription" = "엄선한 파트너를 통해 DarkFi를 사거나 거래하세요.";
 "nighthawk.walletTab.addresses.copy" = "복사";
@@ -176,8 +156,6 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "거래 내역";
-"nighthawk.transactionHistory.zecAmount" = "%@ %@";
-"nighthawk.transactionHistory.autoshieldedFunds" = "비공개 자금";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "최신 상태";
@@ -415,7 +393,6 @@
 "nighthawk.transactionDetails.notAvailable" = "거래 세부 정보를 아직 볼 수 없습니다. 스캔이 끝날 때까지 기다려 주세요";
 "nighthawk.transactionDetails.memo" = "메모";
 "nighthawk.transactionDetails.time" = "시간(UTC)";
-"nighthawk.transactionDetails.transparent" = "투명";
 "nighthawk.transactionDetails.blockId" = "블록 ID";
 "nighthawk.transactionDetails.confirmations" = "확인 수";
 "nighthawk.transactionDetails.unconfirmed" = "미확인";
@@ -423,7 +400,6 @@
 "nighthawk.transactionDetails.transactionId" = "거래 ID";
 "nighthawk.transactionDetails.recipient" = "받는 사람";
 "nighthawk.transactionDetails.recipientShielded" = "비공개";
-"nighthawk.transactionDetails.recipientTransparent" = "비공개";
 "nighthawk.transactionDetails.address" = "주소";
 "nighthawk.transactionDetails.networkFee" = "네트워크 수수료";
 "nighthawk.transactionDetails.totalAmount" = "총액";
@@ -523,7 +499,7 @@
 "nighthawk.daoHub.walletStopped" = "지갑 동기화가 중지되었습니다. 지갑 탭에서 동기화를 다시 시작한 뒤 DAO 허브를 다시 여세요.";
 "nighthawk.daoHub.walletSyncing" = "지갑 동기화가 아직 진행 중입니다. 지갑이 최신이 되면 DAO 허브를 다시 여세요.";
 "nighthawk.daoHub.walletSyncFailed" = "지갑 동기화 실패: %@";
-"nighthawk.walletCompanion.shieldedNote" = "전송은 실드 상태로 유지됩니다. 시험 복호화가 기본입니다. 실험적 UnifOMR은 고급 설정에서 직접 켤 때만 쓰이며, fhe-omr lightwalletd가 필요합니다.";
+"nighthawk.walletCompanion.shieldedNote" = "전송은 실드 상태로 유지됩니다. 시험 복호화가 기본입니다. 실험적 UnifOMR은 고급 설정에서 직접 켤 때만 쓰이며, unifomr lightwalletd가 필요합니다.";
 "nighthawk.walletCompanion.trialDecrypt" = "시험 복호화";
 "nighthawk.walletCompanion.unifOmr" = "UnifOMR";
 "nighthawk.walletCompanion.blockHeight" = "블록 %@";
@@ -604,7 +580,7 @@
 "nighthawk.settingsTab.advanced.mesh.title" = "근처 메시";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "Bluetooth로 근처 Nighthawk 휴대폰과 DarkIRC를 중계합니다. 인터넷 공유는 꺼진 상태로 유지됩니다.";
 "nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2(옵트인)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "끔(기본값)은 padded compact-block 시험 복호화를 사용해 모든 지갑 결제를 찾습니다. 켜면 UnifOMR v2 + streaming Batch PIR에 옵트인합니다. 두 지갑이 먼저 이와 같은 fhe-omr lightwalletd에 등록해야 하며, Nym/Tor로 ~30 MiB pooled detection key를 한 번 업로드합니다.";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "끔(기본값)은 padded compact-block 시험 복호화를 사용해 모든 지갑 결제를 찾습니다. 켜면 UnifOMR v2 + streaming Batch PIR에 옵트인합니다. 두 지갑이 먼저 이와 같은 unifomr lightwalletd에 등록해야 하며, Nym/Tor로 ~30 MiB pooled detection key를 한 번 업로드합니다.";
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 또는 127.0.0.1:9067";
 "nighthawk.settingsTab.changeServer.useTlsTitle" = "TLS(HTTPS) 사용";
 "nighthawk.settingsTab.changeServer.useTlsSubtitle" = "원격 서버에는 필수입니다. SHA-256 인증서 다이제스트로 고정됩니다.";

@@ -44,7 +44,7 @@ public struct DatabaseFiles {
     }
 
     func dataDbURL(for network: DarkFiNetwork) -> URL {
-        // DarkFi wallet DB is always `darkfi_wallet.db` (not Zcash `*-data.db`).
+        // DarkFi wallet DB is always `darkfi_wallet.db`.
         _ = network
         return documentsDirectory()
             .appendingPathComponent(

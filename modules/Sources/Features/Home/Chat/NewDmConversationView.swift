@@ -149,9 +149,9 @@ public struct NewDmConversation {
                 state.isBusy = true
                 let parsedInvite = NighthawkContacts.parseInvite(state.theirPublicKey)
                 let label = state.contactLabel
-                let theirPub = parsedInvite?.dmPublicKey.isEmpty == false
-                    ? parsedInvite!.dmPublicKey
-                    : state.theirPublicKey
+                let theirPub = parsedInvite
+                    .flatMap { $0.dmPublicKey.isEmpty ? nil : $0.dmPublicKey }
+                    ?? state.theirPublicKey
                 let ratchetCapable = parsedInvite?.ratchetCapable ?? state.ratchetCapable
                 let mySecret = state.mySecretKey
                 let myPublic = state.myPublicKey

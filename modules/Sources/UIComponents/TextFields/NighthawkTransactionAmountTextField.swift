@@ -19,8 +19,8 @@ public struct NighthawkTransactionAmountTextField: UIViewRepresentable {
         self.tokenName = tokenName
     }
 
-    public func makeUIView(context: Context) -> ZecAmountRenderingView {
-        let view = ZecAmountRenderingView(tokenName: tokenName, decimalSeparator: decimalSeparator)
+    public func makeUIView(context: Context) -> DrkAmountRenderingView {
+        let view = DrkAmountRenderingView(tokenName: tokenName, decimalSeparator: decimalSeparator)
         view.delegate = context.coordinator
         view.backgroundColor = .clear
         view.textColor = Asset.Colors.Nighthawk.textHeader.systemColor
@@ -32,11 +32,11 @@ public struct NighthawkTransactionAmountTextField: UIViewRepresentable {
         return view
     }
 
-    public func updateUIView(_ uiView: ZecAmountRenderingView, context: Context) {
+    public func updateUIView(_ uiView: DrkAmountRenderingView, context: Context) {
         uiView.input = text.wrappedValue
     }
 
-    public class Coordinator: NSObject, ZecAmountRenderingViewDelegate {
+    public class Coordinator: NSObject, DrkAmountRenderingViewDelegate {
         var parent: NighthawkTransactionAmountTextField
 
         init(_ parent: NighthawkTransactionAmountTextField) {
@@ -51,12 +51,12 @@ public struct NighthawkTransactionAmountTextField: UIViewRepresentable {
     public func makeCoordinator() -> Coordinator { Coordinator(self) }
 }
 
-protocol ZecAmountRenderingViewDelegate: AnyObject {
+protocol DrkAmountRenderingViewDelegate: AnyObject {
     func textDidChange(_ text: String)
 }
 
-public class ZecAmountRenderingView: UILabel {
-    weak var delegate: ZecAmountRenderingViewDelegate?
+public class DrkAmountRenderingView: UILabel {
+    weak var delegate: DrkAmountRenderingViewDelegate?
 
     var input: String = "0" {
         didSet {
@@ -87,7 +87,7 @@ public class ZecAmountRenderingView: UILabel {
 }
 
 // MARK: - UIKeyInput, UITextInputTraits, UIResponder
-extension ZecAmountRenderingView: UIKeyInput, UITextInputTraits {
+extension DrkAmountRenderingView: UIKeyInput, UITextInputTraits {
     public override var canBecomeFirstResponder: Bool { true }
 
     public var hasText: Bool { input.isEmpty == false }
@@ -120,7 +120,7 @@ extension ZecAmountRenderingView: UIKeyInput, UITextInputTraits {
 }
 
 // MARK: - Private implementation
-private extension ZecAmountRenderingView {
+private extension DrkAmountRenderingView {
     var fractionalPlaces: Int {
         let parts = input.split(separator: decimalSeparator)
         if parts.count < 2 {

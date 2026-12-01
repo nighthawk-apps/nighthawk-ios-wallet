@@ -33,7 +33,7 @@ public struct QRCodeParseResult: Equatable {
 }
 
 public struct URIParser {
-    func parseZaddrOrZIP321(from qrCode: String, network: String) -> QRCodeParseResult {
+    func parseAddressOrPaymentUri(from qrCode: String, network: String) -> QRCodeParseResult {
         _ = network
         let trimmed = qrCode.trimmingCharacters(in: .whitespacesAndNewlines)
         let lower = trimmed.lowercased()

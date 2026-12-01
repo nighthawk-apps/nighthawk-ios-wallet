@@ -32,7 +32,6 @@ final class WalletPrivacyNetworkTests: XCTestCase {
             biometricsEnabled: false,
             bandit: false,
             firstSync: true,
-            shownAutoshielding: false,
             useCustomLightwalletd: false,
             selectedCustomLightwalletdServer: nil,
             userDefaults: .live(userDefaults: defaults)

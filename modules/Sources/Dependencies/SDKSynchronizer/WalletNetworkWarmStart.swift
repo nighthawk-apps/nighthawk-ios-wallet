@@ -13,10 +13,10 @@ import UserPreferencesStorage
 
 public enum WalletNetworkWarmStart {
     public static func ensureNetworkStorageConfigured() {
-        let fm = FileManager.default
-        guard let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask).first else { return }
+        let fileManager = FileManager.default
+        guard let caches = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first else { return }
         let dir = caches.appendingPathComponent("darkfi_network", isDirectory: true)
-        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
         var mutable = dir
         var values = URLResourceValues()
         values.isExcludedFromBackup = true

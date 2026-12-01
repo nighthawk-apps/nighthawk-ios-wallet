@@ -45,22 +45,6 @@
 "nighthawk.app.launch.alert.error.message" = "エラー: %@（コード: %@）";
 "nighthawk.app.deleteWallet.alert.failed.title" = "ウォレットを削除できませんでした";
 
-// MARK: - Privacy (formerly Autoshield — DarkFi has no transparent pool)
-"nighthawk.autoshield.title1" = "Nighthawk は";
-"nighthawk.autoshield.shieldedByDefault" = "最初からプライベート。";
-"nighthawk.autoshield.title2" = "DarkFi の取引はすべてプライベートです。透過アドレスもシールドプールもなく、すべてがプライベートです。";
-"nighthawk.autoshield.autoshielding" = "プライバシー";
-"nighthawk.autoshield.detail1" = "資金は常にプライベートです。DarkFi に透過アドレスという考えはありません。";
-"nighthawk.autoshield.detail2" = "プライバシーを守る最新のやり方と推奨を、定期的にお知らせします。";
-"nighthawk.autoshield.buttonPositive" = "いいですね！";
-"nighthawk.autoshield.buttonNeutral" = "詳しく見る";
-"nighthawk.autoshield.alert.redirecting.title" = "DarkFi へ移動します";
-"nighthawk.autoshield.alert.redirecting.details" = "DarkFi のプライバシーについて知るため、端末のブラウザを開いてよいか確認してください。";
-"nighthawk.autoshield.alert.redirecting.openBrowser" = "ブラウザを開く";
-"nighthawk.autoshield.shielding" = "処理中…";
-"nighthawk.autoshield.shieldingMemo" = "Nighthawk 🛡️";
-"nighthawk.autoshield.shieldingSuccess" = "成功";
-"nighthawk.autoshield.shieldingFailed" = "失敗";
 
 // MARK: - Splash Screen
 "nighthawk.splash.title" = "Nighthawk";
@@ -157,16 +141,12 @@
 // MARK: - Home Screen - Wallet tab
 "nighthawk.walletTab.swipeToShowBalances" = "左にスワイプして残高を表示";
 "nighthawk.walletTab.totalBalance" = "合計残高";
-"nighthawk.walletTab.shieldedBalance" = "プライベート残高";
-"nighthawk.walletTab.transparentBalance" = "プライベート残高";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "最近の動き";
 "nighthawk.walletTab.viewTransactionHistory" = "取引履歴を見る";
-"nighthawk.walletTab.shieldNow" = "更新";
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "プライバシーアドレス";
-"nighthawk.walletTab.addresses.transparentAddress" = "プライバシーアドレス";
 "nighthawk.walletTab.addresses.topUpYourWallet" = "ウォレットに入金";
 "nighthawk.walletTab.addresses.topUpYourWalletDescription" = "選んだパートナー経由で、DarkFi を購入または取引します。";
 "nighthawk.walletTab.addresses.copy" = "コピー";
@@ -176,8 +156,6 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "取引履歴";
-"nighthawk.transactionHistory.zecAmount" = "%@ %@";
-"nighthawk.transactionHistory.autoshieldedFunds" = "プライベートな資金";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "最新";
@@ -415,7 +393,6 @@
 "nighthawk.transactionDetails.notAvailable" = "取引の詳細はまだありません。スキャンが終わるまでお待ちください";
 "nighthawk.transactionDetails.memo" = "メモ";
 "nighthawk.transactionDetails.time" = "時刻（UTC）";
-"nighthawk.transactionDetails.transparent" = "透過";
 "nighthawk.transactionDetails.blockId" = "ブロックID";
 "nighthawk.transactionDetails.confirmations" = "承認数";
 "nighthawk.transactionDetails.unconfirmed" = "未承認";
@@ -423,7 +400,6 @@
 "nighthawk.transactionDetails.transactionId" = "トランザクションID";
 "nighthawk.transactionDetails.recipient" = "受取人";
 "nighthawk.transactionDetails.recipientShielded" = "プライベート";
-"nighthawk.transactionDetails.recipientTransparent" = "プライベート";
 "nighthawk.transactionDetails.address" = "アドレス";
 "nighthawk.transactionDetails.networkFee" = "ネットワーク手数料";
 "nighthawk.transactionDetails.totalAmount" = "合計金額";
@@ -602,7 +578,7 @@
 "nighthawk.settingsTab.advanced.mesh.title" = "近くのメッシュ";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "近くの Nighthawk のスマホと、Bluetooth で DarkIRC を中継します。インターネット共有はオフのままです。";
 "nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2（オプトイン）";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "オフ（デフォルト）は padded compact-block のトライアル復号を使い、ウォレットの支払いをすべて見つけます。オンにすると UnifOMR v2 + streaming Batch PIR にオプトインします。両方のウォレットが先にこの同じ fhe-omr lightwalletd に登録する必要があり、Nym/Tor 経由で ~30 MiB の pooled detection key を一度アップロードします。";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "オフ（デフォルト）は padded compact-block のトライアル復号を使い、ウォレットの支払いをすべて見つけます。オンにすると UnifOMR v2 + streaming Batch PIR にオプトインします。両方のウォレットが先にこの同じ unifomr lightwalletd に登録する必要があり、Nym/Tor 経由で ~30 MiB の pooled detection key を一度アップロードします。";
 
 // Settings - Change Server (TLS, Presets, Port warning)
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 または 127.0.0.1:9067";

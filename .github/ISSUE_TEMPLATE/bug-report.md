@@ -8,19 +8,11 @@ assignees: ''
 ---
 
 <!--
-This issue tracker is only for technical issues related to the Nighthawk iOS wallet.
+This issue tracker is for technical issues related to the Nighthawk iOS app.
 
-General Zcash questions and/or support requests and are best directed to the
-Zcash Forum: https://forum.zcashcommunity.com/
-
-For reporting security vulnerabilities or for sensitive discussions with our
-security team, please email security@z.cash . You can use this GPG key to send
-an encrypted message:
-    https://z.cash/gpg-pubkeys/security.asc
-    fingerprint: AF85 0445 546C 18B7 86F9  2C62 88FB 8B86 D8B5 A68C
-
-The key and fingerprint are duplicated on our Public Keys page:
-https://z.cash/support/pubkeys.html
+For reporting security vulnerabilities or for sensitive discussions with the
+maintainers, please use GitHub Security Advisories or email
+nighthawkwallet@protonmail.com.
 -->
 
 ### Describe the issue

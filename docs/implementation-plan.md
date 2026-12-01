@@ -1,6 +1,6 @@
 # DarkFi iOS — implementation plan (P0–P4)
 
-Master task list for closing gaps after the Zcash → DarkFi port. Each phase is ordered; complete **P0** before shipping mainnet builds. Track status in [`app-features.md`](app-features.md) and cross-platform parity against the [Android implementation plan](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/main/docs/implementation-plan.md).
+Master task list for the Nighthawk DarkFi iOS wallet, chat, trade, and DAO toolkit. Each phase is ordered; complete **P0** before shipping mainnet builds. Track status in [`app-features.md`](app-features.md) and cross-platform parity against the [Android implementation plan](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/nighthawk-dark/docs/implementation-plan.md).
 
 ## How to use this doc
 

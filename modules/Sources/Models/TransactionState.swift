@@ -23,8 +23,7 @@ public struct TransactionState: Codable, Equatable, Identifiable {
     public var memos: [Memo]?
     public var minedHeight: BlockHeight?
     public var shielded = true
-    public var tAddress: String?
-    public var zAddress: String?
+    public var address: String?
 
     public var fee: DrkAmount
     public var id: String
@@ -33,8 +32,6 @@ public struct TransactionState: Codable, Equatable, Identifiable {
     public var drkAmount: DrkAmount
     /// Retrieval/encryption path this transaction was discovered/built with.
     public var syncMethod: DarkfiSyncMethod = .unknown
-
-    public var address: String? { zAddress ?? tAddress }
 
     public var unarySymbol: String {
         switch status {
@@ -83,7 +80,7 @@ public struct TransactionState: Codable, Equatable, Identifiable {
         memos: [Memo]? = nil,
         minedHeight: BlockHeight? = nil,
         shielded: Bool = true,
-        zAddress: String? = nil,
+        address: String? = nil,
         fee: DrkAmount,
         id: String,
         status: Status,
@@ -95,7 +92,7 @@ public struct TransactionState: Codable, Equatable, Identifiable {
         self.memos = memos
         self.minedHeight = minedHeight
         self.shielded = shielded
-        self.zAddress = zAddress
+        self.address = address
         self.fee = fee
         self.id = id
         self.status = status
@@ -129,7 +126,7 @@ extension TransactionState {
             memos: nil,
             minedHeight: 0,
             shielded: shielded,
-            zAddress: nil,
+            address: nil,
             fee: fee,
             id: uuid,
             status: status,
@@ -181,7 +178,7 @@ extension TransactionState {
             memos: memos,
             minedHeight: overview.minedHeight,
             shielded: true, // DarkFi: all transactions are private
-            zAddress: overview.recipientAddress,
+            address: overview.recipientAddress,
             fee: overview.fee,
             id: overview.rawId,
             status: overview.isSending ? .paid(success: true) : .received,

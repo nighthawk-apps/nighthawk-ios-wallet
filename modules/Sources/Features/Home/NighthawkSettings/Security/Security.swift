@@ -171,7 +171,11 @@ public struct Security {
         }
     }
 
-    private func handlePinSubmit(_ state: inout State) -> Effect<Action> {
+    public init() {}
+}
+
+private extension Security {
+    func handlePinSubmit(_ state: inout State) -> Effect<Action> {
         let pin = state.pinInput
         guard SecurityPinStore.isValidPinFormat(pin) else {
             state.pinErrorMessage = L10n.Nighthawk.SettingsTab.Security.pinErrorDigits(SecurityPinStore.pinLength)
@@ -203,7 +207,7 @@ public struct Security {
         return .none
     }
 
-    private func completePinSetup(
+    func completePinSetup(
         pin: String,
         expectedPin: String,
         isChange: Bool,
@@ -230,7 +234,7 @@ public struct Security {
             : L10n.Nighthawk.SettingsTab.Security.pinStatusEnabled
     }
 
-    private func verifyCurrentPin(pin: String, nextStep: PinFlowStep, state: inout State) {
+    func verifyCurrentPin(pin: String, nextStep: PinFlowStep, state: inout State) {
         let incorrect = L10n.Nighthawk.SettingsTab.Security.pinErrorCurrentIncorrect
         guard verifiedPin(pin, incorrectMessage: incorrect, state: &state) else {
             return
@@ -240,7 +244,7 @@ public struct Security {
         state.pinErrorMessage = nil
     }
 
-    private func disablePinIfVerified(pin: String, state: inout State) {
+    func disablePinIfVerified(pin: String, state: inout State) {
         let incorrect = L10n.Nighthawk.SettingsTab.Security.pinErrorCurrentIncorrect
         guard verifiedPin(pin, incorrectMessage: incorrect, state: &state) else {
             return
@@ -252,7 +256,7 @@ public struct Security {
         state.pinStatusMessage = L10n.Nighthawk.SettingsTab.Security.pinStatusDisabled
     }
 
-    private func verifyPinOnly(pin: String, state: inout State) {
+    func verifyPinOnly(pin: String, state: inout State) {
         let incorrect = L10n.Nighthawk.SettingsTab.Security.pinErrorIncorrect
         guard verifiedPin(pin, incorrectMessage: incorrect, state: &state) else {
             return
@@ -263,7 +267,7 @@ public struct Security {
     }
 
     /// Returns true when the PIN is accepted. Sets a lockout or incorrect-PIN error otherwise.
-    private func verifiedPin(
+    func verifiedPin(
         _ pin: String,
         incorrectMessage: String,
         state: inout State
@@ -283,6 +287,4 @@ public struct Security {
             return false
         }
     }
-
-    public init() {}
 }

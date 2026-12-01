@@ -44,7 +44,7 @@ struct SeedGridView: View {
     var body: some View {
         let columns = [
             GridItem(.flexible(minimum: 0), spacing: 12, alignment: .leading),
-            GridItem(.flexible(minimum: 0), spacing: 12, alignment: .leading),
+            GridItem(.flexible(minimum: 0), spacing: 12, alignment: .leading)
         ]
         LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
             ForEach(entries, id: \.index) { entry in

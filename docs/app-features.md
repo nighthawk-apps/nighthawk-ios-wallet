@@ -9,7 +9,6 @@ Canonical list of **iOS** capabilities for the DarkFi wallet app. Use this docum
 | ✅ | Implemented and usable (may need native lib or testnet node) |
 | 🟡 | Partial / stub / UI-only / requires external daemon |
 | ❌ | Not implemented |
-| 🔒 | Zcash had it; DarkFi equivalent differs (see notes) |
 | 🚀 | iOS-ahead feature (not a hard exclusive — Android may use a different implementation) |
 
 **Light client path:** wallets → **`darkfi-lightwalletd` gRPC `:9067`** → `darkfid`. Default sync is padded trial decryption. Experimental UnifOMR is off unless Advanced settings turn it on.  
@@ -38,7 +37,7 @@ Canonical list of **iOS** capabilities for the DarkFi wallet app. Use this docum
 | Feature | iOS | Android | Notes |
 |---------|-----|---------|-------|
 | Confirmed balance (DRK) | ✅ | ✅ | `confirmedBalanceAtomic` via `WalletHandleManager` |
-| Transparent vs shielded split | 🔒 | 🔒 | **N/A** — DarkFi transfers are private; single balance |
+| Single private balance | ✅ | ✅ | DarkFi transfers are private by default; single DRK balance + custom tokens |
 | Fiat conversion display | 🟡 | 🟡 | Fiat currency setting exists; rate source project-specific |
 | Sync progress (% / blocks) | ✅ | ✅ | `syncSnapshot()` → `DrkSyncSnapshot` |
 | Pull-to-refresh / rescan | ✅ | ✅ | `refreshNow()` |
@@ -64,8 +63,7 @@ Canonical list of **iOS** capabilities for the DarkFi wallet app. Use this docum
 | Receive QR display | ✅ | ✅ | `Receive` feature |
 | Request specific amount (payment URI) | ✅ | ✅ | Request money builds `drk:address?amount=&memo=` with a base64 memo |
 | Multi-token / custom assets send | ✅ | ✅ | Send-flow token picker. DRK is the default token |
-| ZIP-321 / DarkFi address | 🔒 | 🔒 | Use DarkFi `drk` addresses instead |
-| Shielding / deshielding | 🔒 | 🔒 | **N/A** on DarkFi |
+| DarkFi payment URIs (`drk:`) | ✅ | ✅ | `drk:address?amount=&memo=` with base64 memo |
 
 ---
 
@@ -149,19 +147,19 @@ Canonical list of **iOS** capabilities for the DarkFi wallet app. Use this docum
 
 ---
 
-## 9. Zcash → DarkFi mapping (quick reference)
+## 9. DarkFi stack reference
 
-| Zcash (Nighthawk legacy) | DarkFi (this app) |
-|--------------------------|-------------------|
-| ZEC transparent + shielded pools | Single private DRK balance |
-| Unified address / uview | `drk` deposit address |
-| Memo field (512 bytes) | Payment memo, max **255 UTF-8 bytes**. Default send leaves the on-chain note memo empty |
-| Lightwalletd | `darkfi-lightwalletd` gRPC **:9067**. Default sync is trial decryption. UnifOMR is opt-in |
-| Embedded Tor | In-process Arti on iOS and Android. The app default network is Nym |
-| ZIP-321 | Payment URI `drk:address?amount=&memo=` with memo as standard base64 |
-| Money note | Money contract `TransferV1` |
-| — | DarkIRC chat (new) |
-| — | DAO / custom tokens (chain; app UI read-only) |
+| Capability | DarkFi (this app) |
+|------------|-------------------|
+| Balances & assets | Single private DRK balance + custom DarkFi tokens |
+| Receive address | `drk` deposit address |
+| Payment memo | Up to **255 UTF-8 bytes**. Default send leaves the on-chain note memo empty |
+| Lightwalletd | `darkfi-lightwalletd` gRPC **:9067** (proto `2.2.0`). Default sync is trial decryption; opt-in UnifOMR requires the `unifomr` server feature |
+| Privacy transport | In-process Nym mixnet by default, or embedded Arti (Tor) |
+| Payment URI | `drk:address?amount=&memo=` with memo as standard base64 |
+| Private transfers | Money contract `TransferV1` (Halo2 zero-knowledge proofs) |
+| Encrypted chat | DarkIRC in-process (`NHDR1:` Double Ratchet for Nighthawk contacts) |
+| Community governance | DAO hub and custom-token transfers |
 
 ---
 

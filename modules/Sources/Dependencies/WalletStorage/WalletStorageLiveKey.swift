@@ -2,7 +2,7 @@
 //  WalletStorageLiveKey.swift
 //  stealth
 //
-//  DarkFi wallet storage — no legacy Zcash migration needed.
+//  DarkFi wallet storage — no legacy migration needed.
 //
 
 import ComposableArchitecture
@@ -30,15 +30,15 @@ extension WalletStorageClient: DependencyKey {
                 try walletStorage.areKeysPresent()
             },
             areLegacyKeysPresent: {
-                // DarkFi: No legacy Zcash keys to migrate
+                // DarkFi: No legacy keys to migrate
                 false
             },
             exportLegacyPhrase: {
-                // DarkFi: No legacy Zcash phrase
+                // DarkFi: No legacy phrase
                 throw WalletStorage.WalletStorageError.uninitializedWallet
             },
             exportLegacyBirthday: {
-                // DarkFi: No legacy Zcash birthday
+                // DarkFi: No legacy birthday
                 throw WalletStorage.WalletStorageError.uninitializedWallet
             },
             updateBirthday: { birthday in

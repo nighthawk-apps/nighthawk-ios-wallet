@@ -45,22 +45,6 @@
 "nighthawk.app.launch.alert.error.message" = "Fout: %@ (code: %@)";
 "nighthawk.app.deleteWallet.alert.failed.title" = "Wallet verwijderen mislukt";
 
-// MARK: - Privacy (formerly Autoshield — DarkFi has no transparent pool)
-"nighthawk.autoshield.title1" = "Nighthawk is";
-"nighthawk.autoshield.shieldedByDefault" = "standaard privé.";
-"nighthawk.autoshield.title2" = "Alle transacties op DarkFi zijn privé. Er is geen transparant adres en geen afgeschermde pool — alles is privé.";
-"nighthawk.autoshield.autoshielding" = "Privacy";
-"nighthawk.autoshield.detail1" = "Alle tegoeden zijn altijd privé. DarkFi kent geen transparante adressen.";
-"nighthawk.autoshield.detail2" = "We houden je regelmatig op de hoogte van de nieuwste best practices en aanbevelingen om je privacy te beschermen.";
-"nighthawk.autoshield.buttonPositive" = "Top!";
-"nighthawk.autoshield.buttonNeutral" = "Meer info";
-"nighthawk.autoshield.alert.redirecting.title" = "Doorverwijzen naar DarkFi";
-"nighthawk.autoshield.alert.redirecting.details" = "Bevestig dat de browser van je apparaat wordt geopend om meer te lezen over de privacy van DarkFi.";
-"nighthawk.autoshield.alert.redirecting.openBrowser" = "Browser openen";
-"nighthawk.autoshield.shielding" = "Verwerken…";
-"nighthawk.autoshield.shieldingMemo" = "Nighthawk 🛡️";
-"nighthawk.autoshield.shieldingSuccess" = "Gelukt";
-"nighthawk.autoshield.shieldingFailed" = "Mislukt";
 
 // MARK: - Splash Screen
 "nighthawk.splash.title" = "Nighthawk";
@@ -157,16 +141,12 @@
 // MARK: - Home Screen - Wallet tab
 "nighthawk.walletTab.swipeToShowBalances" = "Veeg naar links om je saldo te zien";
 "nighthawk.walletTab.totalBalance" = "Totaalsaldo";
-"nighthawk.walletTab.shieldedBalance" = "Privésaldo";
-"nighthawk.walletTab.transparentBalance" = "Privésaldo";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Recente activiteit";
 "nighthawk.walletTab.viewTransactionHistory" = "Transactiegeschiedenis bekijken";
-"nighthawk.walletTab.shieldNow" = "Vernieuwen";
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "Privacyadres";
-"nighthawk.walletTab.addresses.transparentAddress" = "Privacyadres";
 "nighthawk.walletTab.addresses.topUpYourWallet" = "Wallet opwaarderen";
 "nighthawk.walletTab.addresses.topUpYourWalletDescription" = "Koop of ruil DarkFi via onze geselecteerde partners.";
 "nighthawk.walletTab.addresses.copy" = "Kopieer";
@@ -176,8 +156,6 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transactiegeschiedenis";
-"nighthawk.transactionHistory.zecAmount" = "%@ %@";
-"nighthawk.transactionHistory.autoshieldedFunds" = "Privétegoeden";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Bijgewerkt";
@@ -415,7 +393,6 @@
 "nighthawk.transactionDetails.notAvailable" = "Transactiedetails zijn niet beschikbaar. Wacht tot het scannen klaar is";
 "nighthawk.transactionDetails.memo" = "Memo";
 "nighthawk.transactionDetails.time" = "Tijd (UTC)";
-"nighthawk.transactionDetails.transparent" = "Transparant";
 "nighthawk.transactionDetails.blockId" = "Blok-ID";
 "nighthawk.transactionDetails.confirmations" = "Bevestigingen";
 "nighthawk.transactionDetails.unconfirmed" = "Onbevestigd";
@@ -423,7 +400,6 @@
 "nighthawk.transactionDetails.transactionId" = "Transactie-ID";
 "nighthawk.transactionDetails.recipient" = "Ontvanger";
 "nighthawk.transactionDetails.recipientShielded" = "Privé";
-"nighthawk.transactionDetails.recipientTransparent" = "Privé";
 "nighthawk.transactionDetails.address" = "Adres";
 "nighthawk.transactionDetails.networkFee" = "Netwerkkosten";
 "nighthawk.transactionDetails.totalAmount" = "Totaalbedrag";
@@ -523,7 +499,7 @@
 "nighthawk.daoHub.walletStopped" = "De walletsynchronisatie is gestopt. Hervat hem via het tabblad Wallet en open DAO Hub daarna opnieuw.";
 "nighthawk.daoHub.walletSyncing" = "De walletsynchronisatie loopt nog. Open DAO Hub opnieuw zodra je wallet bij is.";
 "nighthawk.daoHub.walletSyncFailed" = "Walletsynchronisatie mislukt: %@";
-"nighthawk.walletCompanion.shieldedNote" = "Overboekingen blijven afgeschermd. Proefontsleuteling is de standaard. Experimentele UnifOMR zet je aan in Geavanceerd en heeft een fhe-omr lightwalletd nodig.";
+"nighthawk.walletCompanion.shieldedNote" = "Overboekingen blijven afgeschermd. Proefontsleuteling is de standaard. Experimentele UnifOMR zet je aan in Geavanceerd en heeft een unifomr lightwalletd nodig.";
 "nighthawk.walletCompanion.trialDecrypt" = "Proefontsleuteling";
 "nighthawk.walletCompanion.unifOmr" = "UnifOMR";
 "nighthawk.walletCompanion.blockHeight" = "Blok %@";
@@ -602,7 +578,7 @@
 "nighthawk.settingsTab.advanced.mesh.title" = "Mesh in de buurt";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "Geef DarkIRC door tussen Nighthawk-telefoons in de buurt via Bluetooth. Internet delen blijft uit.";
 "nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Uit (standaard) gebruikt opgevulde compact-block trial decryption zodat elke wallet-betaling wordt gevonden. Zet aan om in te schrijven voor UnifOMR v2 + streaming Batch PIR: beide wallets moeten zich eerst op dezezelfde fhe-omr lightwalletd registreren; er wordt eenmaal een ~30 MiB pooled detection key geüpload via Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Uit (standaard) gebruikt opgevulde compact-block trial decryption zodat elke wallet-betaling wordt gevonden. Zet aan om in te schrijven voor UnifOMR v2 + streaming Batch PIR: beide wallets moeten zich eerst op dezezelfde unifomr lightwalletd registreren; er wordt eenmaal een ~30 MiB pooled detection key geüpload via Nym/Tor.";
 
 // Settings - Change Server (TLS, Presets, Port warning)
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 of 127.0.0.1:9067";

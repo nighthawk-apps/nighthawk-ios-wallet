@@ -45,22 +45,6 @@
 "nighthawk.app.launch.alert.error.message" = "錯誤：%@（代碼：%@）";
 "nighthawk.app.deleteWallet.alert.failed.title" = "錢包刪除失敗";
 
-// MARK: - Privacy (formerly Autoshield — DarkFi has no transparent pool)
-"nighthawk.autoshield.title1" = "Nighthawk 是";
-"nighthawk.autoshield.shieldedByDefault" = "預設即私密。";
-"nighthawk.autoshield.title2" = "DarkFi 上的所有交易都是私密的。沒有透明地址，也沒有屏蔽池 — 一切皆為私密。";
-"nighthawk.autoshield.autoshielding" = "隱私";
-"nighthawk.autoshield.detail1" = "所有資金始終私密。DarkFi 沒有透明地址的概念。";
-"nighthawk.autoshield.detail2" = "我們會定期提供最新的隱私保護實務與建議，讓你掌握狀況。";
-"nighthawk.autoshield.buttonPositive" = "太好了！";
-"nighthawk.autoshield.buttonNeutral" = "進一步了解";
-"nighthawk.autoshield.alert.redirecting.title" = "正在前往 DarkFi";
-"nighthawk.autoshield.alert.redirecting.details" = "請確認開啟裝置瀏覽器，以進一步了解 DarkFi 的隱私。";
-"nighthawk.autoshield.alert.redirecting.openBrowser" = "開啟瀏覽器";
-"nighthawk.autoshield.shielding" = "處理中…";
-"nighthawk.autoshield.shieldingMemo" = "Nighthawk 🛡️";
-"nighthawk.autoshield.shieldingSuccess" = "成功";
-"nighthawk.autoshield.shieldingFailed" = "失敗";
 
 // MARK: - Splash Screen
 "nighthawk.splash.title" = "Nighthawk";
@@ -157,16 +141,12 @@
 // MARK: - Home Screen - Wallet tab
 "nighthawk.walletTab.swipeToShowBalances" = "向左滑動以顯示餘額";
 "nighthawk.walletTab.totalBalance" = "總餘額";
-"nighthawk.walletTab.shieldedBalance" = "私密餘額";
-"nighthawk.walletTab.transparentBalance" = "私密餘額";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "最近活動";
 "nighthawk.walletTab.viewTransactionHistory" = "檢視交易紀錄";
-"nighthawk.walletTab.shieldNow" = "重新整理";
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "隱私地址";
-"nighthawk.walletTab.addresses.transparentAddress" = "隱私地址";
 "nighthawk.walletTab.addresses.topUpYourWallet" = "為錢包充值";
 "nighthawk.walletTab.addresses.topUpYourWalletDescription" = "透過我們精選的合作夥伴買入或兌換 DarkFi。";
 "nighthawk.walletTab.addresses.copy" = "複製";
@@ -176,8 +156,6 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "交易紀錄";
-"nighthawk.transactionHistory.zecAmount" = "%@ %@";
-"nighthawk.transactionHistory.autoshieldedFunds" = "私密資金";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "已是最新";
@@ -415,7 +393,6 @@
 "nighthawk.transactionDetails.notAvailable" = "交易詳細資料尚不可用，請等到掃描完成";
 "nighthawk.transactionDetails.memo" = "備註";
 "nighthawk.transactionDetails.time" = "時間（UTC）";
-"nighthawk.transactionDetails.transparent" = "透明";
 "nighthawk.transactionDetails.blockId" = "區塊 ID";
 "nighthawk.transactionDetails.confirmations" = "確認數";
 "nighthawk.transactionDetails.unconfirmed" = "未確認";
@@ -423,7 +400,6 @@
 "nighthawk.transactionDetails.transactionId" = "交易 ID";
 "nighthawk.transactionDetails.recipient" = "收款人";
 "nighthawk.transactionDetails.recipientShielded" = "私密";
-"nighthawk.transactionDetails.recipientTransparent" = "私密";
 "nighthawk.transactionDetails.address" = "地址";
 "nighthawk.transactionDetails.networkFee" = "網路費用";
 "nighthawk.transactionDetails.totalAmount" = "總金額";
@@ -523,7 +499,7 @@
 "nighthawk.daoHub.walletStopped" = "錢包同步已停止。請從錢包分頁繼續同步，然後再開啟 DAO Hub。";
 "nighthawk.daoHub.walletSyncing" = "錢包同步仍在進行。錢包更新後再開啟 DAO Hub。";
 "nighthawk.daoHub.walletSyncFailed" = "錢包同步失敗：%@";
-"nighthawk.walletCompanion.shieldedNote" = "轉帳維持屏蔽。預設為試解密。實驗性 UnifOMR 可在進階設定中選擇啟用，且需要 fhe-omr lightwalletd。";
+"nighthawk.walletCompanion.shieldedNote" = "轉帳維持屏蔽。預設為試解密。實驗性 UnifOMR 可在進階設定中選擇啟用，且需要 unifomr lightwalletd。";
 "nighthawk.walletCompanion.trialDecrypt" = "試解密";
 "nighthawk.walletCompanion.unifOmr" = "UnifOMR";
 "nighthawk.walletCompanion.blockHeight" = "區塊 %@";
@@ -602,7 +578,7 @@
 "nighthawk.settingsTab.advanced.mesh.title" = "附近 Mesh";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "透過藍牙，在附近的 Nighthawk 手機之間中繼 DarkIRC。網際網路共享維持關閉。";
 "nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2（可選）";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "關閉（預設）使用 padded compact-block 試解密，以找到錢包的每一筆付款。開啟即選擇 UnifOMR v2 + streaming Batch PIR：兩個錢包須先在同一 fhe-omr lightwalletd 上註冊，並會透過 Nym/Tor 一次性上傳約 ~30 MiB 的 pooled detection key。";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "關閉（預設）使用 padded compact-block 試解密，以找到錢包的每一筆付款。開啟即選擇 UnifOMR v2 + streaming Batch PIR：兩個錢包須先在同一 unifomr lightwalletd 上註冊，並會透過 Nym/Tor 一次性上傳約 ~30 MiB 的 pooled detection key。";
 
 // Settings - Change Server (TLS, Presets, Port warning)
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 或 127.0.0.1:9067";

@@ -114,6 +114,12 @@ final class WalletHandleManager: @unchecked Sendable {
     /// Tears down and recreates the Rust wallet handle using the last prepared seed so
     /// a stalled/disconnected gRPC or Nym/Tor session actually reconnects on retry.
     func reconnectForRetry() throws {
+        lock.lock()
+        let seed = lastPreparedSeed
+        let birthday = lastPreparedBirthday
+        lock.unlock()
+        guard let seed else { return }
+
         stopPolling()
         let prev = latestState
         updateState(SynchronizerState(
@@ -132,10 +138,10 @@ final class WalletHandleManager: @unchecked Sendable {
 
         lock.lock()
         defer { lock.unlock() }
-        guard let seed = lastPreparedSeed else { return }
+        guard let currentSeed = lastPreparedSeed else { return }
         try prepareLocked(
-            seed: seed,
-            birthday: lastPreparedBirthday,
+            seed: currentSeed,
+            birthday: birthday,
             mode: .existingWallet,
             preserving: prev
         )
@@ -210,14 +216,21 @@ final class WalletHandleManager: @unchecked Sendable {
         }
     }
 
+    private func zeroizeSeedLocked() {
+        lastPreparedSeed?.withUnsafeMutableBytes { buf in
+            buf.initializeMemory(as: UInt8.self, repeating: 0)
+        }
+        lastPreparedSeed = nil
+        lastPreparedBirthday = 0
+    }
+
     func wipe() {
         stopPolling()
         lock.lock()
         defer { lock.unlock() }
         BlockTimestampIndex.reset()
         _handle = nil
-        lastPreparedSeed = nil
-        lastPreparedBirthday = 0
+        zeroizeSeedLocked()
         updateState(.zero)
     }
 
@@ -229,8 +242,7 @@ final class WalletHandleManager: @unchecked Sendable {
         defer { lock.unlock() }
         BlockTimestampIndex.reset()
         _handle = nil
-        lastPreparedSeed = nil
-        lastPreparedBirthday = 0
+        zeroizeSeedLocked()
         updateState(.zero)
 
         // swiftlint:disable:next force_unwrapping
@@ -365,7 +377,7 @@ extension WalletHandleManager {
     }
 
     private static func removeWalletDatabaseFiles(in docs: URL) {
-        let fm = FileManager.default
+        let fileManager = FileManager.default
         let directPaths = [
             "darkfi_wallet.db",
             "darkfi_wallet.db-wal",
@@ -373,11 +385,11 @@ extension WalletHandleManager {
             "darkfi_wallet.db-journal"
         ]
         for name in directPaths {
-            try? fm.removeItem(at: docs.appendingPathComponent(name))
+            try? fileManager.removeItem(at: docs.appendingPathComponent(name))
         }
-        if let entries = try? fm.contentsOfDirectory(at: docs, includingPropertiesForKeys: nil) {
+        if let entries = try? fileManager.contentsOfDirectory(at: docs, includingPropertiesForKeys: nil) {
             for entry in entries where entry.lastPathComponent.hasPrefix("darkfi_wallet.db.quarantine-") {
-                try? fm.removeItem(at: entry)
+                try? fileManager.removeItem(at: entry)
             }
         }
     }
@@ -390,13 +402,13 @@ extension WalletHandleManager {
     }
 
     private static func excludeAndProtect(_ url: URL) {
-        let fm = FileManager.default
-        guard fm.fileExists(atPath: url.path) else { return }
+        let fileManager = FileManager.default
+        guard fileManager.fileExists(atPath: url.path) else { return }
         var mutable = url
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try? mutable.setResourceValues(values)
-        try? fm.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
+        try? fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: url.path)
     }
 
     private static func parseMnemonicWords(from seed: [UInt8]) throws -> [String] {

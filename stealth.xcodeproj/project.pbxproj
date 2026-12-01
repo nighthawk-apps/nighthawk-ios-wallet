@@ -55,7 +55,7 @@
 		2F7C8A975BBBEBE53D459B92 /* LoggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E0F574A2980260D005304FA /* LoggerTests.swift */; };
 		D4854E0D05A1E1168419A8A5 /* SecItemClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EAFEB852805A23100199FC9 /* SecItemClientTests.swift */; };
 		E77C8D1EF705932F693B086E /* WalletStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EF8135A27ECC25E0075AF48 /* WalletStorageTests.swift */; };
-		86F7B95096967CF756A37ED1 /* ZatoshiTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E39112D283F91600073DD9A /* ZatoshiTests.swift */; };
+		86F7B95096967CF756A37ED1 /* DrkAmountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E39112D283F91600073DD9A /* DrkAmountTests.swift */; };
 		540F9D7F1DE2230EFB947A86 /* ChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77D7CECE7D7F442F163F153C /* ChatTests.swift */; };
 		4A63917600A902D0ECA13B62 /* DaoHubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20741E082CF6AFC5803FAA8C /* DaoHubTests.swift */; };
 		65B839192645CE27E0C9FD58 /* PaymentRequestUriFindTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53121E65BA17253A8799CDC8 /* PaymentRequestUriFindTests.swift */; };
@@ -98,7 +98,7 @@
 		9E0F574A2980260D005304FA /* LoggerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggerTests.swift; sourceTree = "<group>"; };
 		9E2F1C8B280ED6A7004E65FE /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		9E391123283E4CAC0073DD9A /* ImportWalletTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportWalletTests.swift; sourceTree = "<group>"; };
-		9E39112D283F91600073DD9A /* ZatoshiTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZatoshiTests.swift; sourceTree = "<group>"; };
+		9E39112D283F91600073DD9A /* DrkAmountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrkAmountTests.swift; sourceTree = "<group>"; };
 		9E391131284644580073DD9A /* AppInitializationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInitializationTests.swift; sourceTree = "<group>"; };
 		9E5BF643281FEC9900BA3F17 /* SendTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendTests.swift; sourceTree = "<group>"; };
 		9E612C7829913F3600D09B09 /* SensitiveDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveDataTests.swift; sourceTree = "<group>"; };
@@ -367,7 +367,7 @@
 				9E0F574A2980260D005304FA /* LoggerTests.swift */,
 				9EAFEB852805A23100199FC9 /* SecItemClientTests.swift */,
 				9EF8135A27ECC25E0075AF48 /* WalletStorageTests.swift */,
-				9E39112D283F91600073DD9A /* ZatoshiTests.swift */,
+				9E39112D283F91600073DD9A /* DrkAmountTests.swift */,
 			);
 			path = UtilTests;
 			sourceTree = "<group>";
@@ -616,7 +616,7 @@
 				2F7C8A975BBBEBE53D459B92 /* LoggerTests.swift in Sources */,
 				D4854E0D05A1E1168419A8A5 /* SecItemClientTests.swift in Sources */,
 				E77C8D1EF705932F693B086E /* WalletStorageTests.swift in Sources */,
-				86F7B95096967CF756A37ED1 /* ZatoshiTests.swift in Sources */,
+				86F7B95096967CF756A37ED1 /* DrkAmountTests.swift in Sources */,
 				540F9D7F1DE2230EFB947A86 /* ChatTests.swift in Sources */,
 				4A63917600A902D0ECA13B62 /* DaoHubTests.swift in Sources */,
 				65B839192645CE27E0C9FD58 /* PaymentRequestUriFindTests.swift in Sources */,
@@ -915,7 +915,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = co.electriccoin.stealthTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nighthawkapps.wallet.ios.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG UNREDACTED";
 				SWIFT_VERSION = 5.0;
@@ -937,7 +937,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = co.electriccoin.stealthTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nighthawkapps.wallet.ios.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";

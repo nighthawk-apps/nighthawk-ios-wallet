@@ -247,8 +247,8 @@ private extension Home {
             .send(.listenForSynchronizerUpdates),
             // Eagerly fetch address & token balances — available before sync completes
             .run { send in
-                let ua = try? await sdkSynchronizer.getAddress()
-                await send(.receiveAddressLoaded(ua))
+                let address = try? await sdkSynchronizer.getAddress()
+                await send(.receiveAddressLoaded(address))
                 if let tokens = try? await sdkSynchronizer.listTokenBalances() {
                     await send(.tokenBalancesLoaded(tokens))
                 }
@@ -292,6 +292,22 @@ private extension Home {
         .cancellable(id: CancelId.timer, cancelInFlight: true)
     }
 
+    private func shouldApplySynchronizerState(
+        _ latestState: SynchronizerState,
+        snapshot: SyncStatusSnapshot,
+        state: State
+    ) -> Bool {
+        if snapshot != state.walletInfo.synchronizerStatusSnapshot {
+            return true
+        }
+        if latestState.confirmedBalance != state.walletInfo.balance
+            || latestState.latestBlockHeight != state.walletInfo.latestMinedHeight {
+            return true
+        }
+        return latestState.fallbackReason != state.walletInfo.synchronizerState.fallbackReason
+            || latestState.fallbackUserMessage != state.walletInfo.synchronizerState.fallbackUserMessage
+    }
+
     func handleSynchronizerStateChanged(
         _ latestState: SynchronizerState,
         state: inout State
@@ -299,14 +315,7 @@ private extension Home {
         let snapshot = SyncStatusSnapshot.snapshotFor(state: latestState)
         // SyncStatusSnapshot omits balance/height/fallback — still refresh when those move
         // while status stays `.upToDate`.
-        let balanceChanged = latestState.confirmedBalance != state.walletInfo.balance
-        let heightChanged = latestState.latestBlockHeight != state.walletInfo.latestMinedHeight
-        let fallbackChanged = latestState.fallbackReason != state.walletInfo.synchronizerState.fallbackReason
-            || latestState.fallbackUserMessage != state.walletInfo.synchronizerState.fallbackUserMessage
-        guard snapshot != state.walletInfo.synchronizerStatusSnapshot
-            || balanceChanged
-            || heightChanged
-            || fallbackChanged else {
+        guard shouldApplySynchronizerState(latestState, snapshot: snapshot, state: state) else {
             return .none
         }
 
@@ -327,10 +336,12 @@ private extension Home {
                 }
             }
         }
+        var cancelAutoRetry = false
         if latestState.syncStatus == .upToDate {
             userStoredPreferences.setIsFirstSync(false)
             if latestState.lightwalletdConnected {
                 state.isAutoRetryingConnection = false
+                cancelAutoRetry = true
             }
         }
         if showExpectingToast {
@@ -343,24 +354,27 @@ private extension Home {
 
         // Address must land in walletInfo before history will load.
         // Refresh it whenever it is missing or the chain is up to date.
-        guard state.walletInfo.receiveAddress == nil || latestState.syncStatus == .upToDate else {
-            return .none
-        }
         let loadHistory = latestState.syncStatus == .upToDate
-        return .run { send in
-            let ua = try? await sdkSynchronizer.getAddress()
-            await send(.receiveAddressLoaded(ua))
-            guard loadHistory else { return }
-            if let tokens = try? await sdkSynchronizer.listTokenBalances() {
-                await send(.tokenBalancesLoaded(tokens))
-            }
-            if let overviews = try? await sdkSynchronizer.getAllTransactions() {
-                let events = overviews.map { overview in
-                    WalletEvent(transaction: TransactionState(from: overview))
+        let needsRefresh = state.walletInfo.receiveAddress == nil || loadHistory
+        let refreshEffect: Effect<Action> = needsRefresh
+            ? .run { send in
+                let address = try? await sdkSynchronizer.getAddress()
+                await send(.receiveAddressLoaded(address))
+                guard loadHistory else { return }
+                if let tokens = try? await sdkSynchronizer.listTokenBalances() {
+                    await send(.tokenBalancesLoaded(tokens))
                 }
-                await send(.updateWalletEvents(events))
+                if let overviews = try? await sdkSynchronizer.getAllTransactions() {
+                    let events = overviews.map { overview in
+                        WalletEvent(transaction: TransactionState(from: overview))
+                    }
+                    await send(.updateWalletEvents(events))
+                }
             }
-        }
+            : .none
+        return cancelAutoRetry
+            ? .merge(.cancel(id: CancelId.autoRetry), refreshEffect)
+            : refreshEffect
     }
 
     func handleUpdateWalletEvents(

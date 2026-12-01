@@ -227,7 +227,12 @@ extension AlertState where Action == Advanced.Action.Alert {
                 TextState(L10n.General.cancel)
             }
         } message: {
-            TextState("Permanently block Direct (clearnet) fallback and \"Continue without Nym\" across wallet and chat. All traffic will require Nym or Tor.")
+            TextState(
+                """
+                Permanently block Direct (clearnet) fallback and "Continue without Nym" across wallet and chat. \
+                All traffic will require Nym or Tor.
+                """
+            )
         }
     }
 }

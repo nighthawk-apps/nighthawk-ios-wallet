@@ -45,22 +45,6 @@
 "nighthawk.app.launch.alert.error.message" = "Fehler: %@ (Code: %@)";
 "nighthawk.app.deleteWallet.alert.failed.title" = "Wallet konnte nicht gelöscht werden";
 
-// MARK: - Privacy (formerly Autoshield — DarkFi has no transparent pool)
-"nighthawk.autoshield.title1" = "Nighthawk ist";
-"nighthawk.autoshield.shieldedByDefault" = "standardmäßig privat.";
-"nighthawk.autoshield.title2" = "Alle Transaktionen auf DarkFi sind privat. Es gibt keine transparente Adresse und keinen abgeschirmten Pool — alles ist privat.";
-"nighthawk.autoshield.autoshielding" = "Datenschutz";
-"nighthawk.autoshield.detail1" = "Alle Guthaben sind immer privat. DarkFi kennt keine transparenten Adressen.";
-"nighthawk.autoshield.detail2" = "Wir halten dich regelmäßig über die aktuellen Best Practices und Empfehlungen zum Schutz der Privatsphäre auf dem Laufenden.";
-"nighthawk.autoshield.buttonPositive" = "Super!";
-"nighthawk.autoshield.buttonNeutral" = "Mehr erfahren";
-"nighthawk.autoshield.alert.redirecting.title" = "Weiterleitung zu DarkFi";
-"nighthawk.autoshield.alert.redirecting.details" = "Bitte bestätige, dass der Browser deines Geräts geöffnet wird, um mehr über den Datenschutz von DarkFi zu erfahren.";
-"nighthawk.autoshield.alert.redirecting.openBrowser" = "Browser öffnen";
-"nighthawk.autoshield.shielding" = "Wird verarbeitet…";
-"nighthawk.autoshield.shieldingMemo" = "Nighthawk 🛡️";
-"nighthawk.autoshield.shieldingSuccess" = "Erfolg";
-"nighthawk.autoshield.shieldingFailed" = "Fehlgeschlagen";
 
 // MARK: - Splash Screen
 "nighthawk.splash.title" = "Nighthawk";
@@ -157,16 +141,12 @@
 // MARK: - Home Screen - Wallet tab
 "nighthawk.walletTab.swipeToShowBalances" = "Wische nach links, um dein Guthaben zu sehen";
 "nighthawk.walletTab.totalBalance" = "Gesamtguthaben";
-"nighthawk.walletTab.shieldedBalance" = "Privates Guthaben";
-"nighthawk.walletTab.transparentBalance" = "Privates Guthaben";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Letzte Aktivität";
 "nighthawk.walletTab.viewTransactionHistory" = "Transaktionsverlauf anzeigen";
-"nighthawk.walletTab.shieldNow" = "Aktualisieren";
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "Privatsphäre-Adresse";
-"nighthawk.walletTab.addresses.transparentAddress" = "Privatsphäre-Adresse";
 "nighthawk.walletTab.addresses.topUpYourWallet" = "Wallet aufladen";
 "nighthawk.walletTab.addresses.topUpYourWalletDescription" = "Kaufe oder tausche DarkFi über unsere ausgewählten Partner.";
 "nighthawk.walletTab.addresses.copy" = "Kopieren";
@@ -176,8 +156,6 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transaktionsverlauf";
-"nighthawk.transactionHistory.zecAmount" = "%@ %@";
-"nighthawk.transactionHistory.autoshieldedFunds" = "Private Guthaben";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Aktuell";
@@ -415,7 +393,6 @@
 "nighthawk.transactionDetails.notAvailable" = "Transaktionsdetails sind noch nicht verfügbar. Bitte warte, bis der Scan abgeschlossen ist";
 "nighthawk.transactionDetails.memo" = "Memo";
 "nighthawk.transactionDetails.time" = "Zeit (UTC)";
-"nighthawk.transactionDetails.transparent" = "Transparent";
 "nighthawk.transactionDetails.blockId" = "Block-ID";
 "nighthawk.transactionDetails.confirmations" = "Bestätigungen";
 "nighthawk.transactionDetails.unconfirmed" = "Unbestätigt";
@@ -423,7 +400,6 @@
 "nighthawk.transactionDetails.transactionId" = "Transaktions-ID";
 "nighthawk.transactionDetails.recipient" = "Empfänger";
 "nighthawk.transactionDetails.recipientShielded" = "Privat";
-"nighthawk.transactionDetails.recipientTransparent" = "Privat";
 "nighthawk.transactionDetails.address" = "Adresse";
 "nighthawk.transactionDetails.networkFee" = "Netzwerkgebühr";
 "nighthawk.transactionDetails.totalAmount" = "Gesamtbetrag";
@@ -523,7 +499,7 @@
 "nighthawk.daoHub.walletStopped" = "Die Wallet-Synchronisierung ist angehalten. Setze sie im Tab Wallet fort und öffne den DAO Hub erneut.";
 "nighthawk.daoHub.walletSyncing" = "Die Wallet-Synchronisierung läuft noch. Öffne den DAO Hub erneut, sobald dein Wallet aktuell ist.";
 "nighthawk.daoHub.walletSyncFailed" = "Wallet-Synchronisierung fehlgeschlagen: %@";
-"nighthawk.walletCompanion.shieldedNote" = "Überweisungen bleiben abgeschirmt. Standard ist die Trial-Entschlüsselung. Experimentelles UnifOMR lässt sich in den erweiterten Einstellungen einschalten und braucht einen fhe-omr lightwalletd.";
+"nighthawk.walletCompanion.shieldedNote" = "Überweisungen bleiben abgeschirmt. Standard ist die Trial-Entschlüsselung. Experimentelles UnifOMR lässt sich in den erweiterten Einstellungen einschalten und braucht einen unifomr lightwalletd.";
 "nighthawk.walletCompanion.trialDecrypt" = "Trial-Entschlüsselung";
 "nighthawk.walletCompanion.unifOmr" = "UnifOMR";
 "nighthawk.walletCompanion.blockHeight" = "Block %@";
@@ -602,7 +578,7 @@
 "nighthawk.settingsTab.advanced.mesh.title" = "Mesh in der Nähe";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "DarkIRC mit Nighthawk-Telefonen in der Nähe über Bluetooth weiterleiten. Die Internetfreigabe bleibt aus.";
 "nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Aus (Standard) nutzt gepolsterte Compact-Block-Trial-Entschlüsselung, damit jede Wallet-Zahlung gefunden wird. Einschalten, um UnifOMR v2 + Streaming Batch PIR zu nutzen: Beide Wallets müssen sich zuerst bei genau diesem fhe-omr lightwalletd registrieren; einmal wird ein ~30 MiB pooled detection key über Nym/Tor hochgeladen.";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Aus (Standard) nutzt gepolsterte Compact-Block-Trial-Entschlüsselung, damit jede Wallet-Zahlung gefunden wird. Einschalten, um UnifOMR v2 + Streaming Batch PIR zu nutzen: Beide Wallets müssen sich zuerst bei genau diesem unifomr lightwalletd registrieren; einmal wird ein ~30 MiB pooled detection key über Nym/Tor hochgeladen.";
 
 // Settings - Change Server (TLS, Presets, Port warning)
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 oder 127.0.0.1:9067";

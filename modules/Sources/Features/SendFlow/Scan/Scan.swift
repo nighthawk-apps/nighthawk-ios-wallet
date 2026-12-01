@@ -86,7 +86,7 @@ public struct Scan {
                 }
 
                 let network = DarkfiNetwork.activeLabel
-                var parseResult = uriParser.parseZaddrOrZIP321(code.data, network)
+                var parseResult = uriParser.parseAddressOrPaymentUri(code.data, network)
                 if let invite = NighthawkContacts.parseInvite(code.data),
                    code.data.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix("nighthawk://contact") {
                     _ = NighthawkContactStore.upsert(invite)

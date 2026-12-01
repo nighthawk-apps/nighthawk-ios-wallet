@@ -1,5 +1,5 @@
 //
-//  ZatoshiTests.swift
+//  DrkAmountTests.swift
 //  stealthTests
 //
 //  Tests for DarkFi atomic DrkAmount formatting and decimal parsing (8 display decimals).
@@ -8,7 +8,7 @@
 import Utils
 import XCTest
 
-final class ZatoshiTests: XCTestCase {
+final class DrkAmountTests: XCTestCase {
     func testFormattedDrkAndInputDecimalString() {
         let oneDrk: DrkAmount = 100_000_000
         XCTAssertEqual(oneDrk.inputDecimalString(), "1")

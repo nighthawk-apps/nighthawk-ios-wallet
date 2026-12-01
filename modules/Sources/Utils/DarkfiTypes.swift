@@ -14,7 +14,7 @@ import Foundation
 // MARK: - Amount
 
 /// Raw atomic balance value from the DarkFi Rust layer.
-/// There is NO sub-unit name (no "zatoshi"). Balance is just Int64.
+/// Represented directly as Int64 atomic DRK units.
 /// The Android SDK uses `Long` for `confirmedBalanceAtomic`.
 public typealias DrkAmount = Int64
 
@@ -395,7 +395,8 @@ extension DarkfiWalletNativeError {
             let .InsufficientFunds(message),
             let .TransactionBuildFailed(message),
             let .OmrDetectionFailed(message),
-            let .TrialDecryptFailed(message):
+            let .TrialDecryptFailed(message),
+            let .FeatureDisabled(message):
             return message.isEmpty ? String(describing: self) : message
         }
     }

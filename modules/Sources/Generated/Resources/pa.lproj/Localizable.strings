@@ -45,22 +45,6 @@
 "nighthawk.app.launch.alert.error.message" = "Error: %@ (code: %@)";
 "nighthawk.app.deleteWallet.alert.failed.title" = "Wallet deletion failed";
 
-// MARK: - Autoshield
-"nighthawk.autoshield.title1" = "Nighthawk is now";
-"nighthawk.autoshield.shieldedByDefault" = "Private-by-Default.";
-"nighthawk.autoshield.title2" = "We have implemented measures to guarantee the highest level of confidentiality for your funds.";
-"nighthawk.autoshield.autoshielding" = "Autoshielding";
-"nighthawk.autoshield.detail1" = "means any funds coming into your transparent address will automatically be moved to your private address.";
-"nighthawk.autoshield.detail2" = "We are committed to providing regular updates on the latest privacy-preserving best practices and recommendations to keep you well-informed.";
-"nighthawk.autoshield.buttonPositive" = "Great!";
-"nighthawk.autoshield.buttonNeutral" = "Learn more";
-"nighthawk.autoshield.alert.redirecting.title" = "Redirecting to ElectricCoin.co";
-"nighthawk.autoshield.alert.redirecting.details" = "Open the browser to read about DarkFi addresses.";
-"nighthawk.autoshield.alert.redirecting.openBrowser" = "Open Browser";
-"nighthawk.autoshield.shielding" = "Shielding…";
-"nighthawk.autoshield.shieldingMemo" = "Auto-shielding with Nighthawk 🛡️";
-"nighthawk.autoshield.shieldingSuccess" = "Success";
-"nighthawk.autoshield.shieldingFailed" = "Failed";
 
 // MARK: - Splash Screen
 "nighthawk.splash.title" = "Nighthawk";
@@ -147,16 +131,12 @@
 // MARK: - Home Screen - Wallet tab
 "nighthawk.walletTab.swipeToShowBalances" = "Swipe left to show your balance";
 "nighthawk.walletTab.totalBalance" = "Total balance";
-"nighthawk.walletTab.shieldedBalance" = "Private balance";
-"nighthawk.walletTab.transparentBalance" = "Transparent balance";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Recent activity";
 "nighthawk.walletTab.viewTransactionHistory" = "View transaction history";
-"nighthawk.walletTab.shieldNow" = "Shield now";
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "Unified address";
-"nighthawk.walletTab.addresses.transparentAddress" = "Transparent address";
 "nighthawk.walletTab.addresses.topUpYourWallet" = "Top up your wallet";
 "nighthawk.walletTab.addresses.topUpYourWalletDescription" = "Buy or trade DarkFi through our specially selected partners.";
 "nighthawk.walletTab.addresses.copy" = "Copy";
@@ -166,8 +146,6 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transaction History";
-"nighthawk.transactionHistory.zecAmount" = "%@ %@";
-"nighthawk.transactionHistory.autoshieldedFunds" = "Auto-private funds";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Up-To-Date";
@@ -355,7 +333,7 @@
 
 // Settings - Advanced (UnifOMR)
 "nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2 (ਆਪਟ-ਇਨ)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ਬੰਦ (ਡਿਫ਼ਾਲਟ) padded compact-block ਟਰਾਇਲ ਡਿਕ੍ਰਿਪਸ਼ਨ ਵਰਤਦਾ ਹੈ ਤਾਂ ਕਿ ਹਰ ਵਾਲਿਟ ਭੁਗਤਾਨ ਮਿਲ ਜਾਵੇ। ਚਾਲੂ ਕਰਨ ਨਾਲ UnifOMR v2 + streaming Batch PIR ਵਿੱਚ ਆਪਟ-ਇਨ ਕਰੋ: ਦੋਵੇਂ ਵਾਲਿਟਾਂ ਨੂੰ ਪਹਿਲਾਂ ਇਸੇ fhe-omr lightwalletd ਤੇ ਰਜਿਸਟਰ ਕਰਨਾ ਪਵੇਗਾ, ਅਤੇ Nym/Tor ਰਾਹੀਂ ਇੱਕ ਵਾਰ ~30 MiB pooled detection key ਅਪਲੋਡ ਹੁੰਦੀ ਹੈ।";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ਬੰਦ (ਡਿਫ਼ਾਲਟ) padded compact-block ਟਰਾਇਲ ਡਿਕ੍ਰਿਪਸ਼ਨ ਵਰਤਦਾ ਹੈ ਤਾਂ ਕਿ ਹਰ ਵਾਲਿਟ ਭੁਗਤਾਨ ਮਿਲ ਜਾਵੇ। ਚਾਲੂ ਕਰਨ ਨਾਲ UnifOMR v2 + streaming Batch PIR ਵਿੱਚ ਆਪਟ-ਇਨ ਕਰੋ: ਦੋਵੇਂ ਵਾਲਿਟਾਂ ਨੂੰ ਪਹਿਲਾਂ ਇਸੇ unifomr lightwalletd ਤੇ ਰਜਿਸਟਰ ਕਰਨਾ ਪਵੇਗਾ, ਅਤੇ Nym/Tor ਰਾਹੀਂ ਇੱਕ ਵਾਰ ~30 MiB pooled detection key ਅਪਲੋਡ ਹੁੰਦੀ ਹੈ।";
 
 // MARK: - Home Screen - Settings tab - External services
 "nighthawk.settingsTab.externalServices.title" = "External services";
@@ -366,7 +344,6 @@
 "nighthawk.transactionDetails.notAvailable" = "Transaction details are not available, please wait until scanning is finished";
 "nighthawk.transactionDetails.memo" = "Memo";
 "nighthawk.transactionDetails.time" = "Time (UTC)";
-"nighthawk.transactionDetails.transparent" = "Transparent";
 "nighthawk.transactionDetails.blockId" = "Block ID";
 "nighthawk.transactionDetails.confirmations" = "Confirmations";
 "nighthawk.transactionDetails.unconfirmed" = "Unconfirmed";
@@ -374,7 +351,6 @@
 "nighthawk.transactionDetails.transactionId" = "Transaction ID";
 "nighthawk.transactionDetails.recipient" = "Recipient";
 "nighthawk.transactionDetails.recipientShielded" = "Private";
-"nighthawk.transactionDetails.recipientTransparent" = "Transparent";
 "nighthawk.transactionDetails.address" = "Address";
 "nighthawk.transactionDetails.networkFee" = "Network fee";
 "nighthawk.transactionDetails.totalAmount" = "Total amount";

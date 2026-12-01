@@ -45,22 +45,6 @@
 "nighthawk.app.launch.alert.error.message" = "Errore: %@ (codice: %@)";
 "nighthawk.app.deleteWallet.alert.failed.title" = "Eliminazione del portafoglio non riuscita";
 
-// MARK: - Privacy (formerly Autoshield — DarkFi has no transparent pool)
-"nighthawk.autoshield.title1" = "Nighthawk è";
-"nighthawk.autoshield.shieldedByDefault" = "privato per impostazione predefinita.";
-"nighthawk.autoshield.title2" = "Tutte le transazioni su DarkFi sono private. Non esistono indirizzi trasparenti né un pool schermato — tutto è privato.";
-"nighthawk.autoshield.autoshielding" = "Privacy";
-"nighthawk.autoshield.detail1" = "I fondi sono sempre privati. DarkFi non prevede indirizzi trasparenti.";
-"nighthawk.autoshield.detail2" = "Ti terremo aggiornato con regolarità sulle pratiche e sui consigli più recenti per proteggere la privacy.";
-"nighthawk.autoshield.buttonPositive" = "Fantastico!";
-"nighthawk.autoshield.buttonNeutral" = "Scopri di più";
-"nighthawk.autoshield.alert.redirecting.title" = "Reindirizzamento a DarkFi";
-"nighthawk.autoshield.alert.redirecting.details" = "Conferma l'apertura del browser del dispositivo per saperne di più sulla privacy di DarkFi.";
-"nighthawk.autoshield.alert.redirecting.openBrowser" = "Apri il browser";
-"nighthawk.autoshield.shielding" = "Elaborazione…";
-"nighthawk.autoshield.shieldingMemo" = "Nighthawk 🛡️";
-"nighthawk.autoshield.shieldingSuccess" = "Riuscito";
-"nighthawk.autoshield.shieldingFailed" = "Non riuscito";
 
 // MARK: - Splash Screen
 "nighthawk.splash.title" = "Nighthawk";
@@ -157,16 +141,12 @@
 // MARK: - Home Screen - Wallet tab
 "nighthawk.walletTab.swipeToShowBalances" = "Scorri a sinistra per vedere il saldo";
 "nighthawk.walletTab.totalBalance" = "Saldo totale";
-"nighthawk.walletTab.shieldedBalance" = "Saldo privato";
-"nighthawk.walletTab.transparentBalance" = "Saldo privato";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Attività recente";
 "nighthawk.walletTab.viewTransactionHistory" = "Vedi la cronologia delle transazioni";
-"nighthawk.walletTab.shieldNow" = "Aggiorna";
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "Indirizzo privacy";
-"nighthawk.walletTab.addresses.transparentAddress" = "Indirizzo privacy";
 "nighthawk.walletTab.addresses.topUpYourWallet" = "Ricarica il portafoglio";
 "nighthawk.walletTab.addresses.topUpYourWalletDescription" = "Compra o scambia DarkFi tramite i partner che abbiamo selezionato.";
 "nighthawk.walletTab.addresses.copy" = "Copia";
@@ -176,8 +156,6 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Cronologia delle transazioni";
-"nighthawk.transactionHistory.zecAmount" = "%@ %@";
-"nighthawk.transactionHistory.autoshieldedFunds" = "Fondi privati";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Aggiornato";
@@ -415,7 +393,6 @@
 "nighthawk.transactionDetails.notAvailable" = "I dettagli della transazione non sono disponibili. Attendi la fine della scansione";
 "nighthawk.transactionDetails.memo" = "Memo";
 "nighthawk.transactionDetails.time" = "Ora (UTC)";
-"nighthawk.transactionDetails.transparent" = "Trasparente";
 "nighthawk.transactionDetails.blockId" = "ID blocco";
 "nighthawk.transactionDetails.confirmations" = "Conferme";
 "nighthawk.transactionDetails.unconfirmed" = "Non confermata";
@@ -423,7 +400,6 @@
 "nighthawk.transactionDetails.transactionId" = "ID transazione";
 "nighthawk.transactionDetails.recipient" = "Destinatario";
 "nighthawk.transactionDetails.recipientShielded" = "Privato";
-"nighthawk.transactionDetails.recipientTransparent" = "Privato";
 "nighthawk.transactionDetails.address" = "Indirizzo";
 "nighthawk.transactionDetails.networkFee" = "Commissione di rete";
 "nighthawk.transactionDetails.totalAmount" = "Importo totale";
@@ -608,7 +584,7 @@
 
 // nighthawk.settingsTab.advanced.unifOmr
 "nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Disattivato (predefinito) usa la decifrazione di prova su blocchi compatti padded così che ogni pagamento del portafoglio venga trovato. Attivalo per aderire a UnifOMR v2 + streaming Batch PIR: entrambi i portafogli devono registrarsi prima su questo stesso fhe-omr lightwalletd; carica una volta una chiave di rilevamento pooled da ~30 MiB tramite Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Disattivato (predefinito) usa la decifrazione di prova su blocchi compatti padded così che ogni pagamento del portafoglio venga trovato. Attivalo per aderire a UnifOMR v2 + streaming Batch PIR: entrambi i portafogli devono registrarsi prima su questo stesso unifomr lightwalletd; carica una volta una chiave di rilevamento pooled da ~30 MiB tramite Nym/Tor.";
 
 // nighthawk.settingsTab.changeServer
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 o 127.0.0.1:9067";

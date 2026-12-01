@@ -252,11 +252,10 @@ private extension Splash {
             !pending.isTerminalFailure
         if shouldWaitForNym {
             #if targetEnvironment(simulator)
-            // The Simulator's path to Nym gateways stays in `bootstrapping` (90s
-            // timeout, three tries) and the splash waits the whole time, so the
-            // wallet never opens and the sync stream never runs. This session
-            // dials lightwalletd directly. Nym is left running for chat.
-            if !state.disableDirectConnection {
+            // Opt-in Simulator bypass for local UI work when Nym gateways are unreachable;
+            // keep Nym bootstrap active by default so simulator runs and tests exercise it.
+            if !state.disableDirectConnection &&
+                ProcessInfo.processInfo.environment["NIGHTHAWK_SIM_SKIP_NYM"] == "1" {
                 state.nymSkipped = true
                 SessionPrivacyOverride.setForceDirectThisSession(true)
                 TransportHooks.continueWithoutNym()

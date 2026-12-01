@@ -297,7 +297,7 @@ extension ChatView {
                                 Text(L10n.Nighthawk.Chat.noMessages)
                                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
                                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                            } else {
+                            } else if store.connectionState == .connecting {
                                 FlowSyncWaveView(
                                     scannedHeight: Int64(store.dagSyncCount + store.dagSyncTicks),
                                     unifomr: false,
@@ -305,6 +305,11 @@ extension ChatView {
                                     isActive: true
                                 )
                                 .padding(.horizontal, 8)
+                                Text(store.connectionState.label)
+                                    .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
+                                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                                    .lineLimit(1)
+                            } else {
                                 Text(store.connectionState.label)
                                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
                                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
@@ -363,7 +368,7 @@ extension ChatView {
             }
             result += link
             if !trailing.isEmpty {
-                result += AttributedString(String(trailing))
+                result += AttributedString(String(trailing.reversed()))
             }
             rest = rest[range.upperBound...]
         }

@@ -45,22 +45,6 @@
 "nighthawk.app.launch.alert.error.message" = "خطأ: ‎%@ (الرمز: ‎%@)";
 "nighthawk.app.deleteWallet.alert.failed.title" = "فشل حذف المحفظة";
 
-// MARK: - Privacy (formerly Autoshield — DarkFi has no transparent pool)
-"nighthawk.autoshield.title1" = "Nighthawk هو";
-"nighthawk.autoshield.shieldedByDefault" = "خاصّ افتراضيًا.";
-"nighthawk.autoshield.title2" = "كل المعاملات على DarkFi خاصة. لا يوجد عنوان شفاف ولا مجمّع محمي — كل شيء خاص.";
-"nighthawk.autoshield.autoshielding" = "الخصوصية";
-"nighthawk.autoshield.detail1" = "كل الأموال خاصة دائمًا. ليس لدى DarkFi مفهوم العنوان الشفاف.";
-"nighthawk.autoshield.detail2" = "نلتزم بتقديم تحديثات منتظمة حول أحدث ممارسات الخصوصية وتوصياتها، لتبقى على اطلاع.";
-"nighthawk.autoshield.buttonPositive" = "رائع!";
-"nighthawk.autoshield.buttonNeutral" = "معرفة المزيد";
-"nighthawk.autoshield.alert.redirecting.title" = "جارٍ التوجيه إلى DarkFi";
-"nighthawk.autoshield.alert.redirecting.details" = "يُرجى تأكيد فتح متصفح جهازك لمعرفة المزيد عن خصوصية DarkFi.";
-"nighthawk.autoshield.alert.redirecting.openBrowser" = "فتح المتصفح";
-"nighthawk.autoshield.shielding" = "جارٍ المعالجة…";
-"nighthawk.autoshield.shieldingMemo" = "Nighthawk 🛡️";
-"nighthawk.autoshield.shieldingSuccess" = "نجاح";
-"nighthawk.autoshield.shieldingFailed" = "فشل";
 
 // MARK: - Splash Screen
 "nighthawk.splash.title" = "Nighthawk";
@@ -157,16 +141,12 @@
 // MARK: - Home Screen - Wallet tab
 "nighthawk.walletTab.swipeToShowBalances" = "اسحب إلى اليسار لعرض رصيدك";
 "nighthawk.walletTab.totalBalance" = "الرصيد الإجمالي";
-"nighthawk.walletTab.shieldedBalance" = "الرصيد الخاص";
-"nighthawk.walletTab.transparentBalance" = "الرصيد الخاص";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "النشاط الأخير";
 "nighthawk.walletTab.viewTransactionHistory" = "عرض سجل المعاملات";
-"nighthawk.walletTab.shieldNow" = "تحديث";
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "عنوان الخصوصية";
-"nighthawk.walletTab.addresses.transparentAddress" = "عنوان الخصوصية";
 "nighthawk.walletTab.addresses.topUpYourWallet" = "أضف رصيدًا إلى محفظتك";
 "nighthawk.walletTab.addresses.topUpYourWalletDescription" = "اشترِ DarkFi أو تداوله عبر شركائنا المختارين.";
 "nighthawk.walletTab.addresses.copy" = "نسخ";
@@ -176,8 +156,6 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "سجل المعاملات";
-"nighthawk.transactionHistory.zecAmount" = "%@ %@";
-"nighthawk.transactionHistory.autoshieldedFunds" = "أموال خاصة";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "محدَّث";
@@ -415,7 +393,6 @@
 "nighthawk.transactionDetails.notAvailable" = "تفاصيل المعاملة غير متاحة، يُرجى الانتظار حتى ينتهي الفحص";
 "nighthawk.transactionDetails.memo" = "ملاحظة";
 "nighthawk.transactionDetails.time" = "الوقت (UTC)";
-"nighthawk.transactionDetails.transparent" = "شفاف";
 "nighthawk.transactionDetails.blockId" = "معرّف الكتلة";
 "nighthawk.transactionDetails.confirmations" = "التأكيدات";
 "nighthawk.transactionDetails.unconfirmed" = "غير مؤكَّدة";
@@ -423,7 +400,6 @@
 "nighthawk.transactionDetails.transactionId" = "معرّف المعاملة";
 "nighthawk.transactionDetails.recipient" = "المستلم";
 "nighthawk.transactionDetails.recipientShielded" = "خاص";
-"nighthawk.transactionDetails.recipientTransparent" = "خاص";
 "nighthawk.transactionDetails.address" = "العنوان";
 "nighthawk.transactionDetails.networkFee" = "رسوم الشبكة";
 "nighthawk.transactionDetails.totalAmount" = "المبلغ الإجمالي";
@@ -587,7 +563,7 @@
 "nighthawk.settingsTab.advanced.mesh.title" = "الشبكة المتداخلة القريبة";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "يرحّل DarkIRC بين هواتف Nighthawk القريبة عبر Bluetooth. تبقى مشاركة الإنترنت متوقفة.";
 "nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2 (اختياري)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "الإيقاف (الافتراضي) يستخدم فك تشفير تجريبيًا لكتل compact-block مبطنة ليعثر على كل دفعة في المحفظة. فعّل للاشتراك في UnifOMR v2 + streaming Batch PIR: يجب أن تسجّل كلتا المحفظتين على نفس fhe-omr lightwalletd هذا أولًا، ويرفع مرة واحدة مفتاح كشف مجمّع بحجم ~30 MiB عبر Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "الإيقاف (الافتراضي) يستخدم فك تشفير تجريبيًا لكتل compact-block مبطنة ليعثر على كل دفعة في المحفظة. فعّل للاشتراك في UnifOMR v2 + streaming Batch PIR: يجب أن تسجّل كلتا المحفظتين على نفس unifomr lightwalletd هذا أولًا، ويرفع مرة واحدة مفتاح كشف مجمّع بحجم ~30 MiB عبر Nym/Tor.";
 "nighthawk.settingsTab.changeServer.placeholder" = "‎https://host:443 أو ‎127.0.0.1:9067";
 "nighthawk.settingsTab.changeServer.useTlsTitle" = "استخدام TLS (HTTPS)";
 "nighthawk.settingsTab.changeServer.useTlsSubtitle" = "مطلوب للخوادم البعيدة؛ ويُثبَّت بتجزئة SHA-256 للشهادة.";

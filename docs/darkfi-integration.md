@@ -35,7 +35,7 @@ This describes how the iOS app connects to DarkFi while keeping UI patterns from
 
 - **Wallet session lifecycle**: `WalletHandleManager` (in `SDKSynchronizerLive.swift`) wraps `DarkfiWalletHandle` as a singleton. Creates a Combine `CurrentValueSubject<SynchronizerState, Never>` that continuously updates the iOS UI whenever block height or confirmed balance changes.
 - **Sync abstraction**: TCA reducers subscribe to `SynchronizerState` via `.listenForSynchronizerUpdates`. As new blocks sync, `Home.swift` receives `.synchronizerStateChanged(SynchronizerState)` and updates `walletInfo.totalBalance` and `walletInfo.latestMinedHeight`.
-- **Persistence**: Wallet seed + config stored via iOS Keychain and app-private storage. Older wallet data from Zcash forks is **not** imported — users onboard or restore from a backed-up phrase.
+- **Persistence**: Wallet seed + config stored via iOS Keychain and app-private storage. Users onboard fresh or restore from a backed-up 22-word DarkFi recovery phrase.
 - **Mnemonics**: 22-word DarkFi mnemonic via UniFFI `generateDarkfiMnemonic`; validation via `validateDarkfiMnemonic`.
 
 ### Chat / DarkIRC

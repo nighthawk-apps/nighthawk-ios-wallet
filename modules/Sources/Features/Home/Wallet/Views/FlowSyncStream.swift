@@ -18,12 +18,12 @@ struct FlowStreamColumn: Equatable {
 /// credited per block and drained more slowly than the download spike, so the
 /// lower half trails the upper half. When UnifOMR is on, that decrypt work is
 /// split between Pedersen and UnifOMR.
-final class FlowStreamSampler {
+final class FlowStreamTracker {
     static let columnCount = 42
     static let estimatedCompactBlockBytes = 768.0
     static let pedersenHashesPerBlock = 8.0
 
-    private var history: [FlowStreamSample]
+    private var history: [FlowStreamPoint]
     private var lastHeight: Int64?
     private var lastMs: Double?
     private var pendingHashes = 0.0
@@ -52,22 +52,22 @@ final class FlowStreamSampler {
         guard let lastHeight, let lastMs else {
             return Self.normalize(history)
         }
-        let dt = max(0.05, (nowMs - lastMs) / 1000)
+        let elapsedSeconds = max(0.05, (nowMs - lastMs) / 1000)
         let blocks = Double(max(0, scannedHeight - lastHeight))
-        let download = blocks * Self.estimatedCompactBlockBytes / dt
+        let download = blocks * Self.estimatedCompactBlockBytes / elapsedSeconds
         pendingHashes += blocks * Self.pedersenHashesPerBlock
-        let drainFrac = min(0.45, dt / 0.9)
+        let drainFrac = min(0.45, elapsedSeconds / 0.9)
         let drained = pendingHashes * drainFrac
         pendingHashes -= drained
-        let hashRate = drained / dt
+        let hashRate = drained / elapsedSeconds
         let omrWeight = Self.omrWeight(unifomr: unifomr, statusMessage: statusMessage)
-        let sample = FlowStreamSample(
+        let point = FlowStreamPoint(
             download: download,
             pedersen: hashRate * (1 - omrWeight),
             unifomr: hashRate * omrWeight
         )
         history.removeFirst()
-        history.append(sample)
+        history.append(point)
         return Self.normalize(history)
     }
 
@@ -85,15 +85,15 @@ final class FlowStreamSampler {
         return 0.4
     }
 
-    static func normalize(_ samples: [FlowStreamSample]) -> [FlowStreamColumn] {
-        let downloadPeak = max(samples.map(\.download).max() ?? 0, 1e-6)
-        let lowerPeak = max(samples.map { $0.pedersen + $0.unifomr }.max() ?? 0, 1e-6)
-        return samples.map { sample in
-            let lower = sample.pedersen + sample.unifomr
+    static func normalize(_ points: [FlowStreamPoint]) -> [FlowStreamColumn] {
+        let downloadPeak = max(points.map(\.download).max() ?? 0, 1e-6)
+        let lowerPeak = max(points.map { $0.pedersen + $0.unifomr }.max() ?? 0, 1e-6)
+        return points.map { point in
+            let lower = point.pedersen + point.unifomr
             let height = lower / lowerPeak
-            let omrShare = lower > 0 ? sample.unifomr / lower : 0
+            let omrShare = lower > 0 ? point.unifomr / lower : 0
             return FlowStreamColumn(
-                download: min(1, sample.download / downloadPeak),
+                download: min(1, point.download / downloadPeak),
                 pedersen: min(1, height * (1 - omrShare)),
                 unifomr: min(1, height * omrShare)
             )
@@ -101,10 +101,10 @@ final class FlowStreamSampler {
     }
 }
 
-struct FlowStreamSample: Equatable {
+struct FlowStreamPoint: Equatable {
     var download: Double
     var pedersen: Double
     var unifomr: Double
 
-    static let zero = FlowStreamSample(download: 0, pedersen: 0, unifomr: 0)
+    static let zero = FlowStreamPoint(download: 0, pedersen: 0, unifomr: 0)
 }

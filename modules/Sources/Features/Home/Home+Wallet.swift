@@ -2,7 +2,7 @@
 //  Home+Wallet.swift
 //  stealth
 //
-//  DarkFi: No autoshield — all funds are always private.
+//  DarkFi: all funds are always private.
 //
 
 import ComposableArchitecture
@@ -77,24 +77,28 @@ extension Home {
             }
             state.transfer.destination = .send(sendState)
         case .retryConnectionIfDisconnected:
-            guard !state.isAutoRetryingConnection,
-                  state.wallet.isDisconnectedForAutoRetry else {
-                return .none
-            }
-            state.isAutoRetryingConnection = true
-            state.$walletInfo.withLock { info in
-                info.synchronizerState.syncStatus = .syncing(progress: 0.05)
-                info.synchronizerState.lightwalletdConnected = false
-                info.synchronizerStatusSnapshot = SyncStatusSnapshot.snapshotFor(state: info.synchronizerState)
-            }
-            return .run { send in
-                try? await sdkSynchronizer.start(true)
-                try? await clock.sleep(for: .seconds(10))
-                await send(.autoRetryCompleted)
-            }
-            .cancellable(id: CancelId.autoRetry, cancelInFlight: false)
+            return handleRetryConnectionIfDisconnected(state: &state)
         }
         return .none
+    }
+
+    private func handleRetryConnectionIfDisconnected(state: inout Home.State) -> Effect<Home.Action> {
+        guard !state.isAutoRetryingConnection,
+              state.wallet.isDisconnectedForAutoRetry else {
+            return .none
+        }
+        state.isAutoRetryingConnection = true
+        state.$walletInfo.withLock { info in
+            info.synchronizerState.syncStatus = .syncing(progress: 0.05)
+            info.synchronizerState.lightwalletdConnected = false
+            info.synchronizerStatusSnapshot = SyncStatusSnapshot.snapshotFor(state: info.synchronizerState)
+        }
+        return .run { send in
+            try? await sdkSynchronizer.start(true)
+            try? await clock.sleep(for: .seconds(10))
+            await send(.autoRetryCompleted)
+        }
+        .cancellable(id: CancelId.autoRetry, cancelInFlight: false)
     }
 
     private func makeSendState(

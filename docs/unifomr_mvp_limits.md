@@ -1,6 +1,6 @@
 # UnifOMR limits (darkfi-lightwalletd)
 
-**Current product (Android 3.01.23, iOS 3.01.24, desktop 3.1.23, Moonshine 3.1.23, lightwalletd 0.3.15):** wallet sync is padded trial decryption. This document describes the experimental `fhe-omr` server build and the opt-in client flag. The default lightwalletd binary does not advertise UnifOMR. Android and iOS network privacy defaults to Nym. Moonshine and desktop Tor prefs default on. DarkFi pin `44ec78b6e`, Arti 0.48.
+**Current product (Android 3.2.02, iOS 3.2.02, desktop 3.2.2, Moonshine 3.2.2, lightwalletd 0.3.16, blackhawk 0.4.1, proto 2.2.0):** wallet sync is padded compact-block trial decryption (`omit_omr_clues = true`, 1024-block aligned windows). This document describes the experimental `unifomr` server build (`unifomr-v2`) and the opt-in client flag. The default lightwalletd binary does not advertise UnifOMR. Android and iOS network privacy defaults to Nym. Moonshine and desktop Tor prefs default on. DarkFi pin `b87318e80`, Arti 0.48.
 
 **Active crypto profile:** paper Table-1 **Param2** (ePrint 2026/910), fully wired:
 discrete Gaussian σ=0.5 errors, digest modulus-switch, all ℓ=2 plaintext bits
@@ -55,7 +55,7 @@ discrete Gaussian σ=0.5, `‖u‖₀ = h/2 = 40`, `‖s‖₀ = h = 80` ⇒ σ_
 
 These are independent of Table-1 parameters:
 
-- UnifOMR-only / no silent PerfOMR fallback
+- UnifOMR-only (`unifomr-v2`)
 - Detection-key count cap (**16**)
 - Per-peer OMR / clue rate limits
 - Hard gRPC / detection-key **size ceilings** (raised for Param2 keys; still enforced)
@@ -112,9 +112,7 @@ instead of issuing a per-height fetch of the match set. The sparse
 `GetCompactBlocksAtHeights` path is reserved for supplemental/gap trial
 decrypt ranges that are not the OMR match set.
 
-**Wire compatibility note:** the ℓ-bit digest layout, v2 ownership proofs, and
-the `key_version` proto field are lockstep changes — server and clients must be
-deployed from the same revision. Testnet wallets ship this layout with proto 2.1.0.
+**Wire compatibility note:** the `unifomr-v2` raw-NTT seeded detection keys (`~30 MiB`), `40 KiB` digests, 2-RPC streaming Batch PIR, v2 ownership proofs, and `key_version` proto field are lockstep changes — server and clients must be deployed from the same revision. Testnet wallets ship this layout with proto `2.2.0`.
 
 ## TLS for funded / remote e2e
 

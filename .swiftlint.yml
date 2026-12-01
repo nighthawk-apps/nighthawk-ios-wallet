@@ -9,8 +9,7 @@ excluded:
   - xctemplates
   - stealthTests
   - modules/Sources/Generated
-  - stealth/Resources/Generated
-  - modules/Sources/DarkfiCore/darkfi_mobile_ffi.swift
+  - modules/Sources/DarkfiCore/blackhawk.swift
 
 disabled_rules:
   - notification_center_detachment

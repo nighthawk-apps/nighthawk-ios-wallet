@@ -1,5 +1,5 @@
 //
-//  NumberFormatter+zcash.swift
+//  NumberFormatter+darkfi.swift
 //
 //
 //  Created by Lukáš Korba on 29.05.2023.

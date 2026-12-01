@@ -2,7 +2,7 @@
 
 Privacy-preserving wallet (work-in-progress) by [Nighthawk Apps](https://nighthawkapps.com). This tree ships as a **native iOS app** on the DarkFi network (DRK). The app integrates a native DarkFi wallet API via **UniFFI** (`../blackhawk` → generated Swift + `DarkfiWalletHandle`) for chain sync, broadcast, and chat.
 
-**3.2.02** (`CURRENT_PROJECT_VERSION=30200802`). Uses [`blackhawk`](https://github.com/nighthawk-apps/blackhawk) (`0.4.0`, proto `2.2.0`): compact-block quick scanning (`omit_omr_clues` + `1024`-block aligned buckets) is the default; opt-in UnifOMR v2 adds `~30 MiB` seeded raw-NTT det-keys, `40 KiB` digests, and 2-RPC streaming Batch PIR. DarkFi pin `b87318e80`, Arti 0.48, nym-smolmix pin `5f0dba82`. Aligns with Android 3.2.02, Desktop 3.2.2, Moonshine 3.2.2, and lightwalletd 0.3.16.
+**3.2.02** (`CURRENT_PROJECT_VERSION=30200802`). Uses [`blackhawk`](https://github.com/nighthawk-apps/blackhawk) (`0.4.1`, proto `2.2.0`): compact-block quick scanning (`omit_omr_clues` + `1024`-block aligned buckets) is the default; opt-in UnifOMR v2 adds `~30 MiB` seeded raw-NTT det-keys, `40 KiB` digests, and 2-RPC streaming Batch PIR. DarkFi pin `b87318e80`, Arti 0.48, nym-smolmix pin `5f0dba82`. Aligns with Android 3.2.02, Desktop 3.2.2, Moonshine 3.2.2, and lightwalletd 0.3.16.
 
 ## Executive Summary: Why Nighthawk Leads in Privacy
 
@@ -385,7 +385,7 @@ Checklist: [`docs/verification-checklist.md`](docs/verification-checklist.md).
 
 | Step | Command |
 |------|---------|
-| Rust check | `cd rust && cargo check -p darkfi-mobile-ffi` |
+| Rust check | `cd ../blackhawk && cargo check -p blackhawk --features darkirc,nym` |
 | FFI + XCFramework | `./scripts/build-darkfi-mobile-ffi-ios.sh` |
 | Simulator build | `xcodebuild -project stealth.xcodeproj -scheme stealth-testnet -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -skipMacroValidation build` |
 | Swift tests | `xcodebuild test … -only-testing:stealthTests` |
@@ -411,7 +411,7 @@ Checklist: [`docs/verification-checklist.md`](docs/verification-checklist.md).
 | Sibling directory | Role |
 |-------------------|------|
 | `../darkfi-lightwalletd` | Compact-block / UnifOMR gRPC server |
-| `../darkfi-mobile-ffi` | Optional sibling name for the UniFFI crate (`rust/darkfi-mobile-ffi`) |
+| `../blackhawk` | Standalone FFI + UnifOMR core (MIT) |
 | `../nighthawk-android-wallet` | Android wallet |
 | `../nighthawk-desktop` | Desktop wallet (Tauri) |
 | `../moonshine` | CLI light wallet |
@@ -426,8 +426,8 @@ Checklist: [`docs/verification-checklist.md`](docs/verification-checklist.md).
 
 ### License
 
-MIT (see [`LICENSE`](LICENSE)). Upstream Electric Coin Company / Zashi attribution is retained in
-license headers where applicable.
+MIT (see [`LICENSE`](LICENSE)). Upstream open-source license attributions are retained in
+`LICENSE` and file headers where applicable.
 
 ---
 

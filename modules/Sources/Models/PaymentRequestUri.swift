@@ -1,6 +1,6 @@
 import Foundation
 
-/// `drk:` payment invoice (ZIP-321). Amount and memo are optional query items.
+/// `drk:` payment invoice URI. Amount and memo are optional query items.
 /// Memo is UTF-8 then standard base64 in the query item.
 public enum PaymentRequestUri {
     public struct Parsed: Equatable {
@@ -81,7 +81,7 @@ public enum PaymentRequestUri {
                 if key == "amount" && !decodedVal.isEmpty {
                     amount = decodedVal
                 } else if key == "memo" && !decodedVal.isEmpty {
-                    // Try base64 / base64url (ZIP-321 unpadded) decoding first
+                    // Try base64 / unpadded base64url decoding first
                     if let data = decodeBase64OrBase64Url(decodedVal),
                        let text = String(data: data, encoding: .utf8),
                        !text.isEmpty {

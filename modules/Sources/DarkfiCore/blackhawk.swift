@@ -2115,6 +2115,8 @@ enum DarkfiWalletNativeError: Swift.Error, Equatable, Hashable, Foundation.Local
     
     case TrialDecryptFailed(message: String)
     
+    case FeatureDisabled(message: String)
+    
 
     
 
@@ -2196,6 +2198,10 @@ public struct FfiConverterTypeDarkfiWalletNativeError: FfiConverterRustBuffer {
             message: try FfiConverterString.read(from: &buf)
         )
         
+        case 14: return .FeatureDisabled(
+            message: try FfiConverterString.read(from: &buf)
+        )
+        
 
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -2233,6 +2239,8 @@ public struct FfiConverterTypeDarkfiWalletNativeError: FfiConverterRustBuffer {
             writeInt(&buf, Int32(12))
         case .TrialDecryptFailed(_ /* message is ignored*/):
             writeInt(&buf, Int32(13))
+        case .FeatureDisabled(_ /* message is ignored*/):
+            writeInt(&buf, Int32(14))
 
         
         }

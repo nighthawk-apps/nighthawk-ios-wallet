@@ -10,6 +10,6 @@ import IssueReporting
 
 extension URIParserClient: TestDependencyKey {
     public static let testValue = Self(
-        parseZaddrOrZIP321: unimplemented("\(Self.self).parseZaddrOrZIP321", placeholder: .failed)
+        parseAddressOrPaymentUri: unimplemented("\(Self.self).parseAddressOrPaymentUri", placeholder: .failed)
     )
 }

@@ -216,42 +216,6 @@ public enum L10n {
                 }
             }
         }
-        public enum Autoshield {
-            /// Privacy
-            public static let autoshielding = L10n.tr("Localizable", "nighthawk.autoshield.autoshielding", fallback: "Privacy")
-            /// Learn more
-            public static let buttonNeutral = L10n.tr("Localizable", "nighthawk.autoshield.buttonNeutral", fallback: "Learn more")
-            /// Great!
-            public static let buttonPositive = L10n.tr("Localizable", "nighthawk.autoshield.buttonPositive", fallback: "Great!")
-            /// All funds are always private. DarkFi has no transparent address concept.
-            public static let detail1 = L10n.tr("Localizable", "nighthawk.autoshield.detail1", fallback: "All funds are always private. DarkFi has no transparent address concept.")
-            /// We are committed to providing regular updates on the latest privacy-preserving best practices and recommendations to keep you well-informed.
-            public static let detail2 = L10n.tr("Localizable", "nighthawk.autoshield.detail2", fallback: "We are committed to providing regular updates on the latest privacy-preserving best practices and recommendations to keep you well-informed.")
-            /// Private-by-Default.
-            public static let shieldedByDefault = L10n.tr("Localizable", "nighthawk.autoshield.shieldedByDefault", fallback: "Private-by-Default.")
-            /// Processing…
-            public static let shielding = L10n.tr("Localizable", "nighthawk.autoshield.shielding", fallback: "Processing…")
-            /// Failed
-            public static let shieldingFailed = L10n.tr("Localizable", "nighthawk.autoshield.shieldingFailed", fallback: "Failed")
-            /// Nighthawk 🛡️
-            public static let shieldingMemo = L10n.tr("Localizable", "nighthawk.autoshield.shieldingMemo", fallback: "Nighthawk 🛡️")
-            /// Success
-            public static let shieldingSuccess = L10n.tr("Localizable", "nighthawk.autoshield.shieldingSuccess", fallback: "Success")
-            /// Nighthawk is
-            public static let title1 = L10n.tr("Localizable", "nighthawk.autoshield.title1", fallback: "Nighthawk is")
-            /// All transactions on DarkFi are private. There is no transparent address or shielded pool — everything is private.
-            public static let title2 = L10n.tr("Localizable", "nighthawk.autoshield.title2", fallback: "All transactions on DarkFi are private. There is no transparent address or shielded pool — everything is private.")
-            public enum Alert {
-                public enum Redirecting {
-                    /// Please confirm opening your device browser to learn more about DarkFi privacy.
-                    public static let details = L10n.tr("Localizable", "nighthawk.autoshield.alert.redirecting.details", fallback: "Please confirm opening your device browser to learn more about DarkFi privacy.")
-                    /// Open Browser
-                    public static let openBrowser = L10n.tr("Localizable", "nighthawk.autoshield.alert.redirecting.openBrowser", fallback: "Open Browser")
-                    /// Redirecting to DarkFi
-                    public static let title = L10n.tr("Localizable", "nighthawk.autoshield.alert.redirecting.title", fallback: "Redirecting to DarkFi")
-                }
-            }
-        }
         public enum DaoHub {
             /// Add funds
             public static let addFunds = L10n.tr("Localizable", "nighthawk.daoHub.addFunds", fallback: "Add funds")
@@ -1092,8 +1056,6 @@ public enum L10n {
             public static let recipient = L10n.tr("Localizable", "nighthawk.transactionDetails.recipient", fallback: "Recipient")
             /// Private
             public static let recipientShielded = L10n.tr("Localizable", "nighthawk.transactionDetails.recipientShielded", fallback: "Private")
-            /// Private
-            public static let recipientTransparent = L10n.tr("Localizable", "nighthawk.transactionDetails.recipientTransparent", fallback: "Private")
             /// Reply-to address copied!
             public static let replyToCopied = L10n.tr("Localizable", "nighthawk.transactionDetails.replyToCopied", fallback: "Reply-to address copied!")
             /// Sync method
@@ -1106,8 +1068,6 @@ public enum L10n {
             public static let totalAmount = L10n.tr("Localizable", "nighthawk.transactionDetails.totalAmount", fallback: "Total amount")
             /// Transaction ID
             public static let transactionId = L10n.tr("Localizable", "nighthawk.transactionDetails.transactionId", fallback: "Transaction ID")
-            /// Transparent
-            public static let transparent = L10n.tr("Localizable", "nighthawk.transactionDetails.transparent", fallback: "Transparent")
             /// Unconfirmed
             public static let unconfirmed = L10n.tr("Localizable", "nighthawk.transactionDetails.unconfirmed", fallback: "Unconfirmed")
             /// View on Block Explorer
@@ -1124,14 +1084,8 @@ public enum L10n {
             }
         }
         public enum TransactionHistory {
-            /// Private funds
-            public static let autoshieldedFunds = L10n.tr("Localizable", "nighthawk.transactionHistory.autoshieldedFunds", fallback: "Private funds")
             /// Transaction History
             public static let title = L10n.tr("Localizable", "nighthawk.transactionHistory.title", fallback: "Transaction History")
-            /// %@ %@
-            public static func zecAmount(_ p1: Any, _ p2: Any) -> String {
-                return L10n.tr("Localizable", "nighthawk.transactionHistory.zecAmount", String(describing: p1), String(describing: p2), fallback: "%@ %@")
-            }
         }
         public enum TransferTab {
             /// Display your QR code or copy your address.
@@ -1293,7 +1247,7 @@ public enum L10n {
             /// Send Again
             public static let sendAgain = L10n.tr("Localizable", "nighthawk.walletCompanion.sendAgain", fallback: "Send Again")
             /// Transfers stay shielded. Trial decryption is the default. Experimental UnifOMR is opt-in in Advanced settings and needs an fhe-omr lightwalletd.
-            public static let shieldedNote = L10n.tr("Localizable", "nighthawk.walletCompanion.shieldedNote", fallback: "Transfers stay shielded. Trial decryption is the default. Experimental UnifOMR is opt-in in Advanced settings and needs an fhe-omr lightwalletd.")
+            public static let shieldedNote = L10n.tr("Localizable", "nighthawk.walletCompanion.shieldedNote", fallback: "Transfers stay shielded. Trial decryption is the default. Experimental UnifOMR is opt-in in Advanced settings and needs a unifomr lightwalletd.")
             /// Synced with UnifOMR.
             public static let syncedUnifOmr = L10n.tr("Localizable", "nighthawk.walletCompanion.syncedUnifOmr", fallback: "Synced with UnifOMR.")
             /// Trial decryption is active instead of UnifOMR.
@@ -1316,16 +1270,10 @@ public enum L10n {
             public static let actionSend = L10n.tr("Localizable", "nighthawk.walletTab.actionSend", fallback: "Send")
             /// Recent activity
             public static let recentActivity = L10n.tr("Localizable", "nighthawk.walletTab.recentActivity", fallback: "Recent activity")
-            /// Private balance
-            public static let shieldedBalance = L10n.tr("Localizable", "nighthawk.walletTab.shieldedBalance", fallback: "Private balance")
-            /// Refresh
-            public static let shieldNow = L10n.tr("Localizable", "nighthawk.walletTab.shieldNow", fallback: "Refresh")
             /// Swipe left to show your balance
             public static let swipeToShowBalances = L10n.tr("Localizable", "nighthawk.walletTab.swipeToShowBalances", fallback: "Swipe left to show your balance")
             /// Total balance
             public static let totalBalance = L10n.tr("Localizable", "nighthawk.walletTab.totalBalance", fallback: "Total balance")
-            /// Private balance
-            public static let transparentBalance = L10n.tr("Localizable", "nighthawk.walletTab.transparentBalance", fallback: "Private balance")
             /// View transaction history
             public static let viewTransactionHistory = L10n.tr("Localizable", "nighthawk.walletTab.viewTransactionHistory", fallback: "View transaction history")
             public static let syncStale = L10n.tr("Localizable", "nighthawk.walletTab.syncStale", fallback: "Lightwalletd stale or unreachable")

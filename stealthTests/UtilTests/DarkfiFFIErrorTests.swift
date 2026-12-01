@@ -1,7 +1,7 @@
 // DarkfiFFIErrorTests.swift
 // Tests for the DarkFi mobile FFI error handling from the iOS side.
 //
-// These tests validate that the expanded error enum (13 variants) from the
+// These tests validate that the expanded error enum (14 variants) from the
 // Rust UniFFI bindings is correctly surfaced in Swift.
 //
 // Copyright (C) 2020-2026 Dyne.org foundation
@@ -11,7 +11,7 @@ import XCTest
 @testable import DarkfiCore
 
 final class DarkfiFFIErrorTests: XCTestCase {
-    /// Verify that all 13 error variants exist in the Swift enum.
+    /// Verify that all 14 error variants exist in the Swift enum.
     func testAllErrorVariantsExist() {
         let errors: [DarkfiWalletNativeError] = [
             .WalletNotInitialized(message: "uninit"),
@@ -26,10 +26,11 @@ final class DarkfiFFIErrorTests: XCTestCase {
             .InsufficientFunds(message: "need 100"),
             .TransactionBuildFailed(message: "proof gen"),
             .OmrDetectionFailed(message: "unsupported"),
-            .TrialDecryptFailed(message: "AEAD")
+            .TrialDecryptFailed(message: "AEAD"),
+            .FeatureDisabled(message: "optional feature disabled")
         ]
 
-        XCTAssertEqual(errors.count, 13, "Should have exactly 13 error variants")
+        XCTAssertEqual(errors.count, 14, "Should have exactly 14 error variants")
     }
 
     /// Verify error descriptions contain the inner message.

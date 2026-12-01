@@ -16,5 +16,5 @@ extension DependencyValues {
 }
 
 public struct URIParserClient {
-    public var parseZaddrOrZIP321: (String, String) -> QRCodeParseResult
+    public var parseAddressOrPaymentUri: (String, String) -> QRCodeParseResult
 }

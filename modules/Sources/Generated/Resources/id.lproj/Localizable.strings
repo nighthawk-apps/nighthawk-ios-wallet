@@ -45,22 +45,6 @@
 "nighthawk.app.launch.alert.error.message" = "Kesalahan: %@ (kode: %@)";
 "nighthawk.app.deleteWallet.alert.failed.title" = "Gagal menghapus dompet";
 
-// MARK: - Privacy (formerly Autoshield — DarkFi has no transparent pool)
-"nighthawk.autoshield.title1" = "Nighthawk adalah";
-"nighthawk.autoshield.shieldedByDefault" = "Privat secara bawaan.";
-"nighthawk.autoshield.title2" = "Semua transaksi di DarkFi bersifat privat. Tidak ada alamat transparent maupun pool terlindungi — semuanya privat.";
-"nighthawk.autoshield.autoshielding" = "Privasi";
-"nighthawk.autoshield.detail1" = "Semua dana selalu privat. DarkFi tidak punya konsep alamat transparent.";
-"nighthawk.autoshield.detail2" = "Kami berkomitmen memberi pembaruan rutin tentang praktik terbaik privasi terbaru agar Anda tetap mendapat informasi.";
-"nighthawk.autoshield.buttonPositive" = "Bagus!";
-"nighthawk.autoshield.buttonNeutral" = "Pelajari lebih lanjut";
-"nighthawk.autoshield.alert.redirecting.title" = "Membuka DarkFi";
-"nighthawk.autoshield.alert.redirecting.details" = "Konfirmasi untuk membuka peramban perangkat dan mempelajari privasi DarkFi.";
-"nighthawk.autoshield.alert.redirecting.openBrowser" = "Buka Browser";
-"nighthawk.autoshield.shielding" = "Memproses…";
-"nighthawk.autoshield.shieldingMemo" = "Nighthawk 🛡️";
-"nighthawk.autoshield.shieldingSuccess" = "Berhasil";
-"nighthawk.autoshield.shieldingFailed" = "Gagal";
 
 // MARK: - Splash Screen
 "nighthawk.splash.title" = "Nighthawk";
@@ -157,16 +141,12 @@
 // MARK: - Home Screen - Wallet tab
 "nighthawk.walletTab.swipeToShowBalances" = "Geser ke kiri untuk melihat saldo";
 "nighthawk.walletTab.totalBalance" = "Saldo total";
-"nighthawk.walletTab.shieldedBalance" = "Saldo privat";
-"nighthawk.walletTab.transparentBalance" = "Saldo privat";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Aktivitas terkini";
 "nighthawk.walletTab.viewTransactionHistory" = "Lihat riwayat transaksi";
-"nighthawk.walletTab.shieldNow" = "Segarkan";
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "Alamat privasi";
-"nighthawk.walletTab.addresses.transparentAddress" = "Alamat privasi";
 "nighthawk.walletTab.addresses.topUpYourWallet" = "Isi saldo dompet Anda";
 "nighthawk.walletTab.addresses.topUpYourWalletDescription" = "Beli atau tukar DarkFi lewat mitra pilihan kami.";
 "nighthawk.walletTab.addresses.copy" = "Salin";
@@ -176,8 +156,6 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Riwayat Transaksi";
-"nighthawk.transactionHistory.zecAmount" = "%@ %@";
-"nighthawk.transactionHistory.autoshieldedFunds" = "Dana privat";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Terbaru";
@@ -415,7 +393,6 @@
 "nighthawk.transactionDetails.notAvailable" = "Detail transaksi belum tersedia, tunggu sampai pemindaian selesai";
 "nighthawk.transactionDetails.memo" = "Memo";
 "nighthawk.transactionDetails.time" = "Waktu (UTC)";
-"nighthawk.transactionDetails.transparent" = "Transparent";
 "nighthawk.transactionDetails.blockId" = "ID Blok";
 "nighthawk.transactionDetails.confirmations" = "Konfirmasi";
 "nighthawk.transactionDetails.unconfirmed" = "Belum terkonfirmasi";
@@ -423,7 +400,6 @@
 "nighthawk.transactionDetails.transactionId" = "ID Transaksi";
 "nighthawk.transactionDetails.recipient" = "Penerima";
 "nighthawk.transactionDetails.recipientShielded" = "Privat";
-"nighthawk.transactionDetails.recipientTransparent" = "Privat";
 "nighthawk.transactionDetails.address" = "Alamat";
 "nighthawk.transactionDetails.networkFee" = "Biaya jaringan";
 "nighthawk.transactionDetails.totalAmount" = "Jumlah total";
@@ -586,7 +562,7 @@
 "nighthawk.settingsTab.advanced.mesh.title" = "Mesh di sekitar";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "Teruskan DarkIRC dengan ponsel Nighthawk di sekitar lewat Bluetooth. Berbagi internet tetap mati.";
 "nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Mati (bawaan) memakai trial decryption compact-block ber-padding agar setiap pembayaran dompet ditemukan. Nyalakan untuk memilih UnifOMR v2 + streaming Batch PIR: kedua dompet harus mendaftar di fhe-omr lightwalletd yang sama ini terlebih dahulu, dan mengunggah pooled detection key ~30 MiB sekali melalui Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Mati (bawaan) memakai trial decryption compact-block ber-padding agar setiap pembayaran dompet ditemukan. Nyalakan untuk memilih UnifOMR v2 + streaming Batch PIR: kedua dompet harus mendaftar di unifomr lightwalletd yang sama ini terlebih dahulu, dan mengunggah pooled detection key ~30 MiB sekali melalui Nym/Tor.";
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 atau 127.0.0.1:9067";
 "nighthawk.settingsTab.changeServer.useTlsTitle" = "Gunakan TLS (HTTPS)";
 "nighthawk.settingsTab.changeServer.useTlsSubtitle" = "Wajib untuk server jarak jauh; disematkan dengan digest sertifikat SHA-256.";

@@ -34,9 +34,6 @@ public struct UserPreferencesStorageClient {
     public var isFirstSync: () -> Bool
     public var setIsFirstSync: (Bool) -> Void
 
-    public var hasShownAutoshielding: () -> Bool
-    public var setHasShownAutoshielding: (Bool) -> Void
-
     public var isUsingCustomLightwalletd: () -> Bool
     public var setIsUsingCustomLightwalletd: (Bool) -> Void
 
@@ -97,8 +94,6 @@ extension UserPreferencesStorageClient: DependencyKey {
         setIsBandit: UserPreferencesStorage.live.setIsBandit(_:),
         isFirstSync: { UserPreferencesStorage.live.isFirstSync },
         setIsFirstSync: UserPreferencesStorage.live.setIsFirstSync(_:),
-        hasShownAutoshielding: { UserPreferencesStorage.live.hasShownAutoshielding },
-        setHasShownAutoshielding: UserPreferencesStorage.live.setHasShownAutoshielding(_:),
         isUsingCustomLightwalletd: { UserPreferencesStorage.live.isUsingCustomLightwalletd },
         setIsUsingCustomLightwalletd: UserPreferencesStorage.live.setIsUsingCustomLightwalletd(_:),
         customLightwalletdServer: { UserPreferencesStorage.live.customLightwalletdServer },

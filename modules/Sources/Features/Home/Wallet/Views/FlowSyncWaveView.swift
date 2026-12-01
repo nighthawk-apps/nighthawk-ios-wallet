@@ -16,7 +16,7 @@ struct FlowSyncWaveView: View {
     var omrColor: Color = StealthTheme.Colors.onSecondaryContainer
     var axisColor: Color = StealthTheme.Colors.textMuted
 
-    @State private var sampler = FlowStreamSampler()
+    @State private var tracker = FlowStreamTracker()
     @State private var columns: [FlowStreamColumn] = []
 
     var body: some View {
@@ -26,7 +26,7 @@ struct FlowSyncWaveView: View {
             }
             .onChange(of: timeline.date) { _, date in
                 guard isActive else { return }
-                columns = sampler.ingest(
+                columns = tracker.ingest(
                     scannedHeight: scannedHeight,
                     unifomr: unifomr,
                     statusMessage: statusMessage,
@@ -38,7 +38,7 @@ struct FlowSyncWaveView: View {
         .accessibilityLabel("Sync stream. Download above the axis, Pedersen decrypt below.")
         .onAppear {
             guard isActive else { return }
-            columns = sampler.ingest(
+            columns = tracker.ingest(
                 scannedHeight: scannedHeight,
                 unifomr: unifomr,
                 statusMessage: statusMessage,
@@ -47,10 +47,25 @@ struct FlowSyncWaveView: View {
         }
         .onChange(of: isActive) { _, active in
             if !active {
-                sampler.reset()
+                tracker.reset()
                 columns = []
             }
         }
+    }
+
+    private struct DotColumnSpec {
+        let x: CGFloat
+        let midY: CGFloat
+        let rows: Int
+        let pitchY: CGFloat
+        let radius: CGFloat
+    }
+
+    private struct DotBarSpec {
+        let upward: Bool
+        let startRow: Int
+        let count: Int
+        let color: Color
     }
 
     private func drawDots(in ctx: GraphicsContext, size: CGSize, columns: [FlowStreamColumn]) {
@@ -69,67 +84,50 @@ struct FlowSyncWaveView: View {
             axis.addEllipse(in: CGRect(x: x - 1, y: midY - 1, width: 2, height: 2))
             ctx.fill(axis, with: .color(axisColor.opacity(0.45)))
 
-            fill(
-                ctx: ctx,
+            let columnSpec = DotColumnSpec(
                 x: x,
                 midY: midY,
                 rows: rows,
                 pitchY: pitchY,
-                radius: radius,
-                upward: true,
-                count: column.download,
-                color: downloadColor
+                radius: radius
             )
-            let pedersenRows = column.pedersen
-            let omrRows = column.unifomr
-            fill(
-                ctx: ctx,
-                x: x,
-                midY: midY,
-                rows: rows,
-                pitchY: pitchY,
-                radius: radius,
-                upward: false,
-                count: pedersenRows,
-                color: decryptColor,
-                rowOffset: 0
+            let downloadRows = Int((column.download * Double(rows)).rounded())
+            let pedersenRows = Int((column.pedersen * Double(rows)).rounded())
+            let omrRows = Int((column.unifomr * Double(rows)).rounded())
+
+            fillDots(
+                in: ctx,
+                column: columnSpec,
+                bar: DotBarSpec(upward: true, startRow: 0, count: downloadRows, color: downloadColor)
             )
-            fill(
-                ctx: ctx,
-                x: x,
-                midY: midY,
-                rows: rows,
-                pitchY: pitchY,
-                radius: radius,
-                upward: false,
-                count: omrRows,
-                color: omrColor,
-                rowOffset: pedersenRows
+            fillDots(
+                in: ctx,
+                column: columnSpec,
+                bar: DotBarSpec(upward: false, startRow: 0, count: pedersenRows, color: decryptColor)
+            )
+            fillDots(
+                in: ctx,
+                column: columnSpec,
+                bar: DotBarSpec(upward: false, startRow: pedersenRows, count: omrRows, color: omrColor)
             )
         }
     }
 
-    private func fill(
-        ctx: GraphicsContext,
-        x: CGFloat,
-        midY: CGFloat,
-        rows: Int,
-        pitchY: CGFloat,
-        radius: CGFloat,
-        upward: Bool,
-        count: Double,
-        color: Color,
-        rowOffset: Double = 0
-    ) {
-        let start = Int(rowOffset * Double(rows))
-        let end = min(rows, start + Int((count * Double(rows)).rounded()))
+    private func fillDots(in ctx: GraphicsContext, column: DotColumnSpec, bar: DotBarSpec) {
+        let start = max(0, bar.startRow)
+        let end = min(column.rows, start + bar.count)
         guard end > start else { return }
         for row in start..<end {
             let distance = CGFloat(row + 1)
-            let y = upward ? midY - distance * pitchY : midY + distance * pitchY
-            let alpha = 0.38 + 0.62 * (distance / CGFloat(rows))
-            let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
-            ctx.fill(Path(ellipseIn: rect), with: .color(color.opacity(alpha)))
+            let y = bar.upward ? column.midY - distance * column.pitchY : column.midY + distance * column.pitchY
+            let alpha = 0.38 + 0.62 * (distance / CGFloat(column.rows))
+            let rect = CGRect(
+                x: column.x - column.radius,
+                y: y - column.radius,
+                width: column.radius * 2,
+                height: column.radius * 2
+            )
+            ctx.fill(Path(ellipseIn: rect), with: .color(bar.color.opacity(alpha)))
         }
     }
 }
