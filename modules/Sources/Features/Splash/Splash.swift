@@ -251,6 +251,19 @@ private extension Splash {
             !nymReady &&
             !pending.isTerminalFailure
         if shouldWaitForNym {
+            #if targetEnvironment(simulator)
+            // The Simulator's path to Nym gateways stays in `bootstrapping` (90s
+            // timeout, three tries) and the splash waits the whole time, so the
+            // wallet never opens and the sync stream never runs. This session
+            // dials lightwalletd directly. Nym is left running for chat.
+            if !state.disableDirectConnection {
+                state.nymSkipped = true
+                SessionPrivacyOverride.setForceDirectThisSession(true)
+                TransportHooks.continueWithoutNym()
+                state.pendingLaunch = nil
+                return launchEffect(pending, state: &state)
+            }
+            #endif
             state.pendingLaunch = pending
             state.waitingForNym = true
             state.nymFailed = false

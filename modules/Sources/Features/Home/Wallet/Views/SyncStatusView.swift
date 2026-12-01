@@ -13,6 +13,7 @@ import Utils
 
 struct SyncStatusView: View {
     let status: SyncStatusSnapshot
+    var scannedHeight: Int64 = 0
 
     var body: some View {
         VStack(spacing: 4) {
@@ -26,10 +27,12 @@ struct SyncStatusView: View {
                     .padding(.bottom, 4)
             }
 
-            if let waveState = Self.waveProgress(for: status) {
+            if Self.waveProgress(for: status) != nil {
                 FlowSyncWaveView(
-                    progress: waveState.progress,
-                    isActive: waveState.active
+                    scannedHeight: scannedHeight,
+                    unifomr: status.syncMethod == .unifOmr,
+                    statusMessage: status.lightSyncStatusMessage ?? status.message,
+                    isActive: true
                 )
                 .padding(.horizontal, 28)
                 .padding(.bottom, 4)

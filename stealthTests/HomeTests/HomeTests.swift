@@ -280,6 +280,35 @@ final class HomeTests: XCTestCase {
         XCTAssertEqual(syncing?.active, true)
     }
 
+    func testFlowStreamDownloadLeadsPedersenAndOmrSplitsTheLowerHalf() {
+        let sampler = FlowStreamSampler()
+        _ = sampler.ingest(scannedHeight: 0, unifomr: false, statusMessage: "", nowMs: 0)
+        let burst = sampler.ingest(scannedHeight: 10, unifomr: false, statusMessage: "trial", nowMs: 1000)
+        let burstColumn = burst.last!
+        XCTAssertGreaterThan(burstColumn.download, 0.9)
+        XCTAssertGreaterThan(burstColumn.pedersen, 0)
+        XCTAssertEqual(burstColumn.unifomr, 0, accuracy: 0.001)
+
+        let trailing = sampler.ingest(scannedHeight: 10, unifomr: false, statusMessage: "trial", nowMs: 2000)
+        XCTAssertLessThan(trailing.last!.download, 0.05)
+        XCTAssertGreaterThan(trailing.last!.pedersen, 0)
+
+        let omrSampler = FlowStreamSampler()
+        _ = omrSampler.ingest(scannedHeight: 0, unifomr: true, statusMessage: "UnifOMR 2/2", nowMs: 0)
+        let omr = omrSampler.ingest(
+            scannedHeight: 4,
+            unifomr: true,
+            statusMessage: "UnifOMR 2/2 digest",
+            nowMs: 1000
+        )
+        XCTAssertGreaterThan(omr.last!.unifomr, omr.last!.pedersen)
+        XCTAssertEqual(
+            FlowStreamSampler.omrWeight(unifomr: false, statusMessage: "UnifOMR"),
+            0,
+            accuracy: 0.001
+        )
+    }
+
     func testDeriveSyncStatusMapsRustStatesCorrectly() {
         func makeLight(status: String, tip: Int64 = 100, scanned: Int64 = 100, mismatch: Bool = false) -> DrkLightSyncState {
             DrkLightSyncState(

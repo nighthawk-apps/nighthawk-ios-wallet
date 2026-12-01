@@ -178,6 +178,7 @@ public struct Chat {
         public var lightStatusMessage: String?
         public var privacyNetwork: NighthawkSetting.PrivacyNetwork = .default
         public var dagSyncCount: Int = 0
+        public var dagSyncTicks: Int = 0
         public var dagSyncProgress: String?
         public var seenEventIds: Set<String> = []
 
@@ -323,6 +324,9 @@ private extension Chat {
                 return handleRemoveOptimistic(id: id, channel: nil, contactId: contactId, state: &state)
             case let .dagSyncStatusUpdate(progress):
                 state.dagSyncProgress = progress
+                if progress != nil {
+                    state.dagSyncTicks += 1
+                }
                 return .none
             case let .bootstrapMessagesReceived(messages):
                 return handleBootstrapMessages(messages, state: &state)

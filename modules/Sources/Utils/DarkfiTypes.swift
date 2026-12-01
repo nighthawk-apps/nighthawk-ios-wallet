@@ -205,6 +205,8 @@ public struct SynchronizerState: Equatable {
     public var lightwalletdConnected: Bool
     /// Human-readable status from Rust `DrkLightSyncState.status_message` (includes stale-tip warnings).
     public var lightStatusMessage: String?
+    /// Compact blocks applied so far. Drives the sync-stream download rate.
+    public var scannedHeight: BlockHeight
 
     public static var zero: SynchronizerState {
         SynchronizerState(syncStatus: .disconnected, confirmedBalance: 0, latestBlockHeight: 0)
@@ -218,7 +220,8 @@ public struct SynchronizerState: Equatable {
         fallbackReason: String = "None",
         fallbackUserMessage: String = "",
         lightwalletdConnected: Bool = false,
-        lightStatusMessage: String? = nil
+        lightStatusMessage: String? = nil,
+        scannedHeight: BlockHeight = 0
     ) {
         self.syncStatus = syncStatus
         self.confirmedBalance = confirmedBalance
@@ -228,6 +231,7 @@ public struct SynchronizerState: Equatable {
         self.fallbackUserMessage = fallbackUserMessage
         self.lightwalletdConnected = lightwalletdConnected
         self.lightStatusMessage = lightStatusMessage
+        self.scannedHeight = scannedHeight
     }
 
     /// Map the Rust `LightSyncStatus` display string to a live-session flag.

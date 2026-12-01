@@ -124,7 +124,8 @@ final class WalletHandleManager: @unchecked Sendable {
             fallbackReason: prev.fallbackReason,
             fallbackUserMessage: prev.fallbackUserMessage,
             lightwalletdConnected: false,
-            lightStatusMessage: prev.lightStatusMessage
+            lightStatusMessage: prev.lightStatusMessage,
+            scannedHeight: prev.scannedHeight
         ))
         TransportHooks.onNetworkChanged()
         WalletNetworkWarmStart.startIfNeeded()
@@ -197,7 +198,8 @@ final class WalletHandleManager: @unchecked Sendable {
                 fallbackReason: prev.fallbackReason,
                 fallbackUserMessage: prev.fallbackUserMessage,
                 lightwalletdConnected: false,
-                lightStatusMessage: prev.lightStatusMessage
+                lightStatusMessage: prev.lightStatusMessage,
+                scannedHeight: prev.scannedHeight
             ))
         } else {
             updateState(SynchronizerState(
@@ -310,6 +312,7 @@ extension WalletHandleManager {
         let prev = latestState
         let balance = (try? handle.confirmedBalanceAtomic()) ?? prev.confirmedBalance
         let tip = UInt32(truncatingIfNeeded: max(0, light.chainTip))
+        let scanned = UInt32(truncatingIfNeeded: max(0, light.scannedHeight))
         let connected = SynchronizerState.lightwalletdLive(light.status)
         let syncStatus = Self.deriveSyncStatus(light: light, fallback: prev.syncStatus)
         let next = SynchronizerState(
@@ -320,10 +323,12 @@ extension WalletHandleManager {
             fallbackReason: String(describing: light.fallbackReason),
             fallbackUserMessage: light.fallbackUserMessage,
             lightwalletdConnected: connected,
-            lightStatusMessage: light.statusMessage
+            lightStatusMessage: light.statusMessage,
+            scannedHeight: scanned
         )
         guard next.confirmedBalance != prev.confirmedBalance
             || next.latestBlockHeight != prev.latestBlockHeight
+            || next.scannedHeight != prev.scannedHeight
             || next.syncStatus != prev.syncStatus
             || next.lightwalletdConnected != prev.lightwalletdConnected
             || next.activeSyncMethod != prev.activeSyncMethod

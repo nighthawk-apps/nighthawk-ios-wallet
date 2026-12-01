@@ -298,8 +298,13 @@ extension ChatView {
                                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
                                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                             } else {
-                                ProgressView()
-                                    .tint(Asset.Colors.Nighthawk.peach.color)
+                                FlowSyncWaveView(
+                                    scannedHeight: Int64(store.dagSyncCount + store.dagSyncTicks),
+                                    unifomr: false,
+                                    statusMessage: store.dagSyncProgress ?? store.connectionState.label,
+                                    isActive: true
+                                )
+                                .padding(.horizontal, 8)
                                 Text(store.connectionState.label)
                                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
                                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
@@ -339,6 +344,35 @@ extension ChatView {
         }
     }
 
+    func chatMessageText(_ content: String) -> AttributedString {
+        var result = AttributedString()
+        var rest = content[...]
+        while let range = rest.range(of: #"https?://[^\s<>"']+"#, options: .regularExpression) {
+            if range.lowerBound > rest.startIndex {
+                result += AttributedString(rest[rest.startIndex..<range.lowerBound])
+            }
+            var raw = String(rest[range])
+            let trailing = raw.reversed().prefix { ".,;)]}>\"'".contains($0) }
+            if !trailing.isEmpty {
+                raw.removeLast(trailing.count)
+            }
+            var link = AttributedString(raw)
+            if let url = URL(string: raw) {
+                link.link = url
+                link.underlineStyle = .single
+            }
+            result += link
+            if !trailing.isEmpty {
+                result += AttributedString(String(trailing))
+            }
+            rest = rest[range.upperBound...]
+        }
+        if !rest.isEmpty {
+            result += AttributedString(rest)
+        }
+        return result
+    }
+
     func messageContent(_ message: Chat.State.Message) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .top, spacing: 6) {
@@ -349,10 +383,19 @@ extension ChatView {
                             ? Asset.Colors.Nighthawk.peach.color
                             : Asset.Colors.Nighthawk.parmaviolet.color
                     )
-                Text(message.content)
+                Text(chatMessageText(message.content))
                     .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 13))
                     .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                    .tint(Asset.Colors.Nighthawk.peach.color)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .environment(\.openURL, OpenURLAction { url in
+                        let raw = url.absoluteString
+                        if ChatLinkGuard.isClearnetHttp(raw) {
+                            clearnetURL = raw
+                            return .handled
+                        }
+                        return .systemAction
+                    })
                 Text(message.timestamp, style: .time)
                     .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.6))

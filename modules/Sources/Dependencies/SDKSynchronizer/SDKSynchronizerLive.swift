@@ -73,7 +73,8 @@ extension SDKSynchronizerClient: DependencyKey {
                     fallbackReason: String(describing: lightState.fallbackReason),
                     fallbackUserMessage: lightState.fallbackUserMessage,
                     lightwalletdConnected: SynchronizerState.lightwalletdLive(lightState.status),
-                    lightStatusMessage: lightState.statusMessage
+                    lightStatusMessage: lightState.statusMessage,
+                    scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight))
                 ))
                 WalletHandleManager.shared.startPolling()
             } catch {
@@ -87,7 +88,8 @@ extension SDKSynchronizerClient: DependencyKey {
                     fallbackReason: String(describing: lightState.fallbackReason),
                     fallbackUserMessage: lightState.fallbackUserMessage,
                     lightwalletdConnected: false,
-                    lightStatusMessage: lightState.statusMessage.isEmpty ? error.localizedDescription : lightState.statusMessage
+                    lightStatusMessage: lightState.statusMessage.isEmpty ? error.localizedDescription : lightState.statusMessage,
+                    scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight))
                 ))
                 WalletHandleManager.shared.startPolling()
             }
@@ -97,7 +99,8 @@ extension SDKSynchronizerClient: DependencyKey {
             WalletHandleManager.shared.updateState(SynchronizerState(
                 syncStatus: .stopped,
                 confirmedBalance: WalletHandleManager.shared.latestState.confirmedBalance,
-                latestBlockHeight: WalletHandleManager.shared.latestState.latestBlockHeight
+                latestBlockHeight: WalletHandleManager.shared.latestState.latestBlockHeight,
+                scannedHeight: WalletHandleManager.shared.latestState.scannedHeight
             ))
         },
         isWalletPrepared: {
@@ -126,7 +129,8 @@ extension SDKSynchronizerClient: DependencyKey {
                 fallbackReason: String(describing: lightState.fallbackReason),
                 fallbackUserMessage: lightState.fallbackUserMessage,
                 lightwalletdConnected: SynchronizerState.lightwalletdLive(lightState.status),
-                lightStatusMessage: lightState.statusMessage
+                lightStatusMessage: lightState.statusMessage,
+                scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight))
             ))
         },
         getConfirmedBalance: {
@@ -289,7 +293,8 @@ extension SDKSynchronizerClient: DependencyKey {
                 fallbackReason: preservedFallbackReason,
                 fallbackUserMessage: preservedFallbackMsg,
                 lightwalletdConnected: SynchronizerState.lightwalletdLive(lightState.status),
-                lightStatusMessage: lightState.statusMessage.isEmpty ? previousState.lightStatusMessage : lightState.statusMessage
+                lightStatusMessage: lightState.statusMessage.isEmpty ? previousState.lightStatusMessage : lightState.statusMessage,
+                scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight))
             ))
 
             let sentAt = Date().timeIntervalSince1970
@@ -517,7 +522,8 @@ extension SDKSynchronizerClient: DependencyKey {
                             fallbackReason: String(describing: lightState.fallbackReason),
                             fallbackUserMessage: lightState.fallbackUserMessage,
                             lightwalletdConnected: SynchronizerState.lightwalletdLive(lightState.status),
-                            lightStatusMessage: lightState.statusMessage
+                            lightStatusMessage: lightState.statusMessage,
+                            scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight))
                         ))
                         promise(.success(()))
                     } catch {

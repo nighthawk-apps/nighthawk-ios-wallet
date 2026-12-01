@@ -33,66 +33,22 @@ struct SeedGridView: View {
     let groups: [RecoveryPhrase.Group]
     let forPdf: Bool
 
+    private var entries: [(index: Int, word: String)] {
+        groups.flatMap { group in
+            group.words.enumerated().map { offset, word in
+                (group.startIndex + offset, word.data)
+            }
+        }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(groups, id: \.startIndex) { group in
-                VStack {
-                    HStack(alignment: .center) {
-                        HStack {
-                            HStack(alignment: .lastTextBaseline) {
-                                Text("\(group.startIndex).")
-                                    .paragraph(
-                                        color: forPdf
-                                            ? .black
-                                            : Asset.Colors.Nighthawk.parmaviolet.color
-                                    )
-
-                                Text(group.words[0].data)
-                                    .paragraph(color: forPdf ? .black : Asset.Colors.Nighthawk.textHeader.color)
-                                    .lineLimit(1)
-                            }
-                            Spacer()
-                        }
-
-                        Spacer()
-
-                        HStack {
-                            HStack(alignment: .lastTextBaseline) {
-                                Text("\(group.startIndex + 1).")
-                                    .paragraph(
-                                        color: forPdf
-                                            ? .black
-                                            : Asset.Colors.Nighthawk.parmaviolet.color
-                                    )
-
-                                Text(group.words[1].data)
-                                    .paragraph(color: forPdf ? .black : Asset.Colors.Nighthawk.textHeader.color)
-                                    .lineLimit(1)
-                            }
-                            Spacer()
-                        }
-
-                        Spacer()
-
-                        HStack {
-                            HStack(alignment: .lastTextBaseline) {
-                                Text("\(group.startIndex + 2).")
-                                    .paragraph(
-                                        color: forPdf
-                                            ? .black
-                                            : Asset.Colors.Nighthawk.parmaviolet.color
-                                    )
-
-                                Text(group.words[2].data)
-                                    .paragraph(color: forPdf ? .black : Asset.Colors.Nighthawk.textHeader.color)
-                                    .lineLimit(1)
-                            }
-                            Spacer()
-                        }
-
-                        Spacer()
-                    }
-                }
+        let columns = [
+            GridItem(.flexible(minimum: 0), spacing: 12, alignment: .leading),
+            GridItem(.flexible(minimum: 0), spacing: 12, alignment: .leading),
+        ]
+        LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
+            ForEach(entries, id: \.index) { entry in
+                seedWord(index: entry.index, word: entry.word)
             }
         }
         .modify {
@@ -117,6 +73,26 @@ struct SeedGridView: View {
     init(groups: [RecoveryPhrase.Group], forPdf: Bool) {
         self.groups = groups
         self.forPdf = forPdf
+    }
+
+    private func seedWord(index: Int, word: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text("\(index).")
+                .paragraph(
+                    color: forPdf
+                        ? .black
+                        : Asset.Colors.Nighthawk.parmaviolet.color
+                )
+                .fixedSize()
+
+            Text(word)
+                .paragraph(color: forPdf ? .black : Asset.Colors.Nighthawk.textHeader.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .allowsTightening(true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

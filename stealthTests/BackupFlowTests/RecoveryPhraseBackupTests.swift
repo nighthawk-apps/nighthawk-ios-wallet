@@ -35,4 +35,15 @@ class RecoveryPhraseBackupTests: XCTestCase {
         XCTAssertEqual(chunks[2].startIndex, 13)
         XCTAssertEqual(chunks[3].startIndex, 19)
     }
+
+    func test22WordPhraseKeepsTheFinalWord() {
+        let words = (1...22).map { "word\($0)long" }
+        let phrase = RecoveryPhrase(words: words.map { $0.redacted })
+        let chunks = phrase.toGroups(groupSizeOverride: 3)
+
+        let shown = chunks.flatMap(\.words).map(\.data)
+        XCTAssertEqual(shown.count, 22)
+        XCTAssertEqual(shown.last, "word22long")
+        XCTAssertEqual(chunks.last?.words.count, 1)
+    }
 }

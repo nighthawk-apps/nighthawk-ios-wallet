@@ -29,9 +29,11 @@ public struct RecoveryPhrase: Equatable, Redactable {
 
     public func toGroups(groupSizeOverride: Int? = nil) -> [Group] {
         let internalGroupSize = groupSizeOverride ?? groupSize
-        let chunks = words.count / internalGroupSize
-        return zip(0 ..< chunks, words.chunked(into: internalGroupSize)).map {
-            Group(startIndex: $0 * internalGroupSize + 1, words: $1)
+        guard internalGroupSize > 0 else { return [] }
+        // Keep a short final group. Integer division used to drop word 22
+        // when the phrase was shown in rows of 3.
+        return words.chunked(into: internalGroupSize).enumerated().map { index, chunk in
+            Group(startIndex: index * internalGroupSize + 1, words: chunk)
         }
     }
 

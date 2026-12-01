@@ -298,10 +298,7 @@ extension ChatView {
                 .lineLimit(1)
                 .truncationMode(.tail)
 
-            if let progress = store.dagSyncProgress,
-               store.connectionState == .startingDaemon
-                || store.connectionState == .connecting
-                || store.connectionState == .waitingForDagSync {
+            if let progress = store.dagSyncProgress, dagStreamActive {
                 Text(progress)
                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
@@ -373,6 +370,21 @@ extension ChatView {
             }
         }
         return (0..<3).map { PeerSlot(index: $0, label: "unavailable", connected: false) }
+    }
+
+    var dagStreamActive: Bool {
+        switch store.connectionState {
+        case .startingDaemon, .connecting, .waitingForDagSync:
+            return true
+        default:
+            break
+        }
+        switch store.embeddedNodeStatus {
+        case .starting, .waitingForPeers, .syncingDag:
+            return true
+        default:
+            return false
+        }
     }
 
     var connectionDot: some View {

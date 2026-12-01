@@ -68,6 +68,13 @@ public struct AppView: View {
             store.send(isEmpty ? .splash(.onAppear) : .splash(.onDisappear))
         }
         .preferredColorScheme(themes.theme.colorScheme)
+        #if DEBUG
+        .overlay {
+            if ProcessInfo.processInfo.environment["NIGHTHAWK_FLOW_PREVIEW"] == "1" {
+                FlowSyncStreamPreview()
+            }
+        }
+        #endif
         .overlay {
             if scenePhase != .active {
                 ZStack {

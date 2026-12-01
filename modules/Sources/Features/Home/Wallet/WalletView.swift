@@ -281,11 +281,17 @@ private extension WalletView {
     @ViewBuilder
     var tabs: some View {
         if store.isSyncingForFirstTime {
-            SyncStatusView(status: store.walletInfo.synchronizerStatusSnapshot)
+            SyncStatusView(
+                status: store.walletInfo.synchronizerStatusSnapshot,
+                scannedHeight: Int64(store.walletInfo.synchronizerState.scannedHeight)
+            )
         } else if store.walletInfo.synchronizerStatusSnapshot.syncStatus.isSyncing
             || store.isSyncingFailed
             || store.isSyncingStopped {
-            SyncStatusView(status: store.walletInfo.synchronizerStatusSnapshot)
+            SyncStatusView(
+                status: store.walletInfo.synchronizerStatusSnapshot,
+                scannedHeight: Int64(store.walletInfo.synchronizerState.scannedHeight)
+            )
         } else {
             balancePager
         }

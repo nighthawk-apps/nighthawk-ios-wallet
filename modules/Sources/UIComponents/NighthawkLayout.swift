@@ -12,7 +12,8 @@ public enum NighthawkLayout {
     public static let expandedWidth: CGFloat = 600
 
     /// Clears the wallpaper NIGHTHAWK wordmark under the status bar (fold rail).
-    public static let wallpaperWordmarkClearance: CGFloat = 48
+    /// 88pt keeps the top sync bar and chat chips below the title, not through it.
+    public static let wallpaperWordmarkClearance: CGFloat = 88
 
     /// Leading rail width — matches Android `NavigationRailWidth` (80.dp).
     public static let navigationRailWidth: CGFloat = 80

@@ -6,6 +6,7 @@
 //
 
 import ComposableArchitecture
+import DarkfiCore
 import Generated
 import Models
 import SwiftUI
@@ -18,6 +19,8 @@ public struct SplashView: View {
 
     public var body: some View {
         VStack {
+            // Keep the connecting bar under the wallpaper NIGHTHAWK title.
+            Color.clear.frame(height: NighthawkLayout.wallpaperWordmarkClearance)
             Spacer()
 
             if store.requiresPinEntry {
@@ -148,6 +151,9 @@ private struct NymSplashProgressView: View {
                     .paragraph(color: failed ? StealthTheme.Colors.statusDanger : Asset.Colors.Nighthawk.textHeader.color)
                     .multilineTextAlignment(.center)
                 if stuck {
+                    Text("Nym: \(DarkfiFfiSafe.nymStatus())")
+                        .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                        .multilineTextAlignment(.center)
                     Text(L10n.Nighthawk.Splash.nymSlow)
                         .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
                         .multilineTextAlignment(.center)
