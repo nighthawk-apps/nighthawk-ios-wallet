@@ -61,6 +61,8 @@
 		<string>source_sans_3.ttf</string>
 		<string>source_serif_4.ttf</string>
 		<string>ibm_plex_mono.ttf</string>
+		<string>ibm_plex_mono_semibold.ttf</string>
+		<string>ibm_plex_sans.ttf</string>
 		<string>DejaVuSansMono.ttf</string>
 		<string>DejaVuSansMono-Bold.ttf</string>
 	</array>

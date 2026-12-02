@@ -227,7 +227,7 @@ extension ChatView {
                     Text(L10n.Nighthawk.Chat.noDmContactsBody)
                         .multilineTextAlignment(.center)
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
-                        .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.6))
+                        .foregroundColor(Asset.Colors.Nighthawk.textMuted.color)
                         .padding(.horizontal, 40)
                     Spacer()
                 }
@@ -394,7 +394,9 @@ extension ChatView {
     func messageBubble(_ message: Chat.State.Message) -> some View {
         if message.failedToDecrypt {
             Text(L10n.Nighthawk.Chat.couldNotDecrypt)
-                .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 13))
+                .font(StealthTheme.Chat.message)
+                .lineSpacing(2)
+                .tracking(0)
                 .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 4)
@@ -436,14 +438,18 @@ extension ChatView {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .top, spacing: 6) {
                 Text("<\(message.sender)>")
-                    .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 13))
+                    .font(StealthTheme.Chat.nick)
                     .foregroundColor(
-                        message.isOutgoing
-                            ? Asset.Colors.Nighthawk.peach.color
-                            : Asset.Colors.Nighthawk.parmaviolet.color
+                        ChatNickColor.foreground(
+                            sender: message.sender,
+                            isOutgoing: message.isOutgoing,
+                            theme: themes.theme
+                        )
                     )
                 Text(chatMessageText(message.content))
-                    .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 13))
+                    .font(StealthTheme.Chat.message)
+                    .lineSpacing(2)
+                    .tracking(0)
                     .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
                     .tint(Asset.Colors.Nighthawk.peach.color)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -456,8 +462,8 @@ extension ChatView {
                         return .systemAction
                     })
                 Text(message.timestamp, style: .time)
-                    .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
-                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.6))
+                    .font(StealthTheme.Chat.meta)
+                    .foregroundColor(Asset.Colors.Nighthawk.textMuted.color)
             }
             .textSelection(.enabled)
             .contextMenu {
@@ -501,7 +507,7 @@ extension ChatView {
             if let delivery = ChatDeliveryLabel.from(eventId: message.id, isOutgoing: message.isOutgoing) {
                 HStack(spacing: 8) {
                     Text(delivery.rawValue)
-                        .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
+                        .font(StealthTheme.Chat.meta)
                         .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                     if delivery == .failed {
                         Button(L10n.Nighthawk.Chat.retry) {
@@ -529,7 +535,7 @@ extension ChatView {
                     .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
             }
             Text(invoice.address)
-                .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
+                .font(StealthTheme.Chat.meta)
                 .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -564,13 +570,13 @@ extension ChatView {
                 .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 12))
                 .foregroundColor(Asset.Colors.Nighthawk.peach.color)
             Text("\(live.amount) DRK → \(live.address)")
-                .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
+                .font(StealthTheme.Chat.meta)
                 .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
                 .lineLimit(1)
                 .truncationMode(.middle)
             if let tx = live.txId, !tx.isEmpty {
                 Text(tx)
-                    .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
+                    .font(StealthTheme.Chat.meta)
                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -594,7 +600,8 @@ extension ChatView {
             }
             .accessibilityLabel(L10n.Nighthawk.Chat.sendOrRequestDrk)
             TextField(L10n.Nighthawk.Chat.messagePlaceholder, text: $store.composedMessage)
-                .font(.custom(FontFamily.PulpDisplay.regular.name, size: 15))
+                .font(StealthTheme.Chat.message)
+                .tracking(0)
                 .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)

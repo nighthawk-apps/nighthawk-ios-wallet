@@ -295,7 +295,7 @@ extension ChatView {
 
             Text("\(store.privacyNetwork.chatLabel) · \(store.connectionState.label)")
                 .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
-                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.6))
+                .foregroundColor(Asset.Colors.Nighthawk.textMuted.color)
                 .lineLimit(1)
                 .truncationMode(.tail)
 

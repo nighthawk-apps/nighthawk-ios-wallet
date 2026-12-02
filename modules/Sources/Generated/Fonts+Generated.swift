@@ -30,9 +30,14 @@ public enum FontFamily {
         public static let regular = FontConvertible(name: "SourceSerif4Roman-Regular", family: "Source Serif 4", path: "source_serif_4.ttf")
         public static let all: [FontConvertible] = [regular]
     }
+    public enum IbmPlexSans {
+        public static let regular = FontConvertible(name: "IBMPlexSans-Regular", family: "IBM Plex Sans", path: "ibm_plex_sans.ttf")
+        public static let all: [FontConvertible] = [regular]
+    }
     public enum IbmPlexMono {
         public static let regular = FontConvertible(name: "IBMPlexMono-Regular", family: "IBM Plex Mono", path: "ibm_plex_mono.ttf")
-        public static let all: [FontConvertible] = [regular]
+        public static let semiBold = FontConvertible(name: "IBMPlexMono-SemiBold", family: "IBM Plex Mono", path: "ibm_plex_mono_semibold.ttf")
+        public static let all: [FontConvertible] = [regular, semiBold]
     }
     public enum DejaVuSansMono {
         public static let regular = FontConvertible(name: "DejaVuSansMono", family: "DejaVu Sans Mono", path: "DejaVuSansMono.ttf")
@@ -43,6 +48,7 @@ public enum FontFamily {
         PulpDisplay.all,
         SourceSans3.all,
         SourceSerif4.all,
+        IbmPlexSans.all,
         IbmPlexMono.all,
         DejaVuSansMono.all
     ].flatMap { $0 }

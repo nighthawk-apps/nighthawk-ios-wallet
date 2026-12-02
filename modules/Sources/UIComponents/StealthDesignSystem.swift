@@ -8,6 +8,7 @@
 //    Body → Source Sans 3
 //    Paper headings → Source Serif 4
 //    Keys → IBM Plex Mono
+//    Chat messages → IBM Plex Sans; nicks and timestamps → IBM Plex Mono
 //
 
 import SwiftUI
@@ -61,8 +62,17 @@ public enum StealthTheme {
     /// Monospace font for addresses, hashes, keys
     public enum Mono {
         public static func regular(_ size: CGFloat) -> Font {
-            .custom("IBMPlexMono-Regular", size: size)
+            .custom(FontFamily.IbmPlexMono.regular.name, size: size)
         }
+    }
+
+    /// Chat thread only. Menus stay Outfit and DejaVu Sans Mono.
+    /// Message body is 16pt with about 23pt line height. Nicks are 13 semibold.
+    /// Times, delivery, and addresses are 11 regular.
+    public enum Chat {
+        public static let message = Font.custom(FontFamily.IbmPlexSans.regular.name, size: 16)
+        public static let nick = Font.custom(FontFamily.IbmPlexMono.semiBold.name, size: 13)
+        public static let meta = Font.custom(FontFamily.IbmPlexMono.regular.name, size: 11)
     }
 
     /// Balance display font
