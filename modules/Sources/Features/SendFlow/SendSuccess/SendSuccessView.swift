@@ -8,6 +8,7 @@
 import ComposableArchitecture
 import Generated
 import Models
+import SubsonicClient
 import SwiftUI
 import UIComponents
 import Utils
@@ -61,5 +62,6 @@ public struct SendSuccessView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .applyNighthawkBackground()
+        .onAppear { NighthawkSounds.play(.sent) }
     }
 }

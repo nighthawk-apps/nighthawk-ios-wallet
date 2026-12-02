@@ -9,6 +9,7 @@ import ComposableArchitecture
 import DarkfiCore
 import Foundation
 import Models
+import SubsonicClient
 import SwiftUI
 
 extension Chat {
@@ -231,7 +232,11 @@ extension Chat {
     }
 
     func handleConnectionStateChanged(_ newState: State.ConnectionState, state: inout State) -> Effect<Action> {
+        let wasConnected = state.connectionState.isConnected
         state.connectionState = newState
+        if newState.isConnected && !wasConnected {
+            NighthawkSounds.play(.connected)
+        }
         if newState.isConnected, state.selectedChannel == nil,
            let first = state.channels.first {
             let previous = state.composerKey

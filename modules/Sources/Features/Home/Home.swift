@@ -15,6 +15,7 @@ import Foundation
 import Models
 import ProcessInfoClient
 import SDKSynchronizer
+import SubsonicClient
 import UIKit
 import UserPreferencesStorage
 import Utils
@@ -383,6 +384,7 @@ private extension Home {
     ) -> Effect<Action> {
         let chainTip = sdkSynchronizer.latestState().latestBlockHeight + 1
         // Cache two latest events
+        let previousIds = Set(state.walletInfo.walletEvents.map(\.id))
         let events = IdentifiedArrayOf(uniqueElements: walletEvents.sortedEvents(with: chainTip))
         if let cache = URL.latestEventsCache(for: DarkfiNetwork.activeLabel) {
             let latest = IdentifiedArray(events.prefix(2)).elements
@@ -396,6 +398,22 @@ private extension Home {
         }
         state.$walletInfo.withLock { $0.walletEvents = IdentifiedArrayOf(uniqueElements: events) }
         state.chat.chainTip = Int(chainTip)
+        let now = Date().timeIntervalSince1970
+        let freshReceives = events.filter { event in
+            guard !previousIds.contains(event.id) else { return false }
+            switch event.transaction.status {
+            case .received, .receiving:
+                break
+            case .paid, .failed, .sending:
+                return false
+            }
+            guard let timestamp = event.timestamp else { return false }
+            let age = now - timestamp
+            return age >= 0 && age <= 180
+        }
+        if freshReceives.count == 1 {
+            NighthawkSounds.play(.receive)
+        }
         return .none
     }
 }

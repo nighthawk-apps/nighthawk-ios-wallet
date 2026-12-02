@@ -595,6 +595,10 @@ public enum L10n {
             public enum Advanced {
                 /// Advanced settings
                 public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.title", fallback: "Advanced settings")
+                public enum Sounds {
+                    public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.sounds.title", fallback: "Sounds")
+                    public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.sounds.subtitle", fallback: "Play a short sound for a new chat, a connection, a sent transaction, and a received payment.")
+                }
                 public enum Mesh {
                     public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.mesh.title", fallback: "Nearby mesh")
                     public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.mesh.subtitle", fallback: "Relay DarkIRC with nearby Nighthawk phones over Bluetooth. Share-internet stays off.")

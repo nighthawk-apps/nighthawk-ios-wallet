@@ -29,7 +29,6 @@ public struct WalletCreated {
     }
 
     @Dependency(\.feedbackGenerator) var feedbackGenerator
-    @Dependency(\.subsonic) var subsonic
 
     public var body: some ReducerOf<Self> {
         Reduce { _, action in
@@ -40,7 +39,7 @@ public struct WalletCreated {
                 return .none
             case .onAppear:
                 feedbackGenerator.generateSuccessFeedback()
-                subsonic.play("sound_receive_small.mp3")
+                NighthawkSounds.play(.receive)
                 return .none
             case .skip:
                 return .none

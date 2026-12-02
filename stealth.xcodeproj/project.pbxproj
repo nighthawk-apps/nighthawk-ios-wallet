@@ -12,8 +12,14 @@
 		0D4E7A1026B364180058B01E /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0D4E7A0F26B364180058B01E /* Preview Assets.xcassets */; };
 		4093E9F63011CE0600C77250 /* darkfi_wasm_stubs.c in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60001 /* darkfi_wasm_stubs.c */; };
 		4093E9F73011CE0600C77250 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* PrivacyInfo.xcprivacy */; };
-		4502345D2A1095B10026F4C7 /* sound_receive_small.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 4502345C2A1095B10026F4C7 /* sound_receive_small.mp3 */; };
-		4502345E2A1095B10026F4C7 /* sound_receive_small.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 4502345C2A1095B10026F4C7 /* sound_receive_small.mp3 */; };
+		450234642A1095B10026F4C7 /* sound_chat.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234602A1095B10026F4C7 /* sound_chat.wav */; };
+		450234652A1095B10026F4C7 /* sound_connected.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234612A1095B10026F4C7 /* sound_connected.wav */; };
+		450234662A1095B10026F4C7 /* sound_sent.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234622A1095B10026F4C7 /* sound_sent.wav */; };
+		450234672A1095B10026F4C7 /* sound_receive.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234632A1095B10026F4C7 /* sound_receive.wav */; };
+		450234682A1095B10026F4C7 /* sound_chat.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234602A1095B10026F4C7 /* sound_chat.wav */; };
+		450234692A1095B10026F4C7 /* sound_connected.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234612A1095B10026F4C7 /* sound_connected.wav */; };
+		4502346A2A1095B10026F4C7 /* sound_sent.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234622A1095B10026F4C7 /* sound_sent.wav */; };
+		4502346B2A1095B10026F4C7 /* sound_receive.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234632A1095B10026F4C7 /* sound_receive.wav */; };
 		450D3BB62A107B9400B49B9E /* lottie_success.json in Resources */ = {isa = PBXBuildFile; fileRef = 450D3BB52A107B9400B49B9E /* lottie_success.json */; };
 		450D3BB72A107B9400B49B9E /* lottie_success.json in Resources */ = {isa = PBXBuildFile; fileRef = 450D3BB52A107B9400B49B9E /* lottie_success.json */; };
 		4518C7152A7928700080444E /* lottie_sending.json in Resources */ = {isa = PBXBuildFile; fileRef = 4518C7142A7928700080444E /* lottie_sending.json */; };
@@ -88,7 +94,10 @@
 		0D4E7A1C26B364180058B01E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		0DEF4766299EA5920032708B /* stealth-mainnet-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "stealth-mainnet-Info.plist"; sourceTree = "<group>"; };
 		0DFE93DE272C6D4B000FCCA5 /* RecoveryPhraseBackupTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RecoveryPhraseBackupTests.swift; sourceTree = "<group>"; };
-		4502345C2A1095B10026F4C7 /* sound_receive_small.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = sound_receive_small.mp3; sourceTree = "<group>"; };
+		450234602A1095B10026F4C7 /* sound_chat.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sound_chat.wav; sourceTree = "<group>"; };
+		450234612A1095B10026F4C7 /* sound_connected.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sound_connected.wav; sourceTree = "<group>"; };
+		450234622A1095B10026F4C7 /* sound_sent.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sound_sent.wav; sourceTree = "<group>"; };
+		450234632A1095B10026F4C7 /* sound_receive.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sound_receive.wav; sourceTree = "<group>"; };
 		450D3BB52A107B9400B49B9E /* lottie_success.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = lottie_success.json; sourceTree = "<group>"; };
 		4518C7142A7928700080444E /* lottie_sending.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = lottie_sending.json; sourceTree = "<group>"; };
 		4518C7172A7A7E860080444E /* lottie_send_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = lottie_send_success.json; sourceTree = "<group>"; };
@@ -255,7 +264,10 @@
 		4502345B2A1095970026F4C7 /* Audio */ = {
 			isa = PBXGroup;
 			children = (
-				4502345C2A1095B10026F4C7 /* sound_receive_small.mp3 */,
+				450234602A1095B10026F4C7 /* sound_chat.wav */,
+				450234612A1095B10026F4C7 /* sound_connected.wav */,
+				450234622A1095B10026F4C7 /* sound_sent.wav */,
+				450234632A1095B10026F4C7 /* sound_receive.wav */,
 			);
 			path = Audio;
 			sourceTree = "<group>";
@@ -545,7 +557,10 @@
 				0D26AF88299E8196005260EE /* LaunchScreen.storyboard in Resources */,
 				9E90751F2A269BE300269308 /* Assets.xcassets in Resources */,
 				4518C7162A7928700080444E /* lottie_sending.json in Resources */,
-				4502345E2A1095B10026F4C7 /* sound_receive_small.mp3 in Resources */,
+				450234682A1095B10026F4C7 /* sound_chat.wav in Resources */,
+				450234692A1095B10026F4C7 /* sound_connected.wav in Resources */,
+				4502346A2A1095B10026F4C7 /* sound_sent.wav in Resources */,
+				4502346B2A1095B10026F4C7 /* sound_receive.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -560,7 +575,10 @@
 				9E2F1C8C280ED6A7004E65FE /* LaunchScreen.storyboard in Resources */,
 				9E90751E2A269BE300269308 /* Assets.xcassets in Resources */,
 				4518C7152A7928700080444E /* lottie_sending.json in Resources */,
-				4502345D2A1095B10026F4C7 /* sound_receive_small.mp3 in Resources */,
+				450234642A1095B10026F4C7 /* sound_chat.wav in Resources */,
+				450234652A1095B10026F4C7 /* sound_connected.wav in Resources */,
+				450234662A1095B10026F4C7 /* sound_sent.wav in Resources */,
+				450234672A1095B10026F4C7 /* sound_receive.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

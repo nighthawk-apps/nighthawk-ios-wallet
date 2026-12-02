@@ -11,12 +11,14 @@ import Generated
 import Models
 import DarkfiCore
 import SDKSynchronizer
+import SubsonicClient
 import SwiftUI
 import UIComponents
 
 public struct AdvancedView: View {
     @Bindable var store: StoreOf<Advanced>
     @ObservedObject private var mesh = NighthawkMeshController.shared
+    @AppStorage(NighthawkSounds.enabledKey) private var soundsEnabled = true
 
     public init(store: StoreOf<Advanced>) {
         self.store = store
@@ -51,6 +53,20 @@ public struct AdvancedView: View {
                     }
                     .padding(.vertical, 12)
                 }
+
+                Text(L10n.Nighthawk.SettingsTab.Advanced.Sounds.title)
+                    .subtitleMedium(color: Asset.Colors.Nighthawk.parmaviolet.color)
+
+                Text(L10n.Nighthawk.SettingsTab.Advanced.Sounds.subtitle)
+                    .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
+                    .multilineTextAlignment(.leading)
+                    .lineSpacing(6)
+
+                Toggle(isOn: $soundsEnabled) {
+                    Text(L10n.Nighthawk.SettingsTab.Advanced.Sounds.title)
+                        .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
+                }
+                .toggleStyle(SwitchToggleStyle(tint: Asset.Colors.Nighthawk.peach.color))
 
                 Text(L10n.Nighthawk.SettingsTab.Advanced.Mesh.title)
                     .subtitleMedium(color: Asset.Colors.Nighthawk.parmaviolet.color)

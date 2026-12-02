@@ -27,7 +27,6 @@ public struct ImportWalletSuccess {
     }
 
     @Dependency(\.feedbackGenerator) var feedbackGenerator
-    @Dependency(\.subsonic) var subsonic
 
     public init() {}
 
@@ -38,7 +37,7 @@ public struct ImportWalletSuccess {
                 return .none
             case .generateSuccessFeedback:
                 feedbackGenerator.generateSuccessFeedback()
-                subsonic.play("sound_receive_small.mp3")
+                NighthawkSounds.play(.receive)
                 return .none
             case .viewWalletTapped:
                 return .send(.delegate(.initializeSDKAndLaunchWallet))

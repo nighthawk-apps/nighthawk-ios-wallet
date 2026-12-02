@@ -1,5 +1,6 @@
 import Foundation
 import Models
+import SubsonicClient
 import UIKit
 import UserNotifications
 
@@ -35,12 +36,17 @@ public enum ChatNotificationRouter {
             nick: event.nick,
             timestamp: event.timestamp
         ) else { return }
-        guard UIApplication.shared.applicationState != .active else { return }
+        if UIApplication.shared.applicationState == .active {
+            NighthawkSounds.play(.chat)
+            return
+        }
         let content = UNMutableNotificationContent()
         content.title = "Nighthawk"
         content.body = ChatNotificationPolicy.lockscreenText
         content.userInfo = ["nighthawk_chat_thread": event.thread]
-        content.sound = .default
+        if NighthawkSounds.isEnabled {
+            content.sound = UNNotificationSound(named: UNNotificationSoundName(NighthawkSound.chat.filename))
+        }
         let request = UNNotificationRequest(
             identifier: "chat-\(event.thread)-\(Int(event.timestamp.timeIntervalSince1970))",
             content: content,

@@ -576,6 +576,8 @@
 "nighthawk.settingsTab.shareMessage" = "Private DarkFi wallet & encrypted DarkIRC chat — Nighthawk Wallet";
 
 // Settings - Advanced (Mesh & UnifOMR)
+"nighthawk.settingsTab.advanced.sounds.title" = "Sounds";
+"nighthawk.settingsTab.advanced.sounds.subtitle" = "Play a short sound for a new chat, a connection, a sent transaction, and a received payment.";
 "nighthawk.settingsTab.advanced.mesh.title" = "Nearby mesh";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "Relay DarkIRC with nearby Nighthawk phones over Bluetooth. Share-internet stays off.";
 "nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2 (opt-in)";
