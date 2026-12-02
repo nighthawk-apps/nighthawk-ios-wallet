@@ -377,8 +377,8 @@ extension ChatView {
                         }
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+                .padding(.horizontal, 4)
+                .padding(.vertical, 8)
             }
             .onChange(of: store.messages.count) {
                 if let last = store.messages.last {
@@ -390,16 +390,35 @@ extension ChatView {
         }
     }
 
+    func nickGutter(_ message: Chat.State.Message) -> some View {
+        Text("<\(message.sender)>")
+            .font(StealthTheme.Chat.nick)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .foregroundColor(
+                ChatNickColor.foreground(
+                    sender: message.sender,
+                    isOutgoing: message.isOutgoing,
+                    theme: themes.theme
+                )
+            )
+            .frame(width: 80, alignment: .leading)
+            .accessibilityLabel(message.sender)
+    }
+
     @ViewBuilder
     func messageBubble(_ message: Chat.State.Message) -> some View {
         if message.failedToDecrypt {
-            Text(L10n.Nighthawk.Chat.couldNotDecrypt)
-                .font(StealthTheme.Chat.message)
-                .lineSpacing(2)
-                .tracking(0)
-                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 4)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                nickGutter(message)
+                Text(L10n.Nighthawk.Chat.couldNotDecrypt)
+                    .font(StealthTheme.Chat.message)
+                    .lineSpacing(2)
+                    .tracking(0)
+                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.vertical, 4)
         } else {
             messageContent(message)
         }
@@ -435,17 +454,9 @@ extension ChatView {
     }
 
     func messageContent(_ message: Chat.State.Message) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .top, spacing: 6) {
-                Text("<\(message.sender)>")
-                    .font(StealthTheme.Chat.nick)
-                    .foregroundColor(
-                        ChatNickColor.foreground(
-                            sender: message.sender,
-                            isOutgoing: message.isOutgoing,
-                            theme: themes.theme
-                        )
-                    )
+        HStack(alignment: .top, spacing: 4) {
+            nickGutter(message)
+            VStack(alignment: .leading, spacing: 3) {
                 Text(chatMessageText(message.content))
                     .font(StealthTheme.Chat.message)
                     .lineSpacing(2)
@@ -461,67 +472,67 @@ extension ChatView {
                         }
                         return .systemAction
                     })
-                Text(message.timestamp, style: .time)
-                    .font(StealthTheme.Chat.meta)
-                    .foregroundColor(Asset.Colors.Nighthawk.textMuted.color)
-            }
-            .textSelection(.enabled)
-            .contextMenu {
-                Button {
-                    UIPasteboard.general.setItems(
-                        [[UIPasteboard.typeAutomatic: message.content]],
-                        options: [
-                            .localOnly: true,
-                            .expirationDate: Date().addingTimeInterval(60)
-                        ]
-                    )
-                } label: {
-                    Label(L10n.Nighthawk.Chat.copyMessage, systemImage: "doc.on.doc")
+                .textSelection(.enabled)
+                .contextMenu {
+                    Button {
+                        UIPasteboard.general.setItems(
+                            [[UIPasteboard.typeAutomatic: message.content]],
+                            options: [
+                                .localOnly: true,
+                                .expirationDate: Date().addingTimeInterval(60)
+                            ]
+                        )
+                    } label: {
+                        Label(L10n.Nighthawk.Chat.copyMessage, systemImage: "doc.on.doc")
+                    }
                 }
-            }
 
-            if let offer = FudUri.find(in: message.content) {
-                Button(L10n.Nighthawk.Chat.queueFile(offer.displayName)) {
-                    store.send(.fudOfferTapped(offer.raw, meshOn: mesh.enabled))
-                }
-                .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 12))
-                .foregroundColor(Asset.Colors.Nighthawk.peach.color)
-                .padding(.leading, 12)
-                .padding(.vertical, 2)
-            }
-
-            if let invoice = PaymentRequestUri.find(in: message.content) {
-                invoiceCard(invoice)
-            }
-
-            if let receipt = ChatReceiptCodec.parse(message.content) {
-                receiptCard(ChatReceiptBook.lookup(id: receipt.id) ?? receipt)
-            }
-
-            if let link = ChatLinkGuard.firstClearnet(in: message.content) {
-                Button(L10n.Nighthawk.Chat.link) { clearnetURL = link }
+                if let offer = FudUri.find(in: message.content) {
+                    Button(L10n.Nighthawk.Chat.queueFile(offer.displayName)) {
+                        store.send(.fudOfferTapped(offer.raw, meshOn: mesh.enabled))
+                    }
                     .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 12))
                     .foregroundColor(Asset.Colors.Nighthawk.peach.color)
-            }
+                    .padding(.vertical, 2)
+                }
 
-            if let delivery = ChatDeliveryLabel.from(eventId: message.id, isOutgoing: message.isOutgoing) {
-                HStack(spacing: 8) {
-                    Text(delivery.rawValue)
-                        .font(StealthTheme.Chat.meta)
-                        .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                    if delivery == .failed {
-                        Button(L10n.Nighthawk.Chat.retry) {
-                            store.send(.retryOutgoing(channel: message.channel, text: message.content))
-                        }
-                        .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 11))
+                if let invoice = PaymentRequestUri.find(in: message.content) {
+                    invoiceCard(invoice)
+                }
+
+                if let receipt = ChatReceiptCodec.parse(message.content) {
+                    receiptCard(ChatReceiptBook.lookup(id: receipt.id) ?? receipt)
+                }
+
+                if let link = ChatLinkGuard.firstClearnet(in: message.content) {
+                    Button(L10n.Nighthawk.Chat.link) { clearnetURL = link }
+                        .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 12))
                         .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                }
+
+                if let delivery = ChatDeliveryLabel.from(eventId: message.id, isOutgoing: message.isOutgoing) {
+                    HStack(spacing: 8) {
+                        Text(delivery.rawValue)
+                            .font(StealthTheme.Chat.meta)
+                            .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                        if delivery == .failed {
+                            Button(L10n.Nighthawk.Chat.retry) {
+                                store.send(.retryOutgoing(channel: message.channel, text: message.content))
+                            }
+                            .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 11))
+                            .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                        }
                     }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(message.timestamp, style: .time)
+                .font(StealthTheme.Chat.meta)
+                .foregroundColor(Asset.Colors.Nighthawk.textMuted.color)
+                .lineLimit(1)
+                .frame(width: 44, alignment: .trailing)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 3)
+        .padding(.vertical, 2)
     }
 
     func invoiceCard(_ invoice: PaymentRequestUri.Parsed) -> some View {
