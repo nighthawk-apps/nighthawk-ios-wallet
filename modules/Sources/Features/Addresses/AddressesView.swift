@@ -69,8 +69,7 @@ private extension AddressesView {
             ScrollView([.vertical], showsIndicators: false) {
                 VStack {
                     QRCodeContainer(
-                        qrImage: qrCode(for: store.privacyAddress),
-                        badge: Asset.Assets.Icons.Nighthawk.privacyBadge.image
+                        qrImage: qrCode(for: store.privacyAddress)
                     )
                     .frame(maxWidth: .infinity)
                     .layoutPriority(1)

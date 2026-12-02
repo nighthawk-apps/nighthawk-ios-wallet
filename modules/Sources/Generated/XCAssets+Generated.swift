@@ -76,7 +76,6 @@ public enum Asset {
                 public static let transfer = ImageAsset(name: "transfer")
                 public static let transparentBadge = ImageAsset(name: "transparent_badge")
                 public static let unchecked = ImageAsset(name: "unchecked")
-                public static let privacyBadge = ImageAsset(name: "privacy_badge")
                 public static let unshielded = ImageAsset(name: "unshielded")
                 public static let visible = ImageAsset(name: "visible")
                 public static let wallet = ImageAsset(name: "wallet")
