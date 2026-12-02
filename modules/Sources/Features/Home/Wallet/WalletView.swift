@@ -259,7 +259,7 @@ private extension WalletView {
             }
         }
         .frame(maxWidth: .infinity, alignment: .topTrailing)
-        // Standard screen margin — top matches trailing (Android screen_standard_margin).
+        // Standard screen margin. Top matches the trailing inset.
         .padding(.top, 25)
         .padding(.trailing, 25)
         .environment(\.layoutDirection, .leftToRight)
@@ -409,7 +409,7 @@ private extension WalletView {
         enabled: Bool,
         action: @escaping () -> Void
     ) -> some View {
-        // Match Android Chat FilterChip / Channels·Direct (~8pt), not capsule pills.
+        // Same selected-chip shape as Chat channels and direct messages.
         let chipShape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         let teal = StealthTheme.Colors.primary
         return Button(action: action) {

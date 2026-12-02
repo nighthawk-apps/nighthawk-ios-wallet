@@ -3,7 +3,7 @@
 //  SDKSynchronizer
 //
 //  Starts the Nym mixnet tunnel at app launch so it is (or nearly is) ready by the time the
-//  wallet opens. Matches Android AppNymCoordinator.warmStartIfEnabled.
+//  wallet opens, when Nym is the selected privacy network.
 //
 
 import DarkfiCore

@@ -2,7 +2,7 @@
 //  TorNetwork.swift
 //  stealth
 //
-//  Network privacy settings reducer — matches Android's AppNymCoordinator, AppTorCoordinator and
+//  Network privacy settings reducer.
 //  TorNetworkSettingsScreen. The wallet network (Nym by default, Tor, or Direct) carries
 //  lightwalletd traffic; the in-process Arti SOCKS proxy also serves DarkIRC chat P2P.
 //
@@ -65,7 +65,7 @@ public struct TorNetwork {
             return "\(externalSocksAddress):\(externalSocksPort)"
         }
 
-        /// Descriptive text for the SOCKS section matching Android's two descriptions.
+        /// Descriptive text for the SOCKS section.
         public var socksDescription: String {
             if isUsingEmbedded && isTorEnabled {
                 return L10n.Nighthawk.SettingsTab.TorNetwork.socksDescriptionEmbedded

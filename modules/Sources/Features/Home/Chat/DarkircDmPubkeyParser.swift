@@ -3,7 +3,7 @@
 //  stealth
 //
 //  Parses and generates DarkIRC DM public key exchange strings.
-//  Port of Android's DarkircDmPubkeyParser.
+//  Parses a DarkIRC direct-message public key card.
 //
 //  Format: `!darkfi-dm-pubkey:<base58-encoded-public-key>`
 //

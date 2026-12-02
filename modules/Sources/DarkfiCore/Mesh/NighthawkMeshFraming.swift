@@ -2,7 +2,7 @@ import Foundation
 
 /// ATT length-prefix and the few header bytes the engine needs to bind a
 /// link to an 8-byte Nighthawk sender. Byte layout matches
-/// `mesh/packet.rs` and the Android `AttFrameCodec`.
+/// `mesh/packet.rs` frame codec.
 enum NighthawkMeshFraming {
     static let serviceUUID = "6e686d73-0001-4000-a000-4e6967687468"
     static let characteristicUUID = "6e686d73-0002-4000-a000-4e6967687468"

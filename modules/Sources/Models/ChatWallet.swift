@@ -1,7 +1,7 @@
 import Foundation
 import CryptoKit
 
-/// Delivery of an outgoing chat line (parity with Android ChatDeliveryState).
+/// Delivery of an outgoing chat line.
 public enum ChatDeliveryState: String, Equatable {
     case queued
     case sending
@@ -167,7 +167,7 @@ public struct ChatReceipt: Equatable, Codable {
     }
 }
 
-/// Wire form shared with Android: `nh-receipt:v1|phase|id|amount|address|memoB64|-|txid|-`
+/// Wire form: `nh-receipt:v1|phase|id|amount|address|memoB64|-|txid|-`
 public enum ChatReceiptCodec {
     public static let prefix = "nh-receipt:v1"
 

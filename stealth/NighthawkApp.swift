@@ -30,6 +30,7 @@ struct NighthawkApp: App {
                 EmptyView()
             } else {
                 AppView(store: Self.sharedStore)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .onChange(of: scenePhase) { _, newPhase in
                     switch newPhase {
                     case .active:
@@ -57,6 +58,9 @@ struct NighthawkApp: App {
                 }
             }
         }
+        // Initial iPad window is large enough for the rail. The user can still
+        // shrink it; under 600pt the bottom tabs return.
+        .defaultSize(width: 1024, height: 1366)
         .backgroundTask(.appRefresh("com.nighthawkapps.sync")) {
             _ = try? await SDKSynchronizerClient.liveValue.refreshNow()
         }

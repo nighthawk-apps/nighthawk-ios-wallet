@@ -19,7 +19,7 @@ import Utils
 public struct Chat {
     @ObservableState
     public struct State: Equatable {
-        /// Connection state matching Android DarkfiChatConnectionState.
+        /// Connection state for the embedded chat daemon.
         public enum ConnectionState: Equatable {
             case disconnected
             case connecting
@@ -63,7 +63,7 @@ public struct Chat {
             }
         }
 
-        /// Embedded darkirc node status matching Android EmbeddedDarkircNodeStatus.
+        /// Status of the embedded DarkIRC node.
         public enum EmbeddedNodeStatus: Equatable {
             case notUsed
             case starting

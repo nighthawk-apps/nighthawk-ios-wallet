@@ -1,20 +1,46 @@
 //
 //  NighthawkLayout.swift
 //
-//  Shared fold / dual-pane breakpoints. Keep in lockstep with Android
-//  `NighthawkExpandedWidth` (600.dp) and `wallpaper_wordmark_clearance` (48.dp).
+//  Window-width breakpoints for the rail, companion pane, and chat columns.
 //
 
 import CoreGraphics
 
 public enum NighthawkLayout {
-    /// Width at or above this uses the leading nav rail and companion panes.
-    public static let expandedWidth: CGFloat = 600
+    /// Phone, Slide Over, and a narrow Split View. Bottom tabs, one column.
+    public static let compactWidth: CGFloat = 600
+
+    /// iPad Mini and 11-inch portrait. Leading rail, still one content column.
+    /// A 50/50 companion here would leave columns narrower than a phone.
+    public static let companionWidth: CGFloat = 840
+
+    /// 13-inch landscape, and 11-inch landscape. Chat can show the room list
+    /// beside the open thread.
+    public static let expansiveWidth: CGFloat = 1100
+
+    /// Width at or above this uses the leading nav rail.
+    /// Kept so existing call sites match the compact gate.
+    public static let expandedWidth: CGFloat = compactWidth
 
     /// Clears the wallpaper NIGHTHAWK wordmark under the status bar (fold rail).
     /// 88pt keeps the top sync bar and chat chips below the title, not through it.
     public static let wallpaperWordmarkClearance: CGFloat = 88
 
-    /// Leading rail width — matches Android `NavigationRailWidth` (80.dp).
+    /// Leading rail width.
     public static let navigationRailWidth: CGFloat = 80
+
+    /// Readable column for seed backup and other long forms on iPad.
+    public static let readableColumnWidth: CGFloat = 640
+
+    public static func showsNavigationRail(windowWidth: CGFloat) -> Bool {
+        windowWidth >= compactWidth
+    }
+
+    public static func showsCompanionPane(windowWidth: CGFloat) -> Bool {
+        windowWidth >= companionWidth
+    }
+
+    public static func showsSideBySideChat(windowWidth: CGFloat) -> Bool {
+        windowWidth >= expansiveWidth
+    }
 }

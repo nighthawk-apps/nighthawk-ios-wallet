@@ -20,8 +20,8 @@ public struct HomeView: View {
 
     public var body: some View {
         GeometryReader { proxy in
-            // Width gate matches Android `NighthawkExpandedWidth` / fold rail.
-            let useRail = proxy.size.width >= NighthawkLayout.expandedWidth
+            // Wide windows use the leading rail. A narrow window keeps the bottom tabs.
+            let useRail = NighthawkLayout.showsNavigationRail(windowWidth: proxy.size.width)
             Group {
                 if useRail {
                     HStack(spacing: 0) {
@@ -97,6 +97,7 @@ public struct HomeView: View {
             )
         ) { store in
             AddressesView(store: store)
+                .nighthawkFormSheet()
         }
         .sheet(
             item: $store.scope(
@@ -105,6 +106,7 @@ public struct HomeView: View {
             )
         ) { store in
             SendFlowView(store: store)
+                .nighthawkFormSheet()
         }
         .sheet(
             item: $store.scope(
@@ -113,6 +115,7 @@ public struct HomeView: View {
             )
         ) { store in
             ReceiveView(store: store)
+                .nighthawkFormSheet()
         }
         .sheet(
             item: $store.scope(
@@ -121,6 +124,7 @@ public struct HomeView: View {
             )
         ) { store in
             RequestMoneyView(store: store)
+                .nighthawkFormSheet()
         }
     }
 

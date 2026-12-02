@@ -2,7 +2,7 @@
 //  DaoHubView.swift
 //  stealth
 //
-//  DAO Hub screens — matches Android's DaoScreens.kt
+//  DAO hub.
 //  Hub list → DAO detail (+ propose) → Proposal detail (+ vote)
 //
 

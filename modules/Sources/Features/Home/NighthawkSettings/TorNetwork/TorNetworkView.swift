@@ -2,7 +2,7 @@
 //  TorNetworkView.swift
 //  stealth
 //
-//  Tor network settings screen — matches Android's TorNetworkSettingsScreen.kt
+//  Network privacy settings.
 //  Three sections: Routing, Built-in Tor (Arti), SOCKS endpoint.
 //
 
@@ -22,7 +22,7 @@ public struct TorNetworkView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                // Intro (matches Android TorNetworkSettingsIntro)
+                // Intro
                 introSection
 
                 // Section 0: Wallet network (Nym / Tor / Direct)

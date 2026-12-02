@@ -2,7 +2,7 @@
 //  DexComingSoonView.swift
 //  stealth
 //
-//  Placeholder matching Android DexComingSoonView / ns_dex_* strings.
+//  DEX placeholder.
 //
 
 import Generated

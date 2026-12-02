@@ -24,7 +24,7 @@ public struct WelcomeView: View {
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
 
-                // Onboarding carousel (matches Android OnboardingCarousel)
+                // Onboarding carousel
                 onboardingCarousel
 
                 Spacer(minLength: 0)
@@ -114,7 +114,7 @@ private extension WelcomeView {
             .clipped()
             .contentShape(Rectangle())
 
-            // Page indicators (matches Android dot indicators)
+            // Page indicators
             HStack(spacing: 8) {
                 ForEach(0..<3, id: \.self) { index in
                     Circle()

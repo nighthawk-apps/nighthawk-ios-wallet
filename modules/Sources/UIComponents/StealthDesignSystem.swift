@@ -2,10 +2,8 @@
 //  StealthDesignSystem.swift
 //  stealth
 //
-//  Design system matching Android's WalletTheme + StealthTokens.
-//  Provides centralized color and typography tokens for the entire app.
+//  Color and typography tokens.
 //
-//  Android mapping:
 //    Headings → Outfit (PulpDisplay names in generated fonts point at Outfit)
 //    Body → Source Sans 3
 //    Paper headings → Source Serif 4
@@ -18,11 +16,11 @@ import Models
 
 // MARK: - StealthTheme
 
-/// Centralized theme matching Android's `WalletTheme.colors` and `Typography`.
+/// Centralized color and typography tokens.
 public enum StealthTheme {
     // ── Typography ──────────────────────────────────────────────────
 
-    /// Heading font. Outfit, same as Android stealth and midnight.
+    /// Heading font. Outfit for Stealth and Midnight.
     public enum Heading {
         public static func bold(_ size: CGFloat) -> Font {
             .custom(FontFamily.PulpDisplay.bold.name, size: size)
@@ -34,7 +32,7 @@ public enum StealthTheme {
             .custom(FontFamily.PulpDisplay.regular.name, size: size)
         }
 
-        // Named styles matching Android Typography
+        // Named text styles.
         public static let headlineLarge = Font.custom(FontFamily.PulpDisplay.bold.name, size: 30)
         public static let headlineMedium = Font.custom(FontFamily.PulpDisplay.regular.name, size: 28)
         public static let titleLarge = Font.custom(FontFamily.PulpDisplay.regular.name, size: 21)
@@ -123,7 +121,7 @@ public enum StealthTheme {
 // MARK: - View Modifiers
 
 public extension View {
-    /// Apply the stealth gradient background matching Android's backgroundStart → backgroundEnd
+    /// Stealth gradient from the start color to the end color.
     func stealthBackground() -> some View {
         self.background(
             LinearGradient(

@@ -368,7 +368,7 @@ final class NighthawkMeshEngine: @unchecked Sendable {
     }
 }
 
-// MARK: - Android-parity mesh C ABI operations
+// MARK: - Mesh C ABI operations
 extension NighthawkMeshEngine {
     @discardableResult
     static func publishDag(_ bytes: Data) -> Bool {

@@ -3,7 +3,7 @@
 //  stealth
 //
 //  DAO Hub reducer — governance browser with propose + vote support.
-//  Matches Android's DaoViewModel + DaoScreens.
+//  DAO hub state and actions.
 //  All data is fetched from the Rust core via DarkfiWalletHandle.
 //
 

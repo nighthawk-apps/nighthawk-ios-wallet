@@ -2,7 +2,7 @@
 //  ChatSettingsView.swift
 //  stealth
 //
-//  Chat settings screen matching Android's ChatSettingsScreen.
+//  Chat settings.
 //  E2E encryption, DAG sync, and embedded darkirc management.
 //
 

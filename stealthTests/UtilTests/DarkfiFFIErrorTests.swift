@@ -80,7 +80,7 @@ final class DarkfiFFIErrorTests: XCTestCase {
         }
     }
 
-    /// Verify Android-parity `nh_mesh_*` C ABI bindings link and handle idle/invalid inputs safely.
+    /// Verify `nh_mesh_*` C ABI bindings link and handle idle or invalid inputs safely.
     func testMeshParityCAbiBindingsLinkAndHandleIdleState() {
         XCTAssertNil(NighthawkMeshController.popInboundEvent())
         XCTAssertNotNil(NighthawkMeshController.popEventsJSON())

@@ -25,6 +25,7 @@ struct ChatView: View {
     @State var payAddress = ""
     @ObservedObject var themes = NighthawkThemeController.shared
     @ObservedObject var mesh = NighthawkMeshController.shared
+    @Environment(\.nighthawkWindowWidth) var windowWidth
 
     var body: some View {
         VStack(spacing: 0) {
@@ -82,7 +83,7 @@ struct ChatView: View {
     }
 }
 
-// MARK: - Connection Status Bar (matches Android ChatStatusRow)
+// MARK: - Connection status bar
 extension ChatView {
     /// Theme-aware selection container & accent (magenta in Cyberpunk, slate in Stealth, neutral in Paper).
     var chatSelectionPink: Color { themes.theme.secondaryContainerColor }
@@ -125,7 +126,7 @@ extension ChatView {
                 }
             }
             Spacer(minLength: 0)
-            // Equal-pitch trailing actions (matches Android chat chrome).
+            // Equal-pitch trailing actions.
             HStack(spacing: 0) {
                 chatChromeIconButton(
                     systemName: "plus",

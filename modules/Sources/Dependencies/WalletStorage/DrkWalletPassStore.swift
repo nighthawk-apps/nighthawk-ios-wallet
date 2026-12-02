@@ -3,7 +3,7 @@
 //  stealth
 //
 //  Keychain-backed SQLCipher wallet_pass for DarkfiWalletHandle / DrkBootstrapConfig.
-//  Deterministically derived from mnemonic words using HMAC-SHA256, matching Android and Desktop.
+//  Deterministically derived from mnemonic words using HMAC-SHA256.
 //
 
 import CryptoKit

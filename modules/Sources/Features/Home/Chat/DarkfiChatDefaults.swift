@@ -13,7 +13,7 @@ import Foundation
 public enum DarkfiChatDefaults {
     // MARK: - Channels
 
-    /// Fresh-install autojoin / channel chips — matches Android
+    /// Fresh-install autojoin and channel chips.
     /// `DarkfiChatDefaults.DEFAULT_PUBLIC_CHANNELS` (`#nighthawk` first).
     public static let defaultPublicChannels: [String] = [
         "#nighthawk",
@@ -70,9 +70,8 @@ public enum DarkfiChatDefaults {
         return nickname
     }
 
-    /// Sanitize a nickname to only contain safe characters: `[a-zA-Z0-9_]`.
-    /// Matches Android `DarkfiChatPreferences.sanitizeNickname()` for cross-platform
-    /// consistency. Falls back to a random `hawkXXX` if the sanitized result is empty.
+    /// Nickname rules for DarkIRC. Keeps letters, digits, and underscores.
+    /// Falls back to a random `hawkXXX` if the sanitized result is empty.
     public static func sanitizeNickname(_ raw: String) -> String {
         let filtered = raw.unicodeScalars.filter { scalar in
             CharacterSet.alphanumerics.contains(scalar) || scalar == "_"

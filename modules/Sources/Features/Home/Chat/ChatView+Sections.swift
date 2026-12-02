@@ -15,22 +15,44 @@ import UIKit
 // MARK: - Connected State & Channels
 extension ChatView {
     var connectedView: some View {
-        VStack(spacing: 0) {
+        let sideBySide = NighthawkLayout.showsSideBySideChat(windowWidth: windowWidth)
+        return VStack(spacing: 0) {
             switch store.selectedTab {
             case .channels:
-                VStack(spacing: 0) {
-                    channelBar
-                    Text(L10n.Nighthawk.Chat.publicPlaintextBadge)
-                        .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
-                        .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.8))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 4)
-                    messagesList
-                    composeBar
+                if sideBySide {
+                    HStack(spacing: 0) {
+                        channelColumn
+                            .frame(width: 280)
+                        Rectangle()
+                            .fill(Asset.Colors.Nighthawk.steelBorder.color)
+                            .frame(width: 1)
+                        channelThread
+                    }
+                } else {
+                    channelThread
                 }
             case .direct:
-                if store.selectedDmContact != nil {
+                if sideBySide {
+                    HStack(spacing: 0) {
+                        dmContactsList
+                            .frame(width: 320)
+                        Rectangle()
+                            .fill(Asset.Colors.Nighthawk.steelBorder.color)
+                            .frame(width: 1)
+                        if store.selectedDmContact != nil {
+                            VStack(spacing: 0) {
+                                dmConversationHeader
+                                messagesList
+                                composeBar
+                            }
+                        } else {
+                            Text(L10n.Nighthawk.Chat.noDmContactsTitle)
+                                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 16))
+                                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        }
+                    }
+                } else if store.selectedDmContact != nil {
                     VStack(spacing: 0) {
                         dmConversationHeader
                         messagesList
@@ -50,6 +72,38 @@ extension ChatView {
             Button(L10n.General.cancel, role: .cancel, action: { store.send(.sharePubkeyCancelled) })
         } message: {
             Text(L10n.Nighthawk.Chat.sharePubkeyMessage)
+        }
+    }
+
+    var channelColumn: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(store.channels) { channel in
+                    channelPill(channel)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .onTapGesture {
+                            store.send(.channelSelected(channel))
+                        }
+                }
+            }
+            .padding(12)
+        }
+        .background(Asset.Colors.Nighthawk.navy.color.opacity(0.8))
+    }
+
+    var channelThread: some View {
+        VStack(spacing: 0) {
+            if !NighthawkLayout.showsSideBySideChat(windowWidth: windowWidth) {
+                channelBar
+            }
+            Text(L10n.Nighthawk.Chat.publicPlaintextBadge)
+                .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
+                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.8))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 4)
+            messagesList
+            composeBar
         }
     }
 

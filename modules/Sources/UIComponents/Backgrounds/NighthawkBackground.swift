@@ -47,13 +47,21 @@ public struct CyberpunkBackdrop: View {
                 Color(red: 0x05 / 255, green: 0x06 / 255, blue: 0x0A / 255)
                 Self.wallpaperImageView
                     .scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                    .frame(
+                        width: proxy.size.width,
+                        height: proxy.size.height,
+                        alignment: .topLeading
+                    )
                     .clipped()
                 Color(red: 0x05 / 255, green: 0x08 / 255, blue: 0x10 / 255, opacity: 0.5)
             }
-            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
-            .clipped()
+            .frame(
+                width: proxy.size.width,
+                height: proxy.size.height,
+                alignment: .topLeading
+            )
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
         .allowsHitTesting(false)
     }
@@ -103,6 +111,7 @@ public struct NighthawkBackgroundModifier: ViewModifier {
                     .allowsHitTesting(false)
                 content
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }

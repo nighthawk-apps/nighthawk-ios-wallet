@@ -90,7 +90,9 @@ final class RecoveryPhraseDisplayReducerTests: XCTestCase {
         XCTAssertTrue(store.state.isQuizPassed)
         XCTAssertTrue(store.state.canContinueOnboarding)
 
-        await store.send(.continuePressed)
+        await store.send(.continuePressed) {
+            $0.isFinishingBackup = true
+        }
         await store.receive(.delegate(.initializeSDKAndLaunchWallet))
         XCTAssertTrue(backupMarkedComplete)
     }

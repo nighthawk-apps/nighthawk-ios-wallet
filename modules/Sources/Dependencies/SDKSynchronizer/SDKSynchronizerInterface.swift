@@ -2,7 +2,7 @@
 //  SDKSynchronizerInterface.swift
 //  stealth
 //
-//  Wallet-facing sync API matching Android DarkfiSynchronizer.
+//  Wallet-facing sync API.
 //  All operations route to Rust core via UniFFI.
 //
 
@@ -18,7 +18,7 @@ extension DependencyValues {
     }
 }
 
-/// Matches Android `DarkfiSynchronizer` interface.
+/// Wallet synchronizer used by the home screen.
 /// Balance is a single atomic DRK value from the DarkFi wallet layer
 /// (no transparent vs shielded split — all consensus transfers are private).
 public struct SDKSynchronizerClient {

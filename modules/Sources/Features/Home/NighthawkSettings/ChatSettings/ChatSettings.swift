@@ -2,7 +2,7 @@
 //  ChatSettings.swift
 //  stealth
 //
-//  Chat settings reducer matching Android's ChatSettingsScreen.
+//  Chat settings reducer.
 //  Manages E2E encryption, DAG sync settings, and embedded darkirc node.
 //
 

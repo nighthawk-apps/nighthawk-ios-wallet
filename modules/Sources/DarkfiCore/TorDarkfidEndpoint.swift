@@ -3,7 +3,7 @@
 //  DarkfiCore
 //
 //  Rewrites lightwallet / darkfid endpoint URLs for Rust dialers when Tor is on.
-//  Mirrors Android TorDarkfidEndpoint.kt.
+//  Lightwalletd endpoint and SOCKS routing.
 //
 //  Non-loopback tcp/http(s) → socks5://proxyHost:proxyPort/destHost:destPort
 //

@@ -48,6 +48,11 @@ public struct AppView: View {
                     }
                 }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            NighthawkScreenBackdrop()
+                .ignoresSafeArea()
+        }
         .tint(themes.theme.primaryAccentColor)
         .alert(
             $store.scope(

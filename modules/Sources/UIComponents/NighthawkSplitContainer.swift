@@ -1,9 +1,8 @@
 //
 //  NighthawkSplitContainer.swift
 //
-//  Compact width keeps a single column. At [NighthawkLayout.expandedWidth]
-//  (Android fold / Duo parity) the list and detail sit side by side.
-//  The app target stays iPhone-only.
+//  Compact width keeps a single column. The companion pane opens at
+//  [NighthawkLayout.companionWidth], after the rail has already appeared.
 //
 
 import SwiftUI
@@ -45,10 +44,10 @@ public struct NighthawkSplitContainer<Primary: View, Secondary: View>: View {
 
     public var body: some View {
         GeometryReader { proxy in
-            // Prefer the full window (rail included) so a Duo / landscape
-            // width at the 600pt gate opens the companion, not only the rail.
+            // Prefer the full window, rail included, so the companion uses the
+            // same width as the navigation gate.
             let available = windowWidth > 0 ? windowWidth : proxy.size.width
-            let wide = available >= NighthawkLayout.expandedWidth
+            let wide = NighthawkLayout.showsCompanionPane(windowWidth: available)
             Group {
                 if wide {
                     HStack(spacing: 0) {

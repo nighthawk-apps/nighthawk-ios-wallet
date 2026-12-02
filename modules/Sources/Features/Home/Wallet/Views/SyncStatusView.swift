@@ -17,16 +17,6 @@ struct SyncStatusView: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            if let image = syncImage(for: status) {
-                image
-                    .resizable()
-                    .renderingMode(.template)
-                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
-                    .frame(width: 24, height: 24)
-                    .scaledToFit()
-                    .padding(.bottom, 4)
-            }
-
             if Self.waveProgress(for: status) != nil {
                 FlowSyncWaveView(
                     scannedHeight: scannedHeight,
@@ -94,28 +84,6 @@ extension SyncStatusView {
         case let .syncing(progress):
             return (Double(progress), true)
         case .unprepared, .upToDate, .error, .stopped:
-            return nil
-        }
-    }
-}
-
-private extension SyncStatusView {
-    func syncImage(for status: SyncStatusSnapshot) -> Image? {
-        switch status.syncStatus {
-        case .unprepared:
-            return Asset.Assets.Icons.Nighthawk.connecting.image
-        case let .syncing(progress):
-            let percentage = progress * 100
-            if percentage == 0 || percentage == 100 {
-                return Asset.Assets.Icons.Nighthawk.preparing.image
-            } else {
-                return Asset.Assets.Icons.Nighthawk.syncing.image
-            }
-        case .error:
-            return Asset.Assets.Icons.Nighthawk.error.image
-        case .stopped:
-            return Asset.Assets.Icons.Nighthawk.failed.image
-        case .upToDate:
             return nil
         }
     }

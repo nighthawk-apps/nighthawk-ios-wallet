@@ -2,9 +2,8 @@ import Combine
 import Foundation
 import UIKit
 
-/// App boundary for the Nighthawk mesh. Gateway relay stays off, matching
-/// the Android coordinator for this pass. The radio keeps running in the
-/// background when the user has turned mesh on.
+/// App boundary for the Nighthawk mesh. Gateway relay stays off.
+/// The radio keeps running in the background when the user has turned mesh on.
 @MainActor
 public final class NighthawkMeshController: ObservableObject {
     public static let shared = NighthawkMeshController()

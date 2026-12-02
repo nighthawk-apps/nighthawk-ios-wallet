@@ -2,7 +2,7 @@
 //  DarkfiTypes.swift
 //  stealth
 //
-//  DarkFi type definitions — matches Android nighthawk-dark SDK.
+//  DarkFi type definitions for the wallet UI.
 //  All wallet operations handled by Rust core via UniFFI.
 //  DarkFi has ONLY privacy addresses. No tokenomics defined yet.
 //
@@ -15,10 +15,10 @@ import Foundation
 
 /// Raw atomic balance value from the DarkFi Rust layer.
 /// Represented directly as Int64 atomic DRK units.
-/// The Android SDK uses `Long` for `confirmedBalanceAtomic`.
+/// Atomic balance is a 64-bit integer.
 public typealias DrkAmount = Int64
 
-/// Display-scale for DRK amount formatting (matches Android `DarkfiAmountFormatter.DISPLAY_SCALE`).
+/// Display scale for DRK amount formatting.
 public let drkDisplayDecimals: Int = 8
 
 extension DrkAmount {
@@ -117,7 +117,7 @@ public struct Memo: Equatable, Codable {
     public static var empty: Memo { Memo(data: Data()) }
 }
 
-// MARK: - Sync Status (matches Android DarkfiSyncStatus)
+// MARK: - Sync status
 
 public enum DarkfiSyncStatus: Equatable {
     case unprepared      // Was: disconnected — maps to legacy "unprepared"
@@ -181,7 +181,7 @@ public enum DarkfiSyncMethod: String, Equatable, Codable, CaseIterable {
 }
 
 extension DarkfiSyncStatus {
-    /// Alias: DarkFi uses "synced" / Android uses "synced"
+    /// DarkFi reports a finished scan as "synced".
     public static var synced: DarkfiSyncStatus { .upToDate }
     /// Alias: DarkFi uses "disconnected"
     public static var disconnected: DarkfiSyncStatus { .unprepared }
@@ -240,7 +240,7 @@ public struct SynchronizerState: Equatable {
     }
 }
 
-// MARK: - Transaction Overview (matches Android DarkfiTransactionOverview)
+// MARK: - Transaction overview
 
 public struct DarkfiTransactionOverview: Equatable, Identifiable {
     public let rawId: String
@@ -290,7 +290,7 @@ public struct DarkfiTransactionOverview: Equatable, Identifiable {
     }
 }
 
-// MARK: - Seed Phrase (matches Android DarkfiSeedPhrase)
+// MARK: - Seed phrase
 
 public enum DarkfiSeedPhrase {
     public static let wordCount: Int = 22

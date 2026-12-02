@@ -50,6 +50,8 @@ public struct RecoveryPhraseDisplay {
         public var phrase: RecoveryPhrase = .empty
         public var birthday: BlockHeight = .zero
         public var isConfirmSeedPhraseWrittenChecked = false
+        /// After Continue, wallet SDK init can take a while; keeps the screen from looking stuck.
+        public var isFinishingBackup = false
         /// 3 randomly selected words the user must type to prove they backed up the seed during onboarding.
         public var verificationWords: [VerificationWord] = []
 
@@ -124,6 +126,7 @@ public struct RecoveryPhraseDisplay {
                 guard state.canContinueOnboarding else {
                     return .none
                 }
+                state.isFinishingBackup = true
                 userStoredPreferences.setIsUserBackupComplete(true)
                 return .send(.delegate(.initializeSDKAndLaunchWallet))
             case .delegate:

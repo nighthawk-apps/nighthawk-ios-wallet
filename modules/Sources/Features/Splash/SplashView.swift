@@ -49,6 +49,7 @@ public struct SplashView: View {
 
             Spacer()
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onChange(of: scenePhase) {
             store.send(.scenePhaseChanged(scenePhase))
         }

@@ -59,7 +59,7 @@ public struct ChangeServer {
         public var serverOption: ServerOption = .default
         public var customServerAddress: String = ""
         public var useTls: Bool = false
-        public var defaultServerInfo = "127.0.0.1:9067 (lightwallet testnet)"
+        public var defaultServerInfo = presetsForActiveNetwork.first?.endpoint ?? localPreset.endpoint
         public var isChangingServer = false
         /// Show warning when using a non-standard port
         public var showPortWarning = false
@@ -194,7 +194,7 @@ public struct ChangeServer {
             case .onAppear:
                 state.savedUsesCustom = userStoredPreferences.isUsingCustomLightwalletd()
                 state.savedCustomServer = userStoredPreferences.customLightwalletdServer() ?? ""
-                state.defaultServerInfo = "127.0.0.1:9067 (lightwallet \(DarkfiNetwork.activeLabel))"
+                state.defaultServerInfo = State.presetsForActiveNetwork.first?.endpoint ?? State.localPreset.endpoint
                 state.presets = State.presetsForActiveNetwork
                 if userStoredPreferences.isUsingCustomLightwalletd(),
                    let customServer = userStoredPreferences.customLightwalletdServer() {

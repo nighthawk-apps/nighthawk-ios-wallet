@@ -3,7 +3,7 @@
 //  stealth
 //
 //  Bottom sheet for creating a new DM conversation.
-//  Port of Android's ChatNewDmSheet.
+//  Start a direct conversation from a public key.
 //
 //  Flow:
 //  1. User enters a contact label ("alice")

@@ -60,6 +60,7 @@ public struct RecoveryPhraseDisplayView: View {
             .padding(.bottom, 66)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .nighthawkReadableColumn()
         .onAppear {
             isCaptured = UIScreen.main.isCaptured
             store.send(.onAppear)
@@ -77,6 +78,25 @@ public struct RecoveryPhraseDisplayView: View {
             }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        .overlay {
+            if store.isFinishingBackup {
+                ZStack {
+                    Color.black.opacity(0.55)
+                        .ignoresSafeArea()
+                    VStack(spacing: 14) {
+                        ProgressView()
+                            .tint(Asset.Colors.Nighthawk.peach.color)
+                        Text("Opening wallet…")
+                            .caption(color: Asset.Colors.Nighthawk.textHeader.color)
+                        Text("The first launch can take a few minutes while the network starts.")
+                            .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 24)
+                    }
+                    .padding(24)
+                }
+            }
+        }
         .applyNighthawkBackground()
         .nighthawkAlert(
             item: $store.scope(
@@ -118,7 +138,7 @@ private extension RecoveryPhraseDisplayView {
             Text(L10n.Nighthawk.RecoveryPhraseDisplay.quizSubtitle)
                 .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
 
-            ForEach(store.verificationWords) { word in
+            ForEach(Array(store.verificationWords.enumerated()), id: \.element.id) { slot, word in
                 HStack(spacing: 10) {
                     Text("#\(word.index)")
                         .font(.custom(FontFamily.IbmPlexMono.regular.name, size: 14))
@@ -128,7 +148,7 @@ private extension RecoveryPhraseDisplayView {
                     NighthawkTextField(
                         placeholder: L10n.Nighthawk.RecoveryPhraseDisplay.wordPlaceholder(word.index),
                         text: Binding(
-                            get: { word.enteredWord },
+                            get: { store.verificationWords[slot].enteredWord },
                             set: { store.send(.verificationWordChanged(index: word.index, value: $0)) }
                         ),
                         isValid: validationState(for: word)
@@ -170,6 +190,19 @@ private extension RecoveryPhraseDisplayView {
         return .invalid(error: L10n.Nighthawk.RecoveryPhraseDisplay.wordMismatch(word.index))
     }
 
+    @ViewBuilder
+    var backupContinueHint: some View {
+        if !store.isConfirmSeedPhraseWrittenChecked {
+            Text("Check the box to confirm you saved the seed phrase.")
+                .caption(color: Asset.Colors.Nighthawk.peach.color)
+                .multilineTextAlignment(.center)
+        } else if !store.verificationWords.isEmpty && !store.isQuizPassed {
+            Text(L10n.Nighthawk.RecoveryPhraseDisplay.quizSubtitle)
+                .caption(color: Asset.Colors.Nighthawk.peach.color)
+                .multilineTextAlignment(.center)
+        }
+    }
+
     func confirmPhrase(isChecked: Binding<Bool>) -> some View {
         CheckBox(isChecked: isChecked) {
             Text(L10n.Nighthawk.RecoveryPhraseDisplay.confirmPhraseWrittenDownCheckBox)
@@ -187,11 +220,15 @@ private extension RecoveryPhraseDisplayView {
                 }
                 .buttonStyle(.nighthawkPrimary(width: 218))
             } else {
+                if !store.canContinueOnboarding && !store.isFinishingBackup {
+                    backupContinueHint
+                        .padding(.bottom, 8)
+                }
                 Button(L10n.Nighthawk.RecoveryPhraseDisplay.continue) {
                     store.send(.continuePressed)
                 }
                 .buttonStyle(.nighthawkPrimary(width: 152))
-                .disabled(!store.canContinueOnboarding)
+                .disabled(!store.canContinueOnboarding || store.isFinishingBackup)
             }
         }
         .frame(maxWidth: .infinity)

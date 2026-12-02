@@ -3,7 +3,7 @@
 //  stealth
 //
 //  Manages DM contact lifecycle and ChaCha20 encryption/decryption.
-//  Port of Android's DarkircCryptoManager REHASH logic.
+//  Rehash stored DarkIRC contacts when the key format changes.
 //
 //  The key exchange workflow:
 //  1. User generates a DM keypair (secret + public)
