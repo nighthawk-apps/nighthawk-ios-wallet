@@ -460,6 +460,13 @@ extension ChatView {
                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
+                if let detail = store.diagnosticDetail, !detail.isEmpty {
+                    Text(detail)
+                        .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
+                        .foregroundColor(StealthTheme.Colors.statusDanger)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                }
             }
 
             Spacer()

@@ -1,8 +1,8 @@
-# Nighthawk Wallet (DarkFi Edition) — iOS
+# Nighthawk (DarkFi Edition) for iOS
 
 <a href="https://apps.apple.com/us/app/nighthawk-wallet/id1524708337" style="display: inline-block; overflow: hidden; border-radius: 13px; width: 220px; height: 73px;"><img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-US" alt="Download Nighthawk on the App Store" style="border-radius: 13px; width: 220px; height: 73px;"></a>
 
-Self-custodial, privacy-first **DarkFi** wallet, encrypted chat, and DAO toolkit for iOS by [Nighthawk Apps](https://nighthawkapps.com), built with **SwiftUI + TCA** on top of [`blackhawk`](https://github.com/nighthawk-apps/blackhawk) via UniFFI.
+Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO toolkit for iOS by [Nighthawk Apps](https://nighthawkapps.com), built with **SwiftUI + TCA** on top of [`blackhawk`](https://github.com/nighthawk-apps/blackhawk) via UniFFI.
 
 **3.2.06** (`CURRENT_PROJECT_VERSION=30200806`) · `blackhawk` `0.4.2` (proto `2.2.0`) · DarkFi pin `b87318e80` · Arti `0.48` · Minimum iOS `17.0`.
 

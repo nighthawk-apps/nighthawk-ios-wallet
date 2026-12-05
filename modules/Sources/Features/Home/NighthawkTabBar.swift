@@ -186,25 +186,22 @@ private struct TabBarItem: View {
         // content stack pins the line to the icon, so a short label (DEX)
         // sits further right than a wide one (Settings).
         .frame(maxWidth: .infinity)
-        .overlay {
-            GeometryReader { proxy in
-                let indicator = Rectangle()
-                    .fill(
-                        isSelected
-                            ? Asset.Colors.Nighthawk.peach.color
-                            : .clear
-                    )
-                if placement == .bottomBar {
-                    indicator
-                        .frame(width: proxy.size.width * 0.8, height: 4)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                } else {
-                    indicator
-                        .frame(width: 4, height: proxy.size.height * 0.8)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                }
-            }
-            .allowsHitTesting(false)
+        .overlay(alignment: placement == .bottomBar ? .top : .leading) {
+            Rectangle()
+                .fill(
+                    isSelected
+                        ? Asset.Colors.Nighthawk.peach.color
+                        : .clear
+                )
+                .frame(
+                    width: placement == .leadingRail ? 4 : nil,
+                    height: placement == .bottomBar ? 4 : nil
+                )
+                .frame(
+                    maxWidth: placement == .bottomBar ? .infinity : nil,
+                    maxHeight: placement == .leadingRail ? .infinity : nil
+                )
+                .allowsHitTesting(false)
         }
     }
 }

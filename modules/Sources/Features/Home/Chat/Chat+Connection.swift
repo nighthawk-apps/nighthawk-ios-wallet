@@ -72,7 +72,8 @@ extension Chat {
             torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050,
             useEmbeddedTor: userStoredPreferences.useEmbeddedTor(),
             dagsCount: UInt32(max(1, userStoredPreferences.darkircDagsCount())),
-            fastMode: userStoredPreferences.darkircFastMode()
+            fastMode: userStoredPreferences.darkircFastMode(),
+            directAllowed: !userStoredPreferences.disableDirectConnection()
         )
 
         return .run { send in
@@ -88,6 +89,7 @@ extension Chat {
         let useEmbeddedTor: Bool
         let dagsCount: UInt32
         let fastMode: Bool
+        let directAllowed: Bool
     }
 
     private func runDaemonConnection(
@@ -98,39 +100,68 @@ extension Chat {
         await send(.embeddedNodeStatusChanged(.starting))
         await send(.dagSyncStatusUpdate("Starting darkirc node…"))
 
-        let (stream, relay) = ChatEventRelay.makeStream(myNickname: config.nickname)
-
-        guard await ensurePrivacyTunnel(send: send, relay: relay, config: config) else {
-            return
+        var network = config.network
+        #if targetEnvironment(simulator)
+        // The in-process Nym proxy listens on Duo, then closes the seed
+        // dials. The lilith seeds answer on clearnet, so the simulator DAG
+        // uses direct for this session. The stored privacy setting stays Nym.
+        if network == .nym, config.directAllowed {
+            network = .direct
+            await send(.privacyNetworkChanged(.direct))
+            await send(.dagSyncStatusUpdate("Connecting directly on the simulator…"))
         }
+        #endif
+        let first = ChatEventRelay.makeStream(myNickname: config.nickname)
+        var stream = first.0
+        var relay = first.1
 
-        let transport: DarkircTransport = switch config.network {
-        case .nym: .nym
-        case .tor: .tor
-        case .direct: .direct
+        let canFallBack = network == .nym && config.directAllowed
+        let tunnelReady = await ensurePrivacyTunnel(
+            send: send,
+            relay: relay,
+            config: config,
+            network: network,
+            reportFailure: !canFallBack
+        )
+        var synced = false
+        if tunnelReady {
+            synced = await startDagSync(
+                send: send,
+                relay: relay,
+                config: config,
+                network: network,
+                reportFailure: !canFallBack,
+                peerWaitSeconds: canFallBack ? 25 : 90
+            )
         }
-        let socksPort: UInt16 = config.network == .tor ? config.torPort : NighthawkSetting.PrivacyNetwork.nymSocksPort
-
-        do {
-            configureDarkirc(dagsCount: config.dagsCount, fastMode: config.fastMode)
-            try await daemon.restartForChat(callback: relay, transport: transport, socksPort: socksPort)
-        } catch {
+        if !synced {
             relay.finish()
-            await send(.ircBridgeError(error.localizedDescription))
-            await send(.connectionStateChanged(.error))
-            await send(.embeddedNodeStatusChanged(.failed))
-            return
-        }
-
-        await send(.connectionStateChanged(.waitingForDagSync))
-        await send(.dagSyncStatusUpdate("Waiting for P2P peers…"))
-
-        guard await awaitDagConnected(send: send, relay: relay) else {
-            return
+            guard network == .nym, config.directAllowed else { return }
+            // Nym's SOCKS proxy can be up while mixnet DNS never reaches the
+            // lilith seeds, so `is_connected()` stays false. Direct TCP to
+            // those seeds still works. This session only — the stored privacy
+            // preference is unchanged.
+            network = .direct
+            await send(.privacyNetworkChanged(.direct))
+            await send(.dagSyncStatusUpdate("Nym could not reach the DAG. Connecting directly…"))
+            let retry = ChatEventRelay.makeStream(myNickname: config.nickname)
+            stream = retry.0
+            relay = retry.1
+            if !(await startDagSync(
+                send: send,
+                relay: relay,
+                config: config,
+                network: network,
+                reportFailure: true,
+                peerWaitSeconds: 90
+            )) {
+                relay.finish()
+                return
+            }
         }
 
         await send(.embeddedNodeStatusChanged(.ready))
-        let connected: State.ConnectionState = switch config.network {
+        let connected: State.ConnectionState = switch network {
         case .nym: .connectedViaNym
         case .tor: .connectedViaTor
         case .direct: .connectedDirect
@@ -146,22 +177,64 @@ extension Chat {
         await send(.embeddedNodeStatusChanged(.notUsed))
     }
 
+    private func startDagSync(
+        send: Send<Action>,
+        relay: ChatEventRelay,
+        config: DaemonConnectionConfig,
+        network: NighthawkSetting.PrivacyNetwork,
+        reportFailure: Bool,
+        peerWaitSeconds: Int
+    ) async -> Bool {
+        let daemon = DarkircDaemonManager.shared
+        let transport: DarkircTransport = switch network {
+        case .nym: .nym
+        case .tor: .tor
+        case .direct: .direct
+        }
+        let socksPort: UInt16 = network == .tor
+            ? config.torPort
+            : NighthawkSetting.PrivacyNetwork.nymSocksPort
+        do {
+            configureDarkirc(dagsCount: config.dagsCount, fastMode: config.fastMode)
+            try await daemon.restartForChat(callback: relay, transport: transport, socksPort: socksPort)
+        } catch {
+            if reportFailure {
+                await send(.ircBridgeError(error.localizedDescription))
+                await send(.connectionStateChanged(.error))
+                await send(.embeddedNodeStatusChanged(.failed))
+            }
+            return false
+        }
+        await send(.connectionStateChanged(.waitingForDagSync))
+        await send(.dagSyncStatusUpdate("Waiting for P2P peers…"))
+        return await awaitDagConnected(
+            send: send,
+            relay: relay,
+            reportFailure: reportFailure,
+            peerWaitSeconds: peerWaitSeconds
+        )
+    }
+
     private func ensurePrivacyTunnel(
         send: Send<Action>,
         relay: ChatEventRelay,
-        config: DaemonConnectionConfig
+        config: DaemonConnectionConfig,
+        network: NighthawkSetting.PrivacyNetwork,
+        reportFailure: Bool
     ) async -> Bool {
-        if config.network == .nym {
+        if network == .nym {
             await send(.dagSyncStatusUpdate("Waiting for the Nym mixnet…"))
             let ready = await waitForNymTunnel()
             if !ready {
-                relay.finish()
-                await send(.ircBridgeError("Nym mixnet is not up"))
-                await send(.connectionStateChanged(.error))
-                await send(.embeddedNodeStatusChanged(.failed))
+                if reportFailure {
+                    relay.finish()
+                    await send(.ircBridgeError("Nym mixnet is not up"))
+                    await send(.connectionStateChanged(.error))
+                    await send(.embeddedNodeStatusChanged(.failed))
+                }
                 return false
             }
-        } else if config.network == .tor, config.useEmbeddedTor {
+        } else if network == .tor, config.useEmbeddedTor {
             await send(.dagSyncStatusUpdate("Waiting for Tor (Arti)…"))
             let ready = await waitForArtiTunnel(port: config.torPort)
             if !ready {
@@ -175,8 +248,14 @@ extension Chat {
         return true
     }
 
-    private func awaitDagConnected(send: Send<Action>, relay: ChatEventRelay) async -> Bool {
+    private func awaitDagConnected(
+        send: Send<Action>,
+        relay: ChatEventRelay,
+        reportFailure: Bool,
+        peerWaitSeconds: Int
+    ) async -> Bool {
         var pollCount = 0
+        var peerWait = 0
         let maxPolls = 90
         while pollCount < maxPolls {
             guard !Task.isCancelled else {
@@ -199,19 +278,33 @@ extension Chat {
 
             switch ffiStatus {
             case "failed":
-                relay.finish()
-                await send(.ircBridgeError("darkirc daemon failed during startup"))
-                await send(.connectionStateChanged(.error))
-                await send(.embeddedNodeStatusChanged(.failed))
+                if reportFailure {
+                    relay.finish()
+                    await send(.ircBridgeError("darkirc daemon failed during startup"))
+                    await send(.connectionStateChanged(.error))
+                    await send(.embeddedNodeStatusChanged(.failed))
+                }
                 return false
             case "running":
                 if ffiPhase == "connected" {
                     await send(.embeddedNodeStatusChanged(.ready))
                     return true
                 } else if ffiPhase == "waiting_for_peers" {
+                    peerWait += 1
                     await send(.embeddedNodeStatusChanged(.waitingForPeers))
                     await send(.dagSyncStatusUpdate("Waiting for P2P peers… (\(pollCount)s)"))
+                    if peerWait >= peerWaitSeconds {
+                        if reportFailure {
+                            relay.finish()
+                            let diag = "darkirc did not finish DAG sync (status: \(ffiStatus), phase: \(ffiPhase))"
+                            await send(.ircBridgeError(diag))
+                            await send(.connectionStateChanged(.error))
+                            await send(.embeddedNodeStatusChanged(.failed))
+                        }
+                        return false
+                    }
                 } else {
+                    peerWait = 0
                     await send(.embeddedNodeStatusChanged(.syncingDag))
                     await send(.dagSyncStatusUpdate("DAG syncing (\(ffiPhase))… (\(pollCount)s)"))
                 }
@@ -223,11 +316,13 @@ extension Chat {
             }
         }
 
-        relay.finish()
-        let diag = "darkirc did not finish DAG sync (status: \(darkircStatus()), phase: \(darkircConnectionPhase()))"
-        await send(.ircBridgeError(diag))
-        await send(.connectionStateChanged(.error))
-        await send(.embeddedNodeStatusChanged(.failed))
+        if reportFailure {
+            relay.finish()
+            let diag = "darkirc did not finish DAG sync (status: \(darkircStatus()), phase: \(darkircConnectionPhase()))"
+            await send(.ircBridgeError(diag))
+            await send(.connectionStateChanged(.error))
+            await send(.embeddedNodeStatusChanged(.failed))
+        }
         return false
     }
 

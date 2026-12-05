@@ -210,6 +210,7 @@ public struct Chat {
         case retryTapped
         case disconnectTapped
         case connectionStateChanged(State.ConnectionState)
+        case privacyNetworkChanged(NighthawkSetting.PrivacyNetwork)
         case fudOfferTapped(String, meshOn: Bool)
         case dismissFudNotice
         case embeddedNodeStatusChanged(State.EmbeddedNodeStatus)
@@ -298,6 +299,9 @@ private extension Chat {
                 return .none
             case let .fudOfferTapped(raw, meshOn):
                 return handleFudOffer(raw: raw, meshOn: meshOn, state: &state)
+            case let .privacyNetworkChanged(network):
+                state.privacyNetwork = network
+                return .none
             case let .connectionStateChanged(newState):
                 return handleConnectionStateChanged(newState, state: &state)
             case let .embeddedNodeStatusChanged(status):
