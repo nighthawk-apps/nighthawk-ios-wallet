@@ -32,7 +32,7 @@
 
 // MARK: - About screen
 "nighthawk.about.title" = "About";
-"nighthawk.about.message" = "Nighthawk is a privacy-focussed wallet for private transfers, encrypted chat, and DAOs.\n\nYou hold the keys. Back up your recovery phrase when you create a wallet.\n\nPrivate transfers and tokens, encrypted channels and direct messages, and DAO tools. Sync and chat go through Nym by default, with Tor available in Settings. The app does not collect telemetry.";
+"nighthawk.about.message" = "Nighthawk е портфейл с акцент върху поверителността за частни преводи, шифрован чат и DAO.\n\nКлючовете са при вас. Запазете фразата за възстановяване, когато създавате портфейл.\n\nЧастни преводи и токени, шифровани канали и директни съобщения, и инструменти за DAO. Синхронизацията и чатът минават през Nym по подразбиране, а Tor е в Настройки. Приложението не събира телеметрия.";
 "nighthawk.about.viewSource" = "View Source";
 "nighthawk.about.nighthawkFriends" = "Nighthawk friends";
 "nighthawk.about.viewLicenses" = "View licenses";

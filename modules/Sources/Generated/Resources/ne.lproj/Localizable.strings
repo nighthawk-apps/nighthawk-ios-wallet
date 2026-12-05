@@ -32,7 +32,7 @@
 
 // MARK: - About screen
 "nighthawk.about.title" = "About";
-"nighthawk.about.message" = "Nighthawk is a privacy-focussed wallet for private transfers, encrypted chat, and DAOs.\n\nYou hold the keys. Back up your recovery phrase when you create a wallet.\n\nPrivate transfers and tokens, encrypted channels and direct messages, and DAO tools. Sync and chat go through Nym by default, with Tor available in Settings. The app does not collect telemetry.";
+"nighthawk.about.message" = "Nighthawk निजी स्थानान्तरण, इन्क्रिप्टेड च्याट र DAO का लागि गोपनीयता केन्द्रित वालेट हो।\n\nसाँचो तपाईंसँग रहन्छ। वालेट बनाउँदा रिकभरी वाक्यांशको ब्याकअप लिनुहोस्।\n\nनिजी स्थानान्तरण र टोकन, इन्क्रिप्टेड च्यानल र प्रत्यक्ष सन्देश, र DAO उपकरण। सिंक र च्याट पूर्वनिर्धारित रूपमा Nym बाट जान्छ, Tor सेटिङमा उपलब्ध छ। एपले टेलिमेट्री सङ्कलन गर्दैन।";
 "nighthawk.about.viewSource" = "View Source";
 "nighthawk.about.nighthawkFriends" = "Nighthawk friends";
 "nighthawk.about.viewLicenses" = "View licenses";

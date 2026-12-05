@@ -3,11 +3,10 @@ import Generated
 import SwiftUI
 import UIComponents
 
-/// Flow graph mode, after the v0.3.5 braille cell: dots only, no enclosure.
-/// Each sample is sixteen circles, two across and eight down. The top eight
-/// follow download bytes per second and the bottom eight follow decrypt or
-/// catch-up. A lead dot travels anticlockwise around each group and speeds
-/// up when that side's packets are fast. The strip still shifts right to left.
+/// Flow graph, in the active Nighthawk theme. Each sample is sixteen dots.
+/// Every dot is the same size. The newest column uses the theme color. Columns
+/// that have stepped left are a solid darker shade of that color. How many of its
+/// dots are solid follows bytes per second. The strip glides left once a second.
 struct FlowSyncWaveView: View {
     var scannedHeight: Int64
     var unifomr: Bool
@@ -20,7 +19,7 @@ struct FlowSyncWaveView: View {
 
     @State private var tracker = FlowStreamTracker()
     @State private var columns: [FlowStreamColumn] = []
-    @State private var lastIngestMs: Double = 0
+    @State private var lastIngestSecond: Int = -1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -31,8 +30,9 @@ struct FlowSyncWaveView: View {
             .onChange(of: timeline.date) { _, date in
                 guard isActive else { return }
                 let nowMs = date.timeIntervalSince1970 * 1000
-                guard nowMs - lastIngestMs >= 200 else { return }
-                lastIngestMs = nowMs
+                let second = Int(nowMs / 1000)
+                guard second != lastIngestSecond else { return }
+                lastIngestSecond = second
                 columns = tracker.ingest(
                     scannedHeight: scannedHeight,
                     unifomr: unifomr,
@@ -42,7 +42,7 @@ struct FlowSyncWaveView: View {
             }
         }
         .frame(height: 59)
-        .accessibilityLabel("Sync graph. Sixteen dots, eight download and eight decrypt, flowing right to left. The lead dot turns anticlockwise and speeds up with the packet rate.")
+        .accessibilityLabel("Sync graph in the current theme. Light outlines, a tint on columns that have moved left, and a solid fill for the live byte rate.")
         .onAppear {
             guard isActive else { return }
             columns = tracker.ingest(
@@ -59,9 +59,6 @@ struct FlowSyncWaveView: View {
             }
         }
     }
-
-    /// Anticlockwise walk around one 2×4 braille group, matching Flow's cell.
-    private static let ring = [0, 1, 3, 5, 7, 6, 4, 2]
 
     private func drawDots(
         in ctx: GraphicsContext,
@@ -81,38 +78,42 @@ struct FlowSyncWaveView: View {
         let cellW = max(8, pitchX - 2)
         let cellH = height - inset * 2
         let radius = min(1.6, min(cellW * 0.14, cellH / CGFloat(dotRows) * 0.32))
-        let nowSec = now.timeIntervalSinceReferenceDate
+        let frac = reduceMotion ? 0 : now.timeIntervalSince1970.truncatingRemainder(dividingBy: 1)
+        let liveIndex = columns.count - 1
+        let themeDownload = StealthTheme.Colors.primary
+        let themeDecrypt = StealthTheme.Colors.secondaryAccent
+        let themeOmr = StealthTheme.Colors.onSecondaryContainer
 
         for (index, column) in columns.enumerated() {
-            let x = (CGFloat(index) + 0.5) * pitchX
-            let left = x - cellW / 2
+            let x = (CGFloat(index) + 0.5 - frac) * pitchX
+            guard x > -cellW, x < width + cellW else { continue }
             let downloadFilled = min(8, Int((column.download * 8).rounded()))
             let work = min(1, column.pedersen + column.unifomr)
             let workFilled = min(8, Int((work * 8).rounded()))
-            let workColor = column.unifomr > column.pedersen ? omrColor : decryptColor
+            let workColor = column.unifomr > column.pedersen ? themeOmr : themeDecrypt
+            let live = index == liveIndex
 
             for row in 0..<dotRows {
                 for col in 0..<dotCols {
                     let downloadHalf = row < halfRows
                     let localRow = row % halfRows
-                    let level = localRow * 2 + col
+                    let outward = downloadHalf ? (halfRows - 1 - localRow) : localRow
+                    let level = outward * 2 + col
                     let filledCount = downloadHalf ? downloadFilled : workFilled
-                    let color = downloadHalf ? downloadColor : workColor
-                    let weight = downloadHalf ? column.download : work
-                    let ringPos = Self.ring.firstIndex(of: level) ?? 0
-                    let lead = reduceMotion ? 0 : Int(nowSec * (0.7 + weight * 9)) % 8
-                    let behind = (lead - ringPos + 8) % 8
-                    let filled = behind < filledCount
-                    let isLead = ringPos == lead
-                    let dotRadius = isLead ? radius * 1.55 : radius
-                    let cx = left + cellW * (col == 0 ? 0.32 : 0.68)
+                    let color = downloadHalf ? themeDownload : workColor
+                    let cx = x + cellW * (col == 0 ? -0.18 : 0.18)
                     let cy = inset + cellH * (CGFloat(row) + 0.5) / CGFloat(dotRows)
-                    let dot = CGRect(x: cx - dotRadius, y: cy - dotRadius, width: dotRadius * 2, height: dotRadius * 2)
+                    let dot = CGRect(x: cx - radius, y: cy - radius, width: radius * 2, height: radius * 2)
                     let circle = Path(ellipseIn: dot)
-                    if filled || isLead {
-                        ctx.fill(circle, with: .color(color))
+                    if level < filledCount {
+                        if live {
+                            ctx.fill(circle, with: .color(color))
+                        } else {
+                            ctx.fill(circle, with: .color(color))
+                            ctx.fill(circle, with: .color(.black.opacity(0.55)))
+                        }
                     } else {
-                        ctx.stroke(circle, with: .color(color.opacity(0.55)), lineWidth: 1)
+                        ctx.stroke(circle, with: .color(color.opacity(0.28)), lineWidth: 1)
                     }
                 }
             }
