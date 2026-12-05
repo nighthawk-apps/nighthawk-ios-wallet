@@ -62,14 +62,12 @@ public enum L10n {
     }
     public enum Nighthawk {
         public enum About {
-            /// Nighthawk is a Private-by-Default wallet for DarkFi. All transactions are fully private with no transparent address support.
+            /// Nighthawk is a privacy-focussed wallet for private transfers, encrypted chat, and DAOs.
             ///
-            /// As a non-custodial wallet, you have sole responsibility over your funds. Please immediately and securely back up the seed words upon creating a wallet.
+            /// You hold the keys. Back up your recovery phrase when you create a wallet.
             ///
-            /// DarkFi is a layer-1 blockchain designed for anonymous applications and private finance. It was designed by the DarkFi community to enable financial freedom.
-            ///
-            /// Nighthawk Wallet connects directly to the DarkFi P2P network. This software is provided "as is", without warranty of any kind, express or implied.
-            public static let message = L10n.tr("Localizable", "nighthawk.about.message", fallback: "Nighthawk is a Private-by-Default wallet for DarkFi. All transactions are fully private with no transparent address support.\n\nAs a non-custodial wallet, you have sole responsibility over your funds. Please immediately and securely back up the seed words upon creating a wallet.\n\nDarkFi is a layer-1 blockchain designed for anonymous applications and private finance. It was designed by the DarkFi community to enable financial freedom.\n\nNighthawk Wallet connects directly to the DarkFi P2P network. This software is provided \"as is\", without warranty of any kind, express or implied.")
+            /// Private transfers and tokens, encrypted channels and direct messages, and DAO tools. Sync and chat go through Nym by default, with Tor available in Settings. The app does not collect telemetry.
+            public static let message = L10n.tr("Localizable", "nighthawk.about.message", fallback: "Nighthawk is a privacy-focussed wallet for private transfers, encrypted chat, and DAOs.\n\nYou hold the keys. Back up your recovery phrase when you create a wallet.\n\nPrivate transfers and tokens, encrypted channels and direct messages, and DAO tools. Sync and chat go through Nym by default, with Tor available in Settings. The app does not collect telemetry.")
             /// Nighthawk friends
             public static let nighthawkFriends = L10n.tr("Localizable", "nighthawk.about.nighthawkFriends", fallback: "Nighthawk friends")
             /// About

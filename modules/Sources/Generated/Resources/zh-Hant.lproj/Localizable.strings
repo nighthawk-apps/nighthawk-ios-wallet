@@ -32,7 +32,7 @@
 
 // MARK: - About screen
 "nighthawk.about.title" = "關於";
-"nighthawk.about.message" = "Nighthawk 是 DarkFi 的預設即私密錢包。所有交易完全私密，不支援透明地址。\n\n這是非託管錢包，資金由你自行負責。建立錢包後，請立即安全備份助記詞。\n\nDarkFi 是為匿名應用與私人金融而設計的 layer-1 區塊鏈，由 DarkFi 社群打造，以實現金融自由。\n\nNighthawk Wallet 直接連接 DarkFi P2P 網路。本軟體依「現況」提供，不含任何明示或默示擔保。";
+"nighthawk.about.message" = "Nighthawk 是注重隱私的錢包，用於私下轉帳、加密聊天與 DAO。\n\n金鑰由你持有。建立錢包時請備份恢復短語。\n\n私下轉帳與代幣、加密頻道與私訊，以及 DAO 工具。同步與聊天預設經由 Nym，也可在設定中改用 Tor。應用程式不收集遙測資料。";
 "nighthawk.about.viewSource" = "檢視原始碼";
 "nighthawk.about.nighthawkFriends" = "Nighthawk 好友";
 "nighthawk.about.viewLicenses" = "檢視授權";

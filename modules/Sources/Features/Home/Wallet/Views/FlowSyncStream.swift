@@ -11,7 +11,7 @@ struct FlowStreamColumn: Equatable {
     var unifomr: Double
 }
 
-/// Turns scanned-height movement into a Flow v0.3.5-style history.
+/// Turns scanned-height movement into a right-to-left Flow graph history.
 ///
 /// The engine snapshot has no wire-byte counter. Download is the rate of newly
 /// scanned compact blocks times a fixed payload estimate. Pedersen-hash work is
@@ -19,7 +19,7 @@ struct FlowStreamColumn: Equatable {
 /// lower half trails the upper half. When UnifOMR is on, that decrypt work is
 /// split between Pedersen and UnifOMR.
 final class FlowStreamTracker {
-    static let columnCount = 42
+    static let columnCount = 27
     static let estimatedCompactBlockBytes = 768.0
     static let pedersenHashesPerBlock = 8.0
 

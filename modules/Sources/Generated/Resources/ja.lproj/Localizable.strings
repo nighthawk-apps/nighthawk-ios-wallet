@@ -32,7 +32,7 @@
 
 // MARK: - About screen
 "nighthawk.about.title" = "概要";
-"nighthawk.about.message" = "Nighthawk は、DarkFi 向けの、最初からプライベートなウォレットです。取引はすべてプライベートで、透過アドレスには対応していません。\n\n非預かりのウォレットです。資金の責任はあなただけにあります。ウォレットを作ったら、すぐにシードワードを安全にバックアップしてください。\n\nDarkFi は、匿名のアプリケーションとプライベートな金融のための、レイヤー1のブロックチェーンです。DarkFi のコミュニティが、金融の自由のために設計しました。\n\nNighthawk Wallet は DarkFi の P2P ネットワークに直接つながります。このソフトウェアは「現状有姿」で提供され、明示か黙示かを問わず、いかなる保証もありません。";
+"nighthawk.about.message" = "Nighthawk は、プライベートな送金、暗号化チャット、DAO のための、プライバシーを軸にしたウォレットです。\n\n鍵はあなたが持ちます。ウォレットを作るときに、リカバリーフレーズをバックアップしてください。\n\nプライベートな送金とトークン、暗号化されたチャンネルとダイレクトメッセージ、そして DAO の道具。同期とチャットは既定で Nym を通り、Tor は設定から使えます。アプリはテレメトリを集めません。";
 "nighthawk.about.viewSource" = "ソースを見る";
 "nighthawk.about.nighthawkFriends" = "Nighthawk の仲間";
 "nighthawk.about.viewLicenses" = "ライセンスを見る";

@@ -32,7 +32,7 @@
 
 // MARK: - About screen
 "nighthawk.about.title" = "Over";
-"nighthawk.about.message" = "Nighthawk is een standaard privé wallet voor DarkFi. Alle transacties zijn volledig privé, zonder ondersteuning voor transparante adressen.\n\nAls niet-custodiale wallet ben je zelf volledig verantwoordelijk voor je tegoeden. Maak direct na het aanmaken van een wallet een veilige back-up van de seedwoorden.\n\nDarkFi is een layer-1-blockchain voor anonieme toepassingen en privéfinanciering. De DarkFi-community heeft hem ontworpen om financiële vrijheid mogelijk te maken.\n\nNighthawk Wallet maakt rechtstreeks verbinding met het DarkFi-P2P-netwerk. Deze software wordt «in de huidige staat» geleverd, zonder enige garantie, uitdrukkelijk of impliciet.";
+"nighthawk.about.message" = "Nighthawk is een op privacy gerichte wallet voor privéoverboekingen, versleutelde chat en DAO's.\n\nJij houdt de sleutels. Maak een back-up van je herstelzin wanneer je een wallet aanmaakt.\n\nPrivéoverboekingen en tokens, versleutelde kanalen en directe berichten, en DAO-hulpmiddelen. Synchronisatie en chat gaan standaard via Nym, met Tor beschikbaar in Instellingen. De app verzamelt geen telemetrie.";
 "nighthawk.about.viewSource" = "Broncode bekijken";
 "nighthawk.about.nighthawkFriends" = "Nighthawk-vrienden";
 "nighthawk.about.viewLicenses" = "Licenties bekijken";

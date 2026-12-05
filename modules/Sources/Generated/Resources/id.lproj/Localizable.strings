@@ -32,7 +32,7 @@
 
 // MARK: - About screen
 "nighthawk.about.title" = "Tentang";
-"nighthawk.about.message" = "Nighthawk adalah dompet Privat secara Bawaan untuk DarkFi. Semua transaksi sepenuhnya privat, tanpa dukungan alamat transparent.\n\nSebagai dompet nonkustodian, Anda sepenuhnya bertanggung jawab atas dana Anda. Segera cadangkan kata seed dengan aman saat membuat dompet.\n\nDarkFi adalah blockchain lapisan-1 yang dirancang untuk aplikasi anonim dan keuangan privat. DarkFi dirancang oleh komunitas DarkFi untuk kebebasan finansial.\n\nNighthawk Wallet tersambung langsung ke jaringan P2P DarkFi. Perangkat lunak ini disediakan \"apa adanya\", tanpa jaminan dalam bentuk apa pun, tersurat maupun tersirat.";
+"nighthawk.about.message" = "Nighthawk adalah dompet yang mengutamakan privasi, untuk transfer privat, obrolan terenkripsi, dan DAO.\n\nKunci ada pada Anda. Cadangkan frasa pemulihan saat membuat dompet.\n\nTransfer dan token privat, kanal terenkripsi dan pesan langsung, serta alat DAO. Sinkronisasi dan obrolan lewat Nym secara bawaan, dengan Tor di Pengaturan. Aplikasi tidak mengumpulkan telemetri.";
 "nighthawk.about.viewSource" = "Lihat Sumber";
 "nighthawk.about.nighthawkFriends" = "Teman Nighthawk";
 "nighthawk.about.viewLicenses" = "Lihat lisensi";

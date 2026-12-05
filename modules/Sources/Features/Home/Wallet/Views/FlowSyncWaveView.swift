@@ -3,9 +3,11 @@ import Generated
 import SwiftUI
 import UIComponents
 
-/// Dotted sync stream in the style of Flow v0.3.5: braille-like dots, download
-/// above the axis and decrypt work below it. Colors come from the active
-/// Nighthawk theme (Cyberpunk default is teal over pink).
+/// Flow graph mode, after the v0.3.5 braille cell: dots only, no enclosure.
+/// Each sample is sixteen circles, two across and eight down. The top eight
+/// follow download bytes per second and the bottom eight follow decrypt or
+/// catch-up. A lead dot travels anticlockwise around each group and speeds
+/// up when that side's packets are fast. The strip still shifts right to left.
 struct FlowSyncWaveView: View {
     var scannedHeight: Int64
     var unifomr: Bool
@@ -18,24 +20,29 @@ struct FlowSyncWaveView: View {
 
     @State private var tracker = FlowStreamTracker()
     @State private var columns: [FlowStreamColumn] = []
+    @State private var lastIngestMs: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.2, paused: !isActive)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !isActive)) { timeline in
             Canvas { ctx, size in
-                drawDots(in: ctx, size: size, columns: columns)
+                drawDots(in: ctx, size: size, columns: columns, now: timeline.date, reduceMotion: reduceMotion)
             }
             .onChange(of: timeline.date) { _, date in
                 guard isActive else { return }
+                let nowMs = date.timeIntervalSince1970 * 1000
+                guard nowMs - lastIngestMs >= 200 else { return }
+                lastIngestMs = nowMs
                 columns = tracker.ingest(
                     scannedHeight: scannedHeight,
                     unifomr: unifomr,
                     statusMessage: statusMessage,
-                    nowMs: date.timeIntervalSince1970 * 1000
+                    nowMs: nowMs
                 )
             }
         }
-        .frame(height: 56)
-        .accessibilityLabel("Sync stream. Download above the axis, Pedersen decrypt below.")
+        .frame(height: 59)
+        .accessibilityLabel("Sync graph. Sixteen dots, eight download and eight decrypt, flowing right to left. The lead dot turns anticlockwise and speeds up with the packet rate.")
         .onAppear {
             guard isActive else { return }
             columns = tracker.ingest(
@@ -53,81 +60,62 @@ struct FlowSyncWaveView: View {
         }
     }
 
-    private struct DotColumnSpec {
-        let x: CGFloat
-        let midY: CGFloat
-        let rows: Int
-        let pitchY: CGFloat
-        let radius: CGFloat
-    }
+    /// Anticlockwise walk around one 2×4 braille group, matching Flow's cell.
+    private static let ring = [0, 1, 3, 5, 7, 6, 4, 2]
 
-    private struct DotBarSpec {
-        let upward: Bool
-        let startRow: Int
-        let count: Int
-        let color: Color
-    }
-
-    private func drawDots(in ctx: GraphicsContext, size: CGSize, columns: [FlowStreamColumn]) {
+    private func drawDots(
+        in ctx: GraphicsContext,
+        size: CGSize,
+        columns: [FlowStreamColumn],
+        now: Date,
+        reduceMotion: Bool
+    ) {
         let width = size.width
         let height = size.height
         guard width > 0, height > 0, !columns.isEmpty else { return }
-        let midY = height * 0.5
-        let rows = 5
+        let dotCols = 2
+        let dotRows = 8
+        let halfRows = 4
+        let inset: CGFloat = 2
         let pitchX = width / CGFloat(columns.count)
-        let pitchY = max(3, (height * 0.5 - 4) / CGFloat(rows))
-        let radius = min(2.1, pitchX * 0.22)
+        let cellW = max(8, pitchX - 2)
+        let cellH = height - inset * 2
+        let radius = min(1.6, min(cellW * 0.14, cellH / CGFloat(dotRows) * 0.32))
+        let nowSec = now.timeIntervalSinceReferenceDate
 
         for (index, column) in columns.enumerated() {
             let x = (CGFloat(index) + 0.5) * pitchX
-            var axis = Path()
-            axis.addEllipse(in: CGRect(x: x - 1, y: midY - 1, width: 2, height: 2))
-            ctx.fill(axis, with: .color(axisColor.opacity(0.45)))
+            let left = x - cellW / 2
+            let downloadFilled = min(8, Int((column.download * 8).rounded()))
+            let work = min(1, column.pedersen + column.unifomr)
+            let workFilled = min(8, Int((work * 8).rounded()))
+            let workColor = column.unifomr > column.pedersen ? omrColor : decryptColor
 
-            let columnSpec = DotColumnSpec(
-                x: x,
-                midY: midY,
-                rows: rows,
-                pitchY: pitchY,
-                radius: radius
-            )
-            let downloadRows = Int((column.download * Double(rows)).rounded())
-            let pedersenRows = Int((column.pedersen * Double(rows)).rounded())
-            let omrRows = Int((column.unifomr * Double(rows)).rounded())
-
-            fillDots(
-                in: ctx,
-                column: columnSpec,
-                bar: DotBarSpec(upward: true, startRow: 0, count: downloadRows, color: downloadColor)
-            )
-            fillDots(
-                in: ctx,
-                column: columnSpec,
-                bar: DotBarSpec(upward: false, startRow: 0, count: pedersenRows, color: decryptColor)
-            )
-            fillDots(
-                in: ctx,
-                column: columnSpec,
-                bar: DotBarSpec(upward: false, startRow: pedersenRows, count: omrRows, color: omrColor)
-            )
-        }
-    }
-
-    private func fillDots(in ctx: GraphicsContext, column: DotColumnSpec, bar: DotBarSpec) {
-        let start = max(0, bar.startRow)
-        let end = min(column.rows, start + bar.count)
-        guard end > start else { return }
-        for row in start..<end {
-            let distance = CGFloat(row + 1)
-            let y = bar.upward ? column.midY - distance * column.pitchY : column.midY + distance * column.pitchY
-            let alpha = 0.38 + 0.62 * (distance / CGFloat(column.rows))
-            let rect = CGRect(
-                x: column.x - column.radius,
-                y: y - column.radius,
-                width: column.radius * 2,
-                height: column.radius * 2
-            )
-            ctx.fill(Path(ellipseIn: rect), with: .color(bar.color.opacity(alpha)))
+            for row in 0..<dotRows {
+                for col in 0..<dotCols {
+                    let downloadHalf = row < halfRows
+                    let localRow = row % halfRows
+                    let level = localRow * 2 + col
+                    let filledCount = downloadHalf ? downloadFilled : workFilled
+                    let color = downloadHalf ? downloadColor : workColor
+                    let weight = downloadHalf ? column.download : work
+                    let ringPos = Self.ring.firstIndex(of: level) ?? 0
+                    let lead = reduceMotion ? 0 : Int(nowSec * (0.7 + weight * 9)) % 8
+                    let behind = (lead - ringPos + 8) % 8
+                    let filled = behind < filledCount
+                    let isLead = ringPos == lead
+                    let dotRadius = isLead ? radius * 1.55 : radius
+                    let cx = left + cellW * (col == 0 ? 0.32 : 0.68)
+                    let cy = inset + cellH * (CGFloat(row) + 0.5) / CGFloat(dotRows)
+                    let dot = CGRect(x: cx - dotRadius, y: cy - dotRadius, width: dotRadius * 2, height: dotRadius * 2)
+                    let circle = Path(ellipseIn: dot)
+                    if filled || isLead {
+                        ctx.fill(circle, with: .color(color))
+                    } else {
+                        ctx.stroke(circle, with: .color(color.opacity(0.55)), lineWidth: 1)
+                    }
+                }
+            }
         }
     }
 }

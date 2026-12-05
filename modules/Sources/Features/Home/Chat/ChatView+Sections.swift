@@ -340,10 +340,29 @@ extension ChatView {
 
 // MARK: - Messages, Compose Bar & Pay Sheet
 extension ChatView {
+    /// Channel or DM catch-up since this connect, including the live DAG poll.
+    var chatDagSyncing: Bool {
+        switch store.connectionState {
+        case .connecting, .startingDaemon, .waitingForDagSync:
+            return true
+        default:
+            return false
+        }
+    }
+
     var messagesList: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 8) {
+                    if chatDagSyncing {
+                        FlowSyncWaveView(
+                            scannedHeight: Int64(store.messages.count * 8 + store.dagSyncTicks),
+                            unifomr: false,
+                            statusMessage: store.dagSyncProgress ?? store.connectionState.label,
+                            isActive: true
+                        )
+                        .padding(.horizontal, 8)
+                    }
                     if store.messages.isEmpty {
                         VStack(spacing: 12) {
                             Spacer().frame(height: 60)
@@ -351,14 +370,7 @@ extension ChatView {
                                 Text(L10n.Nighthawk.Chat.noMessages)
                                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
                                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                            } else if store.connectionState == .connecting {
-                                FlowSyncWaveView(
-                                    scannedHeight: Int64(store.dagSyncCount + store.dagSyncTicks),
-                                    unifomr: false,
-                                    statusMessage: store.dagSyncProgress ?? store.connectionState.label,
-                                    isActive: true
-                                )
-                                .padding(.horizontal, 8)
+                            } else if chatDagSyncing {
                                 Text(store.connectionState.label)
                                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
                                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)

@@ -32,7 +32,7 @@
 
 // MARK: - About screen
 "nighthawk.about.title" = "정보";
-"nighthawk.about.message" = "Nighthawk는 DarkFi를 위한 기본 비공개 지갑입니다. 모든 거래는 완전히 비공개이며 투명 주소는 지원하지 않습니다.\n\n비수탁 지갑이므로 자금에 대한 책임은 전적으로 여러분에게 있습니다. 지갑을 만든 즉시 시드 단어를 안전하게 백업하세요.\n\nDarkFi는 익명 애플리케이션과 비공개 금융을 위해 설계된 레이어 1 블록체인입니다. DarkFi 커뮤니티가 금융의 자유를 위해 설계했습니다.\n\nNighthawk Wallet은 DarkFi P2P 네트워크에 직접 연결합니다. 이 소프트웨어는 명시적이든 묵시적이든 어떠한 보증도 없이 “있는 그대로” 제공됩니다.";
+"nighthawk.about.message" = "Nighthawk는 비공개 전송, 암호화된 채팅, DAO를 위한 프라이버시 중심 지갑입니다.\n\n열쇠는 당신이 갖습니다. 지갑을 만들 때 복구 문구를 백업하세요.\n\n비공개 전송과 토큰, 암호화된 채널과 쪽지, 그리고 DAO 도구. 동기화와 채팅은 기본적으로 Nym을 지나며, Tor는 설정에서 켤 수 있습니다. 앱은 텔레메트리를 수집하지 않습니다.";
 "nighthawk.about.viewSource" = "소스 보기";
 "nighthawk.about.nighthawkFriends" = "Nighthawk 친구";
 "nighthawk.about.viewLicenses" = "라이선스 보기";
