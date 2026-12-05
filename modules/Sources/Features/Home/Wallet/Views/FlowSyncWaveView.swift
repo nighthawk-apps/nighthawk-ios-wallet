@@ -3,7 +3,7 @@ import Generated
 import SwiftUI
 import UIComponents
 
-/// Flow graph, in the active Nighthawk theme. Each sample is sixteen dots.
+/// Flow graph, in the active Nighthawk theme. Each column is sixteen dots.
 /// Every dot is the same size. The newest column uses the theme color. Columns
 /// that have stepped left are a solid darker shade of that color. How many of its
 /// dots are solid follows bytes per second. The strip glides left once a second.
