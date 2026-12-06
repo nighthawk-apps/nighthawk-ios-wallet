@@ -212,7 +212,7 @@ public struct Chat {
         public var callSasCode: String?
         public var callIcePolicySummary: String = "TURN relay required"
         public var terminatedCallIds: Set<String> = []
-        /// RTP/DTLS is not linked in this build. Signaling still rides DarkIRC.
+        /// Reflects live `BlackhawkRtc.CallEngine` DTLS-SRTP media link state.
         public var callMediaLinked: Bool = false
 
         public init() {
@@ -265,6 +265,8 @@ public struct Chat {
         case toggleCallVideoTapped
         case dismissCallBannerTapped
         case openCallThreadTapped
+        case callMediaStateUpdated(callId: String, mediaLinked: Bool, sasCode: String?)
+        case sendCallSignalWires(peer: String, wires: [String])
         case sharePubkeyTapped
         case sharePubkeyConfirmed
         case sharePubkeyCancelled
@@ -290,7 +292,7 @@ public struct Chat {
         }
     }
 
-    enum CancelID { case readLoop, connection }
+    enum CancelID { case readLoop, connection, callMedia }
 
     @Dependency(\.userStoredPreferences) var userStoredPreferences
 
@@ -502,11 +504,13 @@ private extension Chat {
             case .toggleCallMuteTapped:
                 if state.callPhase == .active || state.callPhase == .outgoing {
                     state.callMuted.toggle()
+                    NhRtcMediaController.shared.setMuted(state.callMuted)
                 }
                 return .none
             case .toggleCallVideoTapped:
                 if state.callPhase == .active || state.callPhase == .outgoing {
                     state.callVideoEnabled.toggle()
+                    NhRtcMediaController.shared.setVideoEnabled(state.callVideoEnabled)
                 }
                 return .none
             case .dismissCallBannerTapped:
@@ -519,11 +523,28 @@ private extension Chat {
                     state.callVideoEnabled = false
                     state.callRemoteCandidates = []
                     state.callSasCode = nil
+                    state.callMediaLinked = false
                 }
                 return .none
             case .openCallThreadTapped:
                 guard let peer = state.callPeer else { return .none }
                 return .send(.openNotifiedThread(peer))
+            case let .callMediaStateUpdated(callId, mediaLinked, sasCode):
+                if state.callId == callId && state.callPhase != nil && state.callPhase != .ended {
+                    state.callMediaLinked = mediaLinked
+                    if let sasCode, !sasCode.isEmpty {
+                        state.callSasCode = sasCode
+                    }
+                }
+                return .none
+            case let .sendCallSignalWires(peer, wires):
+                return sendCallSignalBatchEffect(
+                    peer: peer,
+                    contact: state.dmContacts.first { $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame },
+                    nick: state.nickname,
+                    wires: wires,
+                    isConnected: state.connectionState.isConnected
+                )
             case let .dmContactSelected(contact):
                 return handleDmContactSelected(contact, state: &state)
             case let .dmContactsLoaded(contacts, convos):

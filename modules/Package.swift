@@ -11,6 +11,7 @@ let package = Package(
     ],
     products: [
         .library(name: "DarkfiCore", targets: ["DarkfiCore"]),
+        .library(name: "BlackhawkRtc", targets: ["BlackhawkRtc"]),
 
         .library(name: "Addresses", targets: ["Addresses"]),
         .library(name: "App", targets: ["App"]),
@@ -77,6 +78,18 @@ let package = Package(
         .binaryTarget(
             name: "blackhawkFFI",
             path: "Sources/DarkfiCore/DarkfiCore.xcframework"
+        ),
+        .target(
+            name: "BlackhawkRtc",
+            dependencies: [
+                "blackhawk_rtcFFI"
+            ],
+            path: "Sources/BlackhawkRtc",
+            exclude: ["BlackhawkRtc.xcframework"]
+        ),
+        .binaryTarget(
+            name: "blackhawk_rtcFFI",
+            path: "Sources/BlackhawkRtc/BlackhawkRtc.xcframework"
         ),
         .target(
             name: "Addresses",
@@ -293,7 +306,8 @@ let package = Package(
                 "Utils",
                 "WalletStorage",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
-                "DarkfiCore"
+                "DarkfiCore",
+                "BlackhawkRtc"
             ],
             path: "Sources/Features/Home"
         ),

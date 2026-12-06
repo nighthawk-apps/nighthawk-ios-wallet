@@ -300,22 +300,22 @@ struct NewDmConversationView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(L10n.Nighthawk.Chat.NewDm.title)
                         .font(.custom(FontFamily.PulpDisplay.bold.name, size: 22))
-                        .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                        .foregroundColor(StealthTheme.Colors.textHeader)
 
                     Text(L10n.Nighthawk.Chat.NewDm.subtitle)
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
-                        .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                        .foregroundColor(StealthTheme.Colors.textMuted)
 
                     // Peer contact card or DM key
                     VStack(alignment: .leading, spacing: 6) {
                         Text(L10n.Nighthawk.Chat.NewDm.peerPubkeySection)
                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
-                            .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                            .foregroundColor(StealthTheme.Colors.textMuted)
                             .tracking(1.5)
 
                         TextField("nighthawk://card?... or DM public key", text: $store.theirPublicKey, axis: .vertical)
                             .font(.system(size: 13, design: .monospaced))
-                            .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                            .foregroundColor(StealthTheme.Colors.textHeader)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .lineLimit(3)
@@ -323,7 +323,11 @@ struct NewDmConversationView: View {
                             .padding(.vertical, 12)
                             .background(
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(Asset.Colors.Nighthawk.navy.color)
+                                    .fill(StealthTheme.Colors.surfaceVariant)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .stroke(StealthTheme.Colors.border, lineWidth: 1)
+                                    )
                             )
                             .disabled(store.isBusy)
 
@@ -332,14 +336,14 @@ struct NewDmConversationView: View {
                                 store.send(.pasteFromClipboardTapped)
                             }
                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
-                            .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                            .foregroundColor(StealthTheme.Colors.primary)
 
                             if !store.theirPublicKey.isEmpty {
                                 Button("Clear") {
                                     store.send(.clearPeerInputTapped)
                                 }
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
-                                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                                .foregroundColor(StealthTheme.Colors.textMuted)
                             }
                         }
 
@@ -351,7 +355,7 @@ struct NewDmConversationView: View {
                                         .foregroundColor(
                                             store.theirSignatureVerified
                                                 ? StealthTheme.Colors.statusSuccess
-                                                : Asset.Colors.Nighthawk.parmaviolet.color
+                                                : StealthTheme.Colors.statusWarning
                                         )
                                     Text(
                                         store.theirSignatureVerified
@@ -362,28 +366,32 @@ struct NewDmConversationView: View {
                                     .foregroundColor(
                                         store.theirSignatureVerified
                                             ? StealthTheme.Colors.statusSuccess
-                                            : Asset.Colors.Nighthawk.parmaviolet.color
+                                            : StealthTheme.Colors.statusWarning
                                     )
                                 }
                                 if let peerNhid = store.theirNhId, !peerNhid.isEmpty {
                                     Text("Nighthawk ID: \(NighthawkIdentityBridge.shortNhid(peerNhid))")
                                         .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
-                                        .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                                        .foregroundColor(StealthTheme.Colors.textBody)
                                 }
                                 Text("DM key: \(store.resolvedPeerKey.prefix(10))…\(store.resolvedPeerKey.suffix(6))")
                                     .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
-                                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.85))
+                                    .foregroundColor(StealthTheme.Colors.textMuted)
                                 if !store.theirCapabilities.isEmpty {
                                     Text("Capabilities: \(store.theirCapabilities.joined(separator: " · "))")
                                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
-                                        .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.8))
+                                        .foregroundColor(StealthTheme.Colors.textMuted)
                                 }
                             }
                             .padding(10)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(
                                 RoundedRectangle(cornerRadius: 10)
-                                    .fill(Asset.Colors.Nighthawk.navy.color.opacity(0.7))
+                                    .fill(StealthTheme.Colors.surfaceVariant.opacity(0.85))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .stroke(StealthTheme.Colors.border, lineWidth: 1)
+                                    )
                             )
                         }
                     }
@@ -392,17 +400,21 @@ struct NewDmConversationView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(L10n.Nighthawk.Chat.NewDm.contactLabelSection)
                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
-                            .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                            .foregroundColor(StealthTheme.Colors.textMuted)
                             .tracking(1.5)
 
                         TextField(L10n.Nighthawk.Chat.NewDm.contactLabelPlaceholder, text: $store.contactLabel)
                             .font(.custom(FontFamily.PulpDisplay.regular.name, size: 16))
-                            .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                            .foregroundColor(StealthTheme.Colors.textHeader)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)
                             .background(
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(Asset.Colors.Nighthawk.navy.color)
+                                    .fill(StealthTheme.Colors.surfaceVariant)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .stroke(StealthTheme.Colors.border, lineWidth: 1)
+                                    )
                             )
                             .disabled(store.isBusy)
                     }
@@ -418,49 +430,57 @@ struct NewDmConversationView: View {
                         HStack {
                             if store.isBusy {
                                 ProgressView()
-                                    .tint(canStart ? StealthTheme.Colors.onPrimary : Asset.Colors.Nighthawk.peach.color)
+                                    .tint(canStart ? StealthTheme.Colors.onPrimary : StealthTheme.Colors.primary)
                             }
                             Text(L10n.Nighthawk.Chat.NewDm.startDm)
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 16))
-                                .foregroundColor(canStart ? StealthTheme.Colors.onPrimary : Asset.Colors.Nighthawk.parmaviolet.color)
+                                .foregroundColor(canStart ? StealthTheme.Colors.onPrimary : StealthTheme.Colors.textMuted)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .frame(minHeight: 44)
                         .background(
                             RoundedRectangle(cornerRadius: 14)
-                                .fill(canStart ? StealthTheme.Colors.primary : Asset.Colors.Nighthawk.navy.color)
+                                .fill(canStart ? StealthTheme.Colors.primary : StealthTheme.Colors.surfaceVariant)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 14)
+                                        .stroke(canStart ? Color.clear : StealthTheme.Colors.border, lineWidth: 1)
+                                )
                         )
                     }
                     .disabled(!canStart)
 
                     Divider()
-                        .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                        .overlay(StealthTheme.Colors.border)
 
                     // My Nighthawk Card (always ready to copy/share)
                     VStack(alignment: .leading, spacing: 8) {
                         Text("MY NIGHTHAWK CARD")
                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
-                            .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                            .foregroundColor(StealthTheme.Colors.textMuted)
                             .tracking(1.5)
 
                         if let myNhid = store.myNhid, !myNhid.isEmpty {
                             Text("Your Nighthawk ID: \(NighthawkIdentityBridge.shortNhid(myNhid))")
                                 .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
-                                .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                                .foregroundColor(StealthTheme.Colors.primary)
                         }
 
                         let myCard = store.myContactCardUri
                         if !myCard.isEmpty {
                             Text(myCard)
                                 .font(.system(size: 11, design: .monospaced))
-                                .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                                .foregroundColor(StealthTheme.Colors.textHeader)
                                 .lineLimit(3)
                                 .padding(12)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(
                                     RoundedRectangle(cornerRadius: 8)
-                                        .fill(Asset.Colors.Nighthawk.navy.color)
+                                        .fill(StealthTheme.Colors.surfaceVariant)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 8)
+                                                .stroke(StealthTheme.Colors.border, lineWidth: 1)
+                                        )
                                 )
 
                             HStack(spacing: 12) {
@@ -471,12 +491,12 @@ struct NewDmConversationView: View {
                                         Text(store.copiedNotice ? "Copied" : "Copy card")
                                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
                                     }
-                                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                                    .foregroundColor(StealthTheme.Colors.primary)
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 10)
                                     .background(
                                         RoundedRectangle(cornerRadius: 10)
-                                            .stroke(Asset.Colors.Nighthawk.peach.color.opacity(0.45), lineWidth: 1)
+                                            .stroke(StealthTheme.Colors.border, lineWidth: 1)
                                     )
                                 }
 
@@ -487,12 +507,12 @@ struct NewDmConversationView: View {
                                         Text("Share")
                                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
                                     }
-                                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                                    .foregroundColor(StealthTheme.Colors.primary)
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 10)
                                     .background(
                                         RoundedRectangle(cornerRadius: 10)
-                                            .stroke(Asset.Colors.Nighthawk.peach.color.opacity(0.45), lineWidth: 1)
+                                            .stroke(StealthTheme.Colors.border, lineWidth: 1)
                                     )
                                 }
                             }
@@ -503,7 +523,7 @@ struct NewDmConversationView: View {
                                     Text(L10n.Nighthawk.Chat.NewDm.generateKeys)
                                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
                                 }
-                                .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                                .foregroundColor(StealthTheme.Colors.primary)
                             }
                             .disabled(store.isBusy)
                         }
@@ -527,4 +547,22 @@ struct NewDmConversationView: View {
             Text(L10n.Nighthawk.Chat.NewDm.pasteAlertMessage)
         }
     }
+}
+
+#Preview("Dark") {
+    NewDmConversationView(
+        store: Store(initialState: NewDmConversation.State()) {
+            NewDmConversation()
+        }
+    )
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Light") {
+    NewDmConversationView(
+        store: Store(initialState: NewDmConversation.State()) {
+            NewDmConversation()
+        }
+    )
+    .preferredColorScheme(.light)
 }

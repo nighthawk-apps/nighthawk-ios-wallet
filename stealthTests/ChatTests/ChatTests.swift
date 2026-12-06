@@ -853,4 +853,20 @@ class ChatTests: XCTestCase {
         await store.send(.dmMessageReceived(contact.id, replayOffer))
         XCTAssertEqual(store.state.callPhase, .ended)
     }
+
+    func testCallMediaStateUpdatedMarksMediaLinkedAndDerivesSas() async {
+        var initialState = Chat.State()
+        initialState.callPhase = .active
+        initialState.callPeer = "alice"
+        initialState.callId = "0011223344556677"
+        initialState.callVideo = true
+        initialState.callVideoEnabled = true
+        initialState.callIcePolicySummary = "Direct P2P (opt-in)"
+
+        let store = TestStore(initialState: initialState, reducer: Chat.init)
+        await store.send(.callMediaStateUpdated(callId: "0011223344556677", mediaLinked: true, sasCode: "482 193")) {
+            $0.callMediaLinked = true
+            $0.callSasCode = "482 193"
+        }
+    }
 }

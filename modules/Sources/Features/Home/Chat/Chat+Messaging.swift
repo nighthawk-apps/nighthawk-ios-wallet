@@ -280,6 +280,45 @@ extension Chat {
         }
     }
 
+    func sendCallSignalBatchEffect(
+        peer: String,
+        contact: DmContact?,
+        nick: String,
+        wires: [String],
+        isConnected: Bool
+    ) -> Effect<Action> {
+        guard isConnected, !wires.isEmpty else { return .none }
+        return .merge(wires.map { wire in
+            sendCallSignalEffect(
+                peer: peer,
+                contact: contact,
+                nick: nick,
+                wire: wire,
+                isConnected: isConnected
+            )
+        })
+    }
+
+    private func callMediaPollEffect(
+        peer: String,
+        updates: AsyncStream<NhRtcPollUpdate>
+    ) -> Effect<Action> {
+        .run { send in
+            for await update in updates {
+                if Task.isCancelled { break }
+                if !update.outgoingSignals.isEmpty {
+                    await send(.sendCallSignalWires(peer: peer, wires: update.outgoingSignals))
+                }
+                await send(.callMediaStateUpdated(
+                    callId: update.callId,
+                    mediaLinked: update.mediaLinked,
+                    sasCode: update.sasCode
+                ))
+            }
+        }
+        .cancellable(id: CancelID.callMedia, cancelInFlight: true)
+    }
+
     private func rememberTerminatedCallId(_ callId: String, state: inout State) {
         guard !callId.isEmpty else { return }
         if state.terminatedCallIds.count >= 256 {
@@ -299,17 +338,25 @@ extension Chat {
         _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
         let callId = bytes.map { String(format: "%02x", $0) }.joined()
         let unixS = UInt64(Date().timeIntervalSince1970)
-        let localFp = String(repeating: "00", count: 32)
         let iceConfig = NhCallIceConfig.current(disableDirectConnection: userStoredPreferences.disableDirectConnection())
-        let frame = NhCallFrame(
-            kind: .offer,
+        let started = NhRtcMediaController.shared.startOutgoing(
             callId: callId,
-            unixS: unixS,
             video: video,
-            iceUfrag: "nh\(callId.prefix(6))",
-            dtlsFpHex: localFp
+            iceConfig: iceConfig
         )
-        guard let wire = NhCallSignal.encode(frame) else { return .none }
+        let localFp = started?.result.localDtlsFpHex ?? String(repeating: "00", count: 32)
+        let localUfrag = started?.result.localUfrag ?? "nh\(callId.prefix(6))"
+        let wire = started?.result.offerWire ?? NhCallSignal.encode(
+            NhCallFrame(
+                kind: .offer,
+                callId: callId,
+                unixS: unixS,
+                video: video,
+                iceUfrag: localUfrag,
+                dtlsFpHex: localFp
+            )
+        )
+        guard let wire else { return .none }
         state.callPhase = .outgoing
         state.callPeer = peer
         state.callId = callId
@@ -330,28 +377,36 @@ extension Chat {
             peerLabel: peer,
             state: &state
         )
-        return sendCallSignalEffect(
+        let sendFx = sendCallSignalEffect(
             peer: peer,
             contact: contact,
             nick: state.nickname,
             wire: wire,
             isConnected: state.connectionState.isConnected
         )
+        if let updates = started?.updates {
+            return .merge(sendFx, callMediaPollEffect(peer: peer, updates: updates))
+        }
+        return sendFx
     }
 
     func answerCall(withVideo: Bool? = nil, state: inout State) -> Effect<Action> {
         guard state.callPhase == .incoming, let peer = state.callPeer else { return .none }
         let acceptedVideo = state.callVideo && (withVideo ?? state.callVideo)
-        let localFp = String(repeating: "00", count: 32)
-        let frame = NhCallFrame(
-            kind: .answer,
-            callId: state.callId,
-            unixS: UInt64(Date().timeIntervalSince1970),
-            video: acceptedVideo,
-            iceUfrag: "nh\(state.callId.prefix(6))",
-            dtlsFpHex: localFp
+        let answered = NhRtcMediaController.shared.acceptIncoming(acceptVideo: acceptedVideo)
+        let localFp = answered?.localDtlsFpHex ?? String(repeating: "00", count: 32)
+        let localUfrag = answered?.localUfrag ?? "nh\(state.callId.prefix(6))"
+        let wire = answered?.answerWire ?? NhCallSignal.encode(
+            NhCallFrame(
+                kind: .answer,
+                callId: state.callId,
+                unixS: UInt64(Date().timeIntervalSince1970),
+                video: acceptedVideo,
+                iceUfrag: localUfrag,
+                dtlsFpHex: localFp
+            )
         )
-        guard let wire = NhCallSignal.encode(frame) else { return .none }
+        guard let wire else { return .none }
         state.callPhase = .active
         state.callVideoEnabled = acceptedVideo
         state.callLocalDtlsFpHex = localFp
@@ -394,29 +449,39 @@ extension Chat {
 
     private func finishCall(kind: NhCallKind, logLabel: String, state: inout State) -> Effect<Action> {
         guard let peer = state.callPeer, !state.callId.isEmpty else {
+            NhRtcMediaController.shared.stop(emitEndSignal: false)
             state.callPhase = nil
-            return .none
+            state.callMediaLinked = false
+            return .cancel(id: CancelID.callMedia)
         }
-        let frame = NhCallFrame(
-            kind: kind,
-            callId: state.callId,
-            unixS: UInt64(Date().timeIntervalSince1970),
-            video: state.callVideo
+        let engineWire = NhRtcMediaController.shared.stop(emitEndSignal: true)
+        let wire = engineWire ?? NhCallSignal.encode(
+            NhCallFrame(
+                kind: kind,
+                callId: state.callId,
+                unixS: UInt64(Date().timeIntervalSince1970),
+                video: state.callVideo
+            )
         )
-        let wire = NhCallSignal.encode(frame)
         rememberTerminatedCallId(state.callId, state: &state)
         state.callPhase = .ended
+        state.callMediaLinked = false
         let contact = state.dmContacts.first {
             $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
         }
         appendDmSystemMessage(logLabel, contactId: contact?.id, peerLabel: peer, state: &state)
-        guard let wire, state.connectionState.isConnected else { return .none }
-        return sendCallSignalEffect(
-            peer: peer,
-            contact: contact,
-            nick: state.nickname,
-            wire: wire,
-            isConnected: true
+        guard let wire, state.connectionState.isConnected else {
+            return .cancel(id: CancelID.callMedia)
+        }
+        return .merge(
+            .cancel(id: CancelID.callMedia),
+            sendCallSignalEffect(
+                peer: peer,
+                contact: contact,
+                nick: state.nickname,
+                wire: wire,
+                isConnected: true
+            )
         )
     }
 
@@ -449,6 +514,22 @@ extension Chat {
                         state.callRemoteCandidates.insert(cand, at: 0)
                     } else {
                         state.callRemoteCandidates.append(cand)
+                    }
+                    let extra = NhRtcMediaController.shared.applyRemoteSignal(wire: message.content)
+                    if !extra.isEmpty {
+                        let contact = state.dmContacts.first {
+                            $0.id == contactId || $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
+                        }
+                        return (
+                            true,
+                            sendCallSignalBatchEffect(
+                                peer: peer,
+                                contact: contact,
+                                nick: state.nickname,
+                                wires: extra,
+                                isConnected: state.connectionState.isConnected
+                            )
+                        )
                     }
                 }
             }
@@ -486,31 +567,46 @@ extension Chat {
                     peerLabel: peer,
                     state: &state
                 )
-                let ringing = NhCallFrame(
-                    kind: .ringing,
+                let prepared = NhRtcMediaController.shared.prepareIncomingOffer(
                     callId: frame.callId,
-                    unixS: nowUnixS,
-                    video: frame.video
+                    offerWire: message.content,
+                    video: frame.video,
+                    iceConfig: iceConfig
                 )
-                if let wire = NhCallSignal.encode(ringing), state.connectionState.isConnected {
-                    let contact = state.dmContacts.first {
-                        $0.id == contactId || $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
-                    }
-                    return (
-                        true,
-                        sendCallSignalEffect(
-                            peer: peer,
-                            contact: contact,
-                            nick: state.nickname,
-                            wire: wire,
-                            isConnected: true
-                        )
-                    )
+                let contact = state.dmContacts.first {
+                    $0.id == contactId || $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
                 }
+                let ringingWires: [String]
+                if let prepared, !prepared.immediateSignals.isEmpty {
+                    ringingWires = prepared.immediateSignals
+                } else if let fallback = NhCallSignal.encode(
+                    NhCallFrame(
+                        kind: .ringing,
+                        callId: frame.callId,
+                        unixS: nowUnixS,
+                        video: frame.video
+                    )
+                ) {
+                    ringingWires = [fallback]
+                } else {
+                    ringingWires = []
+                }
+                let sendFx = sendCallSignalBatchEffect(
+                    peer: peer,
+                    contact: contact,
+                    nick: state.nickname,
+                    wires: ringingWires,
+                    isConnected: state.connectionState.isConnected
+                )
+                if let updates = prepared?.updates {
+                    return (true, .merge(sendFx, callMediaPollEffect(peer: peer, updates: updates)))
+                }
+                return (true, sendFx)
             }
         case .ringing:
             if !message.isOutgoing && state.callId == frame.callId && state.callPhase == .outgoing && !state.callPeerRinging {
                 state.callPeerRinging = true
+                _ = NhRtcMediaController.shared.applyRemoteSignal(wire: message.content)
                 appendDmSystemMessage("Ringing…", contactId: contactId, peerLabel: peer, state: &state)
             }
         case .answer:
@@ -525,18 +621,44 @@ extension Chat {
                     fpB: frame.dtlsFpHex
                 )
                 appendDmSystemMessage("Call answered", contactId: contactId, peerLabel: peer, state: &state)
+                let outgoing = NhRtcMediaController.shared.applyRemoteSignal(
+                    wire: message.content,
+                    isAnswer: true,
+                    answerHasVideo: frame.video
+                )
+                if !outgoing.isEmpty {
+                    let contact = state.dmContacts.first {
+                        $0.id == contactId || $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
+                    }
+                    return (
+                        true,
+                        sendCallSignalBatchEffect(
+                            peer: peer,
+                            contact: contact,
+                            nick: state.nickname,
+                            wires: outgoing,
+                            isConnected: state.connectionState.isConnected
+                        )
+                    )
+                }
             }
         case .hangup:
             rememberTerminatedCallId(frame.callId, state: &state)
             if !message.isOutgoing && state.callId == frame.callId && state.callPhase != nil && state.callPhase != .ended {
+                NhRtcMediaController.shared.stop(emitEndSignal: false)
                 state.callPhase = .ended
+                state.callMediaLinked = false
                 appendDmSystemMessage("Call ended", contactId: contactId, peerLabel: peer, state: &state)
+                return (true, .cancel(id: CancelID.callMedia))
             }
         case .reject:
             rememberTerminatedCallId(frame.callId, state: &state)
             if !message.isOutgoing && state.callId == frame.callId && state.callPhase != nil && state.callPhase != .ended {
+                NhRtcMediaController.shared.stop(emitEndSignal: false)
                 state.callPhase = .ended
+                state.callMediaLinked = false
                 appendDmSystemMessage("Call declined", contactId: contactId, peerLabel: peer, state: &state)
+                return (true, .cancel(id: CancelID.callMedia))
             }
         }
         return (true, .none)

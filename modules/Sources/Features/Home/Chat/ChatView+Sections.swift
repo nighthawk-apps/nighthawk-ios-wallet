@@ -344,29 +344,46 @@ extension ChatView {
     @ViewBuilder
     var callStatusBanner: some View {
         if let phase = store.callPhase, let peer = store.callPeer, !peer.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
+            let statusColor: Color = {
+                switch phase {
+                case .active:
+                    return store.callMediaLinked ? StealthTheme.Colors.statusSuccess : StealthTheme.Colors.statusWarning
+                case .outgoing, .incoming:
+                    return StealthTheme.Colors.statusWarning
+                case .ended:
+                    return StealthTheme.Colors.statusDanger
+                }
+            }()
+            let accentColor = (phase == .active && store.callMediaLinked)
+                ? StealthTheme.Colors.statusSuccess
+                : StealthTheme.Colors.primary
+
+            VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
+                    Circle()
+                        .fill(statusColor)
+                        .frame(width: 9, height: 9)
                     Image(systemName: store.callVideo ? "video.fill" : "phone.fill")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                        .foregroundColor(accentColor)
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(peer)
                             .font(.custom(FontFamily.PulpDisplay.bold.name, size: 14))
-                            .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                            .foregroundColor(StealthTheme.Colors.textHeader)
                             .lineLimit(1)
                         Text(callStatusText(phase))
                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
-                            .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                            .foregroundColor(accentColor)
                             .lineLimit(2)
                         let metaParts: [String] = [
                             store.callSasCode.map { "SAS: \($0)" },
-                            store.callRemoteCandidates.isEmpty ? nil : "ICE candidates: \(store.callRemoteCandidates.count)"
+                            store.callRemoteCandidates.isEmpty ? nil : "ICE: \(store.callRemoteCandidates.count)"
                         ].compactMap { $0 }
                         if !metaParts.isEmpty {
                             Text(metaParts.joined(separator: " · "))
                                 .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 10))
-                                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                                .foregroundColor(StealthTheme.Colors.textMuted)
                         }
                     }
 
@@ -392,10 +409,10 @@ extension ChatView {
                             } label: {
                                 Label("Accept video", systemImage: "video.fill")
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(Capsule().fill(StealthTheme.Colors.statusSuccess.opacity(0.25)))
-                                    .foregroundColor(StealthTheme.Colors.statusSuccess)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(Capsule().fill(StealthTheme.Colors.primary))
+                                    .foregroundColor(StealthTheme.Colors.onPrimary)
                             }
                             Button {
                                 requestCallPermissions(video: false) { _ in
@@ -405,9 +422,9 @@ extension ChatView {
                                 Label("Audio only", systemImage: "phone.fill")
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                     .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(Capsule().stroke(Asset.Colors.Nighthawk.peach.color.opacity(0.5)))
-                                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                                    .padding(.vertical, 7)
+                                    .background(Capsule().stroke(StealthTheme.Colors.border, lineWidth: 1))
+                                    .foregroundColor(StealthTheme.Colors.textHeader)
                             }
                         } else {
                             Button {
@@ -417,10 +434,10 @@ extension ChatView {
                             } label: {
                                 Label("Accept", systemImage: "phone.fill")
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(Capsule().fill(StealthTheme.Colors.statusSuccess.opacity(0.25)))
-                                    .foregroundColor(StealthTheme.Colors.statusSuccess)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(Capsule().fill(StealthTheme.Colors.primary))
+                                    .foregroundColor(StealthTheme.Colors.onPrimary)
                             }
                         }
                         Button {
@@ -429,8 +446,8 @@ extension ChatView {
                             Label("Decline", systemImage: "phone.down.fill")
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                 .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(Capsule().fill(StealthTheme.Colors.statusDanger.opacity(0.22)))
+                                .padding(.vertical, 7)
+                                .background(Capsule().stroke(StealthTheme.Colors.statusDanger.opacity(0.65), lineWidth: 1))
                                 .foregroundColor(StealthTheme.Colors.statusDanger)
                         }
 
@@ -444,9 +461,9 @@ extension ChatView {
                             )
                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                             .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Capsule().stroke(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.45)))
-                            .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                            .padding(.vertical, 7)
+                            .background(Capsule().stroke(StealthTheme.Colors.border, lineWidth: 1))
+                            .foregroundColor(StealthTheme.Colors.textHeader)
                         }
 
                         if store.callVideo {
@@ -459,9 +476,9 @@ extension ChatView {
                                 )
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                 .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(Capsule().stroke(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.45)))
-                                .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                                .padding(.vertical, 7)
+                                .background(Capsule().stroke(StealthTheme.Colors.border, lineWidth: 1))
+                                .foregroundColor(StealthTheme.Colors.textHeader)
                             }
                         }
 
@@ -471,9 +488,9 @@ extension ChatView {
                             Label("End", systemImage: "phone.down.fill")
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                 .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(Capsule().fill(StealthTheme.Colors.statusDanger.opacity(0.85)))
-                                .foregroundColor(.white)
+                                .padding(.vertical, 7)
+                                .background(Capsule().fill(StealthTheme.Colors.statusDanger))
+                                .foregroundColor(StealthTheme.Colors.onDanger)
                         }
 
                     case .ended:
@@ -481,17 +498,17 @@ extension ChatView {
                             store.send(.dismissCallBannerTapped)
                         }
                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
-                        .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                        .foregroundColor(StealthTheme.Colors.primary)
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(Asset.Colors.Nighthawk.navy.color.opacity(0.92))
+            .background(StealthTheme.Colors.surfaceVariant.opacity(themes.theme.usesCyberpunkChrome ? 0.85 : 1.0))
             .overlay(
                 Rectangle()
-                    .fill(Asset.Colors.Nighthawk.steelBorder.color)
+                    .fill(StealthTheme.Colors.border)
                     .frame(height: 1),
                 alignment: .bottom
             )
@@ -530,17 +547,17 @@ extension ChatView {
 
                         Text(contact.contactLabel)
                             .font(.custom(FontFamily.PulpDisplay.bold.name, size: 20))
-                            .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                            .foregroundColor(StealthTheme.Colors.textHeader)
 
                         if let peerNhid, !peerNhid.isEmpty {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("NIGHTHAWK ID")
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
-                                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                                    .foregroundColor(StealthTheme.Colors.textMuted)
                                     .tracking(1.2)
                                 Text(peerNhid)
                                     .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 12))
-                                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                                    .foregroundColor(StealthTheme.Colors.textHeader)
                                     .textSelection(.enabled)
                             }
                         }
@@ -548,12 +565,12 @@ extension ChatView {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("SAFETY NUMBER")
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
-                                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                                .foregroundColor(StealthTheme.Colors.textMuted)
                                 .tracking(1.2)
                             if hasBothNhids, let localNhid, let peerNhid {
                                 Text(NighthawkContacts.safetyNumber(localNhid: localNhid, peerNhid: peerNhid))
                                     .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 13))
-                                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                                    .foregroundColor(StealthTheme.Colors.textHeader)
                                     .textSelection(.enabled)
                             } else {
                                 Text(
@@ -563,7 +580,7 @@ extension ChatView {
                                     )
                                 )
                                 .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 13))
-                                .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                                .foregroundColor(StealthTheme.Colors.textHeader)
                                 .textSelection(.enabled)
                             }
                         }
@@ -573,11 +590,11 @@ extension ChatView {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("CAPABILITIES")
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
-                                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                                    .foregroundColor(StealthTheme.Colors.textMuted)
                                     .tracking(1.2)
                                 Text(caps.joined(separator: " · "))
                                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
-                                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                                    .foregroundColor(StealthTheme.Colors.textHeader)
                             }
                         }
 
@@ -593,13 +610,13 @@ extension ChatView {
                             ShareLink(item: myCard) {
                                 Label("Share My Contact Card", systemImage: "square.and.arrow.up")
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
-                                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                                    .foregroundColor(StealthTheme.Colors.primary)
                             }
                             .padding(.top, 4)
                         }
 
                         Divider()
-                            .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                            .overlay(StealthTheme.Colors.border)
 
                         Button(role: .destructive) {
                             showContactInfo = false
@@ -627,7 +644,7 @@ extension ChatView {
                 Button(action: { store.send(.dmBackTapped) }) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                        .foregroundColor(StealthTheme.Colors.primary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -645,31 +662,31 @@ extension ChatView {
                 } ?? L10n.Nighthawk.Chat.e2eEncrypted
 
                 Circle()
-                    .fill(Asset.Colors.Nighthawk.peach.color.opacity(0.2))
+                    .fill(StealthTheme.Colors.primary.opacity(0.2))
                     .frame(width: 32, height: 32)
                     .overlay(
                         Text(String(contact.contactLabel.prefix(1)).uppercased())
                             .font(.custom(FontFamily.PulpDisplay.bold.name, size: 14))
-                            .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                            .foregroundColor(StealthTheme.Colors.primary)
                     )
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(contact.contactLabel)
                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 15))
-                        .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                        .foregroundColor(StealthTheme.Colors.textHeader)
                     Text(subtitle)
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
-                        .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.7))
+                        .foregroundColor(StealthTheme.Colors.textMuted)
                         .lineLimit(1)
                     if hasBothNhids, let localNhid, let peerNhid {
                         Text(NighthawkContacts.safetyNumber(localNhid: localNhid, peerNhid: peerNhid))
                             .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 9))
-                            .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.8))
+                            .foregroundColor(StealthTheme.Colors.textMuted)
                             .lineLimit(2)
                     } else if let card {
                         Text(NighthawkContacts.safetyNumber(dmPublicKey: card.dmPublicKey, walletAddress: card.walletAddress))
                             .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 9))
-                            .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.8))
+                            .foregroundColor(StealthTheme.Colors.textMuted)
                             .lineLimit(2)
                     }
                 }
@@ -695,8 +712,8 @@ extension ChatView {
                     .font(.system(size: 16))
                     .foregroundColor(
                         canCall
-                            ? Asset.Colors.Nighthawk.peach.color
-                            : Asset.Colors.Nighthawk.textMuted.color.opacity(0.45)
+                            ? StealthTheme.Colors.primary
+                            : StealthTheme.Colors.textMuted.opacity(0.45)
                     )
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
@@ -720,8 +737,8 @@ extension ChatView {
                     .font(.system(size: 16))
                     .foregroundColor(
                         canCall
-                            ? Asset.Colors.Nighthawk.peach.color
-                            : Asset.Colors.Nighthawk.textMuted.color.opacity(0.45)
+                            ? StealthTheme.Colors.primary
+                            : StealthTheme.Colors.textMuted.opacity(0.45)
                     )
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
@@ -731,7 +748,7 @@ extension ChatView {
             Button(action: { showContactInfo = true }) {
                 Image(systemName: "info.circle")
                     .font(.system(size: 16))
-                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                    .foregroundColor(StealthTheme.Colors.textMuted)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -739,7 +756,13 @@ extension ChatView {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(Asset.Colors.Nighthawk.navy.color.opacity(0.8))
+        .background(StealthTheme.Colors.surfaceVariant.opacity(themes.theme.usesCyberpunkChrome ? 0.8 : 1.0))
+        .overlay(
+            Rectangle()
+                .fill(StealthTheme.Colors.border)
+                .frame(height: 1),
+            alignment: .bottom
+        )
     }
 }
 
