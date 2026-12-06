@@ -215,6 +215,14 @@ public struct Chat {
         /// Reflects live `BlackhawkRtc.CallEngine` DTLS-SRTP media link state.
         public var callMediaLinked: Bool = false
 
+        public struct PendingCallSignal: Equatable, Sendable {
+            public let peer: String
+            public let wire: String
+            public let callId: String
+            public let isTerminal: Bool
+        }
+        public var pendingCallSignals: [PendingCallSignal] = []
+
         public init() {
             let defaults = DarkfiChatDefaults.defaultPublicChannels.map { name in
                 Channel(
@@ -267,6 +275,7 @@ public struct Chat {
         case openCallThreadTapped
         case callMediaStateUpdated(callId: String, mediaLinked: Bool, sasCode: String?)
         case sendCallSignalWires(peer: String, wires: [String])
+        case queueCallSignal(peer: String, wire: String)
         case sharePubkeyTapped
         case sharePubkeyConfirmed
         case sharePubkeyCancelled
@@ -295,6 +304,7 @@ public struct Chat {
     enum CancelID { case readLoop, connection, callMedia }
 
     @Dependency(\.userStoredPreferences) var userStoredPreferences
+    @Dependency(\.darkircRuntime) var darkircRuntime
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -538,13 +548,18 @@ private extension Chat {
                 }
                 return .none
             case let .sendCallSignalWires(peer, wires):
-                return sendCallSignalBatchEffect(
+                let contact = state.dmContacts.first {
+                    $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
+                }
+                return dispatchCallSignals(
                     peer: peer,
-                    contact: state.dmContacts.first { $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame },
-                    nick: state.nickname,
+                    contact: contact,
                     wires: wires,
-                    isConnected: state.connectionState.isConnected
+                    state: &state
                 )
+            case let .queueCallSignal(peer, wire):
+                enqueuePendingCallSignal(peer: peer, wire: wire, state: &state)
+                return .none
             case let .dmContactSelected(contact):
                 return handleDmContactSelected(contact, state: &state)
             case let .dmContactsLoaded(contacts, convos):
@@ -690,17 +705,53 @@ private extension Chat {
         }
     }
 
+    static func isBenignSyncPhase(_ phase: String) -> Bool {
+        switch phase {
+        case "starting", "static_sync", "syncing_dag", "loading_history", "connected":
+            return true
+        default:
+            return false
+        }
+    }
+
     func handleScenePhase(_ phase: ScenePhase, state: inout State) -> Effect<Action> {
         guard phase == .active else { return .none }
-        let ffiStatus = darkircStatus()
+        let ffiStatus = darkircRuntime.status()
+        let ffiPhase = darkircRuntime.connectionPhase()
         let daemonDead = (ffiStatus == "not_running" || ffiStatus == "failed")
         let uiDisconnected = (state.connectionState == .disconnected || state.connectionState == .error)
-        guard daemonDead || uiDisconnected else { return .none }
-        restoreChatHistoryIfEmpty(&state)
-        if !uiDisconnected {
-            state.connectionState = .disconnected
+        let peerStalled = ffiPhase == "waiting_for_peers"
+        let callNeedsMesh = state.callPhase == .active || state.callPhase == .outgoing || state.callPhase == .incoming
+        if peerStalled && (ffiStatus == "running" || ffiStatus == "starting") {
+            darkircRuntime.nudgePeers()
         }
-        return .send(.connectTapped)
+        let shouldReconnect =
+            daemonDead ||
+            uiDisconnected ||
+            (peerStalled && !state.connectionState.isConnected) ||
+            (callNeedsMesh && !state.connectionState.isConnected && !Self.isBenignSyncPhase(ffiPhase))
+        if shouldReconnect {
+            restoreChatHistoryIfEmpty(&state)
+            if !uiDisconnected {
+                state.connectionState = .disconnected
+            }
+            return .send(.connectTapped)
+        }
+        if callNeedsMesh && !state.callMediaLinked, let peer = state.callPeer {
+            let wires = NhRtcMediaController.shared.regatherIce()
+            if !wires.isEmpty {
+                let contact = state.dmContacts.first {
+                    $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
+                }
+                return dispatchCallSignals(
+                    peer: peer,
+                    contact: contact,
+                    wires: wires,
+                    state: &state
+                )
+            }
+        }
+        return .none
     }
 
     func handleWalletRequest(amount: String, memo: String, state: inout State) -> Effect<Action> {

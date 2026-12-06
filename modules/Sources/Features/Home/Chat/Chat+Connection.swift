@@ -256,7 +256,7 @@ extension Chat {
     ) async -> Bool {
         var pollCount = 0
         var peerWait = 0
-        let maxPolls = 90
+        let maxPolls = 180
         while pollCount < maxPolls {
             guard !Task.isCancelled else {
                 relay.finish()
@@ -291,6 +291,9 @@ extension Chat {
                     return true
                 } else if ffiPhase == "waiting_for_peers" {
                     peerWait += 1
+                    if peerWait % 25 == 0 {
+                        darkircNudgePeers()
+                    }
                     await send(.embeddedNodeStatusChanged(.waitingForPeers))
                     await send(.dagSyncStatusUpdate("Waiting for P2P peers… (\(pollCount)s)"))
                     if peerWait >= peerWaitSeconds {
@@ -355,7 +358,40 @@ extension Chat {
         }
         guard newState.isConnected else { return .none }
         let nick = state.nickname
-        return .run { send in
+        var flushWires: [(peer: String, contact: DmContact?, wire: String)] = []
+        if !wasConnected {
+            let nowUnixS = UInt64(Date().timeIntervalSince1970)
+            let queued = state.pendingCallSignals
+            state.pendingCallSignals.removeAll()
+            for item in queued {
+                let isFresh =
+                    NhCallSignal.decode(item.wire, nowUnixS: nowUnixS) != nil ||
+                    NhCallSignal.decodeCandidate(item.wire, nowUnixS: nowUnixS) != nil
+                guard isFresh else { continue }
+                let matchesActive =
+                    item.isTerminal ||
+                    item.callId.isEmpty ||
+                    state.callId.isEmpty ||
+                    item.callId == state.callId
+                guard matchesActive else { continue }
+                let contact = state.dmContacts.first {
+                    $0.contactLabel.caseInsensitiveCompare(item.peer) == .orderedSame
+                }
+                flushWires.append((peer: item.peer, contact: contact, wire: item.wire))
+            }
+            if let peer = state.callPeer,
+               state.callPhase == .active || state.callPhase == .outgoing || state.callPhase == .incoming {
+                let contact = state.dmContacts.first {
+                    $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
+                }
+                for wire in NhRtcMediaController.shared.regatherIce() {
+                    if !flushWires.contains(where: { $0.peer == peer && $0.wire == wire }) {
+                        flushWires.append((peer: peer, contact: contact, wire: wire))
+                    }
+                }
+            }
+        }
+        let outboxFx: Effect<Action> = .run { send in
             await DarkircCryptoStore.shared.registerAllWithRust()
             let pending = await ChatOutboxStore.shared.loadAll()
             for record in pending {
@@ -370,6 +406,28 @@ extension Chat {
                 }
             }
         }
+        guard !flushWires.isEmpty else { return outboxFx }
+        var byPeer: [String: (contact: DmContact?, wires: [String])] = [:]
+        var peerOrder: [String] = []
+        for entry in flushWires {
+            if byPeer[entry.peer] == nil {
+                peerOrder.append(entry.peer)
+                byPeer[entry.peer] = (contact: entry.contact, wires: [entry.wire])
+            } else {
+                byPeer[entry.peer]?.wires.append(entry.wire)
+            }
+        }
+        let callFx = peerOrder.compactMap { peer -> Effect<Action>? in
+            guard let group = byPeer[peer] else { return nil }
+            return sendCallSignalBatchEffect(
+                peer: peer,
+                contact: group.contact,
+                nick: nick,
+                wires: group.wires,
+                isConnected: true
+            )
+        }
+        return .merge([outboxFx] + callFx)
     }
 
     func handleFudOffer(raw: String, meshOn: Bool, state: inout State) -> Effect<Action> {
@@ -434,4 +492,37 @@ func waitForArtiTunnel(port: UInt16) async -> Bool {
         }
     }
     return DarkfiFfiSafe.isArtiRunning()
+}
+
+public struct DarkircRuntimeClient: Sendable {
+    public var status: @Sendable () -> String
+    public var connectionPhase: @Sendable () -> String
+    public var nudgePeers: @Sendable () -> Void
+
+    public init(
+        status: @escaping @Sendable () -> String,
+        connectionPhase: @escaping @Sendable () -> String,
+        nudgePeers: @escaping @Sendable () -> Void
+    ) {
+        self.status = status
+        self.connectionPhase = connectionPhase
+        self.nudgePeers = nudgePeers
+    }
+}
+
+extension DarkircRuntimeClient: DependencyKey {
+    public static let liveValue = DarkircRuntimeClient(
+        status: { darkircStatus() },
+        connectionPhase: { darkircConnectionPhase() },
+        nudgePeers: { darkircNudgePeers() }
+    )
+
+    public static let testValue = liveValue
+}
+
+public extension DependencyValues {
+    var darkircRuntime: DarkircRuntimeClient {
+        get { self[DarkircRuntimeClient.self] }
+        set { self[DarkircRuntimeClient.self] = newValue }
+    }
 }

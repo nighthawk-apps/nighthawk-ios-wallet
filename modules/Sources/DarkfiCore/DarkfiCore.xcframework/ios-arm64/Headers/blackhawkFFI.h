@@ -504,6 +504,12 @@ RustBuffer uniffi_blackhawk_fn_func_darkirc_connection_phase(RustCallStatus *_No
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_DARKIRC_NUDGE_PEERS
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_DARKIRC_NUDGE_PEERS
+void uniffi_blackhawk_fn_func_darkirc_nudge_peers(RustCallStatus *_Nonnull out_status
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_DARKIRC_OUTBOUND_SLOTS
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_DARKIRC_OUTBOUND_SLOTS
 RustBuffer uniffi_blackhawk_fn_func_darkirc_outbound_slots(RustCallStatus *_Nonnull out_status
@@ -519,6 +525,16 @@ RustBuffer uniffi_blackhawk_fn_func_darkirc_status(RustCallStatus *_Nonnull out_
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_DECODE_CHAT_ENTROPY
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_DECODE_CHAT_ENTROPY
 RustBuffer uniffi_blackhawk_fn_func_decode_chat_entropy(RustBuffer phrase, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_DERIVE_NH_IDENTITY
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_DERIVE_NH_IDENTITY
+RustBuffer uniffi_blackhawk_fn_func_derive_nh_identity(RustBuffer nhid_root, uint32_t persona_index, uint64_t dm_epoch, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_FORMAT_CONTACT_CARD
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_FORMAT_CONTACT_CARD
+RustBuffer uniffi_blackhawk_fn_func_format_contact_card(RustBuffer nhid_root, uint32_t persona_index, uint64_t dm_epoch, RustBuffer nick, RustBuffer capabilities, uint64_t timestamp_unix, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_GENERATE_BIP39_CHAT_MNEMONIC
@@ -572,10 +588,20 @@ void uniffi_blackhawk_fn_func_mesh_set_require_pinned_control(int8_t required, R
 int8_t uniffi_blackhawk_fn_func_mesh_unpin_peer_key(RustBuffer static_public, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_NHID_ROOT_FROM_WALLET_MNEMONIC
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_NHID_ROOT_FROM_WALLET_MNEMONIC
+RustBuffer uniffi_blackhawk_fn_func_nhid_root_from_wallet_mnemonic(RustBuffer mnemonic, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_NYM_STATUS
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_NYM_STATUS
 RustBuffer uniffi_blackhawk_fn_func_nym_status(RustCallStatus *_Nonnull out_status
     
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_PARSE_CONTACT_CARD
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_PARSE_CONTACT_CARD
+RustBuffer uniffi_blackhawk_fn_func_parse_contact_card(RustBuffer raw, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_REGISTER_DM_CONTACT
@@ -586,6 +612,11 @@ void uniffi_blackhawk_fn_func_register_dm_contact(RustBuffer nick, RustBuffer my
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_REGISTER_DM_CONTACT_EX
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_REGISTER_DM_CONTACT_EX
 void uniffi_blackhawk_fn_func_register_dm_contact_ex(RustBuffer nick, RustBuffer my_secret, RustBuffer their_public, int8_t ratchet_capable, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_SAFETY_NUMBER_FOR_NHIDS
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_SAFETY_NUMBER_FOR_NHIDS
+RustBuffer uniffi_blackhawk_fn_func_safety_number_for_nhids(RustBuffer local_nhid, RustBuffer peer_nhid, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_SEND_CHAT_MESSAGE
@@ -1001,6 +1032,12 @@ uint16_t uniffi_blackhawk_checksum_func_darkirc_connection_phase(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_DARKIRC_NUDGE_PEERS
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_DARKIRC_NUDGE_PEERS
+uint16_t uniffi_blackhawk_checksum_func_darkirc_nudge_peers(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_DARKIRC_OUTBOUND_SLOTS
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_DARKIRC_OUTBOUND_SLOTS
 uint16_t uniffi_blackhawk_checksum_func_darkirc_outbound_slots(void
@@ -1016,6 +1053,18 @@ uint16_t uniffi_blackhawk_checksum_func_darkirc_status(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_DECODE_CHAT_ENTROPY
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_DECODE_CHAT_ENTROPY
 uint16_t uniffi_blackhawk_checksum_func_decode_chat_entropy(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_DERIVE_NH_IDENTITY
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_DERIVE_NH_IDENTITY
+uint16_t uniffi_blackhawk_checksum_func_derive_nh_identity(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_FORMAT_CONTACT_CARD
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_FORMAT_CONTACT_CARD
+uint16_t uniffi_blackhawk_checksum_func_format_contact_card(void
     
 );
 #endif
@@ -1073,9 +1122,21 @@ uint16_t uniffi_blackhawk_checksum_func_mesh_unpin_peer_key(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_NHID_ROOT_FROM_WALLET_MNEMONIC
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_NHID_ROOT_FROM_WALLET_MNEMONIC
+uint16_t uniffi_blackhawk_checksum_func_nhid_root_from_wallet_mnemonic(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_NYM_STATUS
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_NYM_STATUS
 uint16_t uniffi_blackhawk_checksum_func_nym_status(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_PARSE_CONTACT_CARD
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_PARSE_CONTACT_CARD
+uint16_t uniffi_blackhawk_checksum_func_parse_contact_card(void
     
 );
 #endif
@@ -1088,6 +1149,12 @@ uint16_t uniffi_blackhawk_checksum_func_register_dm_contact(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_REGISTER_DM_CONTACT_EX
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_REGISTER_DM_CONTACT_EX
 uint16_t uniffi_blackhawk_checksum_func_register_dm_contact_ex(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_SAFETY_NUMBER_FOR_NHIDS
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_SAFETY_NUMBER_FOR_NHIDS
+uint16_t uniffi_blackhawk_checksum_func_safety_number_for_nhids(void
     
 );
 #endif

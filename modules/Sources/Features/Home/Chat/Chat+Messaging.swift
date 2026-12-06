@@ -241,6 +241,61 @@ extension Chat {
         }
     }
 
+    func enqueuePendingCallSignal(peer: String, wire: String, state: inout State) {
+        let trimmedPeer = peer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedWire = wire.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedPeer.isEmpty, !trimmedWire.isEmpty else { return }
+        if state.pendingCallSignals.contains(where: { $0.peer == trimmedPeer && $0.wire == trimmedWire }) {
+            return
+        }
+        let callId: String = {
+            guard trimmedWire.hasPrefix(NhCallSignal.prefix) else { return "" }
+            let parts = trimmedWire.dropFirst(NhCallSignal.prefix.count).split(separator: "|", omittingEmptySubsequences: false)
+            return parts.count > 1 ? String(parts[1]) : ""
+        }()
+        let isTerminal = trimmedWire.hasPrefix("\(NhCallSignal.prefix)H|") || trimmedWire.hasPrefix("\(NhCallSignal.prefix)X|")
+        if state.pendingCallSignals.count >= 32 {
+            if let idx = state.pendingCallSignals.firstIndex(where: { !$0.isTerminal }) {
+                state.pendingCallSignals.remove(at: idx)
+            } else {
+                state.pendingCallSignals.removeFirst()
+            }
+        }
+        state.pendingCallSignals.append(
+            State.PendingCallSignal(
+                peer: trimmedPeer,
+                wire: trimmedWire,
+                callId: callId,
+                isTerminal: isTerminal
+            )
+        )
+    }
+
+    func dispatchCallSignals(
+        peer: String,
+        contact: DmContact?,
+        wires: [String],
+        state: inout State
+    ) -> Effect<Action> {
+        guard !wires.isEmpty else { return .none }
+        if !state.connectionState.isConnected {
+            for wire in wires {
+                enqueuePendingCallSignal(peer: peer, wire: wire, state: &state)
+            }
+            if state.callPhase == .active || state.callPhase == .outgoing || state.callPhase == .incoming {
+                state.diagnosticDetail = "DarkIRC reconnecting — call signal queued"
+            }
+            return .none
+        }
+        return sendCallSignalBatchEffect(
+            peer: peer,
+            contact: contact,
+            nick: state.nickname,
+            wires: wires,
+            isConnected: true
+        )
+    }
+
     private func sendCallSignalEffect(
         peer: String,
         contact: DmContact?,
@@ -249,8 +304,9 @@ extension Chat {
         isConnected: Bool
     ) -> Effect<Action> {
         guard isConnected else {
-            return .send(.ircBridgeError("DarkIRC is offline — connect before placing a call."))
+            return .send(.queueCallSignal(peer: peer, wire: wire))
         }
+        let runtime = darkircRuntime
         return .run { send in
             do {
                 try sendChatMessage(channel: peer, nick: nick, message: wire)
@@ -275,7 +331,11 @@ extension Chat {
                         return
                     } catch {}
                 }
-                await send(.ircBridgeError("Call signal failed: \(error.localizedDescription)"))
+                if runtime.status() != "running" || runtime.connectionPhase() != "connected" {
+                    await send(.queueCallSignal(peer: peer, wire: wire))
+                } else {
+                    await send(.ircBridgeError("Call signal failed: \(error.localizedDescription)"))
+                }
             }
         }
     }
@@ -424,12 +484,11 @@ extension Chat {
             peerLabel: peer,
             state: &state
         )
-        return sendCallSignalEffect(
+        return dispatchCallSignals(
             peer: peer,
             contact: contact,
-            nick: state.nickname,
-            wire: wire,
-            isConnected: state.connectionState.isConnected
+            wires: [wire],
+            state: &state
         )
     }
 
@@ -470,17 +529,16 @@ extension Chat {
             $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
         }
         appendDmSystemMessage(logLabel, contactId: contact?.id, peerLabel: peer, state: &state)
-        guard let wire, state.connectionState.isConnected else {
+        guard let wire else {
             return .cancel(id: CancelID.callMedia)
         }
         return .merge(
             .cancel(id: CancelID.callMedia),
-            sendCallSignalEffect(
+            dispatchCallSignals(
                 peer: peer,
                 contact: contact,
-                nick: state.nickname,
-                wire: wire,
-                isConnected: true
+                wires: [wire],
+                state: &state
             )
         )
     }
@@ -515,22 +573,21 @@ extension Chat {
                     } else {
                         state.callRemoteCandidates.append(cand)
                     }
-                    let extra = NhRtcMediaController.shared.applyRemoteSignal(wire: message.content)
-                    if !extra.isEmpty {
-                        let contact = state.dmContacts.first {
-                            $0.id == contactId || $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
-                        }
-                        return (
-                            true,
-                            sendCallSignalBatchEffect(
-                                peer: peer,
-                                contact: contact,
-                                nick: state.nickname,
-                                wires: extra,
-                                isConnected: state.connectionState.isConnected
-                            )
-                        )
+                }
+                let extra = NhRtcMediaController.shared.applyRemoteSignal(wire: message.content)
+                if !extra.isEmpty {
+                    let contact = state.dmContacts.first {
+                        $0.id == contactId || $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
                     }
+                    return (
+                        true,
+                        dispatchCallSignals(
+                            peer: peer,
+                            contact: contact,
+                            wires: extra,
+                            state: &state
+                        )
+                    )
                 }
             }
             return (true, .none)
@@ -591,12 +648,11 @@ extension Chat {
                 } else {
                     ringingWires = []
                 }
-                let sendFx = sendCallSignalBatchEffect(
+                let sendFx = dispatchCallSignals(
                     peer: peer,
                     contact: contact,
-                    nick: state.nickname,
                     wires: ringingWires,
-                    isConnected: state.connectionState.isConnected
+                    state: &state
                 )
                 if let updates = prepared?.updates {
                     return (true, .merge(sendFx, callMediaPollEffect(peer: peer, updates: updates)))
@@ -632,12 +688,11 @@ extension Chat {
                     }
                     return (
                         true,
-                        sendCallSignalBatchEffect(
+                        dispatchCallSignals(
                             peer: peer,
                             contact: contact,
-                            nick: state.nickname,
                             wires: outgoing,
-                            isConnected: state.connectionState.isConnected
+                            state: &state
                         )
                     )
                 }

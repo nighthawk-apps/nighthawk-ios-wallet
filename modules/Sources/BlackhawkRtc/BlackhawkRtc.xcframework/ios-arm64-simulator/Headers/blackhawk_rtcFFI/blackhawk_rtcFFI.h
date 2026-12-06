@@ -308,6 +308,11 @@ void uniffi_blackhawk_rtc_fn_method_callengine_push_encoded_video(uint64_t ptr, 
 void uniffi_blackhawk_rtc_fn_method_callengine_push_pcm_20ms(uint64_t ptr, RustBuffer samples, uint64_t timestamp_ms, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_RTC_FN_METHOD_CALLENGINE_REGATHER_ICE
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_RTC_FN_METHOD_CALLENGINE_REGATHER_ICE
+RustBuffer uniffi_blackhawk_rtc_fn_method_callengine_regather_ice(uint64_t ptr, uint64_t now_unix_s, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_RTC_FN_METHOD_CALLENGINE_SET_MUTED
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_RTC_FN_METHOD_CALLENGINE_SET_MUTED
 void uniffi_blackhawk_rtc_fn_method_callengine_set_muted(uint64_t ptr, int8_t muted, RustCallStatus *_Nonnull out_status
@@ -663,6 +668,12 @@ uint16_t uniffi_blackhawk_rtc_checksum_method_callengine_push_encoded_video(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_RTC_CHECKSUM_METHOD_CALLENGINE_PUSH_PCM_20MS
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_RTC_CHECKSUM_METHOD_CALLENGINE_PUSH_PCM_20MS
 uint16_t uniffi_blackhawk_rtc_checksum_method_callengine_push_pcm_20ms(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_RTC_CHECKSUM_METHOD_CALLENGINE_REGATHER_ICE
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_RTC_CHECKSUM_METHOD_CALLENGINE_REGATHER_ICE
+uint16_t uniffi_blackhawk_rtc_checksum_method_callengine_regather_ice(void
     
 );
 #endif

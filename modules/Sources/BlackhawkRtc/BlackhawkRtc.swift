@@ -623,6 +623,8 @@ public protocol CallEngineProtocol: AnyObject, Sendable {
     
     func pushPcm20ms(samples: [Int16], timestampMs: UInt64) throws 
     
+    func regatherIce(nowUnixS: UInt64)  -> [String]
+    
     func setMuted(muted: Bool) 
     
     func setVideoEnabled(enabled: Bool) 
@@ -787,6 +789,16 @@ open func pushPcm20ms(samples: [Int16], timestampMs: UInt64)throws   {try rustCa
         FfiConverterUInt64.lower(timestampMs),uniffiCallStatus
     )
 }
+}
+    
+open func regatherIce(nowUnixS: UInt64) -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_blackhawk_rtc_fn_method_callengine_regather_ice(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt64.lower(nowUnixS),uniffiCallStatus
+    )
+})
 }
     
 open func setMuted(muted: Bool)  {try! rustCall() {
@@ -1687,6 +1699,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_rtc_checksum_method_callengine_push_pcm_20ms() != 45748) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_regather_ice() != 54863) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_rtc_checksum_method_callengine_set_muted() != 64646) {

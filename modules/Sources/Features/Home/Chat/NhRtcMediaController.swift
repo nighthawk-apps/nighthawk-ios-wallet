@@ -162,6 +162,15 @@ public final class NhRtcMediaController: @unchecked Sendable {
         eng?.setVideoEnabled(enabled: enabled)
     }
 
+    public func regatherIce() -> [String] {
+        lock.lock()
+        let eng = engine
+        lock.unlock()
+        guard let eng else { return [] }
+        let nowS = UInt64(Date().timeIntervalSince1970)
+        return eng.regatherIce(nowUnixS: nowS)
+    }
+
     /// Encode a captured `CVPixelBuffer` via `VTCompressionSession` into H.264 Annex-B
     /// and push it into `CallEngine.pushEncodedVideo`.
     public func pushCameraPixelBuffer(_ pixelBuffer: CVPixelBuffer, presentationTime: CMTime) {

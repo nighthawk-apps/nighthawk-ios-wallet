@@ -1186,6 +1186,84 @@ public func FfiConverterTypeDarkfiWalletHandle_lower(_ value: DarkfiWalletHandle
 
 
 
+public struct ContactCardExport: Equatable, Hashable {
+    public var uri: String
+    public var json: String
+    public var nhid: String
+    public var dmPublicB58: String
+    public var dmEpoch: UInt64
+    public var capabilities: [String]
+    public var timestampUnix: UInt64
+    public var signatureB64url: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(uri: String, json: String, nhid: String, dmPublicB58: String, dmEpoch: UInt64, capabilities: [String], timestampUnix: UInt64, signatureB64url: String) {
+        self.uri = uri
+        self.json = json
+        self.nhid = nhid
+        self.dmPublicB58 = dmPublicB58
+        self.dmEpoch = dmEpoch
+        self.capabilities = capabilities
+        self.timestampUnix = timestampUnix
+        self.signatureB64url = signatureB64url
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ContactCardExport: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeContactCardExport: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ContactCardExport {
+        return
+            try ContactCardExport(
+                uri: FfiConverterString.read(from: &buf), 
+                json: FfiConverterString.read(from: &buf), 
+                nhid: FfiConverterString.read(from: &buf), 
+                dmPublicB58: FfiConverterString.read(from: &buf), 
+                dmEpoch: FfiConverterUInt64.read(from: &buf), 
+                capabilities: FfiConverterSequenceString.read(from: &buf), 
+                timestampUnix: FfiConverterUInt64.read(from: &buf), 
+                signatureB64url: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ContactCardExport, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.uri, into: &buf)
+        FfiConverterString.write(value.json, into: &buf)
+        FfiConverterString.write(value.nhid, into: &buf)
+        FfiConverterString.write(value.dmPublicB58, into: &buf)
+        FfiConverterUInt64.write(value.dmEpoch, into: &buf)
+        FfiConverterSequenceString.write(value.capabilities, into: &buf)
+        FfiConverterUInt64.write(value.timestampUnix, into: &buf)
+        FfiConverterString.write(value.signatureB64url, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeContactCardExport_lift(_ buf: RustBuffer) throws -> ContactCardExport {
+    return try FfiConverterTypeContactCardExport.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeContactCardExport_lower(_ value: ContactCardExport) -> RustBuffer {
+    return FfiConverterTypeContactCardExport.lower(value)
+}
+
+
 public struct DmKeypair: Equatable, Hashable {
     public var secretB58: String
     public var publicB58: String
@@ -1288,7 +1366,7 @@ public struct DrkBootstrapConfig: Equatable, Hashable {
         /**
          * Experimental UnifOMR. Not maintained until DarkFi mainnet contracts are live.
          * Default false: padded trial decryption, the same scan drk uses on full blocks.
-         */strictOmrOnly: Bool) {
+         */strictOmrOnly: Bool = false) {
         self.network = network
         self.mnemonic = mnemonic
         self.walletDbPath = walletDbPath
@@ -1981,6 +2059,158 @@ public func FfiConverterTypeDrkTransactionRecord_lift(_ buf: RustBuffer) throws 
 #endif
 public func FfiConverterTypeDrkTransactionRecord_lower(_ value: DrkTransactionRecord) -> RustBuffer {
     return FfiConverterTypeDrkTransactionRecord.lower(value)
+}
+
+
+public struct NhIdentity: Equatable, Hashable {
+    public var nhid: String
+    public var ed25519Public: [UInt8]
+    public var dmSecretB58: String
+    public var dmPublicB58: String
+    public var personaIndex: UInt32
+    public var dmEpoch: UInt64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(nhid: String, ed25519Public: [UInt8], dmSecretB58: String, dmPublicB58: String, personaIndex: UInt32, dmEpoch: UInt64) {
+        self.nhid = nhid
+        self.ed25519Public = ed25519Public
+        self.dmSecretB58 = dmSecretB58
+        self.dmPublicB58 = dmPublicB58
+        self.personaIndex = personaIndex
+        self.dmEpoch = dmEpoch
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension NhIdentity: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNhIdentity: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NhIdentity {
+        return
+            try NhIdentity(
+                nhid: FfiConverterString.read(from: &buf), 
+                ed25519Public: FfiConverterSequenceUInt8.read(from: &buf), 
+                dmSecretB58: FfiConverterString.read(from: &buf), 
+                dmPublicB58: FfiConverterString.read(from: &buf), 
+                personaIndex: FfiConverterUInt32.read(from: &buf), 
+                dmEpoch: FfiConverterUInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NhIdentity, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.nhid, into: &buf)
+        FfiConverterSequenceUInt8.write(value.ed25519Public, into: &buf)
+        FfiConverterString.write(value.dmSecretB58, into: &buf)
+        FfiConverterString.write(value.dmPublicB58, into: &buf)
+        FfiConverterUInt32.write(value.personaIndex, into: &buf)
+        FfiConverterUInt64.write(value.dmEpoch, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNhIdentity_lift(_ buf: RustBuffer) throws -> NhIdentity {
+    return try FfiConverterTypeNhIdentity.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNhIdentity_lower(_ value: NhIdentity) -> RustBuffer {
+    return FfiConverterTypeNhIdentity.lower(value)
+}
+
+
+public struct ParsedContactCard: Equatable, Hashable {
+    public var sourceKind: String
+    public var nhid: String?
+    public var dmPublicB58: String?
+    public var dmEpoch: UInt64?
+    public var nick: String?
+    public var capabilities: [String]
+    public var walletAddress: String?
+    public var timestampUnix: UInt64?
+    public var signatureVerified: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(sourceKind: String, nhid: String?, dmPublicB58: String?, dmEpoch: UInt64?, nick: String?, capabilities: [String], walletAddress: String?, timestampUnix: UInt64?, signatureVerified: Bool) {
+        self.sourceKind = sourceKind
+        self.nhid = nhid
+        self.dmPublicB58 = dmPublicB58
+        self.dmEpoch = dmEpoch
+        self.nick = nick
+        self.capabilities = capabilities
+        self.walletAddress = walletAddress
+        self.timestampUnix = timestampUnix
+        self.signatureVerified = signatureVerified
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ParsedContactCard: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeParsedContactCard: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ParsedContactCard {
+        return
+            try ParsedContactCard(
+                sourceKind: FfiConverterString.read(from: &buf), 
+                nhid: FfiConverterOptionString.read(from: &buf), 
+                dmPublicB58: FfiConverterOptionString.read(from: &buf), 
+                dmEpoch: FfiConverterOptionUInt64.read(from: &buf), 
+                nick: FfiConverterOptionString.read(from: &buf), 
+                capabilities: FfiConverterSequenceString.read(from: &buf), 
+                walletAddress: FfiConverterOptionString.read(from: &buf), 
+                timestampUnix: FfiConverterOptionUInt64.read(from: &buf), 
+                signatureVerified: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ParsedContactCard, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.sourceKind, into: &buf)
+        FfiConverterOptionString.write(value.nhid, into: &buf)
+        FfiConverterOptionString.write(value.dmPublicB58, into: &buf)
+        FfiConverterOptionUInt64.write(value.dmEpoch, into: &buf)
+        FfiConverterOptionString.write(value.nick, into: &buf)
+        FfiConverterSequenceString.write(value.capabilities, into: &buf)
+        FfiConverterOptionString.write(value.walletAddress, into: &buf)
+        FfiConverterOptionUInt64.write(value.timestampUnix, into: &buf)
+        FfiConverterBool.write(value.signatureVerified, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeParsedContactCard_lift(_ buf: RustBuffer) throws -> ParsedContactCard {
+    return try FfiConverterTypeParsedContactCard.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeParsedContactCard_lower(_ value: ParsedContactCard) -> RustBuffer {
+    return FfiConverterTypeParsedContactCard.lower(value)
 }
 
 
@@ -2796,6 +3026,30 @@ public func FfiConverterCallbackInterfaceReorgEventCallback_lower(_ v: ReorgEven
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionUInt64: FfiConverterRustBuffer {
+    typealias SwiftType = UInt64?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterUInt64.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterUInt64.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
     typealias SwiftType = String?
 
@@ -3118,6 +3372,12 @@ public func darkircConnectionPhase() -> String  {
     )
 })
 }
+public func darkircNudgePeers()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_func_darkirc_nudge_peers(uniffiCallStatus
+    )
+}
+}
 public func darkircOutboundSlots() -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
         uniffiCallStatus in
@@ -3137,6 +3397,29 @@ public func decodeChatEntropy(phrase: [String]) -> [UInt8]?  {
         uniffiCallStatus in
     uniffi_blackhawk_fn_func_decode_chat_entropy(
         FfiConverterSequenceString.lower(phrase),uniffiCallStatus
+    )
+})
+}
+public func deriveNhIdentity(nhidRoot: [UInt8], personaIndex: UInt32, dmEpoch: UInt64)throws  -> NhIdentity  {
+    return try  FfiConverterTypeNhIdentity_lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_func_derive_nh_identity(
+        FfiConverterSequenceUInt8.lower(nhidRoot),
+        FfiConverterUInt32.lower(personaIndex),
+        FfiConverterUInt64.lower(dmEpoch),uniffiCallStatus
+    )
+})
+}
+public func formatContactCard(nhidRoot: [UInt8], personaIndex: UInt32, dmEpoch: UInt64, nick: String?, capabilities: [String], timestampUnix: UInt64)throws  -> ContactCardExport  {
+    return try  FfiConverterTypeContactCardExport_lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_func_format_contact_card(
+        FfiConverterSequenceUInt8.lower(nhidRoot),
+        FfiConverterUInt32.lower(personaIndex),
+        FfiConverterUInt64.lower(dmEpoch),
+        FfiConverterOptionString.lower(nick),
+        FfiConverterSequenceString.lower(capabilities),
+        FfiConverterUInt64.lower(timestampUnix),uniffiCallStatus
     )
 })
 }
@@ -3204,10 +3487,26 @@ public func meshUnpinPeerKey(staticPublic: [UInt8]) -> Bool  {
     )
 })
 }
+public func nhidRootFromWalletMnemonic(mnemonic: [String])throws  -> [UInt8]  {
+    return try  FfiConverterSequenceUInt8.lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_func_nhid_root_from_wallet_mnemonic(
+        FfiConverterSequenceString.lower(mnemonic),uniffiCallStatus
+    )
+})
+}
 public func nymStatus() -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_blackhawk_fn_func_nym_status(uniffiCallStatus
+    )
+})
+}
+public func parseContactCard(raw: String)throws  -> ParsedContactCard  {
+    return try  FfiConverterTypeParsedContactCard_lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_func_parse_contact_card(
+        FfiConverterString.lower(raw),uniffiCallStatus
     )
 })
 }
@@ -3229,6 +3528,15 @@ public func registerDmContactEx(nick: String, mySecret: [UInt8], theirPublic: [U
         FfiConverterBool.lower(ratchetCapable),uniffiCallStatus
     )
 }
+}
+public func safetyNumberForNhids(localNhid: String, peerNhid: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_func_safety_number_for_nhids(
+        FfiConverterString.lower(localNhid),
+        FfiConverterString.lower(peerNhid),uniffiCallStatus
+    )
+})
 }
 public func sendChatMessage(channel: String, nick: String, message: String)throws   {try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
         uniffiCallStatus in
@@ -3407,6 +3715,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_func_darkirc_connection_phase() != 31971) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_blackhawk_checksum_func_darkirc_nudge_peers() != 57728) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_blackhawk_checksum_func_darkirc_outbound_slots() != 27670) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -3414,6 +3725,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_decode_chat_entropy() != 6046) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_blackhawk_checksum_func_derive_nh_identity() != 44036) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_blackhawk_checksum_func_format_contact_card() != 54791) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_generate_bip39_chat_mnemonic() != 43874) {
@@ -3443,13 +3760,22 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_func_mesh_unpin_peer_key() != 4086) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_blackhawk_checksum_func_nhid_root_from_wallet_mnemonic() != 46792) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_blackhawk_checksum_func_nym_status() != 8093) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_blackhawk_checksum_func_parse_contact_card() != 14676) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_register_dm_contact() != 39597) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_register_dm_contact_ex() != 24416) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_blackhawk_checksum_func_safety_number_for_nhids() != 6386) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_send_chat_message() != 14785) {

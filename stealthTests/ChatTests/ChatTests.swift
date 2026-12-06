@@ -869,4 +869,153 @@ class ChatTests: XCTestCase {
             $0.callSasCode = "482 193"
         }
     }
+
+    func testSceneResumeOnPeerStallNudgesAndReconnectsPreservingCall() async {
+        let nudged = LockIsolated(0)
+        var initialState = Chat.State()
+        initialState.connectionState = .waitingForDagSync
+        initialState.callPhase = .active
+        initialState.callPeer = "alice"
+        initialState.callId = "0011223344556677"
+        initialState.callVideo = true
+        initialState.callVideoEnabled = true
+        initialState.channelMessages["#nighthawk"] = [
+            Chat.State.Message(id: "seed-1", sender: "bob", content: "hi", channel: "#nighthawk")
+        ]
+
+        let store = TestStore(initialState: initialState, reducer: Chat.init) {
+            $0.userStoredPreferences.walletPrivacyNetwork = { .direct }
+            $0.userStoredPreferences.torSocksPort = { nil }
+            $0.userStoredPreferences.useEmbeddedTor = { false }
+            $0.userStoredPreferences.darkircDagsCount = { 1 }
+            $0.userStoredPreferences.darkircFastMode = { true }
+            $0.userStoredPreferences.disableDirectConnection = { false }
+            $0.darkircRuntime = DarkircRuntimeClient(
+                status: { "running" },
+                connectionPhase: { "waiting_for_peers" },
+                nudgePeers: { nudged.withValue { $0 += 1 } }
+            )
+        }
+        store.exhaustivity = .off
+
+        await store.send(.scenePhaseChanged(.active)) {
+            $0.connectionState = .disconnected
+        }
+        XCTAssertEqual(nudged.value, 1)
+        XCTAssertEqual(store.state.callPhase, .active)
+        XCTAssertEqual(store.state.callId, "0011223344556677")
+        XCTAssertEqual(store.state.callPeer, "alice")
+        XCTAssertTrue(store.state.callVideo)
+        await store.receive(.connectTapped)
+        await store.send(.disconnectTapped)
+    }
+
+    func testSceneResumeSkipsReconnectDuringBenignSyncPhase() async {
+        for phase in ["starting", "static_sync", "syncing_dag", "loading_history"] {
+            var initialState = Chat.State()
+            initialState.connectionState = .waitingForDagSync
+            initialState.callPhase = .active
+            initialState.callPeer = "alice"
+            initialState.callId = "0011223344556677"
+            initialState.callMediaLinked = true
+
+            let store = TestStore(initialState: initialState, reducer: Chat.init) {
+                $0.darkircRuntime = DarkircRuntimeClient(
+                    status: { "running" },
+                    connectionPhase: { phase },
+                    nudgePeers: { XCTFail("must not nudge during benign phase \(phase)") }
+                )
+            }
+            await store.send(.scenePhaseChanged(.active))
+            XCTAssertEqual(store.state.connectionState, .waitingForDagSync)
+            XCTAssertEqual(store.state.callPhase, .active)
+        }
+    }
+
+    func testSceneResumeWhenHealthyConnectedIsNoOp() async {
+        var initialState = Chat.State()
+        initialState.connectionState = .connectedDirect
+
+        let store = TestStore(initialState: initialState, reducer: Chat.init) {
+            $0.darkircRuntime = DarkircRuntimeClient(
+                status: { "running" },
+                connectionPhase: { "connected" },
+                nudgePeers: { XCTFail("must not nudge healthy connection") }
+            )
+        }
+        await store.send(.scenePhaseChanged(.active))
+    }
+
+    func testSceneResumeWhenDaemonDeadReconnects() async {
+        var initialState = Chat.State()
+        initialState.connectionState = .connectedDirect
+        initialState.channelMessages["#nighthawk"] = [
+            Chat.State.Message(id: "seed-1", sender: "bob", content: "hi", channel: "#nighthawk")
+        ]
+
+        let store = TestStore(initialState: initialState, reducer: Chat.init) {
+            $0.userStoredPreferences.walletPrivacyNetwork = { .direct }
+            $0.userStoredPreferences.torSocksPort = { nil }
+            $0.userStoredPreferences.useEmbeddedTor = { false }
+            $0.userStoredPreferences.darkircDagsCount = { 1 }
+            $0.userStoredPreferences.darkircFastMode = { true }
+            $0.userStoredPreferences.disableDirectConnection = { false }
+            $0.darkircRuntime = DarkircRuntimeClient(
+                status: { "not_running" },
+                connectionPhase: { "stopped" },
+                nudgePeers: {}
+            )
+        }
+        store.exhaustivity = .off
+
+        await store.send(.scenePhaseChanged(.active)) {
+            $0.connectionState = .disconnected
+        }
+        await store.receive(.connectTapped)
+        await store.send(.disconnectTapped)
+    }
+
+    func testCallSignalsQueueDuringBriefDisconnectAndFlushOnReconnect() async {
+        let nowS = UInt64(Date().timeIntervalSince1970)
+        let candWire = NhCallSignal.encodeCandidate(
+            NhCallIceCandidate(
+                callId: "0011223344556677",
+                unixS: nowS,
+                candidateType: .relay,
+                transport: .udp,
+                address: "203.0.113.10",
+                port: 3478,
+                iceUfrag: "Ab12cd34",
+                icePwd: "PwdToken1234567890abcd"
+            )
+        )!
+
+        var initialState = Chat.State()
+        initialState.connectionState = .waitingForDagSync
+        initialState.callPhase = .active
+        initialState.callPeer = "alice"
+        initialState.callId = "0011223344556677"
+
+        let store = TestStore(initialState: initialState, reducer: Chat.init)
+        store.exhaustivity = .off
+
+        await store.send(.sendCallSignalWires(peer: "alice", wires: [candWire])) {
+            $0.pendingCallSignals = [
+                Chat.State.PendingCallSignal(
+                    peer: "alice",
+                    wire: candWire,
+                    callId: "0011223344556677",
+                    isTerminal: false
+                )
+            ]
+            $0.diagnosticDetail = "DarkIRC reconnecting — call signal queued"
+        }
+        XCTAssertEqual(store.state.callPhase, .active)
+
+        await store.send(.connectionStateChanged(.connectedDirect)) {
+            $0.connectionState = .connectedDirect
+            $0.diagnosticDetail = nil
+            $0.pendingCallSignals = []
+        }
+    }
 }
