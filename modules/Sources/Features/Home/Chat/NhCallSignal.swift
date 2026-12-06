@@ -1,12 +1,26 @@
+import CryptoKit
+import Darwin
 import Foundation
 
-/// Compact `NHCALL1:` frames. Wire format matches `blackhawk-rtc` `signaling.rs`.
+/// Compact `NHCALL1:` frames. Wire format matches `blackhawk-rtc` `signaling.rs`
+/// and Android `NhCallSignal.kt`.
 public enum NhCallKind: String, Equatable, Sendable {
     case offer
     case answer
     case ringing
     case hangup
     case reject
+}
+
+public enum NhCallIceCandidateType: Character, Equatable, Sendable {
+    case relay = "r"
+    case serverReflexive = "s"
+    case host = "h"
+}
+
+public enum NhCallIceTransport: Character, Equatable, Sendable {
+    case udp = "u"
+    case tcp = "t"
 }
 
 public struct NhCallFrame: Equatable, Sendable {
@@ -34,8 +48,185 @@ public struct NhCallFrame: Equatable, Sendable {
     }
 }
 
+public struct NhCallIceCandidate: Equatable, Sendable {
+    public var callId: String
+    public var unixS: UInt64
+    public var candidateType: NhCallIceCandidateType
+    public var transport: NhCallIceTransport
+    public var address: String
+    public var port: UInt16
+    public var iceUfrag: String
+    public var icePwd: String
+
+    public init(
+        callId: String,
+        unixS: UInt64,
+        candidateType: NhCallIceCandidateType,
+        transport: NhCallIceTransport,
+        address: String,
+        port: UInt16,
+        iceUfrag: String = "",
+        icePwd: String = ""
+    ) {
+        self.callId = callId
+        self.unixS = unixS
+        self.candidateType = candidateType
+        self.transport = transport
+        self.address = address
+        self.port = port
+        self.iceUfrag = iceUfrag
+        self.icePwd = icePwd
+    }
+}
+
+/// Privacy-first ICE/TURN configuration matching `blackhawk-rtc::RtcCallConfig`
+/// and Android `NhCallIceConfig`.
+public struct NhCallIceConfig: Equatable, Sendable {
+    public enum IcePolicy: String, Equatable, Sendable {
+        case turnRelayOnly
+        case allowDirectWithWarning
+    }
+
+    public var icePolicy: IcePolicy
+    public var iceServers: [String]
+    public var disableDirectConnection: Bool
+
+    public init(
+        icePolicy: IcePolicy = .turnRelayOnly,
+        iceServers: [String] = [],
+        disableDirectConnection: Bool = false
+    ) {
+        self.icePolicy = icePolicy
+        self.iceServers = iceServers
+        self.disableDirectConnection = disableDirectConnection
+    }
+
+    public var requiresTurnRelay: Bool {
+        icePolicy == .turnRelayOnly || disableDirectConnection
+    }
+
+    public var hasTurnServer: Bool {
+        iceServers.contains { raw in
+            let lower = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            return (lower.hasPrefix("turn:") || lower.hasPrefix("turns:"))
+                && !Self.isProhibitedGoogleHost(Self.extractHost(lower))
+        }
+    }
+
+    public var prefersTurnRelay: Bool {
+        requiresTurnRelay || hasTurnServer
+    }
+
+    public func preferredIceServers() -> [String] {
+        let relayOnly = requiresTurnRelay
+        let ranked: [(Int, String)] = iceServers.compactMap { raw in
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return nil }
+            let lower = trimmed.lowercased()
+            guard !Self.isProhibitedGoogleHost(Self.extractHost(lower)) else { return nil }
+            let prio: Int
+            if lower.hasPrefix("turns:") {
+                prio = 0
+            } else if lower.hasPrefix("turn:") {
+                prio = 1
+            } else if lower.hasPrefix("stuns:") {
+                if relayOnly { return nil }
+                prio = 2
+            } else if lower.hasPrefix("stun:") {
+                if relayOnly { return nil }
+                prio = 3
+            } else {
+                return nil
+            }
+            return (prio, trimmed)
+        }
+        return ranked.sorted { $0.0 < $1.0 }.map(\.1)
+    }
+
+    public func allowsCandidate(_ type: NhCallIceCandidateType) -> Bool {
+        if requiresTurnRelay {
+            return type == .relay
+        }
+        return true
+    }
+
+    public func policySummary() -> String {
+        if hasTurnServer && requiresTurnRelay {
+            return "TURN relay only"
+        }
+        if hasTurnServer {
+            return "TURN relay preferred"
+        }
+        if requiresTurnRelay {
+            return "TURN relay required"
+        }
+        return "Direct P2P (opt-in)"
+    }
+
+    private static let serversDefaultsKey = "nighthawk.rtc.iceServers"
+    private static let allowDirectDefaultsKey = "nighthawk.rtc.allowDirectP2p"
+
+    public static func storedServers() -> [String] {
+        let raw = UserDefaults.standard.string(forKey: serversDefaultsKey) ?? ""
+        return raw
+            .split { $0 == "\n" || $0 == "," }
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    public static func setStoredServers(_ servers: [String]) {
+        let joined = servers
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
+        UserDefaults.standard.set(joined, forKey: serversDefaultsKey)
+    }
+
+    public static func current(disableDirectConnection: Bool) -> NhCallIceConfig {
+        let allowDirect = !disableDirectConnection && UserDefaults.standard.bool(forKey: allowDirectDefaultsKey)
+        return NhCallIceConfig(
+            icePolicy: allowDirect ? .allowDirectWithWarning : .turnRelayOnly,
+            iceServers: storedServers(),
+            disableDirectConnection: disableDirectConnection
+        )
+    }
+
+    public static func isProhibitedGoogleHost(_ host: String) -> Bool {
+        var h = host.lowercased()
+        while h.hasSuffix(".") { h.removeLast() }
+        return h == "google.com"
+            || h.hasSuffix(".google.com")
+            || h == "googleusercontent.com"
+            || h.hasSuffix(".googleusercontent.com")
+    }
+
+    static func extractHost(_ uriLower: String) -> String {
+        let withoutScheme: String
+        if let colon = uriLower.firstIndex(of: ":") {
+            withoutScheme = String(uriLower[uriLower.index(after: colon)...])
+        } else {
+            withoutScheme = uriLower
+        }
+        let withoutSlashes = withoutScheme.hasPrefix("//")
+            ? String(withoutScheme.dropFirst(2))
+            : withoutScheme
+        let withoutUserinfo: String
+        if let at = withoutSlashes.lastIndex(of: "@") {
+            withoutUserinfo = String(withoutSlashes[withoutSlashes.index(after: at)...])
+        } else {
+            withoutUserinfo = withoutSlashes
+        }
+        let authority = String(withoutUserinfo.split(whereSeparator: { $0 == "/" || $0 == "?" || $0 == "#" }).first ?? "")
+        if authority.hasPrefix("[") {
+            return String(authority.dropFirst().split(separator: "]").first ?? "")
+        }
+        return String(authority.split(separator: ":").first ?? "")
+    }
+}
+
 public enum NhCallSignal {
     public static let prefix = "NHCALL1:"
+    public static let maxWireBytes = 512
 
     public static func isCall(_ text: String) -> Bool {
         text.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix(prefix)
@@ -104,8 +295,86 @@ public enum NhCallSignal {
         default: ttl = 120
         }
         if unixS > nowUnixS &+ 10 { return nil }
-        if nowUnixS &- unixS > ttl { return nil }
+        if nowUnixS >= unixS && nowUnixS - unixS > ttl { return nil }
         return NhCallFrame(kind: kind, callId: parts[1], unixS: unixS, video: video, iceUfrag: ufrag, dtlsFpHex: fp)
+    }
+
+    public static func encodeCandidate(_ candidate: NhCallIceCandidate) -> String? {
+        guard validCallId(candidate.callId),
+              candidate.port > 0,
+              isValidIpLiteral(candidate.address) else {
+            return nil
+        }
+        if !candidate.iceUfrag.isEmpty && !validUfrag(candidate.iceUfrag) { return nil }
+        if !candidate.icePwd.isEmpty && !validIcePwd(candidate.icePwd) { return nil }
+        let ufrag = candidate.iceUfrag.isEmpty ? "-" : candidate.iceUfrag
+        let pwd = candidate.icePwd.isEmpty ? "-" : candidate.icePwd
+        let wire = "\(prefix)C|\(candidate.callId)|\(candidate.unixS)|\(candidate.candidateType.rawValue)|\(candidate.transport.rawValue)|\(candidate.address.trimmingCharacters(in: .whitespacesAndNewlines))|\(candidate.port)|\(ufrag)|\(pwd)"
+        guard wire.utf8.count <= maxWireBytes else { return nil }
+        return wire
+    }
+
+    public static func decodeCandidate(_ raw: String, nowUnixS: UInt64) -> NhCallIceCandidate? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.hasPrefix(prefix) else { return nil }
+        let rest = String(trimmed.dropFirst(prefix.count))
+        let parts = rest.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 9, parts[0] == "C",
+              validCallId(parts[1]),
+              let unixS = UInt64(parts[2]),
+              parts[3].count == 1,
+              parts[4].count == 1,
+              let typeChar = parts[3].first,
+              let candType = NhCallIceCandidateType(rawValue: typeChar),
+              let transChar = parts[4].first,
+              let transport = NhCallIceTransport(rawValue: transChar),
+              let port = UInt16(parts[6]), port > 0 else {
+            return nil
+        }
+        let address = parts[5].trimmingCharacters(in: .whitespacesAndNewlines)
+        guard isValidIpLiteral(address) else { return nil }
+        let ufrag: String
+        if parts[7] == "-" {
+            ufrag = ""
+        } else if validUfrag(parts[7]) {
+            ufrag = parts[7]
+        } else {
+            return nil
+        }
+        let pwd: String
+        if parts[8] == "-" {
+            pwd = ""
+        } else if validIcePwd(parts[8]) {
+            pwd = parts[8]
+        } else {
+            return nil
+        }
+        if unixS > nowUnixS &+ 10 { return nil }
+        if nowUnixS >= unixS && nowUnixS - unixS > 120 { return nil }
+        return NhCallIceCandidate(
+            callId: parts[1],
+            unixS: unixS,
+            candidateType: candType,
+            transport: transport,
+            address: address,
+            port: port,
+            iceUfrag: ufrag,
+            icePwd: pwd
+        )
+    }
+
+    /// Symmetric 6-digit Short Authentication String (`"123 456"`) matching `blackhawk-rtc::derive_call_sas`.
+    public static func deriveSas(callId: String, fpA: String, fpB: String) -> String? {
+        guard validCallId(callId), validFp(fpA), validFp(fpB) else { return nil }
+        if fpA.allSatisfy({ $0 == "0" }) || fpB.allSatisfy({ $0 == "0" }) { return nil }
+        let (first, second) = fpA <= fpB ? (fpA, fpB) : (fpB, fpA)
+        let digest = Array(SHA256.hash(data: Data("nh-call-sas-v1|\(callId)|\(first)|\(second)".utf8)))
+        let rawVal = (UInt32(digest[0]) << 24)
+            | (UInt32(digest[1]) << 16)
+            | (UInt32(digest[2]) << 8)
+            | UInt32(digest[3])
+        let code = rawVal % 1_000_000
+        return String(format: "%03u %03u", code / 1_000, code % 1_000)
     }
 
     private static func validCallId(_ id: String) -> Bool {
@@ -113,14 +382,31 @@ public enum NhCallSignal {
     }
 
     private static func validUfrag(_ s: String) -> Bool {
-        (4...16).contains(s.count) && s.allSatisfy(\.isLetterOrNumber)
+        (4...16).contains(s.count) && s.allSatisfy(\.isAsciiAlnum)
     }
 
     private static func validFp(_ s: String) -> Bool {
         s.count == 64 && s.allSatisfy { $0.isHexDigit && !$0.isUppercase }
     }
+
+    private static func validIcePwd(_ s: String) -> Bool {
+        (16...64).contains(s.count) && s.allSatisfy { $0.isAsciiAlnum || $0 == "+" || $0 == "/" }
+    }
+
+    private static func isValidIpLiteral(_ raw: String) -> Bool {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !trimmed.contains("|") else { return false }
+        var addr4 = in_addr()
+        if inet_pton(AF_INET, trimmed, &addr4) == 1 { return true }
+        var addr6 = in6_addr()
+        if inet_pton(AF_INET6, trimmed, &addr6) == 1 { return true }
+        return false
+    }
 }
 
 private extension Character {
-    var isLetterOrNumber: Bool { isLetter || isNumber }
+    var isAsciiAlnum: Bool {
+        guard let v = asciiValue else { return false }
+        return (v >= 48 && v <= 57) || (v >= 65 && v <= 90) || (v >= 97 && v <= 122)
+    }
 }

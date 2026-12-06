@@ -50,8 +50,8 @@ public enum ChatHistoryStore {
               let model = try? JSONDecoder().decode(FileModel.self, from: data) else {
             return Snapshot(channels: [:], dms: [:], ids: [])
         }
-        let channels = model.channels.mapValues { $0.map(message) }
-        let dms = model.dms.mapValues { $0.map(message) }
+        let channels = model.channels.mapValues { $0.map(message).filter { !NhCallSignal.isCall($0.content) } }
+        let dms = model.dms.mapValues { $0.map(message).filter { !NhCallSignal.isCall($0.content) } }
         var ids = Set<String>()
         for lines in channels.values { ids.formUnion(lines.map(\.id)) }
         for lines in dms.values { ids.formUnion(lines.map(\.id)) }
@@ -60,8 +60,8 @@ public enum ChatHistoryStore {
 
     static func save(channels: [String: [Chat.State.Message]], dms: [String: [Chat.State.Message]]) {
         let model = FileModel(
-            channels: channels.mapValues { Array($0.suffix(200)).map(line) },
-            dms: dms.mapValues { Array($0.suffix(200)).map(line) }
+            channels: channels.mapValues { Array($0.filter { !NhCallSignal.isCall($0.content) }.suffix(200)).map(line) },
+            dms: dms.mapValues { Array($0.filter { !NhCallSignal.isCall($0.content) }.suffix(200)).map(line) }
         )
         let encURL = encryptedFileURL
         let legacyURL = legacyPlaintextURL

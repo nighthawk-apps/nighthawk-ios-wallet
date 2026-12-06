@@ -126,4 +126,46 @@ final class PaymentRequestUriFindTests: XCTestCase {
         XCTAssertEqual(loaded?.capabilities, ["dm", "dr"])
         XCTAssertTrue(loaded?.ratchetCapable ?? false)
     }
+
+    func testRustGoldenSignedContactCardVerifiesEd25519AndRejectsTampering() throws {
+        let rustNhid = "nhid1qyupvxfsu2zhgqck7htzn9ast94qllh84capzje2uz9g53p4cy2vuj6z4w9"
+        let rustDmPub = "Edhj23NJGsp7VhWuBWvhr28ALakgFoeyDvPFS4MsyHR6"
+        let rustSig = "5IMyKUNp3vwaXfVr-6-kMuP4L_6Nbp7d8a2CS8KQTNipbKk9ex-9cOH1lFuHN-Podv6C1Dw9T9kNSr7O2MW9DA"
+        let goldenUri =
+            "nighthawk://card?id=\(rustNhid)&k=\(rustDmPub)&e=1&cap=dm,dr,rtc-audio,rtc-video&ts=1700000000&sig=\(rustSig)&n=Alice"
+
+        let parsed = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard(goldenUri))
+        XCTAssertEqual(parsed.sourceKind, "card_uri")
+        XCTAssertEqual(parsed.nhid, rustNhid)
+        XCTAssertEqual(parsed.dmPublicKeyB58, rustDmPub)
+        XCTAssertEqual(parsed.dmEpoch, 1)
+        XCTAssertEqual(parsed.nickname, "Alice")
+        XCTAssertEqual(parsed.timestampUnix, 1_700_000_000)
+        XCTAssertTrue(parsed.signatureVerified)
+        XCTAssertTrue(parsed.ratchetCapable)
+        XCTAssertNil(NighthawkIdentityBridge.diagnoseCardError(goldenUri))
+
+        // Embedded inside a message still verifies.
+        let embedded = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard("Hey! Add me (\(goldenUri)) thanks"))
+        XCTAssertTrue(embedded.signatureVerified)
+
+        // JSON mirror verifies.
+        let goldenJson = #"{"id":"\#(rustNhid)","k":"\#(rustDmPub)","e":1,"cap":["dm","dr","rtc-audio","rtc-video"],"ts":1700000000,"sig":"\#(rustSig)","n":"Alice"}"#
+        let parsedJson = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard(goldenJson))
+        XCTAssertTrue(parsedJson.signatureVerified)
+
+        // Tampering epoch, nick, capabilities, or sig MUST fail closed.
+        let tamperedEpoch = goldenUri.replacingOccurrences(of: "&e=1&", with: "&e=2&")
+        XCTAssertNil(NighthawkIdentityBridge.parseContactCard(tamperedEpoch))
+        XCTAssertNotNil(NighthawkIdentityBridge.diagnoseCardError(tamperedEpoch))
+
+        let tamperedNick = goldenUri.replacingOccurrences(of: "&n=Alice", with: "&n=Mallory")
+        XCTAssertNil(NighthawkIdentityBridge.parseContactCard(tamperedNick))
+
+        let tamperedCap = goldenUri.replacingOccurrences(of: "rtc-video", with: "rtc-screen")
+        XCTAssertNil(NighthawkIdentityBridge.parseContactCard(tamperedCap))
+
+        let tamperedSig = goldenUri.replacingOccurrences(of: rustSig, with: "A" + rustSig.dropFirst())
+        XCTAssertNil(NighthawkIdentityBridge.parseContactCard(tamperedSig))
+    }
 }

@@ -5,10 +5,12 @@
 //  Connected channels, DM contacts, message list, compose bar, and pay sheet for ChatView.
 //
 
+import AVFoundation
 import ComposableArchitecture
 import DarkfiCore
 import Generated
 import Models
+import SubsonicClient
 import SwiftUI
 import UIComponents
 import UIKit
@@ -44,7 +46,6 @@ extension ChatView {
                         if store.selectedDmContact != nil {
                             VStack(spacing: 0) {
                                 dmConversationHeader
-                                callStatusBanner
                                 messagesList
                                 composeBar
                             }
@@ -58,7 +59,6 @@ extension ChatView {
                 } else if store.selectedDmContact != nil {
                     VStack(spacing: 0) {
                         dmConversationHeader
-                        callStatusBanner
                         messagesList
                         composeBar
                     }
@@ -66,16 +66,6 @@ extension ChatView {
                     dmContactsList
                 }
             }
-        }
-        .sheet(item: $store.scope(state: \.newDmConversation, action: \.newDmConversation)) { dmStore in
-            NewDmConversationView(store: dmStore)
-                .presentationDetents([.large])
-        }
-        .alert(L10n.Nighthawk.Chat.sharePubkeyTitle, isPresented: $store.showSharePubkeyWarning) {
-            Button(L10n.Nighthawk.Chat.sharePubkeyCopy, action: { store.send(.sharePubkeyConfirmed) })
-            Button(L10n.General.cancel, role: .cancel, action: { store.send(.sharePubkeyCancelled) })
-        } message: {
-            Text(L10n.Nighthawk.Chat.sharePubkeyMessage)
         }
     }
 
@@ -331,35 +321,302 @@ extension ChatView {
         .background(isSelected ? chatSelectionPink.opacity(themes.theme.usesCyberpunkChrome ? 0.32 : 0.4) : Color.clear)
     }
 
+    func requestCallPermissions(video: Bool, onGranted: @escaping (_ cameraGranted: Bool) -> Void) {
+        AVCaptureDevice.requestAccess(for: .audio) { audioOk in
+            guard audioOk else {
+                DispatchQueue.main.async {
+                    permissionAlertMessage = "Microphone permission is required for encrypted calls."
+                }
+                return
+            }
+            if !video {
+                DispatchQueue.main.async { onGranted(false) }
+                return
+            }
+            AVCaptureDevice.requestAccess(for: .video) { videoOk in
+                DispatchQueue.main.async {
+                    onGranted(videoOk)
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     var callStatusBanner: some View {
-        if let phase = store.callPhase, store.callPeer == store.selectedDmContact?.contactLabel {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(callStatusText(phase))
-                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
-                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
-                HStack(spacing: 12) {
-                    if phase == .incoming {
-                        Button("Accept") { store.send(.answerCallTapped) }
+        if let phase = store.callPhase, let peer = store.callPeer, !peer.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Image(systemName: store.callVideo ? "video.fill" : "phone.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(peer)
+                            .font(.custom(FontFamily.PulpDisplay.bold.name, size: 14))
+                            .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                            .lineLimit(1)
+                        Text(callStatusText(phase))
+                            .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                            .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                            .lineLimit(2)
+                        let metaParts: [String] = [
+                            store.callSasCode.map { "SAS: \($0)" },
+                            store.callRemoteCandidates.isEmpty ? nil : "ICE candidates: \(store.callRemoteCandidates.count)"
+                        ].compactMap { $0 }
+                        if !metaParts.isEmpty {
+                            Text(metaParts.joined(separator: " · "))
+                                .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 10))
+                                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                        }
                     }
-                    if phase != .ended {
-                        Button("End") { store.send(.endCallTapped) }
+
+                    Spacer(minLength: 4)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    store.send(.openCallThreadTapped)
+                }
+
+                HStack(spacing: 10) {
+                    switch phase {
+                    case .incoming:
+                        if store.callVideo {
+                            Button {
+                                requestCallPermissions(video: true) { camOk in
+                                    if camOk {
+                                        store.send(.answerCallTapped)
+                                    } else {
+                                        store.send(.answerCallAudioOnlyTapped)
+                                    }
+                                }
+                            } label: {
+                                Label("Accept video", systemImage: "video.fill")
+                                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(Capsule().fill(StealthTheme.Colors.statusSuccess.opacity(0.25)))
+                                    .foregroundColor(StealthTheme.Colors.statusSuccess)
+                            }
+                            Button {
+                                requestCallPermissions(video: false) { _ in
+                                    store.send(.answerCallAudioOnlyTapped)
+                                }
+                            } label: {
+                                Label("Audio only", systemImage: "phone.fill")
+                                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(Capsule().stroke(Asset.Colors.Nighthawk.peach.color.opacity(0.5)))
+                                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                            }
+                        } else {
+                            Button {
+                                requestCallPermissions(video: false) { _ in
+                                    store.send(.answerCallTapped)
+                                }
+                            } label: {
+                                Label("Accept", systemImage: "phone.fill")
+                                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(Capsule().fill(StealthTheme.Colors.statusSuccess.opacity(0.25)))
+                                    .foregroundColor(StealthTheme.Colors.statusSuccess)
+                            }
+                        }
+                        Button {
+                            store.send(.declineCallTapped)
+                        } label: {
+                            Label("Decline", systemImage: "phone.down.fill")
+                                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(Capsule().fill(StealthTheme.Colors.statusDanger.opacity(0.22)))
+                                .foregroundColor(StealthTheme.Colors.statusDanger)
+                        }
+
+                    case .outgoing, .active:
+                        Button {
+                            store.send(.toggleCallMuteTapped)
+                        } label: {
+                            Label(
+                                store.callMuted ? "Unmute" : "Mute",
+                                systemImage: store.callMuted ? "mic.slash.fill" : "mic.fill"
+                            )
+                            .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Capsule().stroke(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.45)))
+                            .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                        }
+
+                        if store.callVideo {
+                            Button {
+                                store.send(.toggleCallVideoTapped)
+                            } label: {
+                                Label(
+                                    store.callVideoEnabled ? "Cam on" : "Cam off",
+                                    systemImage: store.callVideoEnabled ? "video.fill" : "video.slash.fill"
+                                )
+                                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(Capsule().stroke(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.45)))
+                                .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                            }
+                        }
+
+                        Button {
+                            store.send(.endCallTapped)
+                        } label: {
+                            Label("End", systemImage: "phone.down.fill")
+                                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Capsule().fill(StealthTheme.Colors.statusDanger.opacity(0.85)))
+                                .foregroundColor(.white)
+                        }
+
+                    case .ended:
+                        Button("Dismiss") {
+                            store.send(.dismissCallBannerTapped)
+                        }
+                        .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                        .foregroundColor(Asset.Colors.Nighthawk.peach.color)
                     }
                 }
-                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(Asset.Colors.Nighthawk.navy.color.opacity(0.92))
+            .overlay(
+                Rectangle()
+                    .fill(Asset.Colors.Nighthawk.steelBorder.color)
+                    .frame(height: 1),
+                alignment: .bottom
+            )
         }
     }
 
     func callStatusText(_ phase: Chat.State.CallPhase) -> String {
         switch phase {
-        case .outgoing: return store.callVideo ? "Calling (video)…" : "Calling…"
-        case .incoming: return store.callVideo ? "Incoming video call" : "Incoming audio call"
-        case .active: return store.callMediaLinked ? "In call" : "In call — media engine not linked yet"
-        case .ended: return "Call ended"
+        case .outgoing:
+            if store.callPeerRinging {
+                return store.callVideo ? "Ringing (video)…" : "Ringing…"
+            }
+            return store.callVideo ? "Calling (video)…" : "Calling…"
+        case .incoming:
+            return store.callVideo ? "Incoming video call" : "Incoming audio call"
+        case .active:
+            return store.callMediaLinked
+                ? "In call · \(store.callIcePolicySummary)"
+                : "Connected (signaling) · \(store.callIcePolicySummary) · media pending"
+        case .ended:
+            return "Call ended"
+        }
+    }
+
+    @ViewBuilder
+    var contactInfoSheet: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    if let contact = store.selectedDmContact {
+                        let card = NighthawkContactStore.findByNick(contact.contactLabel)
+                        let peerNhid = resolvedPeerNhid(for: contact, storedCard: card)
+                        let localNhid = (store.myNhid ?? ChatSecureStorage().nhidDisplay)?
+                            .trimmingCharacters(in: .whitespacesAndNewlines)
+                        let hasBothNhids = (localNhid?.isEmpty == false) && (peerNhid?.isEmpty == false)
+
+                        Text(contact.contactLabel)
+                            .font(.custom(FontFamily.PulpDisplay.bold.name, size: 20))
+                            .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+
+                        if let peerNhid, !peerNhid.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("NIGHTHAWK ID")
+                                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
+                                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                                    .tracking(1.2)
+                                Text(peerNhid)
+                                    .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 12))
+                                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                                    .textSelection(.enabled)
+                            }
+                        }
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("SAFETY NUMBER")
+                                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
+                                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                                .tracking(1.2)
+                            if hasBothNhids, let localNhid, let peerNhid {
+                                Text(NighthawkContacts.safetyNumber(localNhid: localNhid, peerNhid: peerNhid))
+                                    .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 13))
+                                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                                    .textSelection(.enabled)
+                            } else {
+                                Text(
+                                    NighthawkContacts.safetyNumber(
+                                        dmPublicKey: contact.theirPublicB58,
+                                        walletAddress: card?.walletAddress
+                                    )
+                                )
+                                .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 13))
+                                .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                                .textSelection(.enabled)
+                            }
+                        }
+
+                        let caps = contact.capabilities.isEmpty ? (card?.capabilities ?? []) : contact.capabilities
+                        if !caps.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("CAPABILITIES")
+                                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
+                                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                                    .tracking(1.2)
+                                Text(caps.joined(separator: " · "))
+                                    .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
+                                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                            }
+                        }
+
+                        let secure = ChatSecureStorage()
+                        let myCard = NighthawkIdentityBridge.formatContactCard(
+                            nhidRoot: secure.nhidRoot,
+                            nhid: localNhid,
+                            dmPublicKeyB58: contact.myPublicB58.isEmpty ? (store.myDmPublicKey ?? "") : contact.myPublicB58,
+                            dmEpoch: secure.dmEpoch,
+                            nickname: store.nickname.isEmpty ? nil : store.nickname
+                        )
+                        if !myCard.isEmpty {
+                            ShareLink(item: myCard) {
+                                Label("Share My Contact Card", systemImage: "square.and.arrow.up")
+                                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
+                                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                            }
+                            .padding(.top, 4)
+                        }
+
+                        Divider()
+                            .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+
+                        Button(role: .destructive) {
+                            showContactInfo = false
+                            store.send(.deleteDmContactTapped(contact))
+                        } label: {
+                            Label("Delete thread", systemImage: "trash")
+                                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
+                                .foregroundColor(StealthTheme.Colors.statusDanger)
+                        }
+                    }
+                }
+                .padding(20)
+            }
+            .applyNighthawkBackground()
+            .nighthawkTopBar(leading: .close, title: "Contact Info") {
+                showContactInfo = false
+            }
         }
     }
 
@@ -424,25 +681,61 @@ extension ChatView {
                 .font(.system(size: 14))
                 .foregroundColor(StealthTheme.Colors.statusSuccess)
 
-            Button(action: { store.send(.audioCallTapped) }) {
+            let canCall = store.connectionState.isConnected
+            Button(action: {
+                guard canCall else {
+                    permissionAlertMessage = "Connect DarkIRC before placing a call."
+                    return
+                }
+                requestCallPermissions(video: false) { _ in
+                    store.send(.audioCallTapped)
+                }
+            }) {
                 Image(systemName: "phone.fill")
                     .font(.system(size: 16))
-                    .foregroundColor(Asset.Colors.Nighthawk.textMuted.color.opacity(0.45))
+                    .foregroundColor(
+                        canCall
+                            ? Asset.Colors.Nighthawk.peach.color
+                            : Asset.Colors.Nighthawk.textMuted.color.opacity(0.45)
+                    )
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .disabled(true)
             .accessibilityLabel("Audio call")
 
-            Button(action: { store.send(.videoCallTapped) }) {
+            Button(action: {
+                guard canCall else {
+                    permissionAlertMessage = "Connect DarkIRC before placing a call."
+                    return
+                }
+                requestCallPermissions(video: true) { camOk in
+                    if camOk {
+                        store.send(.videoCallTapped)
+                    } else {
+                        store.send(.audioCallTapped)
+                    }
+                }
+            }) {
                 Image(systemName: "video.fill")
                     .font(.system(size: 16))
-                    .foregroundColor(Asset.Colors.Nighthawk.textMuted.color.opacity(0.45))
+                    .foregroundColor(
+                        canCall
+                            ? Asset.Colors.Nighthawk.peach.color
+                            : Asset.Colors.Nighthawk.textMuted.color.opacity(0.45)
+                    )
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .disabled(true)
             .accessibilityLabel("Video call")
+
+            Button(action: { showContactInfo = true }) {
+                Image(systemName: "info.circle")
+                    .font(.system(size: 16))
+                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Contact info")
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)

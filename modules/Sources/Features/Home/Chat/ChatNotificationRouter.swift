@@ -8,10 +8,25 @@ import UserNotifications
 /// Tap stores the thread; Home consumes it and opens that DM or channel.
 public enum ChatNotificationRouter {
     private static let pendingKey = "nighthawk.pendingChatThread"
+    private static let pendingCardKey = "nighthawk.pendingContactCard"
+    public static let pendingContactCardNotification = Notification.Name("nighthawk.pendingContactCardAvailable")
     private static let delegate = Delegate()
 
     public static func install() {
         UNUserNotificationCenter.current().delegate = delegate
+    }
+
+    public static func setPendingContactCard(_ raw: String) {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        UserDefaults.standard.set(trimmed, forKey: pendingCardKey)
+        NotificationCenter.default.post(name: pendingContactCardNotification, object: nil)
+    }
+
+    public static func takePendingContactCard() -> String? {
+        let value = UserDefaults.standard.string(forKey: pendingCardKey)
+        UserDefaults.standard.removeObject(forKey: pendingCardKey)
+        return value?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
     }
 
     public static func takePending() -> String? {

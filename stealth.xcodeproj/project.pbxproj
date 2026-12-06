@@ -20,6 +20,10 @@
 		450234692A1095B10026F4C7 /* sound_connected.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234612A1095B10026F4C7 /* sound_connected.wav */; };
 		4502346A2A1095B10026F4C7 /* sound_sent.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234622A1095B10026F4C7 /* sound_sent.wav */; };
 		4502346B2A1095B10026F4C7 /* sound_receive.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234632A1095B10026F4C7 /* sound_receive.wav */; };
+		450234722A1095B10026F4C8 /* sound_ring_audio.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234762A1095B10026F4C8 /* sound_ring_audio.wav */; };
+		450234732A1095B10026F4C8 /* sound_ring_video.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234772A1095B10026F4C8 /* sound_ring_video.wav */; };
+		450234742A1095B10026F4C8 /* sound_ring_audio.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234762A1095B10026F4C8 /* sound_ring_audio.wav */; };
+		450234752A1095B10026F4C8 /* sound_ring_video.wav in Resources */ = {isa = PBXBuildFile; fileRef = 450234772A1095B10026F4C8 /* sound_ring_video.wav */; };
 		450D3BB62A107B9400B49B9E /* lottie_success.json in Resources */ = {isa = PBXBuildFile; fileRef = 450D3BB52A107B9400B49B9E /* lottie_success.json */; };
 		450D3BB72A107B9400B49B9E /* lottie_success.json in Resources */ = {isa = PBXBuildFile; fileRef = 450D3BB52A107B9400B49B9E /* lottie_success.json */; };
 		4518C7152A7928700080444E /* lottie_sending.json in Resources */ = {isa = PBXBuildFile; fileRef = 4518C7142A7928700080444E /* lottie_sending.json */; };
@@ -98,6 +102,8 @@
 		450234612A1095B10026F4C7 /* sound_connected.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sound_connected.wav; sourceTree = "<group>"; };
 		450234622A1095B10026F4C7 /* sound_sent.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sound_sent.wav; sourceTree = "<group>"; };
 		450234632A1095B10026F4C7 /* sound_receive.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sound_receive.wav; sourceTree = "<group>"; };
+		450234762A1095B10026F4C8 /* sound_ring_audio.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sound_ring_audio.wav; sourceTree = "<group>"; };
+		450234772A1095B10026F4C8 /* sound_ring_video.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sound_ring_video.wav; sourceTree = "<group>"; };
 		450D3BB52A107B9400B49B9E /* lottie_success.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = lottie_success.json; sourceTree = "<group>"; };
 		4518C7142A7928700080444E /* lottie_sending.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = lottie_sending.json; sourceTree = "<group>"; };
 		4518C7172A7A7E860080444E /* lottie_send_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = lottie_send_success.json; sourceTree = "<group>"; };
@@ -268,6 +274,8 @@
 				450234612A1095B10026F4C7 /* sound_connected.wav */,
 				450234622A1095B10026F4C7 /* sound_sent.wav */,
 				450234632A1095B10026F4C7 /* sound_receive.wav */,
+				450234762A1095B10026F4C8 /* sound_ring_audio.wav */,
+				450234772A1095B10026F4C8 /* sound_ring_video.wav */,
 			);
 			path = Audio;
 			sourceTree = "<group>";
@@ -561,6 +569,8 @@
 				450234692A1095B10026F4C7 /* sound_connected.wav in Resources */,
 				4502346A2A1095B10026F4C7 /* sound_sent.wav in Resources */,
 				4502346B2A1095B10026F4C7 /* sound_receive.wav in Resources */,
+				450234722A1095B10026F4C8 /* sound_ring_audio.wav in Resources */,
+				450234732A1095B10026F4C8 /* sound_ring_video.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -579,6 +589,8 @@
 				450234652A1095B10026F4C7 /* sound_connected.wav in Resources */,
 				450234662A1095B10026F4C7 /* sound_sent.wav in Resources */,
 				450234672A1095B10026F4C7 /* sound_receive.wav in Resources */,
+				450234742A1095B10026F4C8 /* sound_ring_audio.wav in Resources */,
+				450234752A1095B10026F4C8 /* sound_ring_video.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

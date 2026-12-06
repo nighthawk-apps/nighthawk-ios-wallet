@@ -71,6 +71,9 @@ public struct HomeView: View {
                 }
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: ChatNotificationRouter.pendingContactCardNotification)) { _ in
+            openPendingChatThread()
+        }
         .toast(
             unwrapping: $store.toast,
             case: \.expectingFunds,
@@ -133,6 +136,11 @@ public struct HomeView: View {
     }
 
     private func openPendingChatThread() {
+        if let card = ChatNotificationRouter.takePendingContactCard() {
+            store.send(.tabSelected(.chat))
+            store.send(.chat(.openContactCard(card)))
+            return
+        }
         guard let thread = ChatNotificationRouter.takePending() else { return }
         store.send(.tabSelected(.chat))
         store.send(.chat(.openNotifiedThread(thread)))

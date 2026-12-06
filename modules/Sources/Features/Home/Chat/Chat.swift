@@ -202,6 +202,16 @@ public struct Chat {
         public var callPeer: String?
         public var callId: String = ""
         public var callVideo: Bool = false
+        public var callPeerRinging: Bool = false
+        public var callMuted: Bool = false
+        public var callVideoEnabled: Bool = false
+        public var callLocalDtlsFpHex: String = ""
+        public var callRemoteUfrag: String = ""
+        public var callRemoteDtlsFpHex: String = ""
+        public var callRemoteCandidates: [NhCallIceCandidate] = []
+        public var callSasCode: String?
+        public var callIcePolicySummary: String = "TURN relay required"
+        public var terminatedCallIds: Set<String> = []
         /// RTP/DTLS is not linked in this build. Signaling still rides DarkIRC.
         public var callMediaLinked: Bool = false
 
@@ -239,14 +249,22 @@ public struct Chat {
         case scenePhaseChanged(ScenePhase)
         case tabSelected(State.ChatTab)
         case newDmTapped
+        case openContactCard(String)
         case newDmConversation(PresentationAction<NewDmConversation.Action>)
         case dmContactSelected(DmContact)
         case dmContactsLoaded([DmContact], [DmConversation])
         case dmBackTapped
+        case deleteDmContactTapped(DmContact)
         case audioCallTapped
         case videoCallTapped
         case answerCallTapped
+        case answerCallAudioOnlyTapped
+        case declineCallTapped
         case endCallTapped
+        case toggleCallMuteTapped
+        case toggleCallVideoTapped
+        case dismissCallBannerTapped
+        case openCallThreadTapped
         case sharePubkeyTapped
         case sharePubkeyConfirmed
         case sharePubkeyCancelled
@@ -446,7 +464,7 @@ private extension Chat {
             switch action {
             case let .tabSelected(tab):
                 return handleTabSelected(tab, state: &state)
-            case .newDmTapped, .newDmConversation(.presented(.dismiss)), .newDmConversation(.presented(.contactSaved)):
+            case .newDmTapped, .openContactCard, .newDmConversation(.presented(.dismiss)), .newDmConversation(.presented(.contactSaved)):
                 return handleNewDmModalAction(action, state: &state)
             case .dmBackTapped:
                 let previous = state.composerKey
@@ -454,14 +472,58 @@ private extension Chat {
                 state.messages = []
                 state.moveComposer(from: previous)
                 return .none
+            case let .deleteDmContactTapped(contact):
+                if state.selectedDmContact?.id == contact.id {
+                    state.selectedDmContact = nil
+                    state.messages = []
+                }
+                state.dmMessages.removeValue(forKey: contact.id)
+                state.dmContacts.removeAll { $0.id == contact.id }
+                state.dmConversations.removeAll { $0.id == contact.id }
+                ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
+                return .run { send in
+                    await DarkircCryptoStore.shared.removeContact(id: contact.id)
+                    let contacts = await DarkircCryptoStore.shared.allContacts()
+                    let convos = await DarkircCryptoStore.shared.allConversations()
+                    await send(.dmContactsLoaded(contacts, convos))
+                }
             case .audioCallTapped:
                 return placeCall(video: false, state: &state)
             case .videoCallTapped:
                 return placeCall(video: true, state: &state)
             case .answerCallTapped:
-                return answerCall(state: &state)
+                return answerCall(withVideo: nil, state: &state)
+            case .answerCallAudioOnlyTapped:
+                return answerCall(withVideo: false, state: &state)
+            case .declineCallTapped:
+                return declineCall(state: &state)
             case .endCallTapped:
                 return endCall(state: &state)
+            case .toggleCallMuteTapped:
+                if state.callPhase == .active || state.callPhase == .outgoing {
+                    state.callMuted.toggle()
+                }
+                return .none
+            case .toggleCallVideoTapped:
+                if state.callPhase == .active || state.callPhase == .outgoing {
+                    state.callVideoEnabled.toggle()
+                }
+                return .none
+            case .dismissCallBannerTapped:
+                if state.callPhase == .ended {
+                    state.callPhase = nil
+                    state.callPeer = nil
+                    state.callId = ""
+                    state.callPeerRinging = false
+                    state.callMuted = false
+                    state.callVideoEnabled = false
+                    state.callRemoteCandidates = []
+                    state.callSasCode = nil
+                }
+                return .none
+            case .openCallThreadTapped:
+                guard let peer = state.callPeer else { return .none }
+                return .send(.openNotifiedThread(peer))
             case let .dmContactSelected(contact):
                 return handleDmContactSelected(contact, state: &state)
             case let .dmContactsLoaded(contacts, convos):
@@ -489,8 +551,22 @@ private extension Chat {
                 dmState.myNhid = nhid
             }
             dmState.myDmEpoch = secure.dmEpoch
+            dmState.myNickname = state.nickname
             state.newDmConversation = dmState
             return .none
+        case let .openContactCard(raw):
+            state.selectedTab = .direct
+            var dmState = NewDmConversation.State(initialPeerPublicKey: raw)
+            dmState.myPublicKey = userStoredPreferences.dmPublicKey() ?? ""
+            dmState.mySecretKey = userStoredPreferences.dmSecretKey() ?? ""
+            let secure = ChatSecureStorage()
+            if let nhid = secure.nhidDisplay?.trimmingCharacters(in: .whitespacesAndNewlines), !nhid.isEmpty {
+                dmState.myNhid = nhid
+            }
+            dmState.myDmEpoch = secure.dmEpoch
+            dmState.myNickname = state.nickname
+            state.newDmConversation = dmState
+            return loadDmContactsEffect()
         case .newDmConversation(.presented(.dismiss)):
             state.newDmConversation = nil
             return loadDmContactsEffect()
@@ -499,6 +575,9 @@ private extension Chat {
                 userStoredPreferences.setDmSecretKey(contact.mySecretB58)
                 userStoredPreferences.setDmPublicKey(contact.myPublicB58)
             }
+            state.selectedTab = .direct
+            state.selectedDmContact = contact
+            state.messages = IdentifiedArrayOf(uniqueElements: state.dmMessages[contact.id] ?? [])
             return .none
         default:
             return .none

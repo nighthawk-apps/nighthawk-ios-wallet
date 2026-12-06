@@ -698,4 +698,159 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(NhCallSignal.decode(wire ?? "", nowUnixS: 1_700_000_010), frame)
         XCTAssertNil(NhCallSignal.decode(wire ?? "", nowUnixS: 1_700_000_100))
     }
+
+    func testNhCallSignalGoldenIceCandidateClockSkewAndSas() {
+        let cand = NhCallIceCandidate(
+            callId: "aabbccddeeff0011",
+            unixS: 1_700_000_000,
+            candidateType: .relay,
+            transport: .udp,
+            address: "203.0.113.10",
+            port: 3478,
+            iceUfrag: "Ab12cd34",
+            icePwd: "PwdToken1234567890abcd"
+        )
+        let wire = NhCallSignal.encodeCandidate(cand)
+        XCTAssertEqual(
+            wire,
+            "NHCALL1:C|aabbccddeeff0011|1700000000|r|u|203.0.113.10|3478|Ab12cd34|PwdToken1234567890abcd"
+        )
+        XCTAssertTrue((wire?.utf8.count ?? 999) < 512)
+        XCTAssertEqual(NhCallSignal.decodeCandidate(wire ?? "", nowUnixS: 1_700_000_010), cand)
+        // Positive clock skew within +10s is accepted; beyond +10s is rejected.
+        XCTAssertEqual(NhCallSignal.decodeCandidate(wire ?? "", nowUnixS: 1_699_999_995), cand)
+        XCTAssertNil(NhCallSignal.decodeCandidate(wire ?? "", nowUnixS: 1_699_999_980))
+        XCTAssertNil(NhCallSignal.decodeCandidate(wire ?? "", nowUnixS: 1_700_000_200))
+
+        let fpA = String(repeating: "ab", count: 32)
+        let fpB = String(repeating: "cd", count: 32)
+        let ab = NhCallSignal.deriveSas(callId: "aabbccddeeff0011", fpA: fpA, fpB: fpB)
+        let ba = NhCallSignal.deriveSas(callId: "aabbccddeeff0011", fpA: fpB, fpB: fpA)
+        XCTAssertNotNil(ab)
+        XCTAssertEqual(ab, ba)
+        XCTAssertNil(NhCallSignal.deriveSas(callId: "aabbccddeeff0011", fpA: String(repeating: "00", count: 32), fpB: fpB))
+    }
+
+    func testNhCallIceConfigPrefersTurnAndHonorsDisableDirect() {
+        let mixed = NhCallIceConfig(
+            icePolicy: .allowDirectWithWarning,
+            iceServers: [
+                "stun:stun.l.google.com:19302",
+                "stun:stun.nighthawkapps.com:3478",
+                "turn:turn.nighthawkapps.com:3478?transport=udp",
+                "turns:turn.nighthawkapps.com:443?transport=tcp"
+            ],
+            disableDirectConnection: false
+        )
+        XCTAssertTrue(mixed.prefersTurnRelay)
+        XCTAssertEqual(
+            mixed.preferredIceServers(),
+            [
+                "turns:turn.nighthawkapps.com:443?transport=tcp",
+                "turn:turn.nighthawkapps.com:3478?transport=udp",
+                "stun:stun.nighthawkapps.com:3478"
+            ]
+        )
+
+        var strict = mixed
+        strict.disableDirectConnection = true
+        XCTAssertTrue(strict.requiresTurnRelay)
+        XCTAssertFalse(strict.allowsCandidate(.host))
+        XCTAssertTrue(strict.allowsCandidate(.relay))
+        XCTAssertEqual(
+            strict.preferredIceServers(),
+            [
+                "turns:turn.nighthawkapps.com:443?transport=tcp",
+                "turn:turn.nighthawkapps.com:3478?transport=udp"
+            ]
+        )
+    }
+
+    func testExpiredCallFrameNeverRendersAsChatBubble() async {
+        var initialState = Chat.State()
+        let contact = DmContact(
+            id: "c1",
+            contactLabel: "alice",
+            theirPublicB58: "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw",
+            mySecretB58: "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw",
+            myPublicB58: "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
+        )
+        initialState.selectedTab = .direct
+        initialState.dmContacts = [contact]
+        initialState.selectedDmContact = contact
+
+        let store = TestStore(initialState: initialState, reducer: Chat.init) {
+            $0.userStoredPreferences.disableDirectConnection = { false }
+        }
+        let expiredOffer = Chat.State.Message(
+            id: "ev-expired-1",
+            sender: "alice",
+            content: "NHCALL1:O|aabbccddeeff0011|1700000000|1|Ab12cd34|" + String(repeating: "ab", count: 32),
+            channel: "alice",
+            isOutgoing: false
+        )
+        await store.send(.dmMessageReceived(contact.id, expiredOffer))
+        XCTAssertTrue(store.state.messages.isEmpty)
+        XCTAssertTrue((store.state.dmMessages[contact.id] ?? []).isEmpty)
+        XCTAssertNil(store.state.callPhase)
+    }
+
+    func testIncomingCallOfferDeclineAndReplayGuard() async {
+        var initialState = Chat.State()
+        let contact = DmContact(
+            id: "c1",
+            contactLabel: "alice",
+            theirPublicB58: "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw",
+            mySecretB58: "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw",
+            myPublicB58: "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
+        )
+        initialState.selectedTab = .direct
+        initialState.dmContacts = [contact]
+        initialState.selectedDmContact = contact
+
+        let store = TestStore(initialState: initialState, reducer: Chat.init) {
+            $0.userStoredPreferences.disableDirectConnection = { false }
+        }
+        store.exhaustivity = .off
+
+        let nowS = UInt64(Date().timeIntervalSince1970)
+        let wire = NhCallSignal.encode(
+            NhCallFrame(
+                kind: .offer,
+                callId: "1122334455667788",
+                unixS: nowS,
+                video: true,
+                iceUfrag: "Peer1234",
+                dtlsFpHex: String(repeating: "ab", count: 32)
+            )
+        )!
+        let offerMsg = Chat.State.Message(
+            id: "ev-offer-1",
+            sender: "alice",
+            content: wire,
+            channel: "alice",
+            isOutgoing: false
+        )
+        await store.send(.dmMessageReceived(contact.id, offerMsg))
+        XCTAssertEqual(store.state.callPhase, .incoming)
+        XCTAssertEqual(store.state.callPeer, "alice")
+        XCTAssertEqual(store.state.callId, "1122334455667788")
+        XCTAssertTrue(store.state.callVideo)
+
+        // Decline call -> phase becomes ended and callId is recorded in terminatedCallIds.
+        await store.send(.declineCallTapped)
+        XCTAssertEqual(store.state.callPhase, .ended)
+        XCTAssertTrue(store.state.terminatedCallIds.contains("1122334455667788"))
+
+        // EventGraph replay of the same Offer MUST NOT re-ring!
+        let replayOffer = Chat.State.Message(
+            id: "ev-offer-2",
+            sender: "alice",
+            content: wire,
+            channel: "alice",
+            isOutgoing: false
+        )
+        await store.send(.dmMessageReceived(contact.id, replayOffer))
+        XCTAssertEqual(store.state.callPhase, .ended)
+    }
 }

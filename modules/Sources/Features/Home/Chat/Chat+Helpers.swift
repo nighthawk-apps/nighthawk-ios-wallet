@@ -229,13 +229,15 @@ func deliverDirectMessage(
             isOutgoing: message.isOutgoing,
             failedToDecrypt: false
         )
-        let unread = !message.isOutgoing && viewingContactId != labeled.id
-        await DarkircCryptoStore.shared.updateConversation(
-            contactId: labeled.id,
-            lastMessage: decoded.content,
-            at: message.timestamp,
-            incrementUnread: unread
-        )
+        if !NhCallSignal.isCall(decoded.content) {
+            let unread = !message.isOutgoing && viewingContactId != labeled.id
+            await DarkircCryptoStore.shared.updateConversation(
+                contactId: labeled.id,
+                lastMessage: decoded.content,
+                at: message.timestamp,
+                incrementUnread: unread
+            )
+        }
         await send(.dmMessageReceived(labeled.id, decoded))
         return
     }
@@ -251,13 +253,15 @@ func deliverDirectMessage(
             timestamp: message.timestamp,
             isOutgoing: message.isOutgoing
         )
-        let unread = !message.isOutgoing && viewingContactId != any.contact.id
-        await DarkircCryptoStore.shared.updateConversation(
-            contactId: any.contact.id,
-            lastMessage: any.plaintext,
-            at: message.timestamp,
-            incrementUnread: unread
-        )
+        if !NhCallSignal.isCall(decoded.content) {
+            let unread = !message.isOutgoing && viewingContactId != any.contact.id
+            await DarkircCryptoStore.shared.updateConversation(
+                contactId: any.contact.id,
+                lastMessage: any.plaintext,
+                at: message.timestamp,
+                incrementUnread: unread
+            )
+        }
         await send(.dmMessageReceived(any.contact.id, decoded))
     }
 }

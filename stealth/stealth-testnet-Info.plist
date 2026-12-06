@@ -50,7 +50,9 @@
 	<key>LightwalletTlsPinSha256</key>
 	<string>$(LIGHTWALLET_TLS_PIN_SHA256)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan DarkFi address QR codes</string>
+	<string>Scan DarkFi address QR codes and show your camera during a video call.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Nighthawk uses the microphone for encrypted audio and video calls.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>To view sensitive wallet data which should never be shared with anyone, and to authorize payments</string>
 	<key>UIAppFonts</key>

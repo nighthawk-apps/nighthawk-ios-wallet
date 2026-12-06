@@ -215,102 +215,331 @@ extension Chat {
         }
     }
 
+    private func appendDmSystemMessage(_ content: String, contactId: String?, peerLabel: String, state: inout State) {
+        let resolvedContactId = contactId
+            ?? state.dmContacts.first(where: {
+                $0.contactLabel.caseInsensitiveCompare(peerLabel) == .orderedSame
+            })?.id
+        let sysMsg = State.Message(
+            id: "system-\(UUID().uuidString)",
+            sender: "System",
+            content: content,
+            channel: peerLabel,
+            timestamp: Date(),
+            isOutgoing: false
+        )
+        if let resolvedContactId {
+            state.dmMessages[resolvedContactId, default: []].append(sysMsg)
+            if state.selectedTab == .direct && state.selectedDmContact?.id == resolvedContactId {
+                state.messages.append(sysMsg)
+            }
+        } else {
+            state.channelMessages[peerLabel, default: []].append(sysMsg)
+            if state.selectedTab == .direct && state.selectedDmContact?.contactLabel == peerLabel {
+                state.messages.append(sysMsg)
+            }
+        }
+    }
+
+    private func sendCallSignalEffect(
+        peer: String,
+        contact: DmContact?,
+        nick: String,
+        wire: String,
+        isConnected: Bool
+    ) -> Effect<Action> {
+        guard isConnected else {
+            return .send(.ircBridgeError("DarkIRC is offline — connect before placing a call."))
+        }
+        return .run { send in
+            do {
+                try sendChatMessage(channel: peer, nick: nick, message: wire)
+            } catch {
+                let targetContact: DmContact?
+                if let contact {
+                    targetContact = contact
+                } else {
+                    targetContact = await DarkircCryptoStore.shared.findContact(byLabel: peer)
+                }
+                if let targetContact,
+                   let skBytes = Base58.decode(targetContact.mySecretB58), skBytes.count == 32,
+                   let pkBytes = Base58.decode(targetContact.theirPublicB58), pkBytes.count == 32 {
+                    do {
+                        try registerDmContactEx(
+                            nick: targetContact.contactLabel,
+                            mySecret: skBytes,
+                            theirPublic: pkBytes,
+                            ratchetCapable: targetContact.ratchetCapable
+                        )
+                        try sendChatMessage(channel: targetContact.contactLabel, nick: nick, message: wire)
+                        return
+                    } catch {}
+                }
+                await send(.ircBridgeError("Call signal failed: \(error.localizedDescription)"))
+            }
+        }
+    }
+
+    private func rememberTerminatedCallId(_ callId: String, state: inout State) {
+        guard !callId.isEmpty else { return }
+        if state.terminatedCallIds.count >= 256 {
+            state.terminatedCallIds.removeFirst()
+        }
+        state.terminatedCallIds.insert(callId)
+    }
+
     func placeCall(video: Bool, state: inout State) -> Effect<Action> {
-        guard let peer = state.selectedDmContact?.contactLabel else { return .none }
+        guard let contact = state.selectedDmContact else { return .none }
+        let peer = contact.contactLabel
+        guard state.connectionState.isConnected else {
+            state.diagnosticDetail = "Connect DarkIRC before calling."
+            return .none
+        }
         var bytes = [UInt8](repeating: 0, count: 8)
         _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
         let callId = bytes.map { String(format: "%02x", $0) }.joined()
         let unixS = UInt64(Date().timeIntervalSince1970)
+        let localFp = String(repeating: "00", count: 32)
+        let iceConfig = NhCallIceConfig.current(disableDirectConnection: userStoredPreferences.disableDirectConnection())
         let frame = NhCallFrame(
             kind: .offer,
             callId: callId,
             unixS: unixS,
             video: video,
             iceUfrag: "nh\(callId.prefix(6))",
-            dtlsFpHex: String(repeating: "00", count: 32)
+            dtlsFpHex: localFp
         )
         guard let wire = NhCallSignal.encode(frame) else { return .none }
         state.callPhase = .outgoing
         state.callPeer = peer
         state.callId = callId
         state.callVideo = video
+        state.callPeerRinging = false
+        state.callMuted = false
+        state.callVideoEnabled = video
+        state.callLocalDtlsFpHex = localFp
+        state.callRemoteUfrag = ""
+        state.callRemoteDtlsFpHex = ""
+        state.callRemoteCandidates = []
+        state.callSasCode = nil
+        state.callIcePolicySummary = iceConfig.policySummary()
         state.callMediaLinked = false
-        let nick = state.nickname
-        return .run { _ in
-            try? sendChatMessage(channel: peer, nick: nick, message: wire)
-        }
+        appendDmSystemMessage(
+            video ? "Outgoing video call" : "Outgoing audio call",
+            contactId: contact.id,
+            peerLabel: peer,
+            state: &state
+        )
+        return sendCallSignalEffect(
+            peer: peer,
+            contact: contact,
+            nick: state.nickname,
+            wire: wire,
+            isConnected: state.connectionState.isConnected
+        )
     }
 
-    func answerCall(state: inout State) -> Effect<Action> {
+    func answerCall(withVideo: Bool? = nil, state: inout State) -> Effect<Action> {
         guard state.callPhase == .incoming, let peer = state.callPeer else { return .none }
+        let acceptedVideo = state.callVideo && (withVideo ?? state.callVideo)
+        let localFp = String(repeating: "00", count: 32)
         let frame = NhCallFrame(
             kind: .answer,
             callId: state.callId,
             unixS: UInt64(Date().timeIntervalSince1970),
-            video: state.callVideo,
+            video: acceptedVideo,
             iceUfrag: "nh\(state.callId.prefix(6))",
-            dtlsFpHex: String(repeating: "00", count: 32)
+            dtlsFpHex: localFp
         )
         guard let wire = NhCallSignal.encode(frame) else { return .none }
         state.callPhase = .active
-        let nick = state.nickname
-        return .run { _ in
-            try? sendChatMessage(channel: peer, nick: nick, message: wire)
+        state.callVideoEnabled = acceptedVideo
+        state.callLocalDtlsFpHex = localFp
+        state.callSasCode = NhCallSignal.deriveSas(
+            callId: state.callId,
+            fpA: localFp,
+            fpB: state.callRemoteDtlsFpHex
+        )
+        let contact = state.dmContacts.first {
+            $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
         }
+        appendDmSystemMessage(
+            acceptedVideo ? "Accepted video call" : "Accepted audio call",
+            contactId: contact?.id,
+            peerLabel: peer,
+            state: &state
+        )
+        return sendCallSignalEffect(
+            peer: peer,
+            contact: contact,
+            nick: state.nickname,
+            wire: wire,
+            isConnected: state.connectionState.isConnected
+        )
+    }
+
+    func declineCall(state: inout State) -> Effect<Action> {
+        guard state.callPhase == .incoming else {
+            return endCall(state: &state)
+        }
+        return finishCall(kind: .reject, logLabel: "Call declined", state: &state)
     }
 
     func endCall(state: inout State) -> Effect<Action> {
+        if state.callPhase == .incoming {
+            return finishCall(kind: .reject, logLabel: "Call declined", state: &state)
+        }
+        return finishCall(kind: .hangup, logLabel: "Call ended", state: &state)
+    }
+
+    private func finishCall(kind: NhCallKind, logLabel: String, state: inout State) -> Effect<Action> {
         guard let peer = state.callPeer, !state.callId.isEmpty else {
             state.callPhase = nil
             return .none
         }
         let frame = NhCallFrame(
-            kind: .hangup,
+            kind: kind,
             callId: state.callId,
             unixS: UInt64(Date().timeIntervalSince1970),
             video: state.callVideo
         )
         let wire = NhCallSignal.encode(frame)
+        rememberTerminatedCallId(state.callId, state: &state)
         state.callPhase = .ended
-        let nick = state.nickname
-        return .run { _ in
-            if let wire {
-                try? sendChatMessage(channel: peer, nick: nick, message: wire)
-            }
+        let contact = state.dmContacts.first {
+            $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
         }
+        appendDmSystemMessage(logLabel, contactId: contact?.id, peerLabel: peer, state: &state)
+        guard let wire, state.connectionState.isConnected else { return .none }
+        return sendCallSignalEffect(
+            peer: peer,
+            contact: contact,
+            nick: state.nickname,
+            wire: wire,
+            isConnected: true
+        )
     }
 
-    func absorbCallFrame(_ message: State.Message, state: inout State) -> Bool {
-        guard NhCallSignal.isCall(message.content),
-              let frame = NhCallSignal.decode(message.content, nowUnixS: UInt64(Date().timeIntervalSince1970))
-        else { return false }
+    func absorbCallFrame(
+        _ message: State.Message,
+        contactId: String? = nil,
+        state: inout State
+    ) -> (absorbed: Bool, effect: Effect<Action>) {
+        guard NhCallSignal.isCall(message.content) else {
+            return (false, .none)
+        }
+        let nowUnixS = UInt64(Date().timeIntervalSince1970)
+        let iceConfig = NhCallIceConfig.current(disableDirectConnection: userStoredPreferences.disableDirectConnection())
         let peer = message.channel
+
+        if let cand = NhCallSignal.decodeCandidate(message.content, nowUnixS: nowUnixS) {
+            if !message.isOutgoing,
+               state.callId == cand.callId,
+               state.callPhase != nil,
+               state.callPhase != .ended,
+               iceConfig.allowsCandidate(cand.candidateType) {
+                let duplicate = state.callRemoteCandidates.contains { existing in
+                    existing.address == cand.address
+                        && existing.port == cand.port
+                        && existing.transport == cand.transport
+                        && existing.candidateType == cand.candidateType
+                }
+                if !duplicate {
+                    if iceConfig.prefersTurnRelay && cand.candidateType == .relay {
+                        state.callRemoteCandidates.insert(cand, at: 0)
+                    } else {
+                        state.callRemoteCandidates.append(cand)
+                    }
+                }
+            }
+            return (true, .none)
+        }
+
+        guard let frame = NhCallSignal.decode(message.content, nowUnixS: nowUnixS) else {
+            // Never allow expired or malformed NHCALL1: frames to render as chat bubbles.
+            return (true, .none)
+        }
+
         switch frame.kind {
-        case .offer where !message.isOutgoing:
+        case .offer:
+            if message.isOutgoing || state.terminatedCallIds.contains(frame.callId) {
+                return (true, .none)
+            }
             if state.callPhase == nil || state.callPhase == .ended {
                 state.callPhase = .incoming
                 state.callPeer = peer
                 state.callId = frame.callId
                 state.callVideo = frame.video
+                state.callPeerRinging = false
+                state.callMuted = false
+                state.callVideoEnabled = frame.video
+                state.callLocalDtlsFpHex = ""
+                state.callRemoteUfrag = frame.iceUfrag
+                state.callRemoteDtlsFpHex = frame.dtlsFpHex
+                state.callRemoteCandidates = []
+                state.callSasCode = nil
+                state.callIcePolicySummary = iceConfig.policySummary()
                 state.callMediaLinked = false
+                appendDmSystemMessage(
+                    frame.video ? "Incoming video call" : "Incoming audio call",
+                    contactId: contactId,
+                    peerLabel: peer,
+                    state: &state
+                )
+                let ringing = NhCallFrame(
+                    kind: .ringing,
+                    callId: frame.callId,
+                    unixS: nowUnixS,
+                    video: frame.video
+                )
+                if let wire = NhCallSignal.encode(ringing), state.connectionState.isConnected {
+                    let contact = state.dmContacts.first {
+                        $0.id == contactId || $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
+                    }
+                    return (
+                        true,
+                        sendCallSignalEffect(
+                            peer: peer,
+                            contact: contact,
+                            nick: state.nickname,
+                            wire: wire,
+                            isConnected: true
+                        )
+                    )
+                }
             }
-        case .answer where state.callId == frame.callId && state.callPhase == .outgoing:
-            state.callPhase = .active
-        case .hangup, .reject where state.callId == frame.callId:
-            state.callPhase = .ended
-        default:
-            break
+        case .ringing:
+            if !message.isOutgoing && state.callId == frame.callId && state.callPhase == .outgoing && !state.callPeerRinging {
+                state.callPeerRinging = true
+                appendDmSystemMessage("Ringing…", contactId: contactId, peerLabel: peer, state: &state)
+            }
+        case .answer:
+            if !message.isOutgoing && state.callId == frame.callId && state.callPhase == .outgoing {
+                state.callPhase = .active
+                state.callVideoEnabled = state.callVideo && frame.video
+                state.callRemoteUfrag = frame.iceUfrag
+                state.callRemoteDtlsFpHex = frame.dtlsFpHex
+                state.callSasCode = NhCallSignal.deriveSas(
+                    callId: frame.callId,
+                    fpA: state.callLocalDtlsFpHex,
+                    fpB: frame.dtlsFpHex
+                )
+                appendDmSystemMessage("Call answered", contactId: contactId, peerLabel: peer, state: &state)
+            }
+        case .hangup:
+            rememberTerminatedCallId(frame.callId, state: &state)
+            if !message.isOutgoing && state.callId == frame.callId && state.callPhase != nil && state.callPhase != .ended {
+                state.callPhase = .ended
+                appendDmSystemMessage("Call ended", contactId: contactId, peerLabel: peer, state: &state)
+            }
+        case .reject:
+            rememberTerminatedCallId(frame.callId, state: &state)
+            if !message.isOutgoing && state.callId == frame.callId && state.callPhase != nil && state.callPhase != .ended {
+                state.callPhase = .ended
+                appendDmSystemMessage("Call declined", contactId: contactId, peerLabel: peer, state: &state)
+            }
         }
-        let label: String
-        switch frame.kind {
-        case .offer: label = frame.video ? "Incoming video call" : "Incoming audio call"
-        case .answer: label = "Call answered"
-        case .hangup: label = "Call ended"
-        case .reject: label = "Call declined"
-        case .ringing: label = "Ringing"
-        }
-        appendSystemMessage(label, to: peer, state: &state)
-        return true
+        return (true, .none)
     }
 
     func handleMessageReceived(_ message: State.Message, state: inout State) -> Effect<Action> {
@@ -319,8 +548,9 @@ extension Chat {
         }
         state.seenEventIds.insert(message.id)
 
-        if absorbCallFrame(message, state: &state) {
-            return .none
+        let callHandled = absorbCallFrame(message, contactId: nil, state: &state)
+        if callHandled.absorbed {
+            return callHandled.effect
         }
 
         if !message.channel.hasPrefix("#") {
@@ -461,8 +691,9 @@ extension Chat {
     }
 
     func handleDmMessageReceived(contactId: String, message: State.Message, state: inout State) -> Effect<Action> {
-        if absorbCallFrame(message, state: &state) {
-            return .none
+        let callHandled = absorbCallFrame(message, contactId: contactId, state: &state)
+        if callHandled.absorbed {
+            return callHandled.effect
         }
         if state.dmMessages[contactId]?.contains(where: { $0.id == message.id }) == true {
             return .none

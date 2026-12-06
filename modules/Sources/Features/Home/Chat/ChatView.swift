@@ -6,10 +6,12 @@
 //  Displays channels, messages, and a compose bar.
 //
 
+import AVFoundation
 import ComposableArchitecture
 import DarkfiCore
 import Generated
 import Models
+import SubsonicClient
 import SwiftUI
 import UIComponents
 import UIKit
@@ -23,6 +25,8 @@ struct ChatView: View {
     @State var payAmount = ""
     @State var payMemo = ""
     @State var payAddress = ""
+    @State var showContactInfo = false
+    @State var permissionAlertMessage: String?
     @ObservedObject var themes = NighthawkThemeController.shared
     @ObservedObject var mesh = NighthawkMeshController.shared
     @Environment(\.nighthawkWindowWidth) var windowWidth
@@ -30,6 +34,7 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             inboxBar
+            callStatusBanner
             if let notice = store.fudNotice {
                 Text(notice)
                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
@@ -72,6 +77,40 @@ struct ChatView: View {
         }
         .sheet(isPresented: $showPaySheet) {
             paySheet
+        }
+        .sheet(isPresented: $showContactInfo) {
+            contactInfoSheet
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(item: $store.scope(state: \.newDmConversation, action: \.newDmConversation)) { dmStore in
+            NewDmConversationView(store: dmStore)
+                .presentationDetents([.large])
+        }
+        .alert(L10n.Nighthawk.Chat.sharePubkeyTitle, isPresented: $store.showSharePubkeyWarning) {
+            Button(L10n.Nighthawk.Chat.sharePubkeyCopy, action: { store.send(.sharePubkeyConfirmed) })
+            Button(L10n.General.cancel, role: .cancel, action: { store.send(.sharePubkeyCancelled) })
+        } message: {
+            Text(L10n.Nighthawk.Chat.sharePubkeyMessage)
+        }
+        .alert("Permission Required", isPresented: Binding(
+            get: { permissionAlertMessage != nil },
+            set: { if !$0 { permissionAlertMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) { permissionAlertMessage = nil }
+        } message: {
+            Text(permissionAlertMessage ?? "")
+        }
+        .onChange(of: store.callPhase) { _, next in
+            switch next {
+            case .outgoing, .incoming:
+                NighthawkSounds.ring(video: store.callVideo)
+            case .active, .ended, nil:
+                NighthawkSounds.stopRing()
+            }
+        }
+        .onDisappear {
+            NighthawkSounds.stopRing()
         }
         // Clears the wallpaper NIGHTHAWK wordmark under the status bar.
         .padding(.top, NighthawkLayout.wallpaperWordmarkClearance)

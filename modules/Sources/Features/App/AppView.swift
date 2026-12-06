@@ -63,6 +63,14 @@ public struct AppView: View {
         .onAppear {
             NighthawkMeshController.shared.restoreIfEnabled()
         }
+        .onOpenURL { url in
+            if url.scheme?.lowercased() == "nighthawk" {
+                let host = url.host?.lowercased()
+                if host == "card" || host == "contact" || url.absoluteString.lowercased().hasPrefix("nighthawk://card") {
+                    ChatNotificationRouter.setPendingContactCard(url.absoluteString)
+                }
+            }
+        }
         .onChange(of: scenePhase) {
             store.send(.scenePhaseChanged(scenePhase))
             NighthawkMeshController.shared.setForeground(scenePhase == .active)
