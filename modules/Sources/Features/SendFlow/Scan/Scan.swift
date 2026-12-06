@@ -88,7 +88,9 @@ public struct Scan {
                 let network = DarkfiNetwork.activeLabel
                 var parseResult = uriParser.parseAddressOrPaymentUri(code.data, network)
                 if let invite = NighthawkContacts.parseInvite(code.data),
-                   code.data.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix("nighthawk://contact") {
+                   ["nighthawk://contact", "nighthawk://card"].contains(where: {
+                       code.data.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix($0)
+                   }) {
                     _ = NighthawkContactStore.upsert(invite)
                     parseResult.contactInvite = invite
                     if let addr = invite.walletAddress, derivationTool.isDarkFiAddress(addr, network) {

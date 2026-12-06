@@ -192,6 +192,18 @@ public struct Chat {
         public var showSharePubkeyWarning: Bool = false
         public var myDmPublicKey: String?
         public var myNhid: String?
+        public enum CallPhase: String, Equatable, Sendable {
+            case outgoing
+            case incoming
+            case active
+            case ended
+        }
+        public var callPhase: CallPhase?
+        public var callPeer: String?
+        public var callId: String = ""
+        public var callVideo: Bool = false
+        /// RTP/DTLS is not linked in this build. Signaling still rides DarkIRC.
+        public var callMediaLinked: Bool = false
 
         public init() {
             let defaults = DarkfiChatDefaults.defaultPublicChannels.map { name in
@@ -233,6 +245,8 @@ public struct Chat {
         case dmBackTapped
         case audioCallTapped
         case videoCallTapped
+        case answerCallTapped
+        case endCallTapped
         case sharePubkeyTapped
         case sharePubkeyConfirmed
         case sharePubkeyCancelled
@@ -440,8 +454,14 @@ private extension Chat {
                 state.messages = []
                 state.moveComposer(from: previous)
                 return .none
-            case .audioCallTapped, .videoCallTapped:
-                return .none
+            case .audioCallTapped:
+                return placeCall(video: false, state: &state)
+            case .videoCallTapped:
+                return placeCall(video: true, state: &state)
+            case .answerCallTapped:
+                return answerCall(state: &state)
+            case .endCallTapped:
+                return endCall(state: &state)
             case let .dmContactSelected(contact):
                 return handleDmContactSelected(contact, state: &state)
             case let .dmContactsLoaded(contacts, convos):

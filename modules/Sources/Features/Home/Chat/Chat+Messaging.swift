@@ -6,6 +6,7 @@
 //
 
 import ComposableArchitecture
+import Security
 import DarkfiCore
 import Foundation
 import Models
@@ -214,11 +215,113 @@ extension Chat {
         }
     }
 
+    func placeCall(video: Bool, state: inout State) -> Effect<Action> {
+        guard let peer = state.selectedDmContact?.contactLabel else { return .none }
+        var bytes = [UInt8](repeating: 0, count: 8)
+        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+        let callId = bytes.map { String(format: "%02x", $0) }.joined()
+        let unixS = UInt64(Date().timeIntervalSince1970)
+        let frame = NhCallFrame(
+            kind: .offer,
+            callId: callId,
+            unixS: unixS,
+            video: video,
+            iceUfrag: "nh\(callId.prefix(6))",
+            dtlsFpHex: String(repeating: "00", count: 32)
+        )
+        guard let wire = NhCallSignal.encode(frame) else { return .none }
+        state.callPhase = .outgoing
+        state.callPeer = peer
+        state.callId = callId
+        state.callVideo = video
+        state.callMediaLinked = false
+        let nick = state.nickname
+        return .run { _ in
+            try? sendChatMessage(channel: peer, nick: nick, message: wire)
+        }
+    }
+
+    func answerCall(state: inout State) -> Effect<Action> {
+        guard state.callPhase == .incoming, let peer = state.callPeer else { return .none }
+        let frame = NhCallFrame(
+            kind: .answer,
+            callId: state.callId,
+            unixS: UInt64(Date().timeIntervalSince1970),
+            video: state.callVideo,
+            iceUfrag: "nh\(state.callId.prefix(6))",
+            dtlsFpHex: String(repeating: "00", count: 32)
+        )
+        guard let wire = NhCallSignal.encode(frame) else { return .none }
+        state.callPhase = .active
+        let nick = state.nickname
+        return .run { _ in
+            try? sendChatMessage(channel: peer, nick: nick, message: wire)
+        }
+    }
+
+    func endCall(state: inout State) -> Effect<Action> {
+        guard let peer = state.callPeer, !state.callId.isEmpty else {
+            state.callPhase = nil
+            return .none
+        }
+        let frame = NhCallFrame(
+            kind: .hangup,
+            callId: state.callId,
+            unixS: UInt64(Date().timeIntervalSince1970),
+            video: state.callVideo
+        )
+        let wire = NhCallSignal.encode(frame)
+        state.callPhase = .ended
+        let nick = state.nickname
+        return .run { _ in
+            if let wire {
+                try? sendChatMessage(channel: peer, nick: nick, message: wire)
+            }
+        }
+    }
+
+    func absorbCallFrame(_ message: State.Message, state: inout State) -> Bool {
+        guard NhCallSignal.isCall(message.content),
+              let frame = NhCallSignal.decode(message.content, nowUnixS: UInt64(Date().timeIntervalSince1970))
+        else { return false }
+        let peer = message.channel
+        switch frame.kind {
+        case .offer where !message.isOutgoing:
+            if state.callPhase == nil || state.callPhase == .ended {
+                state.callPhase = .incoming
+                state.callPeer = peer
+                state.callId = frame.callId
+                state.callVideo = frame.video
+                state.callMediaLinked = false
+            }
+        case .answer where state.callId == frame.callId && state.callPhase == .outgoing:
+            state.callPhase = .active
+        case .hangup, .reject where state.callId == frame.callId:
+            state.callPhase = .ended
+        default:
+            break
+        }
+        let label: String
+        switch frame.kind {
+        case .offer: label = frame.video ? "Incoming video call" : "Incoming audio call"
+        case .answer: label = "Call answered"
+        case .hangup: label = "Call ended"
+        case .reject: label = "Call declined"
+        case .ringing: label = "Ringing"
+        }
+        appendSystemMessage(label, to: peer, state: &state)
+        return true
+    }
+
     func handleMessageReceived(_ message: State.Message, state: inout State) -> Effect<Action> {
         guard !state.seenEventIds.contains(message.id) else {
             return .none
         }
         state.seenEventIds.insert(message.id)
+
+        if absorbCallFrame(message, state: &state) {
+            return .none
+        }
 
         if !message.channel.hasPrefix("#") {
             let viewingContactId = state.selectedTab == .direct ? state.selectedDmContact?.id : nil
@@ -358,6 +461,9 @@ extension Chat {
     }
 
     func handleDmMessageReceived(contactId: String, message: State.Message, state: inout State) -> Effect<Action> {
+        if absorbCallFrame(message, state: &state) {
+            return .none
+        }
         if state.dmMessages[contactId]?.contains(where: { $0.id == message.id }) == true {
             return .none
         }

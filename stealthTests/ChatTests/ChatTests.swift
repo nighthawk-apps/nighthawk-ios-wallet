@@ -680,4 +680,22 @@ class ChatTests: XCTestCase {
         XCTAssertFalse(uri.contains("drk1secretwalletaddress"))
         XCTAssertFalse(uri.contains("drk:"))
     }
+
+    func testNhCallSignalGoldenOfferMatchesRust() {
+        let frame = NhCallFrame(
+            kind: .offer,
+            callId: "aabbccddeeff0011",
+            unixS: 1_700_000_000,
+            video: true,
+            iceUfrag: "Ab12cd34",
+            dtlsFpHex: String(repeating: "ab", count: 32)
+        )
+        let wire = NhCallSignal.encode(frame)
+        XCTAssertEqual(
+            wire,
+            "NHCALL1:O|aabbccddeeff0011|1700000000|1|Ab12cd34|abababababababababababababababababababababababababababababababab"
+        )
+        XCTAssertEqual(NhCallSignal.decode(wire ?? "", nowUnixS: 1_700_000_010), frame)
+        XCTAssertNil(NhCallSignal.decode(wire ?? "", nowUnixS: 1_700_000_100))
+    }
 }

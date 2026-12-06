@@ -44,6 +44,7 @@ extension ChatView {
                         if store.selectedDmContact != nil {
                             VStack(spacing: 0) {
                                 dmConversationHeader
+                                callStatusBanner
                                 messagesList
                                 composeBar
                             }
@@ -57,6 +58,7 @@ extension ChatView {
                 } else if store.selectedDmContact != nil {
                     VStack(spacing: 0) {
                         dmConversationHeader
+                        callStatusBanner
                         messagesList
                         composeBar
                     }
@@ -327,6 +329,38 @@ extension ChatView {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(isSelected ? chatSelectionPink.opacity(themes.theme.usesCyberpunkChrome ? 0.32 : 0.4) : Color.clear)
+    }
+
+    @ViewBuilder
+    var callStatusBanner: some View {
+        if let phase = store.callPhase, store.callPeer == store.selectedDmContact?.contactLabel {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(callStatusText(phase))
+                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
+                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                HStack(spacing: 12) {
+                    if phase == .incoming {
+                        Button("Accept") { store.send(.answerCallTapped) }
+                    }
+                    if phase != .ended {
+                        Button("End") { store.send(.endCallTapped) }
+                    }
+                }
+                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+        }
+    }
+
+    func callStatusText(_ phase: Chat.State.CallPhase) -> String {
+        switch phase {
+        case .outgoing: return store.callVideo ? "Calling (video)…" : "Calling…"
+        case .incoming: return store.callVideo ? "Incoming video call" : "Incoming audio call"
+        case .active: return store.callMediaLinked ? "In call" : "In call — media engine not linked yet"
+        case .ended: return "Call ended"
+        }
     }
 
     var dmConversationHeader: some View {

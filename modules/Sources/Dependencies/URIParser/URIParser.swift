@@ -37,7 +37,7 @@ public struct URIParser {
         _ = network
         let trimmed = qrCode.trimmingCharacters(in: .whitespacesAndNewlines)
         let lower = trimmed.lowercased()
-        if lower.hasPrefix("nighthawk://contact"),
+        if lower.hasPrefix("nighthawk://contact") || lower.hasPrefix("nighthawk://card"),
            let contact = NighthawkContacts.parseInvite(trimmed) {
             return QRCodeParseResult(
                 memo: nil,
