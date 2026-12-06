@@ -17,7 +17,8 @@ public enum NighthawkContactStore {
             let hasNick = !$0.nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             let hasDm = !$0.dmPublicKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             let hasWallet = !($0.walletAddress?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-            return hasDm || hasWallet || hasNick && (hasDm || hasWallet)
+            let hasNhId = !($0.nhId?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+            return hasDm || hasWallet || hasNhId || hasNick && (hasDm || hasWallet || hasNhId)
         }
     }
 
@@ -39,26 +40,53 @@ public enum NighthawkContactStore {
         return load().first { $0.walletAddress == trimmed }
     }
 
+    public static func findByNhId(_ nhId: String) -> NighthawkContact? {
+        let trimmed = nhId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return load().first { $0.nhId == trimmed }
+    }
+
     @discardableResult
     public static func upsert(_ contact: NighthawkContact, syncAddressBook: Bool = true) -> [NighthawkContact] {
         let nick = contact.nickname.trimmingCharacters(in: .whitespacesAndNewlines)
         let dmKey = contact.dmPublicKey.trimmingCharacters(in: .whitespacesAndNewlines)
         let addr = contact.walletAddress?.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanAddr = (addr?.isEmpty == false) ? addr : nil
-        guard !dmKey.isEmpty || cleanAddr != nil else { return load() }
+        let nhId = contact.nhId?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanNhId = (nhId?.isEmpty == false) ? nhId : nil
+        guard !dmKey.isEmpty || cleanAddr != nil || cleanNhId != nil else { return load() }
 
         let existingByAddr = cleanAddr.flatMap { findByWalletAddress($0) }
+        let existingByNhId = cleanNhId.flatMap { findByNhId($0) }
         let existingByNick = nick.isEmpty ? nil : findByNick(nick)
-        let resolvedNick = !nick.isEmpty ? nick : (existingByAddr?.nickname ?? cleanAddr ?? "")
-        let resolvedDm = !dmKey.isEmpty ? dmKey : (existingByNick?.dmPublicKey ?? existingByAddr?.dmPublicKey ?? "")
-        let resolvedAddr = cleanAddr ?? existingByNick?.walletAddress
+        let resolvedNick = !nick.isEmpty
+            ? nick
+            : (existingByNhId?.nickname ?? existingByAddr?.nickname ?? cleanAddr ?? cleanNhId ?? "")
+        let resolvedDm = !dmKey.isEmpty
+            ? dmKey
+            : (existingByNick?.dmPublicKey ?? existingByNhId?.dmPublicKey ?? existingByAddr?.dmPublicKey ?? "")
+        let resolvedAddr = cleanAddr ?? existingByNick?.walletAddress ?? existingByNhId?.walletAddress
+        let resolvedNhId = cleanNhId ?? existingByNick?.nhId ?? existingByAddr?.nhId
+        let resolvedEpoch = contact.dmEpoch
+            ?? existingByNhId?.dmEpoch
+            ?? existingByNick?.dmEpoch
+            ?? existingByAddr?.dmEpoch
+        let resolvedCapabilities = !contact.capabilities.isEmpty
+            ? contact.capabilities
+            : (existingByNhId?.capabilities ?? existingByNick?.capabilities ?? existingByAddr?.capabilities ?? [])
         let resolvedRatchet = contact.ratchetCapable
+            || resolvedCapabilities.contains("dr")
+            || (existingByNhId?.ratchetCapable ?? false)
             || (existingByNick?.ratchetCapable ?? false)
             || (existingByAddr?.ratchetCapable ?? false)
-        let id = !resolvedNick.isEmpty ? resolvedNick.lowercased() : (resolvedAddr ?? resolvedDm)
+        let id = !resolvedNick.isEmpty
+            ? resolvedNick.lowercased()
+            : (resolvedAddr ?? resolvedNhId ?? resolvedDm)
 
         var next = load().filter {
-            $0.id != id && (resolvedAddr == nil || $0.walletAddress != resolvedAddr)
+            $0.id != id
+                && (resolvedAddr == nil || $0.walletAddress != resolvedAddr)
+                && (resolvedNhId == nil || $0.nhId != resolvedNhId)
         }
         next.insert(
             NighthawkContact(
@@ -66,7 +94,10 @@ public enum NighthawkContactStore {
                 nickname: resolvedNick,
                 dmPublicKey: resolvedDm,
                 walletAddress: resolvedAddr,
-                ratchetCapable: resolvedRatchet
+                ratchetCapable: resolvedRatchet,
+                nhId: resolvedNhId,
+                dmEpoch: resolvedEpoch,
+                capabilities: resolvedCapabilities
             ),
             at: 0
         )
@@ -99,6 +130,9 @@ public enum NighthawkContactStore {
         var dmPublicKey: String
         var walletAddress: String?
         var ratchetCapable: Bool
+        var nhId: String?
+        var dmEpoch: UInt64?
+        var capabilities: [String]
 
         var contact: NighthawkContact {
             NighthawkContact(
@@ -106,7 +140,10 @@ public enum NighthawkContactStore {
                 nickname: nickname,
                 dmPublicKey: dmPublicKey,
                 walletAddress: walletAddress,
-                ratchetCapable: ratchetCapable
+                ratchetCapable: ratchetCapable,
+                nhId: nhId,
+                dmEpoch: dmEpoch,
+                capabilities: capabilities
             )
         }
 
@@ -116,10 +153,13 @@ public enum NighthawkContactStore {
             dmPublicKey = contact.dmPublicKey
             walletAddress = contact.walletAddress
             ratchetCapable = contact.ratchetCapable
+            nhId = contact.nhId
+            dmEpoch = contact.dmEpoch
+            capabilities = contact.capabilities
         }
 
         enum CodingKeys: String, CodingKey {
-            case id, nickname, dmPublicKey, walletAddress, ratchetCapable
+            case id, nickname, dmPublicKey, walletAddress, ratchetCapable, nhId, dmEpoch, capabilities
         }
 
         init(from decoder: Decoder) throws {
@@ -129,6 +169,9 @@ public enum NighthawkContactStore {
             dmPublicKey = try container.decode(String.self, forKey: .dmPublicKey)
             walletAddress = try container.decodeIfPresent(String.self, forKey: .walletAddress)
             ratchetCapable = try container.decodeIfPresent(Bool.self, forKey: .ratchetCapable) ?? false
+            nhId = try container.decodeIfPresent(String.self, forKey: .nhId)
+            dmEpoch = try container.decodeIfPresent(UInt64.self, forKey: .dmEpoch)
+            capabilities = try container.decodeIfPresent([String].self, forKey: .capabilities) ?? []
         }
     }
 

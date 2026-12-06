@@ -182,6 +182,19 @@ final class WalletHandleManager: @unchecked Sendable {
                 walletDbPath: paths.walletDbPath,
                 cachePath: paths.cachePath
             )
+            if let root = NighthawkIdentityBridge.nhidRootFromWalletMnemonic(words) {
+                let storage = ChatSecureStorage()
+                storage.setNhidRoot(root)
+                let epoch = storage.dmEpoch
+                if let derived = NighthawkIdentityBridge.deriveNhIdentity(
+                    nhidRoot: root,
+                    personaIndex: 0,
+                    dmEpoch: epoch
+                ) {
+                    storage.setNhidDisplay(derived.nhid)
+                }
+                storage.setNhidWalletBacked(true)
+            }
             return paths
         }()
         Self.protectWalletStorage(walletDbPath: walletDbPath, cachePath: cachePath)

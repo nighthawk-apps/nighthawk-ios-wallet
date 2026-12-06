@@ -1,5 +1,6 @@
-import Foundation
 import CryptoKit
+import DarkfiCore
+import Foundation
 
 /// Delivery of an outgoing chat line.
 public enum ChatDeliveryState: String, Equatable {
@@ -23,23 +24,36 @@ public struct NighthawkContact: Equatable, Identifiable {
     public var dmPublicKey: String
     public var walletAddress: String?
     public var ratchetCapable: Bool
+    public var nhId: String?
+    public var dmEpoch: UInt64?
+    public var capabilities: [String]
 
     public init(
         id: String,
         nickname: String,
         dmPublicKey: String,
         walletAddress: String? = nil,
-        ratchetCapable: Bool = false
+        ratchetCapable: Bool = false,
+        nhId: String? = nil,
+        dmEpoch: UInt64? = nil,
+        capabilities: [String] = []
     ) {
         self.id = id
         self.nickname = nickname
         self.dmPublicKey = dmPublicKey
         self.walletAddress = walletAddress
         self.ratchetCapable = ratchetCapable
+        self.nhId = nhId
+        self.dmEpoch = dmEpoch
+        self.capabilities = capabilities
     }
 }
 
 public enum NighthawkContacts {
+    public static func safetyNumber(localNhid: String, peerNhid: String) -> String {
+        NighthawkIdentityBridge.safetyNumberForNhids(localNhid: localNhid, peerNhid: peerNhid)
+    }
+
     public static func safetyNumber(dmPublicKey: String, walletAddress: String?) -> String {
         let trimmedKey = dmPublicKey.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedAddr = walletAddress?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -64,6 +78,25 @@ public enum NighthawkContacts {
         return "drk:\(addr)"
     }
 
+    /// Privacy-preserving `nighthawk://card?...` URI without embedding a static `drk:` address.
+    public static func contactCardUri(
+        nhId: String? = nil,
+        dmPublicKey: String,
+        dmEpoch: UInt64 = 0,
+        nickname: String? = nil,
+        capabilities: [String] = NighthawkIdentityBridge.defaultCapabilities
+    ) -> String? {
+        let uri = NighthawkIdentityBridge.formatContactCard(
+            nhidRoot: nil,
+            nhid: nhId,
+            dmPublicKeyB58: dmPublicKey,
+            dmEpoch: dmEpoch,
+            nickname: nickname,
+            capabilities: capabilities
+        )
+        return uri.isEmpty ? nil : uri
+    }
+
     /// Full Nighthawk contact invite URI carrying nickname, DM public key, and/or wallet address.
     public static func contactInviteUri(_ contact: NighthawkContact) -> String? {
         let nick = contact.nickname.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -84,37 +117,54 @@ public enum NighthawkContacts {
 
     public static func parseInvite(_ raw: String) -> NighthawkContact? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.lowercased().hasPrefix("nighthawk://contact"),
-           let components = URLComponents(string: trimmed) {
-            let items = components.queryItems ?? []
-            func item(_ names: String...) -> String {
-                for name in names {
-                    if let val = items.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame })?.value?
-                        .trimmingCharacters(in: .whitespacesAndNewlines),
-                       !val.isEmpty {
-                        return val
-                    }
-                }
-                return ""
-            }
-            let nick = item("nick", "name", "label")
-            let dmKey = item("dm", "k", "pubkey", "key", "dm_pubkey", "dmPublicKey")
-            let addr = item("addr", "address", "wallet", "walletAddress")
-            let drRaw = item("dr")
-            let ratchetCapable = drRaw == "1" || drRaw.caseInsensitiveCompare("true") == .orderedSame
-            guard !dmKey.isEmpty || !addr.isEmpty else { return nil }
-            let id = !nick.isEmpty ? nick.lowercased() : (!addr.isEmpty ? addr : dmKey)
+        let lower = trimmed.lowercased()
+
+        if lower.hasPrefix("nighthawk://card") || (trimmed.hasPrefix("{") && trimmed.hasSuffix("}")) {
+            guard let card = NighthawkIdentityBridge.parseContactCard(trimmed) else { return nil }
+            let nick = card.nickname ?? ""
+            let dmKey = card.dmPublicKeyB58
+            let addr = card.walletAddress
+            let nhId = card.nhid
+            let id = !nick.isEmpty
+                ? nick.lowercased()
+                : (nhId ?? (!dmKey.isEmpty ? dmKey : (addr ?? "")))
+            guard !id.isEmpty else { return nil }
             return NighthawkContact(
                 id: id,
                 nickname: nick,
                 dmPublicKey: dmKey,
-                walletAddress: addr.isEmpty ? nil : addr,
-                ratchetCapable: ratchetCapable
+                walletAddress: addr,
+                ratchetCapable: card.capabilities.contains("dr") || card.ratchetCapable,
+                nhId: nhId,
+                dmEpoch: card.dmEpoch,
+                capabilities: card.capabilities
+            )
+        }
+
+        if lower.hasPrefix("nighthawk://contact"),
+           let card = NighthawkIdentityBridge.parseContactCard(trimmed) {
+            let nick = card.nickname ?? ""
+            let dmKey = card.dmPublicKeyB58
+            let addr = card.walletAddress
+            let nhId = card.nhid
+            guard !dmKey.isEmpty || !(addr?.isEmpty ?? true) else { return nil }
+            let id = !nick.isEmpty
+                ? nick.lowercased()
+                : (!(addr?.isEmpty ?? true) ? (addr ?? "") : dmKey)
+            return NighthawkContact(
+                id: id,
+                nickname: nick,
+                dmPublicKey: dmKey,
+                walletAddress: addr,
+                ratchetCapable: card.ratchetCapable,
+                nhId: nhId,
+                dmEpoch: card.dmEpoch,
+                capabilities: card.capabilities
             )
         }
 
         guard let parsed = PaymentRequestUri.parse(trimmed),
-              trimmed.lowercased().hasPrefix("drk:") || trimmed.lowercased().hasPrefix("darkfi:")
+              lower.hasPrefix("drk:") || lower.hasPrefix("darkfi:")
         else { return nil }
         guard !parsed.address.isEmpty else { return nil }
         return NighthawkContact(

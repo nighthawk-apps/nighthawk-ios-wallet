@@ -28,12 +28,20 @@ public struct ChatSecureStorage {
         static let dmSecretKey = "darkfi_chat_dm_secret"
         static let encryptedChannelsJSON = "darkfi_chat_enc_channels"
         static let encryptedContactsJSON = "darkfi_chat_enc_contacts"
+        static let nhidRoot = "darkfi_chat_nhid_root"
+        static let nhidDisplay = "darkfi_chat_nhid_display"
+        static let dmEpoch = "darkfi_chat_dm_epoch"
+        static let nhidWalletBacked = "darkfi_chat_nhid_wallet_backed"
     }
 
     private let keychain: KeychainSwift
 
     public init() {
-        let keychainInstance = KeychainSwift()
+        self.init(keyPrefix: "")
+    }
+
+    public init(keyPrefix: String) {
+        let keychainInstance = KeychainSwift(keyPrefix: keyPrefix)
         // Prevent data from migrating to new devices or appearing
         // in unencrypted iTunes/Finder backups.
         keychainInstance.accessGroup = nil
@@ -113,6 +121,64 @@ public struct ChatSecureStorage {
         }
     }
 
+    // MARK: - NH Identity (Scheme B)
+
+    public var nhidRoot: Data? {
+        keychain.getData(Keys.nhidRoot)
+    }
+
+    public func setNhidRoot(_ data: Data?) {
+        if let data {
+            keychain.set(
+                data,
+                forKey: Keys.nhidRoot,
+                withAccess: .accessibleWhenUnlockedThisDeviceOnly
+            )
+        } else {
+            keychain.delete(Keys.nhidRoot)
+        }
+    }
+
+    public var nhidDisplay: String? {
+        keychain.get(Keys.nhidDisplay)
+    }
+
+    public func setNhidDisplay(_ nhid: String?) {
+        if let nhid {
+            keychain.set(
+                nhid,
+                forKey: Keys.nhidDisplay,
+                withAccess: .accessibleWhenUnlockedThisDeviceOnly
+            )
+        } else {
+            keychain.delete(Keys.nhidDisplay)
+        }
+    }
+
+    public var dmEpoch: UInt64 {
+        keychain.get(Keys.dmEpoch).flatMap { UInt64($0) } ?? 0
+    }
+
+    public func setDmEpoch(_ epoch: UInt64) {
+        keychain.set(
+            String(epoch),
+            forKey: Keys.dmEpoch,
+            withAccess: .accessibleWhenUnlockedThisDeviceOnly
+        )
+    }
+
+    public var nhidWalletBacked: Bool {
+        keychain.getBool(Keys.nhidWalletBacked) ?? false
+    }
+
+    public func setNhidWalletBacked(_ backed: Bool) {
+        keychain.set(
+            backed,
+            forKey: Keys.nhidWalletBacked,
+            withAccess: .accessibleWhenUnlockedThisDeviceOnly
+        )
+    }
+
     // MARK: - Wipe
 
     /// Removes all chat secrets from the Keychain.
@@ -121,5 +187,9 @@ public struct ChatSecureStorage {
         keychain.delete(Keys.dmSecretKey)
         keychain.delete(Keys.encryptedChannelsJSON)
         keychain.delete(Keys.encryptedContactsJSON)
+        keychain.delete(Keys.nhidRoot)
+        keychain.delete(Keys.nhidDisplay)
+        keychain.delete(Keys.dmEpoch)
+        keychain.delete(Keys.nhidWalletBacked)
     }
 }

@@ -14,10 +14,12 @@
 //
 
 import ComposableArchitecture
+import DarkfiCore
 import Generated
 import Models
 import SwiftUI
 import UIComponents
+import WalletStorage
 
 @Reducer
 public struct NewDmConversation {
@@ -25,21 +27,29 @@ public struct NewDmConversation {
     public struct State: Equatable {
         public var contactLabel: String = ""
         public var theirPublicKey: String = ""
+        public var theirNhId: String?
+        public var theirDmEpoch: UInt64?
+        public var theirCapabilities: [String] = []
         public var ratchetCapable: Bool = false
         public var myPublicKey: String = ""
         public var mySecretKey: String = ""
+        public var myNhid: String?
+        public var myDmEpoch: UInt64 = 0
         public var isBusy: Bool = false
         public var showPasteConfirm: Bool = false
         public var errorMessage: String?
 
         public init(initialPeerPublicKey: String? = nil) {
             if let key = initialPeerPublicKey {
-                if let invite = NighthawkContacts.parseInvite(key), !invite.dmPublicKey.isEmpty {
-                    self.theirPublicKey = invite.dmPublicKey
-                    if !invite.nickname.isEmpty {
-                        self.contactLabel = invite.nickname
+                if let card = NighthawkIdentityBridge.parseContactCard(key), !card.dmPublicKeyB58.isEmpty {
+                    self.theirPublicKey = card.dmPublicKeyB58
+                    if let nick = card.nickname, !nick.isEmpty {
+                        self.contactLabel = nick
                     }
-                    self.ratchetCapable = invite.ratchetCapable
+                    self.theirNhId = card.nhid
+                    self.theirDmEpoch = card.dmEpoch
+                    self.theirCapabilities = card.capabilities
+                    self.ratchetCapable = card.capabilities.contains("dr") || card.ratchetCapable
                 } else {
                     self.theirPublicKey = key
                 }
@@ -98,16 +108,24 @@ public struct NewDmConversation {
             case .pasteConfirmed:
                 state.showPasteConfirm = false
                 if let clip = UIPasteboard.general.string {
-                    if let invite = NighthawkContacts.parseInvite(clip), !invite.dmPublicKey.isEmpty {
-                        state.theirPublicKey = invite.dmPublicKey
+                    if let card = NighthawkIdentityBridge.parseContactCard(clip), !card.dmPublicKeyB58.isEmpty {
+                        state.theirPublicKey = card.dmPublicKeyB58
                         if state.contactLabel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                           !invite.nickname.isEmpty {
-                            state.contactLabel = invite.nickname
+                           let nick = card.nickname, !nick.isEmpty {
+                            state.contactLabel = nick
                         }
-                        state.ratchetCapable = invite.ratchetCapable
+                        state.theirNhId = card.nhid
+                        state.theirDmEpoch = card.dmEpoch
+                        state.theirCapabilities = card.capabilities
+                        state.ratchetCapable = card.capabilities.contains("dr") || card.ratchetCapable
+                        state.errorMessage = nil
                     } else if let key = DarkircDmPubkeyParser.extractFromText(clip) {
                         state.theirPublicKey = key
+                        state.theirNhId = nil
+                        state.theirDmEpoch = nil
+                        state.theirCapabilities = []
                         state.ratchetCapable = false
+                        state.errorMessage = nil
                     } else {
                         // Validate raw paste as base58: must be ≥32 chars and
                         // contain only valid base58 alphabet (no 0, O, I, l).
@@ -119,6 +137,10 @@ public struct NewDmConversation {
                             && trimmed.unicodeScalars.allSatisfy { base58Charset.contains($0) }
                         if isBase58 {
                             state.theirPublicKey = trimmed
+                            state.theirNhId = nil
+                            state.theirDmEpoch = nil
+                            state.theirCapabilities = []
+                            state.errorMessage = nil
                         } else {
                             state.errorMessage = L10n.Nighthawk.Chat.NewDm.errorInvalidClipboard
                         }
@@ -131,14 +153,17 @@ public struct NewDmConversation {
                 return .none
 
             case .copyMyPublicKeyTapped:
-                let shareText = NighthawkContacts.contactInviteUri(
-                    NighthawkContact(
-                        id: state.myPublicKey,
-                        nickname: "",
-                        dmPublicKey: state.myPublicKey,
-                        ratchetCapable: true
-                    )
-                ) ?? DarkircDmPubkeyParser.formatForSharing(state.myPublicKey)
+                let cardUri = NighthawkIdentityBridge.formatContactCard(
+                    nhidRoot: ChatSecureStorage().nhidRoot,
+                    nhid: state.myNhid,
+                    dmPublicKeyB58: state.myPublicKey,
+                    dmEpoch: state.myDmEpoch,
+                    nickname: nil,
+                    capabilities: NighthawkIdentityBridge.defaultCapabilities
+                )
+                let shareText = cardUri.isEmpty
+                    ? DarkircDmPubkeyParser.formatForSharing(state.myPublicKey)
+                    : cardUri
                 UIPasteboard.general.setItems(
                     [[UIPasteboard.typeAutomatic: shareText]],
                     options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(60)]
@@ -147,12 +172,18 @@ public struct NewDmConversation {
 
             case .startDmTapped:
                 state.isBusy = true
-                let parsedInvite = NighthawkContacts.parseInvite(state.theirPublicKey)
+                let parsedCard = NighthawkIdentityBridge.parseContactCard(state.theirPublicKey)
                 let label = state.contactLabel
-                let theirPub = parsedInvite
-                    .flatMap { $0.dmPublicKey.isEmpty ? nil : $0.dmPublicKey }
+                let theirPub = parsedCard
+                    .flatMap { $0.dmPublicKeyB58.isEmpty ? nil : $0.dmPublicKeyB58 }
                     ?? state.theirPublicKey
-                let ratchetCapable = parsedInvite?.ratchetCapable ?? state.ratchetCapable
+                let ratchetCapable = parsedCard.map { $0.capabilities.contains("dr") || $0.ratchetCapable }
+                    ?? state.ratchetCapable
+                let theirNhId = parsedCard?.nhid ?? state.theirNhId
+                let theirDmEpoch = parsedCard?.dmEpoch ?? state.theirDmEpoch
+                let theirCapabilities = (parsedCard?.capabilities.isEmpty == false)
+                    ? (parsedCard?.capabilities ?? [])
+                    : state.theirCapabilities
                 let mySecret = state.mySecretKey
                 let myPublic = state.myPublicKey
 
@@ -163,7 +194,10 @@ public struct NewDmConversation {
                             theirPublicB58: theirPub,
                             mySecretB58: mySecret,
                             myPublicB58: myPublic,
-                            ratchetCapable: ratchetCapable
+                            ratchetCapable: ratchetCapable,
+                            nhId: theirNhId,
+                            dmEpoch: theirDmEpoch,
+                            capabilities: theirCapabilities
                         )
                         await send(.contactSaved(contact))
                     } catch {
@@ -257,6 +291,12 @@ struct NewDmConversationView: View {
                         }
                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
                         .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+
+                        if let peerNhid = store.theirNhId, !peerNhid.isEmpty {
+                            Text("Peer ID: \(NighthawkIdentityBridge.shortNhid(peerNhid))")
+                                .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
+                                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                        }
                     }
 
                     // Generate my keys
@@ -265,6 +305,12 @@ struct NewDmConversationView: View {
                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
                             .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                             .tracking(1.5)
+
+                        if let myNhid = store.myNhid, !myNhid.isEmpty {
+                            Text("Your Nighthawk ID: \(NighthawkIdentityBridge.shortNhid(myNhid))")
+                                .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
+                                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                        }
 
                         if store.myPublicKey.isEmpty {
                             Button(action: { store.send(.generateKeysTapped) }) {

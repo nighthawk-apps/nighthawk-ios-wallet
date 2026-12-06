@@ -14,6 +14,7 @@ import SwiftUI
 import UIKit
 import UserPreferencesStorage
 import Utils
+import WalletStorage
 
 @Reducer
 public struct Chat {
@@ -190,6 +191,7 @@ public struct Chat {
         @Presents public var newDmConversation: NewDmConversation.State?
         public var showSharePubkeyWarning: Bool = false
         public var myDmPublicKey: String?
+        public var myNhid: String?
 
         public init() {
             let defaults = DarkfiChatDefaults.defaultPublicChannels.map { name in
@@ -229,6 +231,8 @@ public struct Chat {
         case dmContactSelected(DmContact)
         case dmContactsLoaded([DmContact], [DmConversation])
         case dmBackTapped
+        case audioCallTapped
+        case videoCallTapped
         case sharePubkeyTapped
         case sharePubkeyConfirmed
         case sharePubkeyCancelled
@@ -282,6 +286,10 @@ private extension Chat {
                 state.privacyNetwork = SessionPrivacyOverride.resolved(
                     stored: userStoredPreferences.walletPrivacyNetwork()
                 )
+                if let nhid = ChatSecureStorage().nhidDisplay?.trimmingCharacters(in: .whitespacesAndNewlines),
+                   !nhid.isEmpty {
+                    state.myNhid = nhid
+                }
                 restoreChatHistoryIfEmpty(&state)
                 return state.connectionState == .disconnected ? .send(.connectTapped) : .none
             case let .scenePhaseChanged(phase):
@@ -432,6 +440,8 @@ private extension Chat {
                 state.messages = []
                 state.moveComposer(from: previous)
                 return .none
+            case .audioCallTapped, .videoCallTapped:
+                return .none
             case let .dmContactSelected(contact):
                 return handleDmContactSelected(contact, state: &state)
             case let .dmContactsLoaded(contacts, convos):
@@ -454,6 +464,11 @@ private extension Chat {
             var dmState = NewDmConversation.State()
             dmState.myPublicKey = userStoredPreferences.dmPublicKey() ?? ""
             dmState.mySecretKey = userStoredPreferences.dmSecretKey() ?? ""
+            let secure = ChatSecureStorage()
+            if let nhid = secure.nhidDisplay?.trimmingCharacters(in: .whitespacesAndNewlines), !nhid.isEmpty {
+                dmState.myNhid = nhid
+            }
+            dmState.myDmEpoch = secure.dmEpoch
             state.newDmConversation = dmState
             return .none
         case .newDmConversation(.presented(.dismiss)):
@@ -486,7 +501,14 @@ private extension Chat {
         let previous = state.composerKey
         state.selectedTab = tab
         state.moveComposer(from: previous)
-        return tab == .direct ? loadDmContactsEffect() : .none
+        if tab == .direct {
+            if let nhid = ChatSecureStorage().nhidDisplay?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !nhid.isEmpty {
+                state.myNhid = nhid
+            }
+            return loadDmContactsEffect()
+        }
+        return .none
     }
 
     func handleDmContactSelected(_ contact: DmContact, state: inout State) -> Effect<Action> {
@@ -522,14 +544,22 @@ private extension Chat {
             return .none
         case let .pubkeyGenerated(publicKey):
             state.myDmPublicKey = publicKey
-            let shareText = NighthawkContacts.contactInviteUri(
-                NighthawkContact(
-                    id: publicKey,
-                    nickname: "",
-                    dmPublicKey: publicKey,
-                    ratchetCapable: true
-                )
-            ) ?? DarkircDmPubkeyParser.formatForSharing(publicKey)
+            let secure = ChatSecureStorage()
+            let nhid = secure.nhidDisplay?.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let nhid, !nhid.isEmpty {
+                state.myNhid = nhid
+            }
+            let cardUri = NighthawkIdentityBridge.formatContactCard(
+                nhidRoot: secure.nhidRoot,
+                nhid: (nhid?.isEmpty == false) ? nhid : nil,
+                dmPublicKeyB58: publicKey,
+                dmEpoch: secure.dmEpoch,
+                nickname: state.nickname.isEmpty ? nil : state.nickname,
+                capabilities: NighthawkIdentityBridge.defaultCapabilities
+            )
+            let shareText = cardUri.isEmpty
+                ? DarkircDmPubkeyParser.formatForSharing(publicKey)
+                : cardUri
             UIPasteboard.general.setItems(
                 [[UIPasteboard.typeAutomatic: shareText]],
                 options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(60)]

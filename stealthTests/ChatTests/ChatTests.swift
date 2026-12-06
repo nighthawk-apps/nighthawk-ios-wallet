@@ -10,6 +10,7 @@ import ComposableArchitecture
 import DarkfiCore
 import Models
 import Security
+import WalletStorage
 @testable import Home
 @testable import stealth_testnet
 
@@ -568,5 +569,115 @@ class ChatTests: XCTestCase {
         )
         XCTAssertNil(resolved)
         XCTAssertEqual(writes, 0)
+    }
+
+    // MARK: - NH Identity & Contact Card Tests
+
+    func testChatSecureStorageNhidPersistenceAndRemoveAll() {
+        let storage = ChatSecureStorage(keyPrefix: "test_\(UUID().uuidString)_")
+        defer { storage.removeAll() }
+
+        XCTAssertNil(storage.nhidRoot)
+        XCTAssertNil(storage.nhidDisplay)
+        XCTAssertEqual(storage.dmEpoch, 0)
+        XCTAssertFalse(storage.nhidWalletBacked)
+
+        let root = Data(repeating: 0xAB, count: 32)
+        storage.setNhidRoot(root)
+        storage.setNhidDisplay("nhid1testuser123")
+        storage.setDmEpoch(7)
+        storage.setNhidWalletBacked(true)
+
+        XCTAssertEqual(storage.nhidRoot, root)
+        XCTAssertEqual(storage.nhidDisplay, "nhid1testuser123")
+        XCTAssertEqual(storage.dmEpoch, 7)
+        XCTAssertTrue(storage.nhidWalletBacked)
+
+        storage.removeAll()
+        XCTAssertNil(storage.nhidRoot)
+        XCTAssertNil(storage.nhidDisplay)
+        XCTAssertEqual(storage.dmEpoch, 0)
+        XCTAssertFalse(storage.nhidWalletBacked)
+    }
+
+    func testDmContactBackwardCompatibleCodable() throws {
+        let legacyJson = """
+        {
+          "id": "legacy-1",
+          "contactLabel": "alice",
+          "theirPublicB58": "peerKey",
+          "mySecretB58": "secKey",
+          "myPublicB58": "pubKey",
+          "createdAt": "2026-01-01T00:00:00Z"
+        }
+        """
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let decodedLegacy = try decoder.decode(DmContact.self, from: Data(legacyJson.utf8))
+        XCTAssertEqual(decodedLegacy.contactLabel, "alice")
+        XCTAssertFalse(decodedLegacy.ratchetCapable)
+        XCTAssertNil(decodedLegacy.nhId)
+        XCTAssertNil(decodedLegacy.dmEpoch)
+        XCTAssertEqual(decodedLegacy.capabilities, [])
+
+        let modern = DmContact(
+            id: "mod-1",
+            contactLabel: "bob",
+            theirPublicB58: "peerKey",
+            mySecretB58: "secKey",
+            myPublicB58: "pubKey",
+            ratchetCapable: true,
+            nhId: "nhid1bob",
+            dmEpoch: 5,
+            capabilities: ["dm", "dr", "rtc-audio"]
+        )
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let data = try encoder.encode(modern)
+        let decodedModern = try decoder.decode(DmContact.self, from: data)
+        XCTAssertEqual(decodedModern.nhId, "nhid1bob")
+        XCTAssertEqual(decodedModern.dmEpoch, 5)
+        XCTAssertEqual(decodedModern.capabilities, ["dm", "dr", "rtc-audio"])
+    }
+
+    func testChatCallActionsAreNoOpsUntilRtcWired() async {
+        let store = TestStore(
+            initialState: Chat.State(),
+            reducer: Chat.init
+        )
+        await store.send(.audioCallTapped)
+        await store.send(.videoCallTapped)
+    }
+
+    func testNewDmConversationInitFromContactCard() {
+        let key = "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
+        let card = NighthawkIdentityBridge.formatContactCard(
+            nhid: "nhid1peerabc",
+            dmPublicKeyB58: key,
+            dmEpoch: 2,
+            nickname: "Peer"
+        )
+        let state = NewDmConversation.State(initialPeerPublicKey: card)
+        XCTAssertEqual(state.theirPublicKey, key)
+        XCTAssertEqual(state.contactLabel, "Peer")
+        XCTAssertEqual(state.theirNhId, "nhid1peerabc")
+        XCTAssertEqual(state.theirDmEpoch, 2)
+        XCTAssertEqual(state.theirCapabilities, NighthawkIdentityBridge.defaultCapabilities)
+        XCTAssertTrue(state.ratchetCapable)
+    }
+
+    func testChatSettingsMyContactInviteUriUsesCardWithoutDrk() throws {
+        var state = ChatSettings.State()
+        state.myDmPublicKey = "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
+        state.myNhid = "nhid1localuser"
+        state.dmEpoch = 4
+        state.myNickname = "me"
+        state.myWalletAddress = "drk1secretwalletaddress"
+
+        let uri = try XCTUnwrap(state.myContactInviteUri)
+        XCTAssertTrue(uri.hasPrefix("nighthawk://card?"))
+        XCTAssertTrue(uri.contains("nhid1localuser"))
+        XCTAssertFalse(uri.contains("drk1secretwalletaddress"))
+        XCTAssertFalse(uri.contains("drk:"))
     }
 }

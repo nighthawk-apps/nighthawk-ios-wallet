@@ -15,6 +15,7 @@ import Pasteboard
 import SDKSynchronizer
 import UserPreferencesStorage
 import Utils
+import WalletStorage
 
 @Reducer
 public struct ChatSettings {
@@ -45,23 +46,23 @@ public struct ChatSettings {
 
         // DM keypair & contact invite QR
         public var myDmPublicKey: String?
+        public var myNhid: String?
+        public var dmEpoch: UInt64 = 0
         public var myNickname: String = ""
         public var myWalletAddress: String?
         public var isGeneratingKeys: Bool = false
 
         public var myContactInviteUri: String? {
             let dmKey = myDmPublicKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let addr = myWalletAddress?.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !dmKey.isEmpty || (addr?.isEmpty == false) else { return nil }
+            let cleanNhid = myNhid?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let effectiveNhid = (cleanNhid?.isEmpty == false) ? cleanNhid : nil
+            guard !dmKey.isEmpty || effectiveNhid != nil else { return nil }
             let nick = myNickname.trimmingCharacters(in: .whitespacesAndNewlines)
-            return NighthawkContacts.contactInviteUri(
-                NighthawkContact(
-                    id: nick.isEmpty ? dmKey : nick.lowercased(),
-                    nickname: nick,
-                    dmPublicKey: dmKey,
-                    walletAddress: addr,
-                    ratchetCapable: !dmKey.isEmpty
-                )
+            return NighthawkContacts.contactCardUri(
+                nhId: effectiveNhid,
+                dmPublicKey: dmKey,
+                dmEpoch: dmEpoch,
+                nickname: nick.isEmpty ? nil : nick
             )
         }
 
@@ -97,6 +98,7 @@ public struct ChatSettings {
         case generateDmKeysTapped
         case dmKeysGenerated(secret: String, publicKey: String)
         case copyPublicKeyTapped
+        case copyNhidTapped
         case copyContactInviteTapped
         case walletAddressLoaded(String?)
     }
@@ -223,6 +225,11 @@ public struct ChatSettings {
                     pasteboard.setString(RedactableString(publicKey))
                 }
                 return .none
+            case .copyNhidTapped:
+                if let nhid = state.myNhid, !nhid.isEmpty {
+                    pasteboard.setString(RedactableString(nhid))
+                }
+                return .none
             case .copyContactInviteTapped:
                 if let uri = state.myContactInviteUri {
                     pasteboard.setString(RedactableString(uri))
@@ -294,6 +301,9 @@ public extension ChatSettings {
             public var theirPublicKey: String = ""
             public var walletAddress: String = ""
             public var ratchetCapable: Bool = false
+            public var theirNhId: String?
+            public var theirDmEpoch: UInt64?
+            public var theirCapabilities: [String] = []
             public var errorMessage: String?
             public init() {}
         }
@@ -316,20 +326,23 @@ public extension ChatSettings {
                     return .none
                 case .parseInviteUriTapped:
                     let raw = state.inviteUriInput.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard let contact = NighthawkContacts.parseInvite(raw) else {
+                    guard let card = NighthawkIdentityBridge.parseContactCard(raw) else {
                         state.errorMessage = L10n.Nighthawk.SettingsTab.ChatSettings.errorInvalidInvite
                         return .none
                     }
-                    if !contact.nickname.isEmpty {
-                        state.contactNick = contact.nickname
+                    if let nick = card.nickname, !nick.isEmpty {
+                        state.contactNick = nick
                     }
-                    if !contact.dmPublicKey.isEmpty {
-                        state.theirPublicKey = contact.dmPublicKey
+                    if !card.dmPublicKeyB58.isEmpty {
+                        state.theirPublicKey = card.dmPublicKeyB58
                     }
-                    if let addr = contact.walletAddress, !addr.isEmpty {
+                    if let addr = card.walletAddress, !addr.isEmpty {
                         state.walletAddress = addr
                     }
-                    state.ratchetCapable = contact.ratchetCapable
+                    state.theirNhId = card.nhid
+                    state.theirDmEpoch = card.dmEpoch
+                    state.theirCapabilities = card.capabilities
+                    state.ratchetCapable = card.capabilities.contains("dr") || card.ratchetCapable
                     state.errorMessage = nil
                     return .none
                 case .generateKeysTapped:
@@ -395,7 +408,10 @@ private extension ChatSettings {
                         theirPublicB58: theirPublic,
                         mySecretB58: mySecret,
                         myPublicB58: myPublic,
-                        ratchetCapable: dialog.ratchetCapable
+                        ratchetCapable: dialog.ratchetCapable,
+                        nhId: dialog.theirNhId,
+                        dmEpoch: dialog.theirDmEpoch,
+                        capabilities: dialog.theirCapabilities
                     )
                 } catch {
                     return
@@ -406,7 +422,11 @@ private extension ChatSettings {
                             id: nick.lowercased(),
                             nickname: nick,
                             dmPublicKey: theirPublic,
-                            walletAddress: walletAddr
+                            walletAddress: walletAddr,
+                            ratchetCapable: dialog.ratchetCapable,
+                            nhId: dialog.theirNhId,
+                            dmEpoch: dialog.theirDmEpoch,
+                            capabilities: dialog.theirCapabilities
                         )
                     )
                 }
@@ -417,7 +437,10 @@ private extension ChatSettings {
                     id: nick.lowercased(),
                     nickname: nick,
                     dmPublicKey: "",
-                    walletAddress: walletAddr
+                    walletAddress: walletAddr,
+                    nhId: dialog.theirNhId,
+                    dmEpoch: dialog.theirDmEpoch,
+                    capabilities: dialog.theirCapabilities
                 )
             )
             state.addContactDialog = nil
@@ -433,6 +456,10 @@ private extension ChatSettings {
         state.dagHistoryHours = userStoredPreferences.darkircDagsCount()
         state.fastSyncMode = userStoredPreferences.darkircFastMode()
         state.myDmPublicKey = userStoredPreferences.dmPublicKey()
+        let chatSecure = ChatSecureStorage()
+        let nhid = chatSecure.nhidDisplay?.trimmingCharacters(in: .whitespacesAndNewlines)
+        state.myNhid = (nhid?.isEmpty == false) ? nhid : nil
+        state.dmEpoch = chatSecure.dmEpoch
         state.encryptedChannels = decodeJSON(
             userStoredPreferences.encryptedChannelsJSON(),
             as: [State.EncryptedChannel].self

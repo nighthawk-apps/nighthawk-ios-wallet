@@ -22,6 +22,9 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
     public let myPublicB58: String
     public let createdAt: Date
     public let ratchetCapable: Bool
+    public let nhId: String?
+    public let dmEpoch: UInt64?
+    public let capabilities: [String]
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -31,6 +34,9 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
         case myPublicB58
         case createdAt
         case ratchetCapable
+        case nhId
+        case dmEpoch
+        case capabilities
     }
 
     public init(
@@ -40,7 +46,10 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
         mySecretB58: String,
         myPublicB58: String,
         createdAt: Date = Date(),
-        ratchetCapable: Bool = false
+        ratchetCapable: Bool = false,
+        nhId: String? = nil,
+        dmEpoch: UInt64? = nil,
+        capabilities: [String] = []
     ) {
         self.id = id
         self.contactLabel = contactLabel
@@ -49,6 +58,9 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
         self.myPublicB58 = myPublicB58
         self.createdAt = createdAt
         self.ratchetCapable = ratchetCapable
+        self.nhId = nhId
+        self.dmEpoch = dmEpoch
+        self.capabilities = capabilities
     }
 
     public init(from decoder: Decoder) throws {
@@ -60,6 +72,9 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
         myPublicB58 = try container.decode(String.self, forKey: .myPublicB58)
         createdAt = try container.decode(Date.self, forKey: .createdAt)
         ratchetCapable = try container.decodeIfPresent(Bool.self, forKey: .ratchetCapable) ?? false
+        nhId = try container.decodeIfPresent(String.self, forKey: .nhId)
+        dmEpoch = try container.decodeIfPresent(UInt64.self, forKey: .dmEpoch)
+        capabilities = try container.decodeIfPresent([String].self, forKey: .capabilities) ?? []
     }
 }
 
@@ -157,7 +172,10 @@ public actor DarkircCryptoStore {
         theirPublicB58: String,
         mySecretB58: String,
         myPublicB58: String,
-        ratchetCapable: Bool = false
+        ratchetCapable: Bool = false,
+        nhId: String? = nil,
+        dmEpoch: UInt64? = nil,
+        capabilities: [String] = []
     ) throws -> DmContact {
         ensureLoaded()
         guard loaded else {
@@ -167,12 +185,17 @@ public actor DarkircCryptoStore {
         guard !cleanLabel.isEmpty, !cleanLabel.hasPrefix("#") else {
             throw KeychainWriteError.status(errSecParam)
         }
+        let cleanNhId = nhId?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let resolvedNhId = (cleanNhId?.isEmpty == false) ? cleanNhId : nil
         let contact = DmContact(
             contactLabel: cleanLabel,
             theirPublicB58: theirPublicB58,
             mySecretB58: mySecretB58,
             myPublicB58: myPublicB58,
-            ratchetCapable: ratchetCapable
+            ratchetCapable: ratchetCapable || capabilities.contains("dr"),
+            nhId: resolvedNhId,
+            dmEpoch: dmEpoch,
+            capabilities: capabilities
         )
         let previousContacts = contacts
         let previousConversations = conversations
@@ -212,7 +235,10 @@ public actor DarkircCryptoStore {
                 nickname: contact.contactLabel,
                 dmPublicKey: theirPublicB58,
                 walletAddress: existing?.walletAddress,
-                ratchetCapable: contact.ratchetCapable
+                ratchetCapable: contact.ratchetCapable,
+                nhId: contact.nhId ?? existing?.nhId,
+                dmEpoch: contact.dmEpoch ?? existing?.dmEpoch,
+                capabilities: contact.capabilities.isEmpty ? (existing?.capabilities ?? []) : contact.capabilities
             )
         )
         return contact

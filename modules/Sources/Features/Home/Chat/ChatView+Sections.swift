@@ -6,11 +6,13 @@
 //
 
 import ComposableArchitecture
+import DarkfiCore
 import Generated
 import Models
 import SwiftUI
 import UIComponents
 import UIKit
+import WalletStorage
 
 // MARK: - Connected State & Channels
 extension ChatView {
@@ -246,9 +248,28 @@ extension ChatView {
         }
     }
 
+    private func resolvedPeerNhid(for contact: DmContact, storedCard: NighthawkContact? = nil) -> String? {
+        if let direct = contact.nhId?.trimmingCharacters(in: .whitespacesAndNewlines), !direct.isEmpty {
+            return direct
+        }
+        let card = storedCard ?? NighthawkContactStore.findByNick(contact.contactLabel)
+        if let stored = card?.nhId?.trimmingCharacters(in: .whitespacesAndNewlines), !stored.isEmpty {
+            return stored
+        }
+        return nil
+    }
+
+    private func formattedDmTimestamp(_ date: Date) -> String {
+        if Calendar.current.isDateInToday(date) {
+            return date.formatted(date: .omitted, time: .shortened)
+        }
+        return date.formatted(date: .abbreviated, time: .omitted)
+    }
+
     func dmContactRow(_ contact: DmContact) -> some View {
         let convo = store.dmConversations.first { $0.id == contact.id }
         let isSelected = store.selectedDmContact?.id == contact.id
+        let peerNhid = resolvedPeerNhid(for: contact)
         return HStack(spacing: 14) {
             Circle()
                 .fill(chatSelectionPink.opacity(0.45))
@@ -260,9 +281,19 @@ extension ChatView {
                 )
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(contact.contactLabel)
-                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 15))
-                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                HStack(spacing: 6) {
+                    Text(contact.contactLabel)
+                        .font(.custom(FontFamily.PulpDisplay.medium.name, size: 15))
+                        .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                        .lineLimit(1)
+
+                    if let peerNhid {
+                        Text(NighthawkIdentityBridge.shortNhid(peerNhid))
+                            .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
+                            .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.85))
+                            .lineLimit(1)
+                    }
+                }
 
                 if let lastMsg = convo?.lastMessageText {
                     Text(lastMsg)
@@ -274,14 +305,23 @@ extension ChatView {
 
             Spacer()
 
-            if let unread = convo?.unreadCount, unread > 0 {
-                Text("\(unread)")
-                    .font(.custom(FontFamily.PulpDisplay.bold.name, size: 11))
-                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(chatSelectionPinkBright)
-                    .clipShape(Capsule())
+            VStack(alignment: .trailing, spacing: 4) {
+                if let lastAt = convo?.lastMessageAt {
+                    Text(formattedDmTimestamp(lastAt))
+                        .font(StealthTheme.Chat.meta)
+                        .foregroundColor(Asset.Colors.Nighthawk.textMuted.color)
+                        .lineLimit(1)
+                }
+
+                if let unread = convo?.unreadCount, unread > 0 {
+                    Text("\(unread)")
+                        .font(.custom(FontFamily.PulpDisplay.bold.name, size: 11))
+                        .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(chatSelectionPinkBright)
+                        .clipShape(Capsule())
+                }
             }
         }
         .padding(.horizontal, 16)
@@ -290,17 +330,29 @@ extension ChatView {
     }
 
     var dmConversationHeader: some View {
-        HStack(spacing: 8) {
-            Button(action: { store.send(.dmBackTapped) }) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+        let sideBySide = NighthawkLayout.showsSideBySideChat(windowWidth: windowWidth)
+        return HStack(spacing: 8) {
+            if !sideBySide {
+                Button(action: { store.send(.dmBackTapped) }) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(L10n.General.back)
             }
-            .accessibilityLabel(L10n.General.back)
 
             if let contact = store.selectedDmContact {
+                let card = NighthawkContactStore.findByNick(contact.contactLabel)
+                let peerNhid = resolvedPeerNhid(for: contact, storedCard: card)
+                let localNhid = (store.myNhid ?? ChatSecureStorage().nhidDisplay)?
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                let hasBothNhids = (localNhid?.isEmpty == false) && (peerNhid?.isEmpty == false)
+                let subtitle = peerNhid.map {
+                    "\(NighthawkIdentityBridge.shortNhid($0)) · \(L10n.Nighthawk.Chat.e2eEncrypted)"
+                } ?? L10n.Nighthawk.Chat.e2eEncrypted
+
                 Circle()
                     .fill(Asset.Colors.Nighthawk.peach.color.opacity(0.2))
                     .frame(width: 32, height: 32)
@@ -314,10 +366,16 @@ extension ChatView {
                     Text(contact.contactLabel)
                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 15))
                         .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
-                    Text(L10n.Nighthawk.Chat.e2eEncrypted)
+                    Text(subtitle)
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
                         .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.7))
-                    if let card = NighthawkContactStore.findByNick(contact.contactLabel) {
+                        .lineLimit(1)
+                    if hasBothNhids, let localNhid, let peerNhid {
+                        Text(NighthawkContacts.safetyNumber(localNhid: localNhid, peerNhid: peerNhid))
+                            .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 9))
+                            .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.8))
+                            .lineLimit(2)
+                    } else if let card {
                         Text(NighthawkContacts.safetyNumber(dmPublicKey: card.dmPublicKey, walletAddress: card.walletAddress))
                             .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 9))
                             .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.8))
@@ -331,6 +389,26 @@ extension ChatView {
             Image(systemName: "lock.fill")
                 .font(.system(size: 14))
                 .foregroundColor(StealthTheme.Colors.statusSuccess)
+
+            Button(action: { store.send(.audioCallTapped) }) {
+                Image(systemName: "phone.fill")
+                    .font(.system(size: 16))
+                    .foregroundColor(Asset.Colors.Nighthawk.textMuted.color.opacity(0.45))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .disabled(true)
+            .accessibilityLabel("Audio call")
+
+            Button(action: { store.send(.videoCallTapped) }) {
+                Image(systemName: "video.fill")
+                    .font(.system(size: 16))
+                    .foregroundColor(Asset.Colors.Nighthawk.textMuted.color.opacity(0.45))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .disabled(true)
+            .accessibilityLabel("Video call")
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)

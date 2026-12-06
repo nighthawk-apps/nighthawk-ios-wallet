@@ -116,6 +116,30 @@ public struct ChatSettingsView: View {
                 // Encrypted Contacts (DM) section
                 sectionHeader(L10n.Nighthawk.SettingsTab.ChatSettings.encryptedContactsSection)
 
+                // Cached Nighthawk Identity (nhid1...)
+                if let nhid = store.myNhid, !nhid.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Nighthawk ID")
+                            .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
+                            .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+
+                        HStack {
+                            Text(nhid)
+                                .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 12))
+                                .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+
+                            Button(action: { store.send(.copyNhidTapped) }) {
+                                Image(systemName: "doc.on.doc")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                            }
+                            .accessibilityLabel("Copy Nighthawk ID")
+                        }
+                    }
+                }
+
                 // My public key
                 if let publicKey = store.myDmPublicKey {
                     VStack(alignment: .leading, spacing: 4) {
@@ -147,12 +171,12 @@ public struct ChatSettingsView: View {
                         )
                         .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
                         .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
-
-                        if let inviteUri = store.myContactInviteUri {
-                            contactInviteQrCard(inviteUri: inviteUri)
-                                .padding(.top, 8)
-                        }
                     }
+                }
+
+                if let inviteUri = store.myContactInviteUri {
+                    contactInviteQrCard(inviteUri: inviteUri)
+                        .padding(.top, 8)
                 }
 
                 Button(action: { store.send(.generateDmKeysTapped) }) {
