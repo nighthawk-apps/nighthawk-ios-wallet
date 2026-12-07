@@ -38,11 +38,22 @@ public enum NighthawkSounds {
         SoundEffectPlayer.shared.play(filename: sound.filename)
     }
 
+    public static var isRinging: Bool {
+        SoundEffectPlayer.shared.isRinging
+    }
+
+    public static var ringingVideo: Bool? {
+        SoundEffectPlayer.shared.ringingVideo
+    }
+
     /// Loops a Kenney ring while a call is outgoing or incoming.
     public static func ring(video: Bool) {
-        guard isEnabled else { return }
+        guard isEnabled else {
+            SoundEffectPlayer.shared.stopRing()
+            return
+        }
         let sound: NighthawkSound = video ? .ringVideo : .ringAudio
-        SoundEffectPlayer.shared.playLooping(filename: sound.filename)
+        SoundEffectPlayer.shared.playLooping(filename: sound.filename, video: video)
     }
 
     public static func stopRing() {
@@ -50,38 +61,75 @@ public enum NighthawkSounds {
     }
 }
 
-/// One-shot playback. Replaces the Subsonic package.
-private final class SoundEffectPlayer {
+/// One-shot and looping playback. Replaces the Subsonic package.
+private final class SoundEffectPlayer: @unchecked Sendable {
     static let shared = SoundEffectPlayer()
+    private let lock = NSLock()
     private var player: AVAudioPlayer?
     private var ringer: AVAudioPlayer?
     private var ringName: String?
+    private var activeRingVideo: Bool?
+
+    var isRinging: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return activeRingVideo != nil
+    }
+
+    var ringingVideo: Bool? {
+        lock.lock()
+        defer { lock.unlock() }
+        return activeRingVideo
+    }
 
     func play(filename: String) {
         let nsFilename = filename as NSString
         let name = nsFilename.deletingPathExtension
         let ext = nsFilename.pathExtension.isEmpty ? "mp3" : nsFilename.pathExtension
         guard let url = Bundle.main.url(forResource: name, withExtension: ext) else { return }
+        lock.lock()
+        defer { lock.unlock() }
         player = try? AVAudioPlayer(contentsOf: url)
         player?.play()
     }
 
-    func playLooping(filename: String) {
-        if ringName == filename, ringer?.isPlaying == true { return }
-        stopRing()
+    func playLooping(filename: String, video: Bool) {
+        lock.lock()
+        if ringName == filename, activeRingVideo == video, ringer?.isPlaying == true {
+            lock.unlock()
+            return
+        }
+        ringer?.stop()
+        ringer = nil
+        ringName = filename
+        activeRingVideo = video
+
+        #if os(iOS)
+        let session = AVAudioSession.sharedInstance()
+        if session.category != .playAndRecord {
+            try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try? session.setActive(true)
+        }
+        #endif
+
         let nsFilename = filename as NSString
         let name = nsFilename.deletingPathExtension
         let ext = nsFilename.pathExtension.isEmpty ? "mp3" : nsFilename.pathExtension
-        guard let url = Bundle.main.url(forResource: name, withExtension: ext) else { return }
-        ringer = try? AVAudioPlayer(contentsOf: url)
-        ringer?.numberOfLoops = -1
-        ringName = filename
-        ringer?.play()
+        if let url = Bundle.main.url(forResource: name, withExtension: ext),
+           let nextRinger = try? AVAudioPlayer(contentsOf: url) {
+            nextRinger.numberOfLoops = -1
+            nextRinger.play()
+            ringer = nextRinger
+        }
+        lock.unlock()
     }
 
     func stopRing() {
+        lock.lock()
         ringer?.stop()
         ringer = nil
         ringName = nil
+        activeRingVideo = nil
+        lock.unlock()
     }
 }

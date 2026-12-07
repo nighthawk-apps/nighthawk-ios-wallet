@@ -35,6 +35,9 @@ struct ChatView: View {
         VStack(spacing: 0) {
             inboxBar
             callStatusBanner
+            if store.callPhase == .active && store.callVideo {
+                callVideoStrip
+            }
             if let notice = store.fudNotice {
                 Text(notice)
                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
@@ -103,14 +106,27 @@ struct ChatView: View {
         }
         .onChange(of: store.callPhase) { _, next in
             switch next {
-            case .outgoing, .incoming:
+            case .incoming:
                 NighthawkSounds.ring(video: store.callVideo)
-            case .active, .ended, nil:
+            case .outgoing, .active, .ended, nil:
                 NighthawkSounds.stopRing()
+                if next != .outgoing {
+                    ChatNotificationRouter.cancelCallAlert()
+                }
             }
         }
-        .onDisappear {
-            NighthawkSounds.stopRing()
+        .onChange(of: store.callMediaLinked) { _, linked in
+            if linked {
+                NighthawkSounds.stopRing()
+                ChatNotificationRouter.cancelCallAlert()
+            }
+        }
+        .task(id: store.callPhase) {
+            guard store.callPhase == .ended else { return }
+            try? await Task.sleep(for: .milliseconds(1200))
+            if !Task.isCancelled && store.callPhase == .ended {
+                store.send(.dismissCallBannerTapped)
+            }
         }
         // Clears the wallpaper NIGHTHAWK wordmark under the status bar.
         .padding(.top, NighthawkLayout.wallpaperWordmarkClearance)
@@ -338,31 +354,14 @@ extension ChatView {
                 .lineLimit(1)
                 .truncationMode(.tail)
 
-            if let progress = store.dagSyncProgress, dagStreamActive {
-                Text(progress)
+            if !dagStreamActive, store.connectionState == .error,
+               let detail = store.diagnosticDetail?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !detail.isEmpty {
+                Text(detail)
                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
-                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                    .lineLimit(1)
+                    .foregroundColor(StealthTheme.Colors.statusDanger)
+                    .lineLimit(2)
                     .truncationMode(.tail)
-            }
-
-            if let detail = store.diagnosticDetail {
-                let lines = detail
-                    .split(whereSeparator: \.isNewline)
-                    .map { $0.trimmingCharacters(in: .whitespaces) }
-                    .filter { !$0.isEmpty }
-                    .prefix(5)
-                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                    Text(line)
-                        .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
-                        .foregroundColor(
-                            store.connectionState == .error
-                                ? StealthTheme.Colors.statusDanger
-                                : Asset.Colors.Nighthawk.parmaviolet.color
-                        )
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                }
             }
         }
     }
@@ -502,7 +501,7 @@ extension ChatView {
                 if let detail = store.diagnosticDetail, !detail.isEmpty {
                     Text(detail)
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
-                        .foregroundColor(StealthTheme.Colors.statusDanger)
+                        .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
                 }

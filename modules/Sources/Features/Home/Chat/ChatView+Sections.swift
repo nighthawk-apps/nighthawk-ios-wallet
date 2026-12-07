@@ -7,6 +7,7 @@
 
 import AVFoundation
 import ComposableArchitecture
+import CoreImage
 import DarkfiCore
 import Generated
 import Models
@@ -442,6 +443,7 @@ extension ChatView {
                         }
                         Button {
                             store.send(.declineCallTapped)
+                            store.send(.dismissCallBannerTapped)
                         } label: {
                             Label("Decline", systemImage: "phone.down.fill")
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
@@ -484,6 +486,7 @@ extension ChatView {
 
                         Button {
                             store.send(.endCallTapped)
+                            store.send(.dismissCallBannerTapped)
                         } label: {
                             Label("End", systemImage: "phone.down.fill")
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
@@ -527,10 +530,25 @@ extension ChatView {
         case .active:
             return store.callMediaLinked
                 ? "In call · \(store.callIcePolicySummary)"
-                : "Connected (signaling) · \(store.callIcePolicySummary) · media pending"
+                : "In call · Connecting (\(store.callIcePolicySummary))"
         case .ended:
             return "Call ended"
         }
+    }
+
+    @ViewBuilder
+    var callVideoStrip: some View {
+        CallVideoStripView(localVideoEnabled: store.callVideoEnabled)
+            .frame(height: 176)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(StealthTheme.Colors.surfaceVariant.opacity(themes.theme.usesCyberpunkChrome ? 0.8 : 0.95))
+            .overlay(
+                Rectangle()
+                    .fill(StealthTheme.Colors.border)
+                    .frame(height: 1),
+                alignment: .bottom
+            )
     }
 
     @ViewBuilder
@@ -770,12 +788,7 @@ extension ChatView {
 extension ChatView {
     /// Channel or DM catch-up since this connect, including the live DAG poll.
     var chatDagSyncing: Bool {
-        switch store.connectionState {
-        case .connecting, .startingDaemon, .waitingForDagSync:
-            return true
-        default:
-            return false
-        }
+        dagStreamActive
     }
 
     var messagesList: some View {
@@ -784,12 +797,30 @@ extension ChatView {
                 LazyVStack(spacing: 8) {
                     if chatDagSyncing {
                         FlowSyncWaveView(
-                            scannedHeight: Int64(store.messages.count * 8 + store.dagSyncTicks),
+                            scannedHeight: Int64(store.messages.count * 8 + store.dagSyncTicks * 3),
                             unifomr: false,
                             statusMessage: store.dagSyncProgress ?? store.connectionState.label,
-                            isActive: true
+                            isActive: true,
+                            downloadColor: Asset.Colors.Nighthawk.peach.color,
+                            decryptColor: Asset.Colors.Nighthawk.parmaviolet.color,
+                            omrColor: StealthTheme.Colors.secondaryAccent
                         )
                         .padding(.horizontal, 8)
+                        Text(store.dagSyncProgress ?? store.connectionState.label)
+                            .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
+                            .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 12)
+                        if store.connectionState == .error,
+                           let detail = store.diagnosticDetail?.trimmingCharacters(in: .whitespacesAndNewlines),
+                           !detail.isEmpty {
+                            Text(detail)
+                                .font(.custom(FontFamily.PulpDisplay.regular.name, size: 12))
+                                .foregroundColor(StealthTheme.Colors.statusDanger)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 16)
+                        }
                     }
                     if store.messages.isEmpty {
                         VStack(spacing: 12) {
@@ -1110,5 +1141,105 @@ extension ChatView {
             }
         }
         .presentationDetents([.medium])
+    }
+}
+
+// MARK: - Live Video Strip
+private struct CallVideoStripView: View {
+    let localVideoEnabled: Bool
+    @State private var remoteImage: CGImage?
+    @State private var previewSession: AVCaptureSession?
+    private static let ciContext = CIContext(options: nil)
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.black.opacity(0.75))
+                if let remoteImage {
+                    Image(decorative: remoteImage, scale: 1.0, orientation: .up)
+                        .resizable()
+                        .scaledToFill()
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                } else {
+                    Text("Waiting for peer video…")
+                        .font(.custom(FontFamily.PulpDisplay.regular.name, size: 12))
+                        .foregroundColor(StealthTheme.Colors.textMuted)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(StealthTheme.Colors.border, lineWidth: 1)
+            )
+
+            if localVideoEnabled, let previewSession {
+                LocalCapturePreviewView(session: previewSession)
+                    .frame(width: 84, height: 112)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .stroke(StealthTheme.Colors.primary.opacity(0.8), lineWidth: 1)
+                    )
+                    .padding(8)
+            }
+        }
+        .onAppear {
+            NhRtcMediaController.shared.onRemoteDecodedFrame = { pixelBuffer in
+                let ciImage = CIImage(cvPixelBuffer: pixelBuffer)
+                guard let cg = Self.ciContext.createCGImage(ciImage, from: ciImage.extent) else { return }
+                DispatchQueue.main.async {
+                    remoteImage = cg
+                }
+            }
+            previewSession = NhRtcMediaController.shared.localCaptureSession
+        }
+        .task(id: localVideoEnabled) {
+            guard localVideoEnabled else {
+                previewSession = nil
+                return
+            }
+            for _ in 0..<15 {
+                if let sess = NhRtcMediaController.shared.localCaptureSession {
+                    previewSession = sess
+                    break
+                }
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+        }
+        .onDisappear {
+            NhRtcMediaController.shared.onRemoteDecodedFrame = nil
+        }
+    }
+}
+
+private struct LocalCapturePreviewView: UIViewRepresentable {
+    let session: AVCaptureSession
+
+    final class PreviewUIView: UIView {
+        override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
+        var previewLayer: AVCaptureVideoPreviewLayer {
+            // swiftlint:disable:next force_cast
+            layer as! AVCaptureVideoPreviewLayer
+        }
+    }
+
+    func makeUIView(context: Context) -> PreviewUIView {
+        let view = PreviewUIView()
+        view.backgroundColor = .black
+        view.previewLayer.videoGravity = .resizeAspectFill
+        view.previewLayer.session = session
+        return view
+    }
+
+    func updateUIView(_ uiView: PreviewUIView, context: Context) {
+        if uiView.previewLayer.session !== session {
+            uiView.previewLayer.session = session
+        }
+    }
+
+    static func dismantleUIView(_ uiView: PreviewUIView, coordinator: ()) {
+        uiView.previewLayer.session = nil
     }
 }

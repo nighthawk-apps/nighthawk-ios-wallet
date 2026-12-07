@@ -52,6 +52,19 @@ public struct AppReducer {
             return false
         }
 
+        var hasOngoingCall: Bool {
+            for id in path.ids {
+                guard let home = path[id: id, case: \.home] else { continue }
+                switch home.chat.callPhase {
+                case .incoming, .outgoing, .active:
+                    return true
+                case .ended, nil:
+                    break
+                }
+            }
+            return false
+        }
+
         public init() {}
 
         /// Keep App and the live Home wallet info on the same address so
@@ -353,7 +366,7 @@ private func shouldResetToSplash(
     authLockEnabled: Bool,
     now: Date
 ) -> Bool {
-    guard !state.path.isEmpty, authLockEnabled, state.splash.lastInactiveTime != nil else { return false }
+    guard !state.path.isEmpty, !state.hasOngoingCall, authLockEnabled, state.splash.lastInactiveTime != nil else { return false }
 
     if let lastInactiveTime = state.splash.lastInactiveTime {
         let tenMinutesAgo = now.addingTimeInterval(-(10 * 60))

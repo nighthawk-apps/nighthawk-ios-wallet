@@ -211,8 +211,11 @@ func deliverDirectMessage(
     viewingContactId: String?
 ) async {
     let contacts = await DarkircCryptoStore.shared.allContacts()
+    let cleanChannel = message.channel.trimmingCharacters(in: .whitespacesAndNewlines)
     let labeled = contacts.first {
-        $0.contactLabel.compare(message.channel, options: .caseInsensitive) == .orderedSame
+        $0.contactLabel.compare(cleanChannel, options: .caseInsensitive) == .orderedSame
+            || $0.theirPublicB58 == cleanChannel
+            || ($0.nhId?.caseInsensitiveCompare(cleanChannel) == .orderedSame)
     }
     if let labeled {
         let plain = DarkircContactManager.decryptMessage(

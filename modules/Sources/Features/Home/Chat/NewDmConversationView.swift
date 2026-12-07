@@ -136,6 +136,23 @@ public struct NewDmConversation {
                 return .none
 
             case .onAppear:
+                let secure = ChatSecureStorage()
+                if let root = secure.nhidRoot,
+                   let derived = NighthawkIdentityBridge.deriveNhIdentity(
+                       nhidRoot: root,
+                       personaIndex: 0,
+                       dmEpoch: secure.dmEpoch
+                   ),
+                   !derived.dmPublicKeyB58.isEmpty,
+                   !derived.dmSecretKeyB58.isEmpty {
+                    state.myNhid = derived.nhid
+                    state.myDmEpoch = derived.dmEpoch
+                    state.myPublicKey = derived.dmPublicKeyB58
+                    state.mySecretKey = derived.dmSecretKeyB58
+                    userStoredPreferences.setDmPublicKey(derived.dmPublicKeyB58)
+                    userStoredPreferences.setDmSecretKey(derived.dmSecretKeyB58)
+                    return .none
+                }
                 if state.myPublicKey.isEmpty || state.mySecretKey.isEmpty {
                     let storedPub = userStoredPreferences.dmPublicKey() ?? ""
                     let storedSec = userStoredPreferences.dmSecretKey() ?? ""

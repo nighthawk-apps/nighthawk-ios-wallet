@@ -83,28 +83,44 @@ public enum NighthawkIdentityBridge {
     private static let bech32Charset = Array("qpzry9x8gf2tvdw0s3jn54khce6mua7l")
     private static let domainCardSig = Data("nighthawk-card\0".utf8)
 
-    /// Derives the root NH identity secret from a BIP-39 mnemonic.
-    /// Stub returning `nil` until `DarkfiCore` regenerates UniFFI bindings.
+    /// Derives the root NH identity secret from a 22-word wallet mnemonic via Rust FFI.
     public static func nhidRootFromWalletMnemonic(_ words: [String]) -> Data? {
-        guard !words.isEmpty else { return nil }
-        return nil
+        let normalized = words
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+            .filter { !$0.isEmpty }
+        guard !normalized.isEmpty else { return nil }
+        guard let bytes = try? DarkfiCore.nhidRootFromWalletMnemonic(mnemonic: normalized),
+              !bytes.isEmpty else {
+            return nil
+        }
+        return Data(bytes)
     }
 
-    /// Derives a persona NH identity and epoch-scoped DM keypair from `nhidRoot`.
-    /// Stub returning `nil` until `DarkfiCore` regenerates UniFFI bindings.
+    /// Derives a persona NH identity and epoch-scoped DM keypair from `nhidRoot` via Rust FFI.
     public static func deriveNhIdentity(
         nhidRoot: Data,
         personaIndex: UInt32 = 0,
         dmEpoch: UInt64 = 0
     ) -> NhidIdentitySnapshot? {
         guard !nhidRoot.isEmpty else { return nil }
-        _ = personaIndex
-        _ = dmEpoch
-        return nil
+        guard let derived = try? DarkfiCore.deriveNhIdentity(
+            nhidRoot: [UInt8](nhidRoot),
+            personaIndex: personaIndex,
+            dmEpoch: dmEpoch
+        ) else {
+            return nil
+        }
+        return NhidIdentitySnapshot(
+            nhid: derived.nhid,
+            personaIndex: derived.personaIndex,
+            dmEpoch: derived.dmEpoch,
+            dmPublicKeyB58: derived.dmPublicB58,
+            dmSecretKeyB58: derived.dmSecretB58
+        )
     }
 
     /// Formats a canonical `nighthawk://card?...` contact card URI (`id`, `k`, `e`, `cap`, `ts`, `n`).
-    /// Never embeds a static `drk:` wallet address.
+    /// Signs with `nhidRoot` when present and matching the advertised DM public key; never embeds a `drk:` address.
     public static func formatContactCard(
         nhidRoot: Data? = nil,
         nhid: String? = nil,
@@ -115,10 +131,24 @@ public enum NighthawkIdentityBridge {
         timestampUnix: UInt64 = UInt64(Date().timeIntervalSince1970)
     ) -> String {
         let derived = nhidRoot.flatMap { deriveNhIdentity(nhidRoot: $0, personaIndex: 0, dmEpoch: dmEpoch) }
+        let trimmedDm = dmPublicKeyB58.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let root = nhidRoot,
+           !root.isEmpty,
+           let derived,
+           (trimmedDm.isEmpty || trimmedDm == derived.dmPublicKeyB58),
+           let signed = try? DarkfiCore.formatContactCard(
+               nhidRoot: [UInt8](root),
+               personaIndex: 0,
+               dmEpoch: dmEpoch,
+               nick: nickname?.trimmingCharacters(in: .whitespacesAndNewlines),
+               capabilities: capabilities,
+               timestampUnix: timestampUnix
+           ),
+           !signed.uri.isEmpty {
+            return signed.uri
+        }
         let trimmedNhid = nhid?.trimmingCharacters(in: .whitespacesAndNewlines)
         let effectiveNhid = (trimmedNhid?.isEmpty == false ? trimmedNhid : nil) ?? derived?.nhid
-
-        let trimmedDm = dmPublicKeyB58.trimmingCharacters(in: .whitespacesAndNewlines)
         let effectiveDm = !trimmedDm.isEmpty ? trimmedDm : (derived?.dmPublicKeyB58 ?? "")
 
         guard effectiveNhid != nil || !effectiveDm.isEmpty else { return "" }

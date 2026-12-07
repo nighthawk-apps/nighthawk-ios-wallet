@@ -10,6 +10,7 @@ import Security
 import DarkfiCore
 import Foundation
 import Models
+import SubsonicClient
 import UIKit
 
 extension Chat {
@@ -453,6 +454,8 @@ extension Chat {
     func answerCall(withVideo: Bool? = nil, state: inout State) -> Effect<Action> {
         guard state.callPhase == .incoming, let peer = state.callPeer else { return .none }
         let acceptedVideo = state.callVideo && (withVideo ?? state.callVideo)
+        // Stop ringer and cancel alert before AVAudioEngine configures voiceChat.
+        stopCallFeedback()
         let answered = NhRtcMediaController.shared.acceptIncoming(acceptVideo: acceptedVideo)
         let localFp = answered?.localDtlsFpHex ?? String(repeating: "00", count: 32)
         let localUfrag = answered?.localUfrag ?? "nh\(state.callId.prefix(6))"
@@ -507,9 +510,11 @@ extension Chat {
     }
 
     private func finishCall(kind: NhCallKind, logLabel: String, state: inout State) -> Effect<Action> {
+        stopCallFeedback()
         guard let peer = state.callPeer, !state.callId.isEmpty else {
             NhRtcMediaController.shared.stop(emitEndSignal: false)
             state.callPhase = nil
+            state.callPeerRinging = false
             state.callMediaLinked = false
             return .cancel(id: CancelID.callMedia)
         }
@@ -524,6 +529,7 @@ extension Chat {
         )
         rememberTerminatedCallId(state.callId, state: &state)
         state.callPhase = .ended
+        state.callPeerRinging = false
         state.callMediaLinked = false
         let contact = state.dmContacts.first {
             $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
@@ -543,6 +549,18 @@ extension Chat {
         )
     }
 
+    private func startCallFeedback(video: Bool, notify: Bool, peer: String?) {
+        NighthawkSounds.ring(video: video)
+        if notify {
+            ChatNotificationRouter.notifyIncomingCall(video: video, peer: peer)
+        }
+    }
+
+    private func stopCallFeedback() {
+        NighthawkSounds.stopRing()
+        ChatNotificationRouter.cancelCallAlert()
+    }
+
     func absorbCallFrame(
         _ message: State.Message,
         contactId: String? = nil,
@@ -553,7 +571,14 @@ extension Chat {
         }
         let nowUnixS = UInt64(Date().timeIntervalSince1970)
         let iceConfig = NhCallIceConfig.current(disableDirectConnection: userStoredPreferences.disableDirectConnection())
-        let peer = message.channel
+        let trimmedChannel = message.channel.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matchedContact = state.dmContacts.first {
+            $0.id == contactId
+                || $0.contactLabel.caseInsensitiveCompare(trimmedChannel) == .orderedSame
+                || $0.theirPublicB58 == trimmedChannel
+                || ($0.nhId?.caseInsensitiveCompare(trimmedChannel) == .orderedSame)
+        }
+        let peer = matchedContact?.contactLabel ?? (trimmedChannel.isEmpty ? message.channel : trimmedChannel)
 
         if let cand = NhCallSignal.decodeCandidate(message.content, nowUnixS: nowUnixS) {
             if !message.isOutgoing,
@@ -654,6 +679,7 @@ extension Chat {
                     wires: ringingWires,
                     state: &state
                 )
+                startCallFeedback(video: frame.video, notify: true, peer: peer)
                 if let updates = prepared?.updates {
                     return (true, .merge(sendFx, callMediaPollEffect(peer: peer, updates: updates)))
                 }
@@ -667,7 +693,9 @@ extension Chat {
             }
         case .answer:
             if !message.isOutgoing && state.callId == frame.callId && state.callPhase == .outgoing {
+                stopCallFeedback()
                 state.callPhase = .active
+                state.callPeerRinging = false
                 state.callVideoEnabled = state.callVideo && frame.video
                 state.callRemoteUfrag = frame.iceUfrag
                 state.callRemoteDtlsFpHex = frame.dtlsFpHex
@@ -696,12 +724,15 @@ extension Chat {
                         )
                     )
                 }
+                return (true, .none)
             }
         case .hangup:
             rememberTerminatedCallId(frame.callId, state: &state)
             if !message.isOutgoing && state.callId == frame.callId && state.callPhase != nil && state.callPhase != .ended {
+                stopCallFeedback()
                 NhRtcMediaController.shared.stop(emitEndSignal: false)
                 state.callPhase = .ended
+                state.callPeerRinging = false
                 state.callMediaLinked = false
                 appendDmSystemMessage("Call ended", contactId: contactId, peerLabel: peer, state: &state)
                 return (true, .cancel(id: CancelID.callMedia))
@@ -709,8 +740,10 @@ extension Chat {
         case .reject:
             rememberTerminatedCallId(frame.callId, state: &state)
             if !message.isOutgoing && state.callId == frame.callId && state.callPhase != nil && state.callPhase != .ended {
+                stopCallFeedback()
                 NhRtcMediaController.shared.stop(emitEndSignal: false)
                 state.callPhase = .ended
+                state.callPeerRinging = false
                 state.callMediaLinked = false
                 appendDmSystemMessage("Call declined", contactId: contactId, peerLabel: peer, state: &state)
                 return (true, .cancel(id: CancelID.callMedia))

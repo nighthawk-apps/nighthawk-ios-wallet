@@ -98,7 +98,7 @@ extension Chat {
     ) async {
         let daemon = DarkircDaemonManager.shared
         await send(.embeddedNodeStatusChanged(.starting))
-        await send(.dagSyncStatusUpdate("Starting darkirc node…"))
+        await send(.dagSyncStatusUpdate("Starting DarkIRC…"))
 
         var network = config.network
         #if targetEnvironment(simulator)
@@ -295,7 +295,7 @@ extension Chat {
                         darkircNudgePeers()
                     }
                     await send(.embeddedNodeStatusChanged(.waitingForPeers))
-                    await send(.dagSyncStatusUpdate("Waiting for P2P peers… (\(pollCount)s)"))
+                    await send(.dagSyncStatusUpdate(DarkircPhaseLabels.pollStatus(phase: ffiPhase, elapsedSeconds: pollCount)))
                     if peerWait >= peerWaitSeconds {
                         if reportFailure {
                             relay.finish()
@@ -309,11 +309,11 @@ extension Chat {
                 } else {
                     peerWait = 0
                     await send(.embeddedNodeStatusChanged(.syncingDag))
-                    await send(.dagSyncStatusUpdate("DAG syncing (\(ffiPhase))… (\(pollCount)s)"))
+                    await send(.dagSyncStatusUpdate(DarkircPhaseLabels.pollStatus(phase: ffiPhase, elapsedSeconds: pollCount)))
                 }
             case "starting":
                 await send(.embeddedNodeStatusChanged(.starting))
-                await send(.dagSyncStatusUpdate("Starting embedded node… (\(pollCount)s)"))
+                await send(.dagSyncStatusUpdate(DarkircPhaseLabels.pollStatus(phase: ffiPhase, elapsedSeconds: pollCount)))
             default:
                 break
             }

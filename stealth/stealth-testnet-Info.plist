@@ -81,6 +81,7 @@
 	<string>Nighthawk uses Bluetooth to relay DarkIRC with nearby phones when Nearby mesh is on.</string>
 	<key>UIBackgroundModes</key>
 	<array>
+		<string>audio</string>
 		<string>fetch</string>
 		<string>bluetooth-central</string>
 		<string>bluetooth-peripheral</string>

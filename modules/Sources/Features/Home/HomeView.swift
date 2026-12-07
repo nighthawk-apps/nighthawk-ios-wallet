@@ -74,6 +74,9 @@ public struct HomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: ChatNotificationRouter.pendingContactCardNotification)) { _ in
             openPendingChatThread()
         }
+        .onReceive(NotificationCenter.default.publisher(for: ChatNotificationRouter.pendingCallActionNotification)) { _ in
+            handlePendingCallAction()
+        }
         .toast(
             unwrapping: $store.toast,
             case: \.expectingFunds,
@@ -136,6 +139,7 @@ public struct HomeView: View {
     }
 
     private func openPendingChatThread() {
+        handlePendingCallAction()
         if let card = ChatNotificationRouter.takePendingContactCard() {
             store.send(.tabSelected(.chat))
             store.send(.chat(.openContactCard(card)))
@@ -144,6 +148,30 @@ public struct HomeView: View {
         guard let thread = ChatNotificationRouter.takePending() else { return }
         store.send(.tabSelected(.chat))
         store.send(.chat(.openNotifiedThread(thread)))
+    }
+
+    private func handlePendingCallAction() {
+        guard let pending = ChatNotificationRouter.takePendingCallAction() else { return }
+        switch pending.action {
+        case .answer:
+            store.send(.tabSelected(.chat))
+            if let peer = pending.peer, !peer.isEmpty {
+                store.send(.chat(.openNotifiedThread(peer)))
+            } else {
+                store.send(.chat(.openCallThreadTapped))
+            }
+            store.send(.chat(.answerCallTapped))
+        case .decline:
+            store.send(.chat(.declineCallTapped))
+            store.send(.chat(.dismissCallBannerTapped))
+        case .open:
+            store.send(.tabSelected(.chat))
+            if let peer = pending.peer, !peer.isEmpty {
+                store.send(.chat(.openNotifiedThread(peer)))
+            } else {
+                store.send(.chat(.openCallThreadTapped))
+            }
+        }
     }
 }
 
@@ -201,6 +229,101 @@ private extension HomeView {
                     )
                 )
             }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if store.selectedTab != .chat,
+               let phase = store.chat.callPhase,
+               let peer = store.chat.callPeer,
+               !peer.isEmpty {
+                offChatCallBanner(phase: phase, peer: peer)
+            }
+        }
+    }
+
+    @ViewBuilder
+    func offChatCallBanner(phase: Chat.State.CallPhase, peer: String) -> some View {
+        let statusLabel: String = {
+            switch phase {
+            case .incoming:
+                return store.chat.callVideo ? "Incoming video call" : "Incoming audio call"
+            case .outgoing:
+                return store.chat.callPeerRinging ? "Ringing…" : "Calling…"
+            case .active:
+                return "In call"
+            case .ended:
+                return "Call ended"
+            }
+        }()
+        HStack(spacing: 10) {
+            Image(systemName: store.chat.callVideo ? "video.fill" : "phone.fill")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(StealthTheme.Colors.primary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(peer)
+                    .font(.custom(FontFamily.PulpDisplay.bold.name, size: 13))
+                    .foregroundColor(StealthTheme.Colors.textHeader)
+                    .lineLimit(1)
+                Text(statusLabel)
+                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
+                    .foregroundColor(StealthTheme.Colors.primary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            switch phase {
+            case .incoming:
+                Button("Answer") {
+                    store.send(.tabSelected(.chat))
+                    store.send(.chat(.openCallThreadTapped))
+                    store.send(.chat(.answerCallTapped))
+                }
+                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(StealthTheme.Colors.primary))
+                .foregroundColor(StealthTheme.Colors.onPrimary)
+
+                Button("Decline") {
+                    store.send(.chat(.declineCallTapped))
+                    store.send(.chat(.dismissCallBannerTapped))
+                }
+                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Capsule().stroke(StealthTheme.Colors.statusDanger.opacity(0.65), lineWidth: 1))
+                .foregroundColor(StealthTheme.Colors.statusDanger)
+
+            case .outgoing, .active:
+                Button("End") {
+                    store.send(.chat(.endCallTapped))
+                    store.send(.chat(.dismissCallBannerTapped))
+                }
+                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(StealthTheme.Colors.statusDanger))
+                .foregroundColor(StealthTheme.Colors.onDanger)
+
+            case .ended:
+                Button("Dismiss") {
+                    store.send(.chat(.dismissCallBannerTapped))
+                }
+                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                .foregroundColor(StealthTheme.Colors.primary)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
+        .background(StealthTheme.Colors.surfaceVariant)
+        .overlay(
+            Rectangle()
+                .fill(StealthTheme.Colors.border)
+                .frame(height: 1),
+            alignment: .bottom
+        )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            store.send(.tabSelected(.chat))
+            store.send(.chat(.openCallThreadTapped))
         }
     }
 }

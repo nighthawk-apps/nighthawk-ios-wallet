@@ -10,6 +10,7 @@ import DarkfiCore
 import Foundation
 import Generated
 import Models
+import SubsonicClient
 import SwiftUI
 import UIKit
 import UserPreferencesStorage
@@ -335,12 +336,17 @@ private extension Chat {
                     state.myNhid = nhid
                 }
                 restoreChatHistoryIfEmpty(&state)
-                return state.connectionState == .disconnected ? .send(.connectTapped) : .none
+                let contactsFx = loadDmContactsEffect()
+                return state.connectionState == .disconnected
+                    ? .merge(contactsFx, .send(.connectTapped))
+                    : contactsFx
             case let .scenePhaseChanged(phase):
                 return handleScenePhase(phase, state: &state)
             case .connectTapped, .retryTapped:
                 return handleConnect(state: &state)
             case .disconnectTapped:
+                NighthawkSounds.stopRing()
+                ChatNotificationRouter.cancelCallAlert()
                 DarkircDaemonManager.shared.stop()
                 state.connectionState = .disconnected
                 state.embeddedNodeStatus = .notUsed
@@ -540,6 +546,10 @@ private extension Chat {
                 guard let peer = state.callPeer else { return .none }
                 return .send(.openNotifiedThread(peer))
             case let .callMediaStateUpdated(callId, mediaLinked, sasCode):
+                if mediaLinked {
+                    NighthawkSounds.stopRing()
+                    ChatNotificationRouter.cancelCallAlert()
+                }
                 if state.callId == callId && state.callPhase != nil && state.callPhase != .ended {
                     state.callMediaLinked = mediaLinked
                     if let sasCode, !sasCode.isEmpty {

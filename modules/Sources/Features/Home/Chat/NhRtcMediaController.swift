@@ -11,6 +11,7 @@ import BlackhawkRtc
 import CoreMedia
 import CoreVideo
 import Foundation
+import UIKit
 import VideoToolbox
 
 public struct NhRtcStartResult: Sendable {
@@ -40,6 +41,9 @@ public final class NhRtcMediaController: @unchecked Sendable {
     private var activeCallId: String = ""
     private var activeVideo: Bool = false
     private var mediaPumpsStarted: Bool = false
+    #if os(iOS)
+    private var callBackgroundTask: UIBackgroundTaskIdentifier = .invalid
+    #endif
     private var pollTimer: DispatchSourceTimer?
     private var pollContinuation: AsyncStream<NhRtcPollUpdate>.Continuation?
 
@@ -54,7 +58,23 @@ public final class NhRtcMediaController: @unchecked Sendable {
     private var cachedSps: Data?
     private var cachedPps: Data?
     private var videoDecodeTimer: DispatchSourceTimer?
+    private var captureSession: AVCaptureSession?
+    private var captureDelegate: CameraCaptureDelegate?
+    private let captureQueue = DispatchQueue(label: "com.nighthawkapps.rtc.camera", qos: .userInitiated)
+    private var audioInterruptionObserver: NSObjectProtocol?
     public var onRemoteDecodedFrame: (@Sendable (CVPixelBuffer) -> Void)?
+
+    public var hasActiveCall: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return engine != nil
+    }
+
+    public var localCaptureSession: AVCaptureSession? {
+        lock.lock()
+        defer { lock.unlock() }
+        return captureSession
+    }
 
     private init() {}
 
@@ -158,8 +178,17 @@ public final class NhRtcMediaController: @unchecked Sendable {
     public func setVideoEnabled(_ enabled: Bool) {
         lock.lock()
         let eng = engine
+        let started = mediaPumpsStarted
+        activeVideo = enabled
         lock.unlock()
         eng?.setVideoEnabled(enabled: enabled)
+        guard eng != nil, started else { return }
+        if enabled {
+            startVideoDecodeLoopIfNeeded()
+            startCameraCaptureIfAuthorized()
+        } else {
+            stopCameraCapture()
+        }
     }
 
     public func regatherIce() -> [String] {
@@ -213,8 +242,12 @@ public final class NhRtcMediaController: @unchecked Sendable {
         mediaPumpsStarted = false
         lock.unlock()
 
+        stopCameraCapture()
         stopAudioEngine()
         stopVideoToolbox()
+        #if os(iOS)
+        endCallBackgroundTask()
+        #endif
         return endWire
     }
 
@@ -300,11 +333,28 @@ public final class NhRtcMediaController: @unchecked Sendable {
         mediaPumpsStarted = true
         lock.unlock()
 
+        beginCallBackgroundTask()
         startAudioEngine()
         if withVideo {
-            startVideoDecodeLoop()
+            startVideoDecodeLoopIfNeeded()
+            startCameraCaptureIfAuthorized()
         }
     }
+
+    #if os(iOS)
+    private func beginCallBackgroundTask() {
+        guard callBackgroundTask == .invalid else { return }
+        callBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "nighthawk.call") { [weak self] in
+            self?.endCallBackgroundTask()
+        }
+    }
+
+    private func endCallBackgroundTask() {
+        guard callBackgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(callBackgroundTask)
+        callBackgroundTask = .invalid
+    }
+    #endif
 
     private func startAudioEngine() {
         #if os(iOS)
@@ -357,8 +407,44 @@ public final class NhRtcMediaController: @unchecked Sendable {
         playerNode = player
         audioPlaybackTimer = playbackTimer
         pcmRingBuffer.removeAll()
+        if let oldObs = audioInterruptionObserver {
+            NotificationCenter.default.removeObserver(oldObs)
+            audioInterruptionObserver = nil
+        }
+        #if os(iOS)
+        audioInterruptionObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: AVAudioSession.sharedInstance(),
+            queue: nil
+        ) { [weak self] note in
+            self?.handleAudioInterruption(note)
+        }
+        #endif
         lock.unlock()
     }
+
+    #if os(iOS)
+    private func handleAudioInterruption(_ notification: Notification) {
+        guard let rawType = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              let type = AVAudioSession.InterruptionType(rawValue: rawType),
+              type == .ended else {
+            return
+        }
+        lock.lock()
+        let active = engine != nil
+        let avEngine = audioEngine
+        let player = playerNode
+        lock.unlock()
+        guard active else { return }
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetooth])
+        try? session.setActive(true)
+        if let avEngine, !avEngine.isRunning {
+            try? avEngine.start()
+        }
+        player?.play()
+    }
+    #endif
 
     private func handleCapturedAudio(
         buffer: AVAudioPCMBuffer,
@@ -424,16 +510,24 @@ public final class NhRtcMediaController: @unchecked Sendable {
         let timer = audioPlaybackTimer
         let eng = audioEngine
         let player = playerNode
+        let obs = audioInterruptionObserver
         audioPlaybackTimer = nil
         audioEngine = nil
         playerNode = nil
+        audioInterruptionObserver = nil
         pcmRingBuffer.removeAll()
         lock.unlock()
 
+        if let obs {
+            NotificationCenter.default.removeObserver(obs)
+        }
         timer?.cancel()
         eng?.inputNode.removeTap(onBus: 0)
         player?.stop()
         eng?.stop()
+        #if os(iOS)
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        #endif
     }
 
     // MARK: - VideoToolbox H.264 Bridge
@@ -523,16 +617,127 @@ public final class NhRtcMediaController: @unchecked Sendable {
         )
     }
 
-    private func startVideoDecodeLoop() {
+    private func startVideoDecodeLoopIfNeeded() {
+        lock.lock()
+        if videoDecodeTimer != nil {
+            lock.unlock()
+            return
+        }
         let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .userInitiated))
         timer.schedule(deadline: .now() + .milliseconds(16), repeating: .milliseconds(16))
         timer.setEventHandler { [weak self] in
             self?.pumpVideoDecode()
         }
-        timer.resume()
-        lock.lock()
         videoDecodeTimer = timer
         lock.unlock()
+        timer.resume()
+    }
+
+    // MARK: - AVCaptureSession Camera Pump
+
+    private final class CameraCaptureDelegate: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
+        weak var owner: NhRtcMediaController?
+
+        init(owner: NhRtcMediaController) {
+            self.owner = owner
+        }
+
+        func captureOutput(
+            _ output: AVCaptureOutput,
+            didOutput sampleBuffer: CMSampleBuffer,
+            from connection: AVCaptureConnection
+        ) {
+            guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+            let pts = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
+            owner?.pushCameraPixelBuffer(pixelBuffer, presentationTime: pts)
+        }
+    }
+
+    private func startCameraCaptureIfAuthorized() {
+        #if os(iOS)
+        guard AVCaptureDevice.authorizationStatus(for: .video) == .authorized else { return }
+        lock.lock()
+        if let existing = captureSession {
+            lock.unlock()
+            captureQueue.async {
+                if !existing.isRunning {
+                    existing.startRunning()
+                }
+            }
+            return
+        }
+        lock.unlock()
+
+        captureQueue.async { [weak self] in
+            guard let self else { return }
+            self.lock.lock()
+            guard self.engine != nil, self.activeVideo, self.captureSession == nil else {
+                self.lock.unlock()
+                return
+            }
+            self.lock.unlock()
+
+            let session = AVCaptureSession()
+            session.beginConfiguration()
+            if session.canSetSessionPreset(.vga640x480) {
+                session.sessionPreset = .vga640x480
+            } else if session.canSetSessionPreset(.low) {
+                session.sessionPreset = .low
+            }
+            if #available(iOS 16.0, *), session.isMultitaskingCameraAccessSupported {
+                session.isMultitaskingCameraAccessEnabled = true
+            }
+            let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front)
+                ?? AVCaptureDevice.default(for: .video)
+            guard let device, let input = try? AVCaptureDeviceInput(device: device), session.canAddInput(input) else {
+                session.commitConfiguration()
+                return
+            }
+            session.addInput(input)
+
+            let output = AVCaptureVideoDataOutput()
+            output.alwaysDiscardsLateVideoFrames = true
+            output.videoSettings = [
+                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+            ]
+            let delegate = CameraCaptureDelegate(owner: self)
+            output.setSampleBufferDelegate(delegate, queue: self.captureQueue)
+            guard session.canAddOutput(output) else {
+                session.commitConfiguration()
+                return
+            }
+            session.addOutput(output)
+            if let conn = output.connection(with: .video), conn.isVideoMirroringSupported {
+                conn.isVideoMirrored = true
+            }
+            session.commitConfiguration()
+
+            self.lock.lock()
+            guard self.engine != nil, self.activeVideo else {
+                self.lock.unlock()
+                return
+            }
+            self.captureSession = session
+            self.captureDelegate = delegate
+            self.lock.unlock()
+
+            session.startRunning()
+        }
+        #endif
+    }
+
+    private func stopCameraCapture() {
+        lock.lock()
+        let session = captureSession
+        captureSession = nil
+        captureDelegate = nil
+        lock.unlock()
+        guard let session else { return }
+        captureQueue.async {
+            if session.isRunning {
+                session.stopRunning()
+            }
+        }
     }
 
     private func pumpVideoDecode() {

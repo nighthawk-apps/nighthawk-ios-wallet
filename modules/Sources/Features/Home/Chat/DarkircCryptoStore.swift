@@ -115,6 +115,7 @@ public actor DarkircCryptoStore {
 
     private var contacts: [DmContact] = []
     private var conversations: [DmConversation] = []
+    private var registeredRustLabels: Set<String> = []
     private var loaded = false
 
     private let customStorageDir: URL?
@@ -155,12 +156,22 @@ public actor DarkircCryptoStore {
         return contacts
     }
 
-    /// Register every stored DM contact into Rust `DM_CONTACTS` in-memory map.
+    /// Register every stored DM contact into Rust `DM_CONTACTS` in-memory map
+    /// without clearing active Double Ratchet sessions.
     public func registerAllWithRust() {
         ensureLoaded()
-        clearDmContacts()
+        let activeLower = Set(contacts.map { $0.contactLabel.lowercased() })
+        for oldLabel in registeredRustLabels where !activeLower.contains(oldLabel.lowercased()) {
+            unregisterDmContact(nick: oldLabel)
+            registeredRustLabels.remove(oldLabel)
+        }
         for contact in contacts {
-            _ = registerInRust(contact)
+            if registerInRust(contact) {
+                registeredRustLabels = registeredRustLabels.filter {
+                    $0 == contact.contactLabel || $0.caseInsensitiveCompare(contact.contactLabel) != .orderedSame
+                }
+                registeredRustLabels.insert(contact.contactLabel)
+            }
         }
     }
 
@@ -216,6 +227,7 @@ public actor DarkircCryptoStore {
             conversations = previousConversations
             throw KeychainWriteError.status(errSecParam)
         }
+        registeredRustLabels.insert(contact.contactLabel)
         let status = saveContactsToKeychainStatus()
         guard status == errSecSuccess else {
             contacts = previousContacts
@@ -261,6 +273,7 @@ public actor DarkircCryptoStore {
         saveConversationsToDisk()
         if let removed {
             unregisterDmContact(nick: removed.contactLabel)
+            registeredRustLabels.remove(removed.contactLabel)
             NighthawkContactStore.remove(nick: removed.contactLabel)
         }
     }
@@ -285,6 +298,7 @@ public actor DarkircCryptoStore {
         saveConversationsToDisk()
         for item in removed {
             unregisterDmContact(nick: item.contactLabel)
+            registeredRustLabels.remove(item.contactLabel)
             NighthawkContactStore.remove(nick: item.contactLabel)
         }
     }
@@ -293,6 +307,7 @@ public actor DarkircCryptoStore {
     public func clearAll() {
         contacts = []
         conversations = []
+        registeredRustLabels.removeAll()
         loaded = true
         deleteKeychainItem()
         scrubLegacySecretFiles()

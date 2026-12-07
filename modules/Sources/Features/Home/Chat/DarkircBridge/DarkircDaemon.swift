@@ -16,6 +16,7 @@
 
 import DarkfiCore
 import Foundation
+import SubsonicClient
 import UIKit
 
 /// Status of the embedded darkirc node.
@@ -145,7 +146,10 @@ public final class DarkircDaemonManager: @unchecked Sendable {
     /// Chat reducer's `scenePhaseChanged(.active)` (with a fresh event callback).
     public func handleBackgrounding() {
         TransportHooks.install()
-        TransportHooks.onBackground()
+        // Keep privacy transport and DarkIRC sockets active when ringing or in a live call.
+        if !NhRtcMediaController.shared.hasActiveCall && !NighthawkSounds.isRinging {
+            TransportHooks.onBackground()
+        }
         let beginTask: @MainActor () -> Void = { [weak self] in
             guard let self else { return }
             self.endBackgroundTaskOnMain()
