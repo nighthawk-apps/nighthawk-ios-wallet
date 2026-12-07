@@ -49,7 +49,8 @@ extension SDKSynchronizerClient: TestDependencyKey {
         wipe: unimplemented("\(Self.self).wipe"),
         nukeLocalDatabases: unimplemented("\(Self.self).nukeLocalDatabases"),
         rewind: unimplemented("\(Self.self).rewind", placeholder: Empty().eraseToAnyPublisher()),
-        listTokenBalances: unimplemented("\(Self.self).listTokenBalances")
+        listTokenBalances: unimplemented("\(Self.self).listTokenBalances"),
+        lightwalletChainTip: unimplemented("\(Self.self).lightwalletChainTip")
     )
 
     /// Test/preview client that does not emit synchronizer stream updates.
@@ -91,7 +92,8 @@ extension SDKSynchronizerClient: TestDependencyKey {
         rewind: {
             Just(()).setFailureType(to: Error.self).eraseToAnyPublisher()
         },
-        listTokenBalances: { [] }
+        listTokenBalances: { [] },
+        lightwalletChainTip: { 0 }
     )
 
     /// Preview/mock value with sample data
@@ -172,7 +174,8 @@ extension SDKSynchronizerClient: TestDependencyKey {
             rewind: {
                 Just(()).setFailureType(to: Error.self).eraseToAnyPublisher()
             },
-            listTokenBalances: { [] }
+            listTokenBalances: { [] },
+            lightwalletChainTip: { 100_000 }
         )
     }
 }

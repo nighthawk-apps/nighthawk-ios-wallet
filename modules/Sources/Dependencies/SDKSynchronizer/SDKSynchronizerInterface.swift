@@ -146,6 +146,12 @@ public struct SDKSynchronizerClient {
 
     /// List all token balances in the wallet (DRK native + any custom tokens)
     public var listTokenBalances: () async throws -> [TokenBalanceInfo]
+
+    // MARK: - New wallet birthday
+
+    /// Current lightwalletd chain tip over the wallet route (Nym/Tor/direct, TLS pin).
+    /// Runs before any wallet exists so a new wallet can store a checkpoint birthday.
+    public var lightwalletChainTip: () async throws -> BlockHeight
 }
 
 // MARK: - DAO Hub models (thin wrappers for UI)

@@ -3458,6 +3458,24 @@ public func isNymRunning() -> Bool  {
     )
 })
 }
+/**
+ * Lightwalletd chain tip over the wallet route (Nym/Tor/direct, TLS pin).
+ * Call before creating a wallet to derive its checkpoint birthday.
+ */
+public func lightwalletChainTip(lightwalletServerUrl: String, lightwalletTlsPinSha256: [UInt8]?, useTor: Bool, torSocksPort: UInt16, useNym: Bool, nymSocksPort: UInt16, cachePath: String)throws  -> UInt32  {
+    return try  FfiConverterUInt32.lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_func_lightwallet_chain_tip(
+        FfiConverterString.lower(lightwalletServerUrl),
+        FfiConverterOptionSequenceUInt8.lower(lightwalletTlsPinSha256),
+        FfiConverterBool.lower(useTor),
+        FfiConverterUInt16.lower(torSocksPort),
+        FfiConverterBool.lower(useNym),
+        FfiConverterUInt16.lower(nymSocksPort),
+        FfiConverterString.lower(cachePath),uniffiCallStatus
+    )
+})
+}
 public func meshClearPinnedPeers()  {try! rustCall() {
         uniffiCallStatus in
     uniffi_blackhawk_fn_func_mesh_clear_pinned_peers(uniffiCallStatus
@@ -3746,6 +3764,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_is_nym_running() != 48682) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_blackhawk_checksum_func_lightwallet_chain_tip() != 21233) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_mesh_clear_pinned_peers() != 36773) {

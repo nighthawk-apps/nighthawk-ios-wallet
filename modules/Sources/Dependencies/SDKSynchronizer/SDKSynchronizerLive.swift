@@ -542,6 +542,11 @@ extension SDKSynchronizerClient: DependencyKey {
                     balanceAtomic: b.balanceAtomic
                 )
             }
+        },
+        lightwalletChainTip: {
+            try await Task.detached(priority: .userInitiated) {
+                try WalletHandleManager.lightwalletChainTip()
+            }.value
         }
     )
 }

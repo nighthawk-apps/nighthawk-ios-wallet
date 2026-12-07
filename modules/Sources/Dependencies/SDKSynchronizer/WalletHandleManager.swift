@@ -369,14 +369,47 @@ extension WalletHandleManager {
         updateState(next)
     }
 
-    private static func prepareStoragePaths(
-        mode: WalletInitMode,
-        releasing handle: inout DarkfiWalletHandle?
-    ) -> (walletDbPath: String, cachePath: String) {
+    /// Greatest multiple of 1000 strictly below `tip`. `0` only when the tip is below 1,001.
+    static func checkpointBirthday(_ tip: BlockHeight) -> BlockHeight {
+        if tip == 0 { return 0 }
+        let behind = tip - 1
+        return behind - (behind % 1_000)
+    }
+
+    /// Current lightwalletd chain tip, read before a new wallet exists.
+    ///
+    /// Same endpoint, TLS pin, and Nym/Tor/direct route as `prepare`, through
+    /// blackhawk's `lightwalletChainTip`. Blocks until the route is up.
+    static func lightwalletChainTip() throws -> BlockHeight {
+        WalletNetworkWarmStart.ensureNetworkStorageConfigured()
+        TransportHooks.setDirectDisabled(UserPreferencesStorage.live.disableDirectConnection)
+        let conn = try resolveConnectionConfig()
+        let cachePath = walletStoragePaths().cachePath
+        try? FileManager.default.createDirectory(atPath: cachePath, withIntermediateDirectories: true)
+        return try lightwalletChainTip(
+            lightwalletServerUrl: conn.endpoint,
+            lightwalletTlsPinSha256: conn.resolvedTlsPin.map { [UInt8]($0) },
+            useTor: conn.torForWallet,
+            torSocksPort: conn.socksPort,
+            useNym: conn.nymForWallet,
+            nymSocksPort: conn.nymSocksPort,
+            cachePath: cachePath
+        )
+    }
+
+    private static func walletStoragePaths() -> (docs: URL, walletDbPath: String, cachePath: String) {
         // swiftlint:disable:next force_unwrapping
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
         let walletDbPath = docs.appendingPathComponent("darkfi_wallet.db").path
         let cachePath = docs.appendingPathComponent("darkfi_cache").path
+        return (docs, walletDbPath, cachePath)
+    }
+
+    private static func prepareStoragePaths(
+        mode: WalletInitMode,
+        releasing handle: inout DarkfiWalletHandle?
+    ) -> (walletDbPath: String, cachePath: String) {
+        let (docs, walletDbPath, cachePath) = walletStoragePaths()
 
         // Release any open sled/sqlite handles before wiping or reopening.
         handle = nil
@@ -384,13 +417,27 @@ extension WalletHandleManager {
         switch mode {
         case .newWallet, .restoreWallet:
             removeWalletDatabaseFiles(in: docs)
-            try? FileManager.default.removeItem(atPath: cachePath)
+            removeWalletCache(at: cachePath)
         case .existingWallet:
             break
         }
         try? FileManager.default.createDirectory(atPath: cachePath, withIntermediateDirectories: true)
         protectWalletStorage(walletDbPath: walletDbPath, cachePath: cachePath)
         return (walletDbPath, cachePath)
+    }
+
+    /// Clears wallet cache state but keeps `arti/`. The new-wallet chain tip
+    /// call may already have Tor running with its state in that directory.
+    private static func removeWalletCache(at cachePath: String) {
+        let fileManager = FileManager.default
+        let cacheURL = URL(fileURLWithPath: cachePath, isDirectory: true)
+        guard let entries = try? fileManager.contentsOfDirectory(at: cacheURL, includingPropertiesForKeys: nil) else {
+            try? fileManager.removeItem(at: cacheURL)
+            return
+        }
+        for entry in entries where entry.lastPathComponent != "arti" {
+            try? fileManager.removeItem(at: entry)
+        }
     }
 
     private static func removeWalletDatabaseFiles(in docs: URL) {
@@ -490,7 +537,9 @@ extension WalletHandleManager {
     private static func resolvedBirthdayHeight(birthday: BlockHeight, mode: WalletInitMode) -> Int64 {
         switch mode {
         case .newWallet:
-            return 0
+            // Checkpoint birthday stored at create. Wallets created before
+            // that stored 0, which still seeds at the tip.
+            return Int64(birthday)
         case .restoreWallet:
             return birthday == 0 ? -1 : Int64(birthday)
         case .existingWallet:
