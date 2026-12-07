@@ -7,23 +7,23 @@ enum DarkircPhaseLabels {
         case "connected":
             return "Connected"
         case "starting":
-            return "Starting DarkIRC…"
+            return "Starting chat…"
         case "waiting_for_peers":
-            return "Waiting for peers…"
+            return "Looking for peers…"
         case "static_sync":
-            return "Syncing network graph…"
+            return "Syncing…"
         case "syncing_dag":
             return "Syncing messages…"
         case "loading_history":
             return "Loading chat history…"
         case "failed":
-            return "DarkIRC could not connect"
+            return "Chat could not connect. Check your network, then tap Retry."
         case "stopping":
-            return "Stopping DarkIRC…"
+            return "Disconnecting…"
         case "stopped":
-            return "DarkIRC stopped"
+            return "Chat is off. Tap Connect to start it."
         default:
-            return "Connecting to DarkIRC…"
+            return "Connecting…"
         }
     }
 

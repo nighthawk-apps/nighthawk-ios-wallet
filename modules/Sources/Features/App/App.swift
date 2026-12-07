@@ -38,6 +38,8 @@ public struct AppReducer {
         public var path = StackState<Path.State>()
         public var splash = Splash.State()
         public var synchronizerStopped = false
+        /// Last seen `hasOngoingCall`, so a call ending in the foreground can restart a stopped sync.
+        var callWasLive = false
         public var receiveAddress: DarkfiAddress?
         public var latestFiatPrice: Double?
         public var nighthawkColorScheme: ColorScheme? {
@@ -232,6 +234,17 @@ public struct AppReducer {
                 // Re-open wallet from seed against fresh DBs (same as splash path).
                 return initializeSDK(.existingWallet, shouldResetStack: false)
             case .path:
+                let live = state.hasOngoingCall
+                defer { state.callWasLive = live }
+                // Background during a call stops sync; if the call then ends while we are
+                // already active, no scene change follows to restart it.
+                if state.callWasLive && !live && state.splash.phase == .active
+                    && !state.path.isEmpty && state.synchronizerStopped && !state.isWelcomeScreenShown {
+                    // Cleared up front so a second trigger does not start a parallel prepare;
+                    // initializeSDKFailed sets it again.
+                    state.synchronizerStopped = false
+                    return initializeSDK(.existingWallet, shouldResetStack: false)
+                }
                 return .none
             case let .scenePhaseChanged(newPhase):
                 defer { state.splash.phase = newPhase }
@@ -245,6 +258,7 @@ public struct AppReducer {
                     // after >10 min in background would leave the wallet unlocked after hangup.
                     if state.hasOngoingCall {
                         if !state.path.isEmpty && state.synchronizerStopped && !state.isWelcomeScreenShown {
+                            state.synchronizerStopped = false
                             return initializeSDK(.existingWallet, shouldResetStack: false)
                         }
                         return .none

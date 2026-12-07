@@ -44,15 +44,15 @@ public struct Chat {
 
             public var label: String {
                 switch self {
-                case .disconnected: return "Disconnected"
-                case .connecting: return "Connecting to IRC…"
-                case .startingDaemon: return "Starting darkirc node…"
-                case .waitingForDagSync: return "Syncing event graph…"
+                case .disconnected: return "Offline"
+                case .connecting: return "Connecting…"
+                case .startingDaemon: return "Starting chat…"
+                case .waitingForDagSync: return "Syncing messages…"
                 case .connectedDirect: return "Connected (direct)"
                 case .connectedViaTor: return "Connected (Tor)"
                 case .connectedViaNym: return "Connected (Nym)"
-                case .degraded: return "Degraded"
-                case .error: return "Error"
+                case .degraded: return "Connection unstable"
+                case .error: return "Not connected · tap Retry"
                 }
             }
 
@@ -82,7 +82,7 @@ public struct Chat {
                 case .starting: return "Starting…"
                 case .running: return "Running"
                 case .waitingForPeers: return "Finding peers…"
-                case .syncingDag: return "Syncing DAG…"
+                case .syncingDag: return "Syncing messages…"
                 case .ready: return "Ready"
                 case .missingBinary: return "Missing binary"
                 case .failed: return "Failed"
@@ -212,8 +212,10 @@ public struct Chat {
         public var callRemoteDtlsFpHex: String = ""
         public var callRemoteCandidates: [NhCallIceCandidate] = []
         public var callSasCode: String?
-        public var callIcePolicySummary: String = "TURN relay required"
+        public var callIcePolicySummary: String = NhCallIceConfig.relayMissingSummary
         public var terminatedCallIds: Set<String> = []
+        /// Remote ICE candidates that arrived before their offer (DAG order is not send order).
+        public var earlyCallCandidates = EarlyCallCandidateBuffer()
         /// Reflects live `BlackhawkRtc.CallEngine` DTLS-SRTP media link state.
         public var callMediaLinked: Bool = false
         /// Notification Answer tapped before the offer was absorbed (cold launch / resume);

@@ -356,7 +356,7 @@ extension ChatView {
                 .lineLimit(1)
                 .truncationMode(.tail)
 
-            // Non-error hints (e.g. "Connect DarkIRC before calling.") show too, muted.
+            // Non-error hints (e.g. "Chat is offline. Wait for it to connect, then call.") show too, muted.
             if !dagStreamActive,
                let detail = store.diagnosticDetail?.trimmingCharacters(in: .whitespacesAndNewlines),
                !detail.isEmpty {

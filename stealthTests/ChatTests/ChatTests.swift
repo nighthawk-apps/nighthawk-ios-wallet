@@ -38,11 +38,7 @@ class ChatTests: XCTestCase {
         
         await store.send(.connectionStateChanged(.error)) { state in
             state.connectionState = .error
-            state.diagnosticDetail = """
-                Could not start the embedded darkirc node. Rebuild the Rust FFI with \
-                ./scripts/build-darkfi-mobile-ffi-ios.sh, then try Connect again. \
-                If it persists, check the Xcode console for P2P/DAG errors.
-                """
+            state.diagnosticDetail = "Chat could not connect. Check your network, then tap Retry."
         }
     }
 
@@ -110,15 +106,15 @@ class ChatTests: XCTestCase {
     }
     
     func testConnectionState_Labels() {
-        XCTAssertEqual(Chat.State.ConnectionState.disconnected.label, "Disconnected")
-        XCTAssertEqual(Chat.State.ConnectionState.connecting.label, "Connecting to IRC…")
-        XCTAssertEqual(Chat.State.ConnectionState.startingDaemon.label, "Starting darkirc node…")
-        XCTAssertEqual(Chat.State.ConnectionState.waitingForDagSync.label, "Syncing event graph…")
+        XCTAssertEqual(Chat.State.ConnectionState.disconnected.label, "Offline")
+        XCTAssertEqual(Chat.State.ConnectionState.connecting.label, "Connecting…")
+        XCTAssertEqual(Chat.State.ConnectionState.startingDaemon.label, "Starting chat…")
+        XCTAssertEqual(Chat.State.ConnectionState.waitingForDagSync.label, "Syncing messages…")
         XCTAssertEqual(Chat.State.ConnectionState.connectedDirect.label, "Connected (direct)")
         XCTAssertEqual(Chat.State.ConnectionState.connectedViaTor.label, "Connected (Tor)")
         XCTAssertEqual(Chat.State.ConnectionState.connectedViaNym.label, "Connected (Nym)")
-        XCTAssertEqual(Chat.State.ConnectionState.degraded.label, "Degraded")
-        XCTAssertEqual(Chat.State.ConnectionState.error.label, "Error")
+        XCTAssertEqual(Chat.State.ConnectionState.degraded.label, "Connection unstable")
+        XCTAssertEqual(Chat.State.ConnectionState.error.label, "Not connected · tap Retry")
     }
     
     func testEmbeddedNodeStatus_Labels() {
@@ -126,7 +122,7 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.starting.label, "Starting…")
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.running.label, "Running")
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.waitingForPeers.label, "Finding peers…")
-        XCTAssertEqual(Chat.State.EmbeddedNodeStatus.syncingDag.label, "Syncing DAG…")
+        XCTAssertEqual(Chat.State.EmbeddedNodeStatus.syncingDag.label, "Syncing messages…")
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.ready.label, "Ready")
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.missingBinary.label, "Missing binary")
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.failed.label, "Failed")
@@ -699,6 +695,18 @@ class ChatTests: XCTestCase {
         XCTAssertNil(NhCallSignal.decode(wire ?? "", nowUnixS: 1_700_000_100))
     }
 
+    func testEarlyCallCandidateBufferHoldsUntilOfferAndExpires() {
+        var buf = EarlyCallCandidateBuffer()
+        let t0 = Date(timeIntervalSince1970: 1_700_000_000)
+        buf.hold(peer: "alice", callId: "aaaaaaaaaaaaaaaa", wire: "NHCALL1:C|1", now: t0)
+        buf.hold(peer: "alice", callId: "aaaaaaaaaaaaaaaa", wire: "NHCALL1:C|1", now: t0)
+        buf.hold(peer: "bob", callId: "aaaaaaaaaaaaaaaa", wire: "NHCALL1:C|2", now: t0)
+        buf.hold(peer: "alice", callId: "bbbbbbbbbbbbbbbb", wire: "NHCALL1:C|3", now: t0)
+        XCTAssertEqual(buf.take(peer: "Alice", callId: "aaaaaaaaaaaaaaaa", now: t0), ["NHCALL1:C|1"])
+        XCTAssertEqual(buf.take(peer: "alice", callId: "aaaaaaaaaaaaaaaa", now: t0), [])
+        XCTAssertEqual(buf.take(peer: "alice", callId: "bbbbbbbbbbbbbbbb", now: t0.addingTimeInterval(120)), [])
+    }
+
     func testNhCallSignalGoldenIceCandidateClockSkewAndSas() {
         let cand = NhCallIceCandidate(
             callId: "aabbccddeeff0011",
@@ -810,6 +818,8 @@ class ChatTests: XCTestCase {
 
         let store = TestStore(initialState: initialState, reducer: Chat.init) {
             $0.userStoredPreferences.disableDirectConnection = { false }
+            // The offer starts a ring timeout; a test clock keeps it pending.
+            $0.continuousClock = TestClock()
         }
         store.exhaustivity = .off
 
@@ -861,7 +871,7 @@ class ChatTests: XCTestCase {
         initialState.callId = "0011223344556677"
         initialState.callVideo = true
         initialState.callVideoEnabled = true
-        initialState.callIcePolicySummary = "Direct P2P (opt-in)"
+        initialState.callIcePolicySummary = NhCallIceConfig.directSummary
 
         let store = TestStore(initialState: initialState, reducer: Chat.init)
         await store.send(.callMediaStateUpdated(callId: "0011223344556677", mediaLinked: true, sasCode: "482 193")) {
@@ -1008,7 +1018,7 @@ class ChatTests: XCTestCase {
                     isTerminal: false
                 )
             ]
-            $0.diagnosticDetail = "DarkIRC reconnecting — call signal queued"
+            $0.diagnosticDetail = "Reconnecting… the call continues when chat is back."
         }
         XCTAssertEqual(store.state.callPhase, .active)
 

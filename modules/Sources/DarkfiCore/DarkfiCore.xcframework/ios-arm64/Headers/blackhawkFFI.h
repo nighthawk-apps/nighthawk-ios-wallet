@@ -567,6 +567,11 @@ int8_t uniffi_blackhawk_fn_func_is_nym_running(RustCallStatus *_Nonnull out_stat
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_LIGHTWALLET_CHAIN_TIP
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_LIGHTWALLET_CHAIN_TIP
+uint32_t uniffi_blackhawk_fn_func_lightwallet_chain_tip(RustBuffer lightwallet_server_url, RustBuffer lightwallet_tls_pin_sha256, int8_t use_tor, uint16_t tor_socks_port, int8_t use_nym, uint16_t nym_socks_port, RustBuffer cache_path, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_MESH_CLEAR_PINNED_PEERS
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_MESH_CLEAR_PINNED_PEERS
 void uniffi_blackhawk_fn_func_mesh_clear_pinned_peers(RustCallStatus *_Nonnull out_status
@@ -1095,6 +1100,12 @@ uint16_t uniffi_blackhawk_checksum_func_is_arti_running(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_IS_NYM_RUNNING
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_IS_NYM_RUNNING
 uint16_t uniffi_blackhawk_checksum_func_is_nym_running(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_LIGHTWALLET_CHAIN_TIP
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_LIGHTWALLET_CHAIN_TIP
+uint16_t uniffi_blackhawk_checksum_func_lightwallet_chain_tip(void
     
 );
 #endif

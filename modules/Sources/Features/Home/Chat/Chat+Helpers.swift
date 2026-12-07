@@ -159,7 +159,7 @@ func sendDirectMessage(
                 } catch {}
             }
             _ = await ChatOutboxStore.shared.enqueue(id: optimisticId, channel: label, text: text)
-            await send(.ircBridgeError("Send failed; queued for retry: \(error.localizedDescription)"))
+            await send(.ircBridgeError("Message not sent yet. It will send when chat reconnects."))
             await send(.markOutgoingFailed(id: optimisticId, channel: label))
         }
     }

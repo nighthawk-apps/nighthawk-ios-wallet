@@ -49,7 +49,7 @@ extension Chat {
         if offline {
             return .run { send in
                 _ = await ChatOutboxStore.shared.enqueue(id: optimisticId, channel: channelTarget, text: text)
-                await send(.ircBridgeError("Queued offline — will send when DarkIRC reconnects"))
+                await send(.ircBridgeError("Offline. The message will send when chat reconnects."))
             }
         }
         return .run { send in
@@ -57,7 +57,7 @@ extension Chat {
                 try sendChatMessage(channel: channelTarget, nick: nick, message: text)
             } catch {
                 _ = await ChatOutboxStore.shared.enqueue(id: optimisticId, channel: channelTarget, text: text)
-                await send(.ircBridgeError("Send failed; queued for retry: \(error.localizedDescription)"))
+                await send(.ircBridgeError("Message not sent yet. It will send when chat reconnects."))
                 await send(.markOutgoingFailed(id: optimisticId, channel: channelTarget))
             }
         }
@@ -192,7 +192,7 @@ extension Chat {
             do {
                 try sendChatMessage(channel: channelName, nick: nick, message: actionText)
             } catch {
-                await send(.ircBridgeError("Send failed: \(error.localizedDescription)"))
+                await send(.ircBridgeError("Message not sent. Check your connection, then send it again."))
                 await send(.removeOptimisticMessage(id: optimisticId, channel: channelName))
             }
         }
@@ -211,7 +211,7 @@ extension Chat {
             do {
                 try sendChatMessage(channel: target, nick: nick, message: msgContent)
             } catch {
-                await send(.ircBridgeError("Send /msg failed: \(error.localizedDescription)"))
+                await send(.ircBridgeError("Message not sent. Check your connection, then send it again."))
             }
         }
     }
@@ -284,7 +284,7 @@ extension Chat {
                 enqueuePendingCallSignal(peer: peer, wire: wire, state: &state)
             }
             if state.callPhase == .active || state.callPhase == .outgoing || state.callPhase == .incoming {
-                state.diagnosticDetail = "DarkIRC reconnecting — call signal queued"
+                state.diagnosticDetail = "Reconnecting… the call continues when chat is back."
             }
             return .none
         }
@@ -335,7 +335,7 @@ extension Chat {
                 if runtime.status() != "running" || runtime.connectionPhase() != "connected" {
                     await send(.queueCallSignal(peer: peer, wire: wire))
                 } else {
-                    await send(.ircBridgeError("Call signal failed: \(error.localizedDescription)"))
+                    await send(.ircBridgeError("Could not reach your contact. Check your connection and call again."))
                 }
             }
         }
@@ -380,6 +380,34 @@ extension Chat {
         .cancellable(id: CancelID.callMedia, cancelInFlight: true)
     }
 
+    /// Applies candidates that arrived before the offer for `callId`; returns any engine replies.
+    private func applyEarlyCallCandidates(
+        peer: String,
+        callId: String,
+        iceConfig: NhCallIceConfig,
+        nowUnixS: UInt64,
+        state: inout State
+    ) -> [String] {
+        var replies: [String] = []
+        for wire in state.earlyCallCandidates.take(peer: peer, callId: callId) {
+            guard let cand = NhCallSignal.decodeCandidate(wire, nowUnixS: nowUnixS),
+                  iceConfig.allowsCandidate(cand.candidateType) else { continue }
+            let duplicate = state.callRemoteCandidates.contains {
+                $0.address == cand.address && $0.port == cand.port
+                    && $0.transport == cand.transport && $0.candidateType == cand.candidateType
+            }
+            if !duplicate {
+                if iceConfig.prefersTurnRelay && cand.candidateType == .relay {
+                    state.callRemoteCandidates.insert(cand, at: 0)
+                } else {
+                    state.callRemoteCandidates.append(cand)
+                }
+            }
+            replies.append(contentsOf: NhRtcMediaController.shared.applyRemoteSignal(wire: wire))
+        }
+        return replies
+    }
+
     private func rememberTerminatedCallId(_ callId: String, state: inout State) {
         guard !callId.isEmpty else { return }
         if state.terminatedCallIds.count >= 256 {
@@ -392,7 +420,7 @@ extension Chat {
         guard let contact = state.selectedDmContact else { return .none }
         let peer = contact.contactLabel
         guard state.connectionState.isConnected else {
-            state.diagnosticDetail = "Connect DarkIRC before calling."
+            state.diagnosticDetail = "Chat is offline. Wait for it to connect, then call."
             return .none
         }
         var bytes = [UInt8](repeating: 0, count: 8)
@@ -627,6 +655,11 @@ extension Chat {
                         )
                     )
                 }
+            } else if !message.isOutgoing,
+                      state.callId != cand.callId,
+                      !state.terminatedCallIds.contains(cand.callId) {
+                // The DAG can hand us a trickled candidate just before its offer.
+                state.earlyCallCandidates.hold(peer: peer, callId: cand.callId, wire: message.content)
             }
             return (true, .none)
         }
@@ -671,7 +704,14 @@ extension Chat {
                 let contact = state.dmContacts.first {
                     $0.id == contactId || $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
                 }
-                let ringingWires: [String]
+                let earlyWires = applyEarlyCallCandidates(
+                    peer: peer,
+                    callId: frame.callId,
+                    iceConfig: iceConfig,
+                    nowUnixS: nowUnixS,
+                    state: &state
+                )
+                var ringingWires: [String]
                 if let prepared, !prepared.immediateSignals.isEmpty {
                     ringingWires = prepared.immediateSignals
                 } else if let fallback = NhCallSignal.encode(
@@ -686,6 +726,7 @@ extension Chat {
                 } else {
                     ringingWires = []
                 }
+                ringingWires.append(contentsOf: earlyWires)
                 let sendFx = dispatchCallSignals(
                     peer: peer,
                     contact: contact,

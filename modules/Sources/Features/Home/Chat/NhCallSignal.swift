@@ -150,17 +150,25 @@ public struct NhCallIceConfig: Equatable, Sendable {
         return true
     }
 
+    /// Media goes through the relay; the contact never sees this phone's IP.
+    public static let relayedSummary = "Relayed · IP hidden"
+    public static let relayPreferredSummary = "Relay preferred · direct allowed"
+    /// Relay-only is on but no relay server is set, so media cannot connect.
+    public static let relayMissingSummary = "Calls need a relay server. Add one in Chat settings."
+    /// Opt-in direct media: the contact can see this phone's IP.
+    public static let directSummary = "Direct · contact can see your IP"
+
     public func policySummary() -> String {
         if hasTurnServer && requiresTurnRelay {
-            return "TURN relay only"
+            return Self.relayedSummary
         }
         if hasTurnServer {
-            return "TURN relay preferred"
+            return Self.relayPreferredSummary
         }
         if requiresTurnRelay {
-            return "TURN relay required"
+            return Self.relayMissingSummary
         }
-        return "Direct P2P (opt-in)"
+        return Self.directSummary
     }
 
     private static let serversDefaultsKey = "nighthawk.rtc.iceServers"
@@ -408,5 +416,55 @@ private extension Character {
     var isAsciiAlnum: Bool {
         guard let v = asciiValue else { return false }
         return (v >= 48 && v <= 57) || (v >= 65 && v <= 90) || (v >= 97 && v <= 122)
+    }
+}
+
+/// Holds remote `NHCALL1:C` candidates that arrive before the call they belong to exists.
+///
+/// DarkIRC delivers EventGraph events in DAG order, not send order, so a trickled candidate can
+/// land just before its offer. Memory only, per peer and call id, bounded in count and age.
+public struct EarlyCallCandidateBuffer: Equatable, Sendable {
+    public struct Entry: Equatable, Sendable {
+        public let peer: String
+        public let callId: String
+        public let wire: String
+        public let receivedAt: Date
+    }
+
+    public static let maxEntries = 32
+    public static let maxAge: TimeInterval = 60
+
+    public private(set) var entries: [Entry] = []
+
+    public init() {}
+
+    public mutating func hold(peer: String, callId: String, wire: String, now: Date = Date()) {
+        let trimmedPeer = peer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedWire = wire.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedPeer.isEmpty, !callId.isEmpty, !trimmedWire.isEmpty else { return }
+        prune(now: now)
+        guard !entries.contains(where: { $0.peer == trimmedPeer && $0.wire == trimmedWire }) else { return }
+        if entries.count >= Self.maxEntries {
+            entries.removeFirst(entries.count - Self.maxEntries + 1)
+        }
+        entries.append(Entry(peer: trimmedPeer, callId: callId, wire: trimmedWire, receivedAt: now))
+    }
+
+    /// Removes and returns the fresh wires held for `peer` and `callId`, oldest first.
+    public mutating func take(peer: String, callId: String, now: Date = Date()) -> [String] {
+        prune(now: now)
+        let trimmedPeer = peer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matches = entries.filter {
+            $0.peer.caseInsensitiveCompare(trimmedPeer) == .orderedSame && $0.callId == callId
+        }
+        guard !matches.isEmpty else { return [] }
+        entries.removeAll {
+            $0.peer.caseInsensitiveCompare(trimmedPeer) == .orderedSame && $0.callId == callId
+        }
+        return matches.map(\.wire)
+    }
+
+    private mutating func prune(now: Date) {
+        entries.removeAll { now.timeIntervalSince($0.receivedAt) > Self.maxAge }
     }
 }

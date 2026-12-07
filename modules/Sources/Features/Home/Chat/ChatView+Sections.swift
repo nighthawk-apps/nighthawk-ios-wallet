@@ -326,7 +326,7 @@ extension ChatView {
         AVCaptureDevice.requestAccess(for: .audio) { audioOk in
             guard audioOk else {
                 DispatchQueue.main.async {
-                    permissionAlertMessage = "Microphone permission is required for encrypted calls."
+                    permissionAlertMessage = "Allow microphone access in Settings to make calls."
                 }
                 return
             }
@@ -378,8 +378,7 @@ extension ChatView {
                             .foregroundColor(accentColor)
                             .lineLimit(2)
                         let metaParts: [String] = [
-                            store.callSasCode.map { "SAS: \($0)" },
-                            store.callRemoteCandidates.isEmpty ? nil : "ICE: \(store.callRemoteCandidates.count)"
+                            store.callSasCode.map { "Code \($0) · compare with your contact" }
                         ].compactMap { $0 }
                         if !metaParts.isEmpty {
                             Text(metaParts.joined(separator: " · "))
@@ -522,15 +521,19 @@ extension ChatView {
         switch phase {
         case .outgoing:
             if store.callPeerRinging {
-                return store.callVideo ? "Ringing (video)…" : "Ringing…"
+                return store.callVideo ? "Ringing · video…" : "Ringing…"
             }
-            return store.callVideo ? "Calling (video)…" : "Calling…"
+            return store.callVideo ? "Video calling…" : "Calling…"
         case .incoming:
             return store.callVideo ? "Incoming video call" : "Incoming audio call"
         case .active:
-            return store.callMediaLinked
-                ? "In call · \(store.callIcePolicySummary)"
-                : "In call · Connecting (\(store.callIcePolicySummary))"
+            if store.callMediaLinked {
+                return "In call · \(store.callIcePolicySummary)"
+            }
+            if store.callIcePolicySummary == NhCallIceConfig.relayMissingSummary {
+                return store.callIcePolicySummary
+            }
+            return store.callVideo ? "Connecting video…" : "Connecting audio…"
         case .ended:
             return "Call ended"
         }
@@ -719,7 +722,7 @@ extension ChatView {
             let canCall = store.connectionState.isConnected
             Button(action: {
                 guard canCall else {
-                    permissionAlertMessage = "Connect DarkIRC before placing a call."
+                    permissionAlertMessage = "Chat is offline. Wait for it to connect, then call."
                     return
                 }
                 requestCallPermissions(video: false) { _ in
@@ -740,7 +743,7 @@ extension ChatView {
 
             Button(action: {
                 guard canCall else {
-                    permissionAlertMessage = "Connect DarkIRC before placing a call."
+                    permissionAlertMessage = "Chat is offline. Wait for it to connect, then call."
                     return
                 }
                 requestCallPermissions(video: true) { camOk in
@@ -1153,7 +1156,7 @@ private struct CallVideoStripView: View {
                         .scaledToFill()
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                 } else {
-                    Text("Waiting for peer video…")
+                    Text("Waiting for their video…")
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 12))
                         .foregroundColor(StealthTheme.Colors.textMuted)
                 }

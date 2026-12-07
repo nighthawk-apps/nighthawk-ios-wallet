@@ -98,7 +98,7 @@ extension Chat {
     ) async {
         let daemon = DarkircDaemonManager.shared
         await send(.embeddedNodeStatusChanged(.starting))
-        await send(.dagSyncStatusUpdate("Starting DarkIRC…"))
+        await send(.dagSyncStatusUpdate("Starting chat…"))
 
         var network = config.network
         #if targetEnvironment(simulator)
@@ -143,7 +143,7 @@ extension Chat {
             // preference is unchanged.
             network = .direct
             await send(.privacyNetworkChanged(.direct))
-            await send(.dagSyncStatusUpdate("Nym could not reach the DAG. Connecting directly…"))
+            await send(.dagSyncStatusUpdate("Nym could not reach chat peers. Connecting directly for this session…"))
             let retry = ChatEventRelay.makeStream(myNickname: config.nickname)
             stream = retry.0
             relay = retry.1
@@ -206,7 +206,7 @@ extension Chat {
             return false
         }
         await send(.connectionStateChanged(.waitingForDagSync))
-        await send(.dagSyncStatusUpdate("Waiting for P2P peers…"))
+        await send(.dagSyncStatusUpdate("Looking for peers…"))
         return await awaitDagConnected(
             send: send,
             relay: relay,
@@ -223,23 +223,23 @@ extension Chat {
         reportFailure: Bool
     ) async -> Bool {
         if network == .nym {
-            await send(.dagSyncStatusUpdate("Waiting for the Nym mixnet…"))
+            await send(.dagSyncStatusUpdate("Waiting for Nym…"))
             let ready = await waitForNymTunnel()
             if !ready {
                 if reportFailure {
                     relay.finish()
-                    await send(.ircBridgeError("Nym mixnet is not up"))
+                    await send(.ircBridgeError("Nym is not connected. Check Nym in Settings, then tap Retry."))
                     await send(.connectionStateChanged(.error))
                     await send(.embeddedNodeStatusChanged(.failed))
                 }
                 return false
             }
         } else if network == .tor, config.useEmbeddedTor {
-            await send(.dagSyncStatusUpdate("Waiting for Tor (Arti)…"))
+            await send(.dagSyncStatusUpdate("Waiting for Tor…"))
             let ready = await waitForArtiTunnel(port: config.torPort)
             if !ready {
                 relay.finish()
-                await send(.ircBridgeError("Tor (Arti) is not up"))
+                await send(.ircBridgeError("Tor is not reachable. Check Tor in Settings, then tap Retry."))
                 await send(.connectionStateChanged(.error))
                 await send(.embeddedNodeStatusChanged(.failed))
                 return false
@@ -280,7 +280,7 @@ extension Chat {
             case "failed":
                 if reportFailure {
                     relay.finish()
-                    await send(.ircBridgeError("darkirc daemon failed during startup"))
+                    await send(.ircBridgeError("Chat could not connect. Check your network, then tap Retry."))
                     await send(.connectionStateChanged(.error))
                     await send(.embeddedNodeStatusChanged(.failed))
                 }
@@ -347,11 +347,7 @@ extension Chat {
         if case .error = newState {
             let existing = state.diagnosticDetail?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if existing.isEmpty {
-                state.diagnosticDetail = """
-                    Could not start the embedded darkirc node. Rebuild the Rust FFI with \
-                    ./scripts/build-darkfi-mobile-ffi-ios.sh, then try Connect again. \
-                    If it persists, check the Xcode console for P2P/DAG errors.
-                    """
+                state.diagnosticDetail = "Chat could not connect. Check your network, then tap Retry."
             }
         } else {
             state.diagnosticDetail = nil

@@ -31,7 +31,7 @@ public enum WalletSyncPrivacy {
 
 /// Singleton manager for the DarkFi wallet handle.
 /// The handle is created once during wallet preparation and reused.
-final class WalletHandleManager: @unchecked Sendable {
+public final class WalletHandleManager: @unchecked Sendable {
     static let shared = WalletHandleManager()
 
     /// Default testnet lightwalletd (Cloudflare Tunnel, port 443).
@@ -370,7 +370,7 @@ extension WalletHandleManager {
     }
 
     /// Greatest multiple of 1000 strictly below `tip`. `0` only when the tip is below 1,001.
-    static func checkpointBirthday(_ tip: BlockHeight) -> BlockHeight {
+    public static func checkpointBirthday(_ tip: BlockHeight) -> BlockHeight {
         if tip == 0 { return 0 }
         let behind = tip - 1
         return behind - (behind % 1_000)
@@ -380,13 +380,14 @@ extension WalletHandleManager {
     ///
     /// Same endpoint, TLS pin, and Nym/Tor/direct route as `prepare`, through
     /// blackhawk's `lightwalletChainTip`. Blocks until the route is up.
-    static func lightwalletChainTip() throws -> BlockHeight {
+    public static func lightwalletChainTip() throws -> BlockHeight {
         WalletNetworkWarmStart.ensureNetworkStorageConfigured()
         TransportHooks.setDirectDisabled(UserPreferencesStorage.live.disableDirectConnection)
         let conn = try resolveConnectionConfig()
         let cachePath = walletStoragePaths().cachePath
         try? FileManager.default.createDirectory(atPath: cachePath, withIntermediateDirectories: true)
-        return try lightwalletChainTip(
+        // Module-qualified: unqualified, this resolves to this static method, not the FFI.
+        return try DarkfiCore.lightwalletChainTip(
             lightwalletServerUrl: conn.endpoint,
             lightwalletTlsPinSha256: conn.resolvedTlsPin.map { [UInt8]($0) },
             useTor: conn.torForWallet,
