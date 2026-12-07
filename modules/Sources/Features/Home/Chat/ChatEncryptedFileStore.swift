@@ -47,6 +47,12 @@ enum ChatEncryptedFileStore {
         }
     }
 
+    /// Encrypt and write when the caller is already running on `diskQueue` (coalesced history drains).
+    static func saveOnDiskQueue(_ plaintext: Data, encryptedURL: URL, legacyPlaintextURL: URL? = nil) {
+        dispatchPrecondition(condition: .onQueue(diskQueue))
+        saveUnlocked(plaintext, encryptedURL: encryptedURL, legacyPlaintextURL: legacyPlaintextURL)
+    }
+
     /// Remove both encrypted and legacy plaintext files safely.
     static func remove(encryptedURL: URL, legacyPlaintextURL: URL) {
         diskQueue.sync {

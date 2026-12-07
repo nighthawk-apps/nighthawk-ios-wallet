@@ -130,6 +130,7 @@ final class NighthawkMeshEngine: @unchecked Sendable {
     private var linkToMesh: [String: Data] = [:]
     private var meshToLink: [String: String] = [:]
     private var liveLinks = Set<String>()
+    private var lastPublishedPeers = 0
     private var assemblers: [String: NighthawkAttAssembler] = [:]
     private var held: [Data] = []
     private var pump: DispatchSourceTimer?
@@ -154,8 +155,8 @@ final class NighthawkMeshEngine: @unchecked Sendable {
             self.running = true
             self.localID = Self.readPeerID()
             self.applyPower(foreground: foreground, charging: charging)
-            self.startPump()
             self.publish("Mesh on")
+            self.updatePump()
         }
     }
 
@@ -170,6 +171,7 @@ final class NighthawkMeshEngine: @unchecked Sendable {
             self.assemblers.removeAll()
             self.held.removeAll()
             _ = NighthawkMeshABI.stop()
+            self.publishPeerCount()
             self.publish("Mesh off")
         }
     }
@@ -187,6 +189,7 @@ final class NighthawkMeshEngine: @unchecked Sendable {
             self.localID = Data()
             _ = NighthawkMeshABI.stop()
             _ = NighthawkMeshABI.wipe()
+            self.publishPeerCount()
             self.publish("Mesh off")
         }
     }
@@ -198,6 +201,7 @@ final class NighthawkMeshEngine: @unchecked Sendable {
     func linkReady(_ linkID: String, advertisedMeshID: Data?) {
         queue.async {
             self.liveLinks.insert(linkID)
+            self.publishPeerCount()
             if let advertisedMeshID, advertisedMeshID.count == NighthawkMeshFraming.senderLength {
                 self.bind(linkID, meshID: advertisedMeshID, handshake: true)
             }
@@ -206,12 +210,15 @@ final class NighthawkMeshEngine: @unchecked Sendable {
             if self.running {
                 self.flush()
             }
+            self.updatePump()
         }
     }
 
     func linkDown(_ linkID: String) {
         queue.async {
             self.liveLinks.remove(linkID)
+            self.publishPeerCount()
+            self.updatePump()
             self.assemblers.removeValue(forKey: linkID)
             if let meshID = self.linkToMesh.removeValue(forKey: linkID) {
                 let hex = NighthawkMeshFraming.hex(meshID)
@@ -257,6 +264,8 @@ final class NighthawkMeshEngine: @unchecked Sendable {
         if let stale, stale != linkID {
             // Newest connection wins. The older address is no longer advertised.
             liveLinks.remove(stale)
+            publishPeerCount()
+            updatePump()
             linkToMesh.removeValue(forKey: stale)
             assemblers.removeValue(forKey: stale)
             meshID.withUnsafeBytes { raw in
@@ -277,6 +286,22 @@ final class NighthawkMeshEngine: @unchecked Sendable {
         _ = NighthawkMeshABI.setPower(foreground ? 1 : 0, charging ? 1 : 0, 0)
     }
 
+    /// Engine queue. The repeating flush runs only while a BLE link can carry
+    /// frames: DarkIRC gossip lands in the Rust outbound queue without a
+    /// callback, so it must be polled while links exist. With no links,
+    /// unsent frames stay queued (Rust outbound + `held`) and `linkReady`
+    /// flushes them, so the radio-idle engine does not wake 4x a second.
+    private func updatePump() {
+        if running && !liveLinks.isEmpty {
+            if pump == nil { startPump() }
+        } else if let timer = pump {
+            timer.cancel()
+            pump = nil
+            ticks = 0
+            if running { refreshStatus() }
+        }
+    }
+
     private func startPump() {
         let timer = DispatchSource.makeTimerSource(queue: queue)
         timer.schedule(deadline: .now() + 0.25, repeating: 0.25)
@@ -291,7 +316,8 @@ final class NighthawkMeshEngine: @unchecked Sendable {
         guard running else { return }
         ticks += 1
         if ticks % 60 == 0 {
-            _ = NighthawkMeshABI.requestDagSync()
+            // Building the GCS sync filter is wasted work with no BLE link to send it on.
+            if !liveLinks.isEmpty { _ = NighthawkMeshABI.requestDagSync() }
             refreshStatus()
         }
         flush()
@@ -331,6 +357,16 @@ final class NighthawkMeshEngine: @unchecked Sendable {
         guard byteCount > 0 else { return }
         let text = String(bytes: buf.prefix(Int(byteCount)), encoding: .utf8) ?? "Mesh on"
         publish(text)
+    }
+
+    /// Engine queue. Publishes only when the ready-link count changes.
+    private func publishPeerCount() {
+        let count = liveLinks.count
+        guard count != lastPublishedPeers else { return }
+        lastPublishedPeers = count
+        Task { @MainActor in
+            NighthawkMeshController.shared.notePeerCount(count)
+        }
     }
 
     private func publish(_ text: String) {

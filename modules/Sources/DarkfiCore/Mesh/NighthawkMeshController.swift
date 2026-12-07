@@ -10,6 +10,8 @@ public final class NighthawkMeshController: ObservableObject {
 
     @Published public private(set) var enabled: Bool
     @Published public private(set) var statusLine: String
+    /// Ready BLE links in the engine. Pushed on link up/down, not polled.
+    @Published public private(set) var peerCount: Int = 0
 
     private let link = NighthawkBLELink()
     private let engine = NighthawkMeshEngine()
@@ -38,6 +40,10 @@ public final class NighthawkMeshController: ObservableObject {
 
     public func noteStatus(_ line: String) {
         statusLine = line
+    }
+
+    func notePeerCount(_ count: Int) {
+        if peerCount != count { peerCount = count }
     }
 
     public func setEnabled(_ isEnabled: Bool) {

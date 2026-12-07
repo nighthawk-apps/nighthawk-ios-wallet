@@ -796,10 +796,10 @@ extension ChatView {
             ScrollView {
                 LazyVStack(spacing: 8) {
                     if chatDagSyncing {
-                        // Real progress only (DAG samples + loaded history). Until either
+                        // Real progress only (DAG samples, loaded history, mesh peers). Until one
                         // moves, the wave runs its startup flight; theme colors as on wallet.
                         FlowSyncWaveView(
-                            scannedHeight: Int64((store.messages.count + store.dagSyncCount) * 8),
+                            scannedHeight: Int64((store.messages.count + store.dagSyncCount + store.meshPeerCount) * 8),
                             unifomr: false,
                             statusMessage: store.dagSyncProgress ?? store.connectionState.label,
                             isActive: true

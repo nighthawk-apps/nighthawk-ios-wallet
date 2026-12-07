@@ -181,6 +181,8 @@ public struct Chat {
         public var privacyNetwork: NighthawkSetting.PrivacyNetwork = .default
         public var dagSyncCount: Int = 0
         public var dagSyncProgress: String?
+        /// Ready BLE mesh links (0 when mesh is off). Feeds the flow-sync wave like Android.
+        public var meshPeerCount: Int = 0
         public var seenEventIds: Set<String> = []
 
         public var selectedTab: ChatTab = .channels
@@ -257,6 +259,7 @@ public struct Chat {
         case bootstrapMessagesReceived([State.Message])
         case ircBridgeError(String)
         case dagSyncStatusUpdate(String?)
+        case meshPeerCountChanged(Int)
         case scenePhaseChanged(ScenePhase)
         case tabSelected(State.ChatTab)
         case newDmTapped
@@ -391,6 +394,9 @@ private extension Chat {
                 return handleRemoveOptimistic(id: id, channel: nil, contactId: contactId, state: &state)
             case let .dagSyncStatusUpdate(progress):
                 state.dagSyncProgress = progress
+                return .none
+            case let .meshPeerCountChanged(count):
+                state.meshPeerCount = count
                 return .none
             case let .bootstrapMessagesReceived(messages):
                 return handleBootstrapMessages(messages, state: &state)

@@ -131,6 +131,8 @@ struct ChatView: View {
         // Clears the wallpaper NIGHTHAWK wordmark under the status bar.
         .padding(.top, NighthawkLayout.wallpaperWordmarkClearance)
         .onAppear { store.send(.onAppear) }
+        // Published on mesh link up/down; the current value arrives on subscribe.
+        .onReceive(mesh.$peerCount) { store.send(.meshPeerCountChanged($0)) }
         .onChange(of: scenePhase) { _, newPhase in
             store.send(.scenePhaseChanged(newPhase))
         }
