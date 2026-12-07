@@ -192,10 +192,10 @@ final class WalletHandleManager: @unchecked Sendable {
                     dmEpoch: epoch
                 ) {
                     storage.setNhidDisplay(derived.nhid)
-                    if !derived.dmPublicKeyB58.isEmpty && !derived.dmSecretKeyB58.isEmpty {
-                        storage.setDmPublicKey(derived.dmPublicKeyB58)
-                        storage.setDmSecretKey(derived.dmSecretKeyB58)
-                    }
+                    storage.adoptDerivedDmKeypairIfAllowed(
+                        publicKey: derived.dmPublicKeyB58,
+                        secretKey: derived.dmSecretKeyB58
+                    )
                 }
                 storage.setNhidWalletBacked(true)
             }

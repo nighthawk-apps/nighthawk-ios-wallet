@@ -143,12 +143,9 @@ public enum ChatNotificationRouter {
         setCallAlertActive(true)
         let cleanPeer = peer?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
         let content = UNMutableNotificationContent()
-        if let cleanPeer {
-            content.title = video ? "Incoming video call · \(cleanPeer)" : "Incoming audio call · \(cleanPeer)"
-        } else {
-            content.title = video ? "Incoming video call" : "Incoming audio call"
-        }
-        content.body = "Answer or decline in Nighthawk"
+        // Lock-screen safe like chat alerts: never show the contact name; peer stays in userInfo.
+        content.title = "Nighthawk"
+        content.body = video ? "Incoming video call" : "Incoming audio call"
         content.categoryIdentifier = callCategoryId
         if let cleanPeer {
             content.userInfo = ["nighthawk_call_peer": cleanPeer, "nighthawk_chat_thread": cleanPeer]

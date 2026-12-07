@@ -796,31 +796,22 @@ extension ChatView {
             ScrollView {
                 LazyVStack(spacing: 8) {
                     if chatDagSyncing {
+                        // Real progress only (DAG samples + loaded history). Until either
+                        // moves, the wave runs its startup flight; theme colors as on wallet.
                         FlowSyncWaveView(
-                            scannedHeight: Int64(store.messages.count * 8 + store.dagSyncTicks * 3),
+                            scannedHeight: Int64((store.messages.count + store.dagSyncCount) * 8),
                             unifomr: false,
                             statusMessage: store.dagSyncProgress ?? store.connectionState.label,
-                            isActive: true,
-                            downloadColor: Asset.Colors.Nighthawk.peach.color,
-                            decryptColor: Asset.Colors.Nighthawk.parmaviolet.color,
-                            omrColor: StealthTheme.Colors.secondaryAccent
+                            isActive: true
                         )
                         .padding(.horizontal, 8)
+                        // Single caption; hard errors hide the wave and show in the header.
                         Text(store.dagSyncProgress ?? store.connectionState.label)
                             .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
                             .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                             .lineLimit(2)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 12)
-                        if store.connectionState == .error,
-                           let detail = store.diagnosticDetail?.trimmingCharacters(in: .whitespacesAndNewlines),
-                           !detail.isEmpty {
-                            Text(detail)
-                                .font(.custom(FontFamily.PulpDisplay.regular.name, size: 12))
-                                .foregroundColor(StealthTheme.Colors.statusDanger)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 16)
-                        }
                     }
                     if store.messages.isEmpty {
                         VStack(spacing: 12) {

@@ -180,7 +180,6 @@ public struct Chat {
         public var lightStatusMessage: String?
         public var privacyNetwork: NighthawkSetting.PrivacyNetwork = .default
         public var dagSyncCount: Int = 0
-        public var dagSyncTicks: Int = 0
         public var dagSyncProgress: String?
         public var seenEventIds: Set<String> = []
 
@@ -215,6 +214,9 @@ public struct Chat {
         public var terminatedCallIds: Set<String> = []
         /// Reflects live `BlackhawkRtc.CallEngine` DTLS-SRTP media link state.
         public var callMediaLinked: Bool = false
+        /// Notification Answer tapped before the offer was absorbed (cold launch / resume);
+        /// applied when the offer arrives, if still fresh.
+        public var pendingNotificationAnswerAt: Date?
 
         public struct PendingCallSignal: Equatable, Sendable {
             public let peer: String
@@ -268,6 +270,8 @@ public struct Chat {
         case videoCallTapped
         case answerCallTapped
         case answerCallAudioOnlyTapped
+        case answerCallFromNotification
+        case incomingRingTimedOut(callId: String)
         case declineCallTapped
         case endCallTapped
         case toggleCallMuteTapped
@@ -302,9 +306,10 @@ public struct Chat {
         }
     }
 
-    enum CancelID { case readLoop, connection, callMedia }
+    enum CancelID { case readLoop, connection, callMedia, incomingRingTimeout }
 
     @Dependency(\.userStoredPreferences) var userStoredPreferences
+    @Dependency(\.continuousClock) var clock
     @Dependency(\.darkircRuntime) var darkircRuntime
 
     public var body: some ReducerOf<Self> {
@@ -386,9 +391,6 @@ private extension Chat {
                 return handleRemoveOptimistic(id: id, channel: nil, contactId: contactId, state: &state)
             case let .dagSyncStatusUpdate(progress):
                 state.dagSyncProgress = progress
-                if progress != nil {
-                    state.dagSyncTicks += 1
-                }
                 return .none
             case let .bootstrapMessagesReceived(messages):
                 return handleBootstrapMessages(messages, state: &state)
@@ -513,6 +515,17 @@ private extension Chat {
                 return answerCall(withVideo: nil, state: &state)
             case .answerCallAudioOnlyTapped:
                 return answerCall(withVideo: false, state: &state)
+            case let .incomingRingTimedOut(callId):
+                return handleIncomingRingTimeout(callId: callId, state: &state)
+            case .answerCallFromNotification:
+                if state.callPhase == .incoming {
+                    state.pendingNotificationAnswerAt = nil
+                    return answerCall(withVideo: nil, state: &state)
+                }
+                if state.callPhase == nil || state.callPhase == .ended {
+                    state.pendingNotificationAnswerAt = Date()
+                }
+                return .none
             case .declineCallTapped:
                 return declineCall(state: &state)
             case .endCallTapped:

@@ -241,6 +241,14 @@ public struct AppReducer {
                     // flip to .inactive — keep syncing through those.
                     return .none
                 case .active:
+                    // A call defers the lock but must not clear the away timer, or answering
+                    // after >10 min in background would leave the wallet unlocked after hangup.
+                    if state.hasOngoingCall {
+                        if !state.path.isEmpty && state.synchronizerStopped && !state.isWelcomeScreenShown {
+                            return initializeSDK(.existingWallet, shouldResetStack: false)
+                        }
+                        return .none
+                    }
                     defer { state.splash.lastInactiveTime = nil }
                     if shouldResetToSplash(
                         state,
@@ -259,7 +267,11 @@ public struct AppReducer {
                     }
                     return .none
                 case .background:
-                    state.splash.lastInactiveTime = date()
+                    // During a call keep an earlier (pre-call) away time so the lock still
+                    // applies after hangup; only stamp a fresh one if none is pending.
+                    if !state.hasOngoingCall || state.splash.lastInactiveTime == nil {
+                        state.splash.lastInactiveTime = date()
+                    }
                     state.synchronizerStopped = true
                     sdkSynchronizer.stop()
                     return .none

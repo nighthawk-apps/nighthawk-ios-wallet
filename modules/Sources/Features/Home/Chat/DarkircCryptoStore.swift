@@ -160,8 +160,9 @@ public actor DarkircCryptoStore {
     /// without clearing active Double Ratchet sessions.
     public func registerAllWithRust() {
         ensureLoaded()
-        let activeLower = Set(contacts.map { $0.contactLabel.lowercased() })
-        for oldLabel in registeredRustLabels where !activeLower.contains(oldLabel.lowercased()) {
+        // Exact match: a case-only rename ("Alice" -> "alice") must still drop the old Rust key.
+        let activeLabels = Set(contacts.map(\.contactLabel))
+        for oldLabel in registeredRustLabels where !activeLabels.contains(oldLabel) {
             unregisterDmContact(nick: oldLabel)
             registeredRustLabels.remove(oldLabel)
         }
@@ -222,9 +223,19 @@ public actor DarkircCryptoStore {
         let convo = DmConversation(id: contact.id, contactLabel: contact.contactLabel)
         conversations.append(convo)
 
+        // Case-only rename: the old label is a distinct Rust registration; drop it first.
+        let renamedFrom = replaced.flatMap { $0.contactLabel == cleanLabel ? nil : $0.contactLabel }
+        if let renamedFrom {
+            unregisterDmContact(nick: renamedFrom)
+            registeredRustLabels.remove(renamedFrom)
+        }
+
         guard registerInRust(contact) else {
             contacts = previousContacts
             conversations = previousConversations
+            if let replaced, renamedFrom != nil, registerInRust(replaced) {
+                registeredRustLabels.insert(replaced.contactLabel)
+            }
             throw KeychainWriteError.status(errSecParam)
         }
         registeredRustLabels.insert(contact.contactLabel)
@@ -233,7 +244,13 @@ public actor DarkircCryptoStore {
             contacts = previousContacts
             conversations = previousConversations
             if let replaced {
-                _ = registerInRust(replaced)
+                if renamedFrom != nil {
+                    unregisterDmContact(nick: contact.contactLabel)
+                    registeredRustLabels.remove(contact.contactLabel)
+                    if registerInRust(replaced) { registeredRustLabels.insert(replaced.contactLabel) }
+                } else {
+                    _ = registerInRust(replaced)
+                }
             } else {
                 unregisterDmContact(nick: contact.contactLabel)
             }

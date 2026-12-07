@@ -354,12 +354,17 @@ extension ChatView {
                 .lineLimit(1)
                 .truncationMode(.tail)
 
-            if !dagStreamActive, store.connectionState == .error,
+            // Non-error hints (e.g. "Connect DarkIRC before calling.") show too, muted.
+            if !dagStreamActive,
                let detail = store.diagnosticDetail?.trimmingCharacters(in: .whitespacesAndNewlines),
                !detail.isEmpty {
                 Text(detail)
                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
-                    .foregroundColor(StealthTheme.Colors.statusDanger)
+                    .foregroundColor(
+                        store.connectionState == .error
+                            ? StealthTheme.Colors.statusDanger
+                            : Asset.Colors.Nighthawk.textMuted.color
+                    )
                     .lineLimit(2)
                     .truncationMode(.tail)
             }
@@ -411,7 +416,16 @@ extension ChatView {
         return (0..<3).map { PeerSlot(index: $0, label: "unavailable", connected: false) }
     }
 
+    /// Same show/hide rule as the wallet wave: starting, Nym/Tor handshake, peers,
+    /// DAG catch-up. Hidden once connected or on a hard error (error text stays).
     var dagStreamActive: Bool {
+        if store.connectionState == .error { return false }
+        switch store.embeddedNodeStatus {
+        case .failed, .missingBinary:
+            return false
+        default:
+            break
+        }
         switch store.connectionState {
         case .startingDaemon, .connecting, .waitingForDagSync:
             return true
@@ -498,13 +512,13 @@ extension ChatView {
                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
-                if let detail = store.diagnosticDetail, !detail.isEmpty {
-                    Text(detail)
-                        .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
-                        .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 32)
-                }
+            }
+            if let detail = store.diagnosticDetail, !detail.isEmpty {
+                Text(detail)
+                    .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
+                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
             }
 
             Spacer()

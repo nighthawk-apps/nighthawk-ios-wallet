@@ -79,11 +79,15 @@ struct SyncStatusView: View {
 
 // MARK: - Subviews
 extension SyncStatusView {
+    /// Same rule as chat and Android: the wave runs from "Connecting…" (unprepared)
+    /// through syncing; it hides when idle, up to date, stopped, or on a hard error.
     static func waveProgress(for status: SyncStatusSnapshot) -> (progress: Double, active: Bool)? {
         switch status.syncStatus {
         case let .syncing(progress):
             return (Double(progress), true)
-        case .unprepared, .upToDate, .error, .stopped:
+        case .unprepared:
+            return (0, true)
+        case .upToDate, .error, .stopped:
             return nil
         }
     }

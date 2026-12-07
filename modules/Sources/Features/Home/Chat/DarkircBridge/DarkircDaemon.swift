@@ -51,6 +51,8 @@ public final class DarkircDaemonManager: @unchecked Sendable {
     /// Extends execution briefly when the scene enters background (iOS ~30s max).
     private let lifecycleLock = NSLock()
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+    /// `TransportHooks.onBackground()` was skipped because a call was live or ringing.
+    private var transportBackgroundDeferred = false
 
     /// Returns the current status from the Rust FFI daemon.
     public var status: EmbeddedDarkircNodeStatus {
@@ -149,6 +151,10 @@ public final class DarkircDaemonManager: @unchecked Sendable {
         // Keep privacy transport and DarkIRC sockets active when ringing or in a live call.
         if !NhRtcMediaController.shared.hasActiveCall && !NighthawkSounds.isRinging {
             TransportHooks.onBackground()
+        } else {
+            lifecycleLock.lock()
+            transportBackgroundDeferred = true
+            lifecycleLock.unlock()
         }
         let beginTask: @MainActor () -> Void = { [weak self] in
             guard let self else { return }
@@ -171,12 +177,31 @@ public final class DarkircDaemonManager: @unchecked Sendable {
 
     /// Call when the scene becomes active again — ends any outstanding background task.
     public func handleForegrounding() {
+        lifecycleLock.lock()
+        transportBackgroundDeferred = false
+        lifecycleLock.unlock()
         TransportHooks.install()
         TransportHooks.onForeground()
         if Thread.isMainThread {
             MainActor.assumeIsolated { self.endBackgroundTaskOnMain() }
         } else {
             Task { @MainActor in self.endBackgroundTaskOnMain() }
+        }
+    }
+
+    /// Call teardown hook: run the background transport hook skipped in `handleBackgrounding`
+    /// if the call ended while the app is still in the background.
+    public func callDidEnd() {
+        lifecycleLock.lock()
+        let deferred = transportBackgroundDeferred
+        transportBackgroundDeferred = false
+        lifecycleLock.unlock()
+        guard deferred else { return }
+        Task { @MainActor in
+            guard UIApplication.shared.applicationState == .background,
+                  !NhRtcMediaController.shared.hasActiveCall,
+                  !NighthawkSounds.isRinging else { return }
+            TransportHooks.onBackground()
         }
     }
 

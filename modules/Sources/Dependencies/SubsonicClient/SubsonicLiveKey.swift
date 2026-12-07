@@ -107,6 +107,8 @@ private final class SoundEffectPlayer: @unchecked Sendable {
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         if session.category != .playAndRecord {
+            // Incoming ring uses playback so it keeps sounding with the screen locked,
+            // same as a working call app. Lock-screen text stays generic (no peer name).
             try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
             try? session.setActive(true)
         }

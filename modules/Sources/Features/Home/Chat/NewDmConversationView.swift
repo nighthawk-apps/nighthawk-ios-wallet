@@ -144,13 +144,13 @@ public struct NewDmConversation {
                        dmEpoch: secure.dmEpoch
                    ),
                    !derived.dmPublicKeyB58.isEmpty,
-                   !derived.dmSecretKeyB58.isEmpty {
+                   !derived.dmSecretKeyB58.isEmpty,
+                   let active = secure.adoptDerivedDmKeypairIfAllowed(publicKey: derived.dmPublicKeyB58, secretKey: derived.dmSecretKeyB58) {
                     state.myNhid = derived.nhid
                     state.myDmEpoch = derived.dmEpoch
-                    state.myPublicKey = derived.dmPublicKeyB58
-                    state.mySecretKey = derived.dmSecretKeyB58
-                    userStoredPreferences.setDmPublicKey(derived.dmPublicKeyB58)
-                    userStoredPreferences.setDmSecretKey(derived.dmSecretKeyB58)
+                    // Legacy stored keypair stays in effect when it differs from the derived one.
+                    state.myPublicKey = active.publicKey
+                    state.mySecretKey = active.secretKey
                     return .none
                 }
                 if state.myPublicKey.isEmpty || state.mySecretKey.isEmpty {

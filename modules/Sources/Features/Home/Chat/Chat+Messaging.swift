@@ -451,6 +451,9 @@ extension Chat {
         return sendFx
     }
 
+    /// Matches the offer frame TTL window: an older queued Answer belongs to a stale call.
+    static let pendingNotificationAnswerTtl: TimeInterval = 45
+
     func answerCall(withVideo: Bool? = nil, state: inout State) -> Effect<Action> {
         guard state.callPhase == .incoming, let peer = state.callPeer else { return .none }
         let acceptedVideo = state.callVideo && (withVideo ?? state.callVideo)
@@ -471,6 +474,8 @@ extension Chat {
         )
         guard let wire else { return .none }
         state.callPhase = .active
+        // Audio-only answer of a video offer: the call is audio now (hides strip / cam toggle).
+        state.callVideo = acceptedVideo
         state.callVideoEnabled = acceptedVideo
         state.callLocalDtlsFpHex = localFp
         state.callSasCode = NhCallSignal.deriveSas(
@@ -507,6 +512,14 @@ extension Chat {
             return finishCall(kind: .reject, logLabel: "Call declined", state: &state)
         }
         return finishCall(kind: .hangup, logLabel: "Call ended", state: &state)
+    }
+
+    /// Unanswered incoming ring: stop the ringer, reject to the caller, log a missed call.
+    static let incomingRingTimeoutSeconds = 45
+
+    func handleIncomingRingTimeout(callId: String, state: inout State) -> Effect<Action> {
+        guard state.callPhase == .incoming, state.callId == callId else { return .none }
+        return finishCall(kind: .reject, logLabel: "Missed call", state: &state)
     }
 
     private func finishCall(kind: NhCallKind, logLabel: String, state: inout State) -> Effect<Action> {
@@ -680,10 +693,23 @@ extension Chat {
                     state: &state
                 )
                 startCallFeedback(video: frame.video, notify: true, peer: peer)
-                if let updates = prepared?.updates {
-                    return (true, .merge(sendFx, callMediaPollEffect(peer: peer, updates: updates)))
+                let ringCallId = frame.callId
+                let ringTimeout: Effect<Action> = .run { [clock] send in
+                    try await clock.sleep(for: .seconds(Self.incomingRingTimeoutSeconds))
+                    await send(.incomingRingTimedOut(callId: ringCallId))
                 }
-                return (true, sendFx)
+                .cancellable(id: CancelID.incomingRingTimeout, cancelInFlight: true)
+                var offerFx: Effect<Action> = .merge(sendFx, ringTimeout)
+                if let updates = prepared?.updates {
+                    offerFx = .merge(offerFx, callMediaPollEffect(peer: peer, updates: updates))
+                }
+                if let queuedAt = state.pendingNotificationAnswerAt {
+                    state.pendingNotificationAnswerAt = nil
+                    if Date().timeIntervalSince(queuedAt) < Self.pendingNotificationAnswerTtl {
+                        offerFx = .merge(offerFx, answerCall(withVideo: nil, state: &state))
+                    }
+                }
+                return (true, offerFx)
             }
         case .ringing:
             if !message.isOutgoing && state.callId == frame.callId && state.callPhase == .outgoing && !state.callPeerRinging {
@@ -696,7 +722,8 @@ extension Chat {
                 stopCallFeedback()
                 state.callPhase = .active
                 state.callPeerRinging = false
-                state.callVideoEnabled = state.callVideo && frame.video
+                state.callVideo = state.callVideo && frame.video
+                state.callVideoEnabled = state.callVideo
                 state.callRemoteUfrag = frame.iceUfrag
                 state.callRemoteDtlsFpHex = frame.dtlsFpHex
                 state.callSasCode = NhCallSignal.deriveSas(

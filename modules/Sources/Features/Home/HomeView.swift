@@ -160,7 +160,8 @@ public struct HomeView: View {
             } else {
                 store.send(.chat(.openCallThreadTapped))
             }
-            store.send(.chat(.answerCallTapped))
+            // Queues until the offer is absorbed when the app was cold/suspended.
+            store.send(.chat(.answerCallFromNotification))
         case .decline:
             store.send(.chat(.declineCallTapped))
             store.send(.chat(.dismissCallBannerTapped))

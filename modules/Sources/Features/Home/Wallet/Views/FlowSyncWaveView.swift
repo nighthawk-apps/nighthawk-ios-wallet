@@ -7,11 +7,14 @@ import UIComponents
 /// Every dot is the same size. The newest column uses the theme color. Columns
 /// that have stepped left are a solid darker shade of that color. How many of its
 /// dots are solid follows bytes per second. The strip glides left once a second.
+/// With `startupFlight` (default) it shows a light stepping fill from the first
+/// frame until `scannedHeight` actually moves; see `FlowStreamTracker`.
 struct FlowSyncWaveView: View {
     var scannedHeight: Int64
     var unifomr: Bool
     var statusMessage: String
     var isActive: Bool
+    var startupFlight = true
     var downloadColor: Color = StealthTheme.Colors.primary
     var decryptColor: Color = StealthTheme.Colors.secondaryAccent
     var omrColor: Color = StealthTheme.Colors.onSecondaryContainer
@@ -37,7 +40,8 @@ struct FlowSyncWaveView: View {
                     scannedHeight: scannedHeight,
                     unifomr: unifomr,
                     statusMessage: statusMessage,
-                    nowMs: nowMs
+                    nowMs: nowMs,
+                    startupFlight: startupFlight
                 )
             }
         }
@@ -45,11 +49,14 @@ struct FlowSyncWaveView: View {
         .accessibilityLabel("Sync graph in the current theme. Light outlines, a tint on columns that have moved left, and a solid fill for the live byte rate.")
         .onAppear {
             guard isActive else { return }
+            let nowMs = Date().timeIntervalSince1970 * 1000
+            lastIngestSecond = Int(nowMs / 1000)
             columns = tracker.ingest(
                 scannedHeight: scannedHeight,
                 unifomr: unifomr,
                 statusMessage: statusMessage,
-                nowMs: Date().timeIntervalSince1970 * 1000
+                nowMs: nowMs,
+                startupFlight: startupFlight
             )
         }
         .onChange(of: isActive) { _, active in
@@ -80,9 +87,9 @@ struct FlowSyncWaveView: View {
         let radius = min(1.6, min(cellW * 0.14, cellH / CGFloat(dotRows) * 0.32))
         let frac = reduceMotion ? 0 : now.timeIntervalSince1970.truncatingRemainder(dividingBy: 1)
         let liveIndex = columns.count - 1
-        let themeDownload = StealthTheme.Colors.primary
-        let themeDecrypt = StealthTheme.Colors.secondaryAccent
-        let themeOmr = StealthTheme.Colors.onSecondaryContainer
+        let themeDownload = downloadColor
+        let themeDecrypt = decryptColor
+        let themeOmr = omrColor
 
         for (index, column) in columns.enumerated() {
             let x = (CGFloat(index) + 0.5 - frac) * pitchX

@@ -270,7 +270,10 @@ final class HomeTests: XCTestCase {
     }
 
     func testSyncStatusWaveHiddenWhenDisconnectedOrIdle() {
-        XCTAssertNil(SyncStatusView.waveProgress(for: SyncStatusSnapshot(.unprepared, "")))
+        // Connecting already shows the wave (startup flight), at zero progress.
+        let connecting = SyncStatusView.waveProgress(for: SyncStatusSnapshot(.unprepared, ""))
+        XCTAssertEqual(connecting?.progress ?? -1, 0, accuracy: 0.001)
+        XCTAssertEqual(connecting?.active, true)
         XCTAssertNil(SyncStatusView.waveProgress(for: SyncStatusSnapshot(.error("offline"), "")))
         XCTAssertNil(SyncStatusView.waveProgress(for: SyncStatusSnapshot(.stopped, "")))
         XCTAssertNil(SyncStatusView.waveProgress(for: SyncStatusSnapshot(.upToDate, "")))
@@ -278,6 +281,33 @@ final class HomeTests: XCTestCase {
         let syncing = SyncStatusView.waveProgress(for: SyncStatusSnapshot(.syncing(progress: 0.4), ""))
         XCTAssertEqual(syncing?.progress ?? -1, 0.4, accuracy: 0.001)
         XCTAssertEqual(syncing?.active, true)
+    }
+
+    func testFlowStreamStartupFlightStepsLightlyUntilRealProgress() {
+        let tracker = FlowStreamTracker()
+        func step(_ height: Int64, _ nowMs: Double) -> FlowStreamColumn {
+            let columns = tracker.ingest(
+                scannedHeight: height,
+                unifomr: false,
+                statusMessage: "",
+                nowMs: nowMs,
+                startupFlight: true
+            )
+            return columns.last ?? FlowStreamColumn(download: -1, pedersen: -1, unifomr: -1)
+        }
+
+        let first = step(500, 0)
+        XCTAssertGreaterThan(first.download, 0)
+        XCTAssertLessThanOrEqual(first.download, 0.5)
+        XCTAssertEqual(first.pedersen + first.unifomr, 0, accuracy: 0.001)
+
+        let levels = (1...4).map { step(500, Double($0) * 1000).download }
+        XCTAssertGreaterThan(Set(levels).count, 1)
+        XCTAssertTrue(tracker.inStartupFlight)
+
+        XCTAssertGreaterThan(step(510, 5000).download, 0.9)
+        XCTAssertFalse(tracker.inStartupFlight)
+        XCTAssertLessThan(step(510, 6000).download, 0.05)
     }
 
     func testFlowStreamDownloadLeadsPedersenAndOmrSplitsTheLowerHalf() {

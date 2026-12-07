@@ -248,6 +248,7 @@ public final class NhRtcMediaController: @unchecked Sendable {
         #if os(iOS)
         endCallBackgroundTask()
         #endif
+        DarkircDaemonManager.shared.callDidEnd()
         return endWire
     }
 
