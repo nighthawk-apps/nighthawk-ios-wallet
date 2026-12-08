@@ -613,6 +613,11 @@ extension Chat {
         let nowUnixS = UInt64(Date().timeIntervalSince1970)
         let iceConfig = NhCallIceConfig.current(disableDirectConnection: userStoredPreferences.disableDirectConnection())
         let trimmedChannel = message.channel.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Calls only ride a contact's encrypted DM. A public `#channel` line is
+        // unauthenticated (anyone can post it), so absorb it without ringing.
+        if trimmedChannel.hasPrefix("#") {
+            return (true, .none)
+        }
         let matchedContact = state.dmContacts.first {
             $0.id == contactId
                 || $0.contactLabel.caseInsensitiveCompare(trimmedChannel) == .orderedSame
