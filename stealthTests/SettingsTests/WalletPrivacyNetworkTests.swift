@@ -197,3 +197,34 @@ final class FudOfferTests: XCTestCase {
         try? FileManager.default.removeItem(at: dir)
     }
 }
+
+/// Paper and Dark read the Nighthawk colors from the asset catalog. A color set
+/// with only Light and Dark entries has no default, so `UIColor(named:)` returns
+/// nil under the light appearance and the SwiftGen accessor stops the app at
+/// launch. Every color must load for every appearance.
+final class ThemeColorAssetTests: XCTestCase {
+    private let nighthawkColors: [ColorAsset] = [
+        Asset.Colors.Nighthawk.accent, Asset.Colors.Nighthawk.accentDeep,
+        Asset.Colors.Nighthawk.accentMuted, Asset.Colors.Nighthawk.accentPressed,
+        Asset.Colors.Nighthawk.calloutFill, Asset.Colors.Nighthawk.calloutOn,
+        Asset.Colors.Nighthawk.charcoalDeep, Asset.Colors.Nighthawk.charcoalRaised,
+        Asset.Colors.Nighthawk.dangerous, Asset.Colors.Nighthawk.darkNavy,
+        Asset.Colors.Nighthawk.elevated, Asset.Colors.Nighthawk.error,
+        Asset.Colors.Nighthawk.moonlit, Asset.Colors.Nighthawk.navy,
+        Asset.Colors.Nighthawk.parmaviolet, Asset.Colors.Nighthawk.peach,
+        Asset.Colors.Nighthawk.richBlack, Asset.Colors.Nighthawk.secondaryFill,
+        Asset.Colors.Nighthawk.steelBorder, Asset.Colors.Nighthawk.steelBorderMuted,
+        Asset.Colors.Nighthawk.textBody, Asset.Colors.Nighthawk.textHeader,
+        Asset.Colors.Nighthawk.textMuted
+    ]
+
+    func testNighthawkColorsLoadUnderEveryAppearance() {
+        for style in [UIUserInterfaceStyle.unspecified, .light, .dark] {
+            UITraitCollection(userInterfaceStyle: style).performAsCurrent {
+                for asset in nighthawkColors {
+                    XCTAssertNotNil(UIColor(asset: asset), "\(asset.name) with style \(style.rawValue)")
+                }
+            }
+        }
+    }
+}
