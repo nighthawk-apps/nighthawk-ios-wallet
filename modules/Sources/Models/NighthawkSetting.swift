@@ -8,6 +8,7 @@
 import Foundation
 import Generated
 import SwiftUI
+import UIKit
 
 public enum NighthawkSetting {
     /// Network for wallet traffic (lightwalletd sync and broadcast). Chat P2P keeps its own Tor
@@ -129,14 +130,22 @@ public enum NighthawkSetting {
         case cyberpunk
 
         public static var allCases: [Theme] {
-            [.cyberpunk, .dark, .midnight, .light, .paper]
+            [.default, .cyberpunk, .dark, .midnight, .light, .paper]
+        }
+
+        /// `default` follows the system appearance: Cyberpunk when dark, Paper when light.
+        public func resolved(systemIsDark: Bool) -> Theme {
+            guard self == .default else { return self }
+            return systemIsDark ? .cyberpunk : .paper
         }
 
         public var id: String { rawValue }
 
         public var label: String {
             switch self {
-            case .`default`, .cyberpunk:
+            case .`default`:
+                L10n.Nighthawk.SettingsTab.Advanced.Theme.default
+            case .cyberpunk:
                 L10n.Nighthawk.SettingsTab.Advanced.Theme.cyberpunk
             case .dark:
                 L10n.Nighthawk.SettingsTab.Advanced.Theme.dark
@@ -149,7 +158,7 @@ public enum NighthawkSetting {
             }
         }
 
-        /// Cyberpunk stays dark. A light system theme does not switch it to Paper.
+        /// The chosen theme fixes the color scheme; `default` is resolved first.
         public var colorScheme: ColorScheme? {
             switch self {
             case .paper, .light:
@@ -159,8 +168,7 @@ public enum NighthawkSetting {
             }
         }
 
-        /// System default and the Cyberpunk choice. Light and dark system
-        /// appearances both use the Void wallpaper.
+        /// The Cyberpunk theme, and `default` before it is resolved.
         public var usesCyberpunkChrome: Bool {
             self == .default || self == .cyberpunk
         }
@@ -277,15 +285,25 @@ public extension Notification.Name {
 }
 
 /// Observed by the root view so a theme change repaints without restarting.
+/// `theme` is always a concrete theme: the stored `default` is resolved
+/// against the system appearance, read from the screen so the app's own
+/// color scheme does not feed back into it.
 @MainActor
 public final class NighthawkThemeController: ObservableObject {
-    public static let shared = NighthawkThemeController()
+    public static let shared = NighthawkThemeController(stored: storedTheme(), systemIsDark: systemIsDark())
 
     private nonisolated static let themeLock = NSLock()
-    private nonisolated(unsafe) static var cachedTheme: NighthawkSetting.Theme = {
+    private nonisolated(unsafe) static var cachedTheme: NighthawkSetting.Theme = storedTheme()
+
+    private nonisolated static func storedTheme() -> NighthawkSetting.Theme {
         let raw = UserDefaults.standard.string(forKey: "darkfiTheme") ?? NighthawkSetting.Theme.default.rawValue
         return NighthawkSetting.Theme(rawValue: raw) ?? .default
-    }()
+    }
+
+    private static func systemIsDark() -> Bool {
+        let screen = UIApplication.shared.connectedScenes.lazy.compactMap { ($0 as? UIWindowScene)?.screen }.first
+        return screen?.traitCollection.userInterfaceStyle != .light
+    }
 
     /// Thread-safe snapshot for non-`@MainActor` color/style tokens.
     public nonisolated static var currentTheme: NighthawkSetting.Theme {
@@ -295,29 +313,49 @@ public final class NighthawkThemeController: ObservableObject {
     }
 
     @Published public private(set) var theme: NighthawkSetting.Theme {
-        didSet {
-            Self.themeLock.lock()
-            Self.cachedTheme = theme
-            Self.themeLock.unlock()
-            ColorAsset.paletteOverride = theme.paletteOverride
-        }
+        didSet { Self.publish(theme) }
     }
 
-    private init() {
-        let initial = Self.currentTheme
-        ColorAsset.paletteOverride = initial.paletteOverride
+    /// Shares a resolved theme with nonisolated readers. `didSet` does not run
+    /// during `init`, so the initializer calls this itself.
+    private static func publish(_ theme: NighthawkSetting.Theme) {
+        themeLock.lock()
+        cachedTheme = theme
+        themeLock.unlock()
+        ColorAsset.paletteOverride = theme.paletteOverride
+    }
+
+    init(stored: NighthawkSetting.Theme, systemIsDark: Bool) {
+        let initial = stored.resolved(systemIsDark: systemIsDark)
         theme = initial
+        Self.publish(initial)
         NotificationCenter.default.addObserver(
             forName: .nighthawkThemeDidChange,
             object: nil,
             queue: .main
         ) { [weak self] note in
             guard let raw = note.object as? String,
-                  let next = NighthawkSetting.Theme(rawValue: raw) else { return }
+                  let stored = NighthawkSetting.Theme(rawValue: raw) else { return }
             Task { @MainActor [weak self] in
-                ColorAsset.paletteOverride = next.paletteOverride
-                self?.theme = next
+                self?.apply(stored)
             }
         }
+        // The system appearance can change while the app is inactive (Control
+        // Center, Settings, or the automatic light/dark schedule).
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.apply(Self.storedTheme())
+            }
+        }
+    }
+
+    private func apply(_ stored: NighthawkSetting.Theme) {
+        let next = stored.resolved(systemIsDark: Self.systemIsDark())
+        guard next != theme else { return }
+        theme = next
     }
 }

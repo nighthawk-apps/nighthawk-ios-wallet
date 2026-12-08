@@ -16,27 +16,14 @@ public struct DeviceAddressBook: Equatable {
 
     public static let keychainService = "com.nighthawkapps.darkfi.addressbook"
     public static let keychainAccount = "darkfiAddressBook"
-    public static let legacyDefaultsKey = "darkfiAddressBook"
     public static let maxEntries = 50
 
     public static func load() -> [Entry] {
-        // Read from iOS Keychain
-        if let data = readFromKeychain() {
-            if let decoded = try? JSONDecoder().decode([Entry].self, from: data) {
-                return decoded.filter { !$0.label.isEmpty && !$0.address.isEmpty }
-            }
+        guard let data = readFromKeychain(),
+              let decoded = try? JSONDecoder().decode([Entry].self, from: data) else {
+            return []
         }
-        // One-time automatic migration from legacy UserDefaults
-        if let raw = UserDefaults.standard.string(forKey: legacyDefaultsKey),
-           let data = raw.data(using: .utf8),
-           let decoded = try? JSONDecoder().decode([Entry].self, from: data) {
-            let valid = decoded.filter { !$0.label.isEmpty && !$0.address.isEmpty }
-            if saveToKeychain(valid) {
-                UserDefaults.standard.removeObject(forKey: legacyDefaultsKey)
-            }
-            return valid
-        }
-        return []
+        return decoded.filter { !$0.label.isEmpty && !$0.address.isEmpty }
     }
 
     @discardableResult
@@ -79,7 +66,6 @@ public struct DeviceAddressBook: Equatable {
     }
 
     public static func removeAll() {
-        UserDefaults.standard.removeObject(forKey: legacyDefaultsKey)
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: keychainService,

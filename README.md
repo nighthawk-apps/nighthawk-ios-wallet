@@ -4,13 +4,13 @@
 
 Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO toolkit for iOS by [Nighthawk Apps](https://nighthawkapps.com), built with **SwiftUI + TCA** on top of [`blackhawk`](https://github.com/nighthawk-apps/blackhawk) via UniFFI.
 
-**3.2.09** (`CURRENT_PROJECT_VERSION=30200809`) · `blackhawk` `0.4.4` (proto `2.2.0`) · DarkFi pin `b87318e80` · Arti `0.48` · Minimum iOS `17.0`.
+**3.2.10** (`CURRENT_PROJECT_VERSION=30200810`) · `blackhawk` `0.4.5` (proto `2.2.0`) · DarkFi pin `ad255f5f8` · Arti `0.48` · Minimum iOS `17.0`.
 
 ## Highlights
 
 - **Private transfers, tokens & DAOs:** Shielded-only DarkFi transfers (DRK + custom tokens), 22-word recovery phrase with mandatory backup check, and interactive **DAO Hub** (**Chat · Wallet · DEX · DAO · Settings**).
 - **Nym mixnet by default:** Routes wallet sync, broadcast, DarkIRC chat, and SPKI-pinned fiat quotes over in-process **Nym**, with atomic switching to **Arti (Tor)** and a persistent **Disable Direct Connections** lock. Default testnet server: `https://testnet.lightwalletd.com` (leaf SHA-256 `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2`).
-- **Trial decryption default:** Compact-block scanning (`omit_omr_clues`, `1024`-block aligned buckets) with `FlowSyncWaveView` progress; opt-in **UnifOMR v2 + streaming Batch PIR** under Settings → Advanced.
+- **Trial decryption default:** Compact-block scanning (`omit_omr_clues`, `1024`-block aligned buckets) with `FlowSyncWaveView` progress; opt-in **UnifOMR v2 + streaming Batch PIR** under Settings → Advanced. [`blackhawk`](https://github.com/nighthawk-apps/blackhawk#faster-trial-decryption) includes Zakura's [`zakura-pasta-curves`](https://crates.io/crates/zakura-pasta-curves) curve library and its AArch64 assembly for batched trial decryption, with a self-checked fallback to upstream `pasta_curves`.
 - **In-process DarkIRC + BLE mesh:** Encrypted chat with `ChaChaBox` + **Double Ratchet (`NHDR1:`)** DMs, interactive `drk:` invoice cards, Keychain-backed contacts/outbox, and optional offline BLE mesh gossip.
 - **Experimental (test builds):** **Nighthawk ID (`nhid1…`)** and **1:1 voice and video**. The ID is a shareable chat name derived from the 22-word seed, separate from spend keys. Calls are set up inside an encrypted DarkIRC DM. Audio and video stay encrypted on the phones and use a TURN relay by default. Direct phone-to-phone media is opt-in and shows your IP to the peer. Device media is not verified yet. Privacy limits are in the [extended README](docs/readme-extended.md#nighthawk-id-and-calls-privacy).
 - **Zero telemetry:** No analytics or crash-reporting SDKs; pre-publish privacy checks and strict SwiftLint enforced.

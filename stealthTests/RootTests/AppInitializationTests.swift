@@ -14,6 +14,7 @@ import Splash
 import UserPreferencesStorage
 import Utils
 import WalletStorage
+import Welcome
 import XCTest
 
 @MainActor
@@ -28,10 +29,6 @@ final class AppInitializationTests: XCTestCase {
         XCTAssertEqual(
             Splash.pendingLaunch(initializationState: .uninitialized, backupComplete: false, biometricsEnabled: false),
             .newUser
-        )
-        XCTAssertEqual(
-            Splash.pendingLaunch(initializationState: .needsMigration, backupComplete: false, biometricsEnabled: false),
-            .migration
         )
         XCTAssertEqual(
             Splash.pendingLaunch(initializationState: .keysMissing, backupComplete: true, biometricsEnabled: false),
@@ -57,6 +54,14 @@ final class AppInitializationTests: XCTestCase {
             Splash.pendingLaunch(initializationState: .filesMissing, backupComplete: true, biometricsEnabled: false),
             .launchWallet
         )
+    }
+
+    func testWelcomeCreateTapStartsOneCreationAtATime() async {
+        let store = TestStore(initialState: Welcome.State()) { Welcome() }
+        await store.send(.createNewWalletTapped) { $0.isCreatingWallet = true }
+        await store.receive(.delegate(.createNewWallet))
+        // The tip read can wait a minute for Nym; a second tap must not start another.
+        await store.send(.createNewWalletTapped)
     }
 
     func testNewUserRouteAvoidsDuplicateWelcomePush() {

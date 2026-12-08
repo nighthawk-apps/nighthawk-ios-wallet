@@ -77,7 +77,6 @@ public struct Splash {
 
         public enum Delegate: Equatable {
             case handleNewUser
-            case handleMigration
             case handleNeedsBackup
             case initializeSDKAndLaunchWallet
         }
@@ -331,8 +330,6 @@ private extension Splash {
         case let .failed(initializationState):
             state.alert = AlertState.walletStateFailed(initializationState)
             return .none
-        case .migration:
-            return .send(.delegate(.handleMigration))
         case .needsBackup:
             return .send(.delegate(.handleNeedsBackup))
         case .authenticate:
@@ -383,7 +380,6 @@ public extension Splash {
 
     enum PendingLaunch: Equatable {
         case failed(InitializationState)
-        case migration
         case needsBackup
         case authenticate
         case launchWallet
@@ -403,8 +399,6 @@ public extension Splash {
         switch initializationState {
         case .failed, .keysMissing:
             return .failed(initializationState)
-        case .needsMigration:
-            return .migration
         case .initialized, .filesMissing:
             if !backupComplete { return .needsBackup }
             if biometricsEnabled { return .authenticate }
@@ -452,10 +446,6 @@ private extension Splash {
                 return .initialized
             }
         } catch WalletStorage.WalletStorageError.uninitializedWallet {
-            if walletStorage.areLegacyKeysPresent() {
-                return .needsMigration
-            }
-
             if databaseFiles.areDbFilesPresentFor(darkfiNetwork) {
                 return .keysMissing
             }

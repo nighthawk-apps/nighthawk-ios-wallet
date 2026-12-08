@@ -54,7 +54,7 @@ public struct SendFlow {
         public var memo: RedactableString?
         public var proposal: Proposal?
         public var feeRequired: DrkAmount {
-            proposal?.totalFeeRequired() ?? DrkAmount(0)
+            proposal?.estimatedFee ?? DrkAmount(0)
         }
 
         // Helpers
@@ -111,7 +111,7 @@ public struct SendFlow {
         /// still pays its fee in DRK, so the review step must see that balance.
         public func customTokenFeeIsCovered(_ proposal: Proposal) -> Bool {
             guard !isNativeDrkSelected else { return true }
-            return spendableBalance >= proposal.totalFeeRequired()
+            return spendableBalance >= proposal.estimatedFee
         }
         public var preferredCurrency: NighthawkSetting.FiatCurrency = .off
         public var latestFiatPrice: Double?
@@ -169,7 +169,7 @@ public struct SendFlow {
         case closeButtonTapped
         case continueTapped
         case onAppear
-        case proposeSendTransactionFailure(DarkFiError)
+        case proposeSendTransactionFailure(DarkfiError)
         case review(Review.State)
         case scanCodeTapped
         case sendTransaction
@@ -183,7 +183,7 @@ public struct SendFlow {
         case tokenSelected(String?)
 
         public enum Alert: Equatable {
-            case proposeTransactionFailed(DarkFiError)
+            case proposeTransactionFailed(DarkfiError)
         }
     }
 

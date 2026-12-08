@@ -55,22 +55,6 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(SecurityPinStore.isPinSet(keychainStatus: errSecAuthFailed))
     }
 
-    func testRetiredNgrokEndpointMigratesToCloudflareTestnet() {
-        XCTAssertNil(UserPreferencesStorage.migrateRetiredEndpoint(nil))
-        XCTAssertEqual(
-            UserPreferencesStorage.migrateRetiredEndpoint("https://epidermis-sandbox-marshland.ngrok-free.dev"),
-            UserPreferencesStorage.migratedTestnetEndpoint
-        )
-        XCTAssertEqual(
-            UserPreferencesStorage.migrateRetiredEndpoint("HTTPS://EPIDERMIS-SANDBOX-MARSHLAND.NGROK-FREE.DEV:443/"),
-            UserPreferencesStorage.migratedTestnetEndpoint
-        )
-        XCTAssertEqual(
-            UserPreferencesStorage.migrateRetiredEndpoint("http://127.0.0.1:9067"),
-            "http://127.0.0.1:9067"
-        )
-    }
-
     func testSecurityReducerPinSetupVerifyChangeAndDisable() async {
         SecurityPinStore.clearPin()
         let store = TestStore(
@@ -312,7 +296,8 @@ final class SettingsTests: XCTestCase {
         await store.send(.onAppear) {
             $0.selectedScreenMode = .keepOn
             $0.selectedAppIcon = .default
-            $0.theme = .cyberpunk
+            // No stored choice shows as System, which follows the system appearance.
+            $0.theme = .default
             $0.showBanditSettings = false
         }
 
@@ -320,5 +305,10 @@ final class SettingsTests: XCTestCase {
             $0.theme = .midnight
         }
         XCTAssertEqual(savedTheme, .midnight)
+
+        await store.send(.binding(.set(\.theme, .default))) {
+            $0.theme = .default
+        }
+        XCTAssertEqual(savedTheme, .default)
     }
 }

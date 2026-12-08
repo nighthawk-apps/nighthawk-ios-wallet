@@ -11,7 +11,7 @@ import Utils
 
 public struct SyncStatusSnapshot: Equatable {
     public let message: String
-    public let syncStatus: SyncStatus
+    public let syncStatus: DarkfiSyncStatus
 
     /// Human-readable sync status from lightwallet engine (e.g. "Syncing block 42 of 1000")
     public let lightSyncStatusMessage: String?
@@ -25,7 +25,7 @@ public struct SyncStatusSnapshot: Equatable {
     public let lightwalletdConnected: Bool
 
     public init(
-        _ syncStatus: SyncStatus = .unprepared,
+        _ syncStatus: DarkfiSyncStatus = .unprepared,
         _ message: String = "",
         lightSyncStatusMessage: String? = nil,
         lightSyncTypeMessage: String? = nil,
@@ -42,7 +42,7 @@ public struct SyncStatusSnapshot: Equatable {
         self.lightwalletdConnected = lightwalletdConnected
     }
 
-    public static func snapshotFor(state: SyncStatus) -> SyncStatusSnapshot {
+    public static func snapshotFor(state: DarkfiSyncStatus) -> SyncStatusSnapshot {
         switch state {
         case .upToDate:
             return SyncStatusSnapshot(state, L10n.Nighthawk.Sync.Message.uptodate)
@@ -66,7 +66,7 @@ public struct SyncStatusSnapshot: Equatable {
 
     /// Create a snapshot enriched with lightwallet sync state.
     public static func snapshotFor(
-        state: SyncStatus,
+        state: DarkfiSyncStatus,
         lightStatusMessage: String?,
         lightTypeMessage: String?,
         omrAvailable: Bool,

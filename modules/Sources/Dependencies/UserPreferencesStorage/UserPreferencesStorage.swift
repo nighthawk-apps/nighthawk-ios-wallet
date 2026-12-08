@@ -162,33 +162,11 @@ public struct UserPreferencesStorage {
         setValue(bool, forKey: Constants.darkfiUseCustomLightwalletd.rawValue)
     }
 
-    public static let retiredNgrokHost = "epidermis-sandbox-marshland.ngrok-free.dev"
-    public static let migratedTestnetEndpoint = "https://testnet.lightwalletd.com:443"
-
-    public static func migrateRetiredEndpoint(_ raw: String?) -> String? {
-        guard let raw else { return nil }
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return raw }
-        var normalized = trimmed.lowercased()
-        for scheme in ["https://", "http://", "tcp+tls://", "tcp://"] where normalized.hasPrefix(scheme) {
-            normalized = String(normalized.dropFirst(scheme.count))
-            break
-        }
-        while normalized.hasSuffix("/") {
-            normalized.removeLast()
-        }
-        if normalized.hasSuffix(":443") {
-            normalized = String(normalized.dropLast(4))
-        }
-        return normalized == retiredNgrokHost ? migratedTestnetEndpoint : raw
-    }
-
     public var customLightwalletdServer: String? {
-        let stored: String? = getValue(
+        getValue(
             forKey: Constants.darkfiCustomLightwalletdServer.rawValue,
             default: selectedCustomLightwalletdServer
         )
-        return Self.migrateRetiredEndpoint(stored)
     }
 
     public func setCustomLightwalletdServer(_ string: String?) {

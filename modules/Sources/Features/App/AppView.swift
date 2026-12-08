@@ -11,7 +11,6 @@ import Generated
 import Home
 import ImportWallet
 import ImportWalletSuccess
-import Migrate
 import RecoveryPhraseDisplay
 import Splash
 import SwiftUI
@@ -179,12 +178,6 @@ private extension AppView {
 
                 case let .importWalletSuccess(store):
                     ImportWalletSuccessView(store: store)
-                        .nighthawkChrome(showBack: showBackButton, title: nil) {
-                            self.popVisible()
-                        }
-
-                case let .migrate(store):
-                    MigrateView(store: store)
                         .nighthawkChrome(showBack: showBackButton, title: nil) {
                             self.popVisible()
                         }

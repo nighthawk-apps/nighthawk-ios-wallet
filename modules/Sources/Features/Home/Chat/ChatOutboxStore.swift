@@ -19,14 +19,12 @@ public actor ChatOutboxStore {
     }
 
     private let encryptedFileURL: URL
-    private let legacyPlaintextURL: URL
     private var records: [Record] = []
     private var loaded = false
 
     public init(fileURL: URL? = nil) {
         if let fileURL {
-            self.legacyPlaintextURL = fileURL
-            self.encryptedFileURL = ChatEncryptedFileStore.encryptedURL(forLegacyJSON: fileURL)
+            self.encryptedFileURL = fileURL
         } else {
             let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
                 ?? FileManager.default.temporaryDirectory
@@ -35,7 +33,6 @@ public actor ChatOutboxStore {
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
             try? dir.setResourceValues(values)
-            self.legacyPlaintextURL = dir.appendingPathComponent("chat_outbox_v1.json")
             self.encryptedFileURL = dir.appendingPathComponent("chat_outbox_v1.enc")
         }
     }
@@ -75,16 +72,13 @@ public actor ChatOutboxStore {
     public func clearAll() {
         records = []
         loaded = true
-        ChatEncryptedFileStore.remove(encryptedURL: encryptedFileURL, legacyPlaintextURL: legacyPlaintextURL)
+        ChatEncryptedFileStore.remove(encryptedURL: encryptedFileURL)
     }
 
     private func ensureLoaded() {
         guard !loaded else { return }
         loaded = true
-        guard let data = ChatEncryptedFileStore.load(
-            encryptedURL: encryptedFileURL,
-            legacyPlaintextURL: legacyPlaintextURL
-        ),
+        guard let data = ChatEncryptedFileStore.load(encryptedURL: encryptedFileURL),
               let decoded = try? JSONDecoder().decode([Record].self, from: data) else {
             return
         }
@@ -93,10 +87,6 @@ public actor ChatOutboxStore {
 
     private func persist() {
         guard let data = try? JSONEncoder().encode(records) else { return }
-        ChatEncryptedFileStore.saveAsync(
-            data,
-            encryptedURL: encryptedFileURL,
-            legacyPlaintextURL: legacyPlaintextURL
-        )
+        ChatEncryptedFileStore.saveAsync(data, encryptedURL: encryptedFileURL)
     }
 }

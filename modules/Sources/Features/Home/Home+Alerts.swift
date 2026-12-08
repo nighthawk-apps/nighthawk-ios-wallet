@@ -10,7 +10,7 @@ import Generated
 import Utils
 
 extension AlertState where Action == Home.Action.Alert {
-    public static func cantStartSync(_ error: DarkFiError) -> AlertState {
+    public static func cantStartSync(_ error: DarkfiError) -> AlertState {
         AlertState {
             TextState(L10n.Nighthawk.SettingsTab.Alert.Rescan.CantStartSync.title)
         } message: {
@@ -24,7 +24,7 @@ extension AlertState where Action == Home.Action.Alert {
         }
     }
 
-    public static func rescanFailed(_ error: DarkFiError) -> AlertState {
+    public static func rescanFailed(_ error: DarkfiError) -> AlertState {
         AlertState {
             TextState(L10n.Nighthawk.SettingsTab.Alert.Rescan.Failed.title)
         } message: {

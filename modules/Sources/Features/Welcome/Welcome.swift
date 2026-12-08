@@ -13,6 +13,9 @@ public struct Welcome {
     @ObservableState
     public struct State: Equatable {
         @Presents public var destination: Destination.State?
+        /// True while AppReducer reads the chain tip and stores the new phrase.
+        /// The first tip read waits for the Nym or Tor route, which can take a minute.
+        public var isCreatingWallet = false
 
         public init() {}
     }
@@ -38,8 +41,10 @@ public struct Welcome {
         Reduce { state, action in
             switch action {
             case .createNewWalletTapped:
-                // Parent AppReducer handles wallet creation and navigation.
-                return .none
+                // AppReducer creates the wallet and clears the flag if that fails.
+                guard !state.isCreatingWallet else { return .none }
+                state.isCreatingWallet = true
+                return .send(.delegate(.createNewWallet))
             case .delegate:
                 return .none
             case .destination:

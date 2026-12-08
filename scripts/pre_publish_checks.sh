@@ -27,9 +27,11 @@ else
     echo "✅ No sensitive terms found near logs."
 fi
 
-# 3. User-facing placeholder text
+# 3. User-facing placeholder text. Whole words only, so AVFoundation names such
+# as sampleRate and CMSampleBuffer do not count as placeholders.
 echo "[3/4] Checking for placeholders (TODO, FIXME, dummy, sample)..."
-if git grep -qE "TODO|FIXME|dummy|sample|lorem ipsum" -- "modules/Sources/Features/"; then
+if git grep -qwE "TODO|FIXME|dummy|sample|lorem ipsum" -- "modules/Sources/Features/"; then
+    git grep -nwE "TODO|FIXME|dummy|sample|lorem ipsum" -- "modules/Sources/Features/" || true
     echo "❌ Found placeholders in UI feature code!"
     FAILED=1
 else

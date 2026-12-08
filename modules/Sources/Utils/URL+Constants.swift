@@ -27,7 +27,7 @@ extension URL {
             true
         )
         .appendingPathComponent(
-            "\(networkType)-latest-wallet-events-cache.json",
+            "\(networkType)-latest-wallet-events-cache.enc",
             isDirectory: false
         )
     }

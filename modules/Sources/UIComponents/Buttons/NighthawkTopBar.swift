@@ -85,7 +85,7 @@ extension View {
         }
     }
 
-    /// Legacy alias — prefer `nighthawkTopBar` with an optional title.
+    /// Top bar with a back or close button.
     public func showNighthawkBackButton(
         type: NighthawkBackButtonType = .back,
         title: String? = nil,

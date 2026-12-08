@@ -172,7 +172,7 @@ public struct ChangeServer {
         case saveTapped
         case portWarningConfirmed
         case portWarningCancelled
-        case changeFailed(error: DarkFiError, previousIsUsingCustom: Bool, previousCustomServer: String?)
+        case changeFailed(error: DarkfiError, previousIsUsingCustom: Bool, previousCustomServer: String?)
         case changeSucceeded(savedUsesCustom: Bool, savedCustomServer: String)
 
         public enum Alert: Equatable {}
@@ -329,7 +329,7 @@ public extension ChangeServer {
 
 // MARK: - Alerts
 extension AlertState where Action == ChangeServer.Action.Alert {
-    public static func serverChangeFailed(_ error: DarkFiError) -> AlertState {
+    public static func serverChangeFailed(_ error: DarkfiError) -> AlertState {
         AlertState {
             TextState(L10n.Nighthawk.SettingsTab.ChangeServer.Alert.ChangeServerFailed.title)
         } actions: {

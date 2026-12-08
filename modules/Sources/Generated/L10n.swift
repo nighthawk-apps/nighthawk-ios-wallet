@@ -680,8 +680,10 @@ public enum L10n {
                     public static let cyberpunkDetail = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.cyberpunkDetail", fallback: "enter nighthawk with style")
                     /// Dark
                     public static let dark = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.dark", fallback: "Dark")
-                    /// Default
-                    public static let `default` = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.default", fallback: "System (Cyberpunk)")
+                    /// System
+                    public static let `default` = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.default", fallback: "System")
+                    /// Cyberpunk in dark mode, Paper in light mode.
+                    public static let defaultDetail = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.defaultDetail", fallback: "Cyberpunk in dark mode, Paper in light mode.")
                     /// Light
                     public static let light = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.light", fallback: "Light")
                     /// Mist neutrals with a graphite accent.

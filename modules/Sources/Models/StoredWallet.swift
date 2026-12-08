@@ -9,8 +9,6 @@ import Foundation
 import Utils
 
 /// Mnemonic language persisted in `StoredWallet`.
-/// Matches legacy `MnemonicSwift.MnemonicLanguageType` Codable representation verbatim
-/// so existing Keychain wallets decode identically without the external dependency.
 public enum MnemonicLanguageType: Codable, Equatable, Sendable {
     case english
     case chinese

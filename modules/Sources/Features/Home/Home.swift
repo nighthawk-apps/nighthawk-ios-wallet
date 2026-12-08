@@ -99,10 +99,7 @@ public struct Home {
 
         func loadCachedEvents() -> IdentifiedArrayOf<WalletEvent> {
             if let cacheUrl = URL.latestEventsCache(for: DarkfiNetwork.activeLabel),
-               let cachedData = ChatEncryptedFileStore.load(
-                   encryptedURL: ChatEncryptedFileStore.encryptedURL(forLegacyJSON: cacheUrl),
-                   legacyPlaintextURL: cacheUrl
-               ),
+               let cachedData = ChatEncryptedFileStore.load(encryptedURL: cacheUrl),
                let events = try? JSONDecoder().decode([WalletEvent].self, from: cachedData) {
                 return IdentifiedArray(uniqueElements: events)
             }
@@ -116,14 +113,14 @@ public struct Home {
         case autoRetryCompleted
         case binding(BindingAction<State>)
         case cancelSynchronizerUpdates
-        case cantStartSync(DarkFiError)
+        case cantStartSync(DarkfiError)
         case delegate(Delegate)
         case destination(PresentationAction<Destination.Action>)
         case fetchLatestFiatPrice
         case latestFiatResponse(Double?)
         case listenForSynchronizerUpdates
         case onAppear
-        case rescanDone(DarkFiError? = nil)
+        case rescanDone(DarkfiError? = nil)
         case chat(Chat.Action)
         case daoHub(DaoHub.Action)
         case settings(NighthawkSettings.Action)
@@ -257,17 +254,14 @@ private extension Home {
         )
     }
 
-    func handleRescanDone(_ error: DarkFiError?, state: inout State) -> Effect<Action> {
+    func handleRescanDone(_ error: DarkfiError?, state: inout State) -> Effect<Action> {
         userStoredPreferences.setIsFirstSync(true)
         if let error {
             state.alert = .rescanFailed(error.toDarkFiError())
             return .none
         }
         if let eventsCache = URL.latestEventsCache(for: DarkfiNetwork.activeLabel) {
-            ChatEncryptedFileStore.remove(
-                encryptedURL: ChatEncryptedFileStore.encryptedURL(forLegacyJSON: eventsCache),
-                legacyPlaintextURL: eventsCache
-            )
+            ChatEncryptedFileStore.remove(encryptedURL: eventsCache)
         }
         return .run { send in
             do {
@@ -389,11 +383,7 @@ private extension Home {
         if let cache = URL.latestEventsCache(for: DarkfiNetwork.activeLabel) {
             let latest = IdentifiedArray(events.prefix(2)).elements
             if let data = try? JSONEncoder().encode(latest) {
-                ChatEncryptedFileStore.saveAsync(
-                    data,
-                    encryptedURL: ChatEncryptedFileStore.encryptedURL(forLegacyJSON: cache),
-                    legacyPlaintextURL: cache
-                )
+                ChatEncryptedFileStore.saveAsync(data, encryptedURL: cache)
             }
         }
         state.$walletInfo.withLock { $0.walletEvents = IdentifiedArrayOf(uniqueElements: events) }

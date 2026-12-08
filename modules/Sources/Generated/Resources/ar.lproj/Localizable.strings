@@ -339,7 +339,7 @@
 "nighthawk.settingsTab.advanced.appIcon.retro" = "ريترو";
 "nighthawk.settingsTab.advanced.appIcon.toast.updated" = "تم تحديث أيقونة التطبيق!";
 "nighthawk.settingsTab.advanced.theme.title" = "السمة";
-"nighthawk.settingsTab.advanced.theme.default" = "النظام (Cyberpunk)";
+"nighthawk.settingsTab.advanced.theme.default" = "النظام";
 "nighthawk.settingsTab.advanced.theme.light" = "فاتح";
 "nighthawk.settingsTab.advanced.theme.lightDetail" = "درجات محايدة ضبابية مع لمسة غرافيت.";
 "nighthawk.settingsTab.advanced.theme.midnight" = "منتصف الليل";

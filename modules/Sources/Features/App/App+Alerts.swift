@@ -10,7 +10,7 @@ import Utils
 import Generated
 
 extension AlertState where Action == AppReducer.Action.Alert {
-    public static func cantCreateNewWallet(_ error: DarkFiError) -> AlertState {
+    public static func cantCreateNewWallet(_ error: DarkfiError) -> AlertState {
         AlertState {
             TextState(L10n.Nighthawk.Welcome.Initialization.Alert.Failed.title)
         } message: {
@@ -18,7 +18,7 @@ extension AlertState where Action == AppReducer.Action.Alert {
         }
     }
 
-    public static func sdkInitFailed(_ error: DarkFiError) -> AlertState {
+    public static func sdkInitFailed(_ error: DarkfiError) -> AlertState {
         AlertState {
             TextState(L10n.Nighthawk.App.Launch.Alert.SdkInitFailed.title)
         } message: {

@@ -8,7 +8,6 @@ import ComposableArchitecture
 import DerivationTool
 import Home
 import LocalAuthenticationClient
-import Migrate
 import Models
 import SDKSynchronizer
 import SendFlow
@@ -415,15 +414,6 @@ final class SendFlowAndSyncUnitTests: XCTestCase {
                 }
             }
         }
-    }
-
-    func testMigrateRestoreManuallySendsImportManuallyDelegate() async {
-        let store = TestStore(
-            initialState: Migrate.State(),
-            reducer: Migrate.init
-        )
-        await store.send(.restoreManuallyTapped)
-        await store.receive(.delegate(.importManually))
     }
 
     func testSplashAuthenticateLaunchesWhenDeviceHasNoPasscode() async {

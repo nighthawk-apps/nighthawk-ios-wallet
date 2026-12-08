@@ -16,7 +16,6 @@ extension AppReducer {
         welcomeDelegateReducer()
         importWalletDelegateReducer()
         importWalletSuccessDelegateReducer()
-        migrateDelegateReducer()
         walletCreatedDelegateReducer()
         recoveryPhraseDisplayDelegateReducer()
     }
@@ -24,8 +23,6 @@ extension AppReducer {
     func welcomeDelegateReducer() -> Reduce<AppReducer.State, AppReducer.Action> {
         Reduce { state, action in
             switch action {
-            case .path(.element(id: _, action: .welcome(.createNewWalletTapped))):
-                return createNewWallet()
             case let .path(.element(id: _, action: .welcome(.delegate(delegateAction)))):
                 switch delegateAction {
                 case .createNewWallet:
@@ -89,25 +86,6 @@ extension AppReducer {
                 switch delegateAction {
                 case .initializeSDKAndLaunchWallet:
                     return initializeSDK(.restoreWallet)
-                }
-            case .alert, .createWalletFailed, .createWalletSucceeded, .initializeSDKFailed, .initializeSDKSuccess,
-                .deleteWalletFailed, .deleteWalletSuccess, .nukeLocalDatabasesFailed, .nukeLocalDatabasesSuccess,
-                .path, .scenePhaseChanged, .splash, .receiveAddressResponse:
-                return .none
-            }
-        }
-    }
-
-    func migrateDelegateReducer() -> Reduce<AppReducer.State, AppReducer.Action> {
-        Reduce { state, action in
-            switch action {
-            case let .path(.element(id: _, action: .migrate(.delegate(delegateAction)))):
-                switch delegateAction {
-                case .initializeSDKAndLaunchWallet:
-                    return initializeSDK(.existingWallet)
-                case .importManually:
-                    state.path = StackState([.welcome(.init())])
-                    return .none
                 }
             case .alert, .createWalletFailed, .createWalletSucceeded, .initializeSDKFailed, .initializeSDKSuccess,
                 .deleteWalletFailed, .deleteWalletSuccess, .nukeLocalDatabasesFailed, .nukeLocalDatabasesSuccess,

@@ -199,7 +199,14 @@ private extension AdvancedView {
         ) { option in
             HStack {
                 switch option {
-                case .`default`, .cyberpunk:
+                case .`default`:
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.default)
+                            .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
+                        Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.defaultDetail)
+                            .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                    }
+                case .cyberpunk:
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.cyberpunk)
                             .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)

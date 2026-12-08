@@ -280,56 +280,31 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(state.selectedChannel?.name, "#nighthawk")
     }
 
-    // MARK: - DM Keychain Migration & FFI Registration
+    // MARK: - DM Keychain storage & FFI registration
 
-    func testCryptoStoreMigratesPlaintextDiskSecretsToKeychainAndRegistersWithRust() async throws {
-        let rootDir = FileManager.default.temporaryDirectory
+    func testCryptoStoreKeepsContactsInKeychainAndRegistersWithRust() async throws {
+        let storageDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("DarkircCryptoStoreTests-\(UUID().uuidString)", isDirectory: true)
-        let appSupportDir = rootDir.appendingPathComponent("darkirc", isDirectory: true)
-        let datastoreDir = rootDir.appendingPathComponent("darkirc_db", isDirectory: true)
-        try FileManager.default.createDirectory(at: appSupportDir, withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(at: datastoreDir, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: rootDir) }
+        defer { try? FileManager.default.removeItem(at: storageDir) }
 
         let kp1 = generateDmKeypair()
         let kp2 = generateDmKeypair()
+        let kp3 = generateDmKeypair()
         XCTAssertFalse(kp1.secretB58.isEmpty)
         XCTAssertFalse(kp2.publicB58.isEmpty)
 
-        let legacyContact = DmContact(
-            id: "legacy-alice",
+        let service = "com.nighthawkapps.darkfi.test.\(UUID().uuidString)"
+        let store = DarkircCryptoStore(
+            storageDirectory: storageDir,
+            keychainService: service,
+            keychainAccount: "test_contacts"
+        )
+        _ = try await store.addContact(
             contactLabel: "alice_test",
             theirPublicB58: kp2.publicB58,
             mySecretB58: kp1.secretB58,
             myPublicB58: kp1.publicB58
         )
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        let legacyData = try encoder.encode([legacyContact])
-        let appSupportFile = appSupportDir.appendingPathComponent("dm_contacts.json")
-        let datastoreFile = datastoreDir.appendingPathComponent("dm_contacts.json")
-        try legacyData.write(to: appSupportFile)
-        try legacyData.write(to: datastoreFile)
-
-        let service = "com.nighthawkapps.darkfi.test.\(UUID().uuidString)"
-        let store = DarkircCryptoStore(
-            storageDirectory: appSupportDir,
-            datastoreDirectory: datastoreDir,
-            keychainService: service,
-            keychainAccount: "test_contacts"
-        )
-
-        let migrated = await store.allContacts()
-        XCTAssertEqual(migrated.count, 1)
-        XCTAssertEqual(migrated.first?.contactLabel, "alice_test")
-        XCTAssertEqual(migrated.first?.mySecretB58, kp1.secretB58)
-
-        // Plaintext secret files must be scrubbed & deleted from disk.
-        XCTAssertFalse(FileManager.default.fileExists(atPath: appSupportFile.path))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: datastoreFile.path))
-
-        // Add another contact, verify it persists in Keychain without touching disk, and registers in Rust.
-        let kp3 = generateDmKeypair()
         let added = try await store.addContact(
             contactLabel: "bob_test",
             theirPublicB58: kp3.publicB58,
@@ -337,18 +312,26 @@ class ChatTests: XCTestCase {
             myPublicB58: kp1.publicB58
         )
         XCTAssertEqual(added.contactLabel, "bob_test")
-        XCTAssertFalse(FileManager.default.fileExists(atPath: appSupportFile.path))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: datastoreFile.path))
 
-        await store.registerAllWithRust()
-        // Sending while daemon stopped still triggers DM registration check first;
-        // clearing & unregistering must clean up cleanly.
-        await store.removeContact(id: added.id)
-        let remaining = await store.allContacts()
+        // A fresh store on the same Keychain item sees both contacts; no secret is written to disk.
+        let reloaded = DarkircCryptoStore(
+            storageDirectory: storageDir,
+            keychainService: service,
+            keychainAccount: "test_contacts"
+        )
+        let contacts = await reloaded.allContacts()
+        XCTAssertEqual(Set(contacts.map(\.contactLabel)), ["alice_test", "bob_test"])
+        XCTAssertEqual(contacts.first { $0.contactLabel == "alice_test" }?.mySecretB58, kp1.secretB58)
+        let diskFiles = (try? FileManager.default.contentsOfDirectory(atPath: storageDir.path)) ?? []
+        XCTAssertFalse(diskFiles.contains { $0.hasSuffix(".json") })
+
+        await reloaded.registerAllWithRust()
+        await reloaded.removeContact(id: added.id)
+        let remaining = await reloaded.allContacts()
         XCTAssertEqual(remaining.count, 1)
 
-        await store.clearAll()
-        let afterClear = await store.allContacts()
+        await reloaded.clearAll()
+        let afterClear = await reloaded.allContacts()
         XCTAssertTrue(afterClear.isEmpty)
         NighthawkContactStore.removeAll()
         DeviceAddressBook.removeAll()
@@ -361,21 +344,19 @@ class ChatTests: XCTestCase {
             .appendingPathComponent("ChatOutboxTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
-        let fileURL = dir.appendingPathComponent("outbox.json")
+        let encryptedURL = dir.appendingPathComponent("outbox.enc")
 
-        let outbox1 = ChatOutboxStore(fileURL: fileURL)
+        let outbox1 = ChatOutboxStore(fileURL: encryptedURL)
         let queuedId = await outbox1.enqueue(id: "queued-123", channel: "#nighthawk", text: "offline hello")
         XCTAssertEqual(queuedId, "queued-123")
         await outbox1.updateDelivery(id: queuedId, delivery: "sending")
 
         // Reload from disk in a fresh instance to verify encrypted persistence & no plaintext leak
-        let encryptedURL = dir.appendingPathComponent("outbox.enc")
-        let outbox2 = ChatOutboxStore(fileURL: fileURL)
+        let outbox2 = ChatOutboxStore(fileURL: encryptedURL)
         let loaded = await outbox2.loadAll()
         XCTAssertEqual(loaded.count, 1)
         XCTAssertEqual(loaded.first?.id, "queued-123")
         XCTAssertEqual(loaded.first?.delivery, "sending")
-        XCTAssertFalse(FileManager.default.fileExists(atPath: fileURL.path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: encryptedURL.path))
         let diskBytes = try Data(contentsOf: encryptedURL)
         XCTAssertNil(String(data: diskBytes, encoding: .utf8)?.range(of: "offline hello"))
@@ -383,28 +364,6 @@ class ChatTests: XCTestCase {
         await outbox2.remove(id: queuedId)
         let afterRemove = await outbox2.loadAll()
         XCTAssertTrue(afterRemove.isEmpty)
-    }
-
-    func testChatOutboxMigratesLegacyPlaintextJsonToEncryptedFile() async throws {
-        let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("ChatOutboxMigrate-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: dir) }
-
-        let legacyURL = dir.appendingPathComponent("legacy_outbox.json")
-        let encryptedURL = dir.appendingPathComponent("legacy_outbox.enc")
-        let seedRecords = [
-            ChatOutboxStore.Record(id: "queued-old", channel: "#nighthawk", text: "secret plaintext", delivery: "queued")
-        ]
-        try JSONEncoder().encode(seedRecords).write(to: legacyURL)
-
-        let store = ChatOutboxStore(fileURL: legacyURL)
-        let loaded = await store.loadAll()
-        XCTAssertEqual(loaded, seedRecords)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: legacyURL.path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: encryptedURL.path))
-        let diskBytes = try Data(contentsOf: encryptedURL)
-        XCTAssertNil(String(data: diskBytes, encoding: .utf8)?.range(of: "secret plaintext"))
     }
 
     func testChatReducer_OfflineSendQueuesAndTransitionsToSentOrFailed() async throws {
@@ -599,12 +558,12 @@ class ChatTests: XCTestCase {
     func testDmContactBackwardCompatibleCodable() throws {
         let legacyJson = """
         {
-          "id": "legacy-1",
-          "contactLabel": "alice",
-          "theirPublicB58": "peerKey",
-          "mySecretB58": "secKey",
-          "myPublicB58": "pubKey",
-          "createdAt": "2026-01-01T00:00:00Z"
+            "id": "legacy-1",
+            "contactLabel": "alice",
+            "theirPublicB58": "peerKey",
+            "mySecretB58": "secKey",
+            "myPublicB58": "pubKey",
+            "createdAt": "2026-01-01T00:00:00Z"
         }
         """
         let decoder = JSONDecoder()
@@ -805,7 +764,7 @@ class ChatTests: XCTestCase {
         let expiredOffer = Chat.State.Message(
             id: "ev-expired-1",
             sender: "alice",
-            content: "NHCALL1:O|aabbccddeeff0011|1700000000|1|Ab12cd34|" + String(repeating: "ab", count: 32),
+            content: "NHCALL1:O|aabbccddeeff0011|1700000000|1|Ab12cd34|\(String(repeating: "ab", count: 32))",
             channel: "alice",
             isOutgoing: false
         )

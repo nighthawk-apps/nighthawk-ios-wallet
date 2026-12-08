@@ -7,7 +7,7 @@
 
 import DarkfiCore
 import Generated
-import Models
+@testable import Models
 import SwiftUI
 import UIComponents
 import UserDefaults
@@ -79,7 +79,7 @@ final class WalletPrivacyNetworkTests: XCTestCase {
 
 final class ThemeParityTests: XCTestCase {
     func testLightAndMidnightAreSelectable() {
-        XCTAssertEqual(NighthawkSetting.Theme.allCases, [.cyberpunk, .dark, .midnight, .light, .paper])
+        XCTAssertEqual(NighthawkSetting.Theme.allCases, [.default, .cyberpunk, .dark, .midnight, .light, .paper])
         XCTAssertEqual(NighthawkSetting.Theme.light.colorScheme, .light)
         XCTAssertEqual(NighthawkSetting.Theme.midnight.colorScheme, .dark)
         XCTAssertEqual(NighthawkSetting.Theme.light.paletteOverride, .light)
@@ -88,10 +88,36 @@ final class ThemeParityTests: XCTestCase {
         XCTAssertFalse(NighthawkSetting.Theme.midnight.usesCyberpunkChrome)
     }
 
-    func testCyberpunkDefaultWallpaperAndChromeAreActiveByDefault() {
-        XCTAssertTrue(NighthawkSetting.Theme.default.usesCyberpunkChrome)
-        XCTAssertEqual(NighthawkSetting.Theme.default.paletteOverride, .cyberpunk)
+    func testSystemThemeIsCyberpunkWhenDarkAndPaperWhenLight() {
+        XCTAssertEqual(NighthawkSetting.Theme.default.resolved(systemIsDark: true), .cyberpunk)
+        XCTAssertEqual(NighthawkSetting.Theme.default.resolved(systemIsDark: false), .paper)
+        // An explicit choice ignores the system appearance.
+        XCTAssertEqual(NighthawkSetting.Theme.cyberpunk.resolved(systemIsDark: false), .cyberpunk)
+        XCTAssertEqual(NighthawkSetting.Theme.light.resolved(systemIsDark: true), .light)
+        XCTAssertTrue(NighthawkSetting.Theme.cyberpunk.usesCyberpunkChrome)
+        XCTAssertEqual(NighthawkSetting.Theme.cyberpunk.paletteOverride, .cyberpunk)
+        XCTAssertEqual(NighthawkSetting.Theme.paper.colorScheme, .light)
         XCTAssertNotNil(CyberpunkBackdrop.wallpaperImage)
+    }
+
+    /// Non-view color tokens read `currentTheme`. It must hold the resolved
+    /// theme from launch, or a light-mode System theme would mix Paper colors
+    /// with Cyberpunk accents and chrome.
+    @MainActor
+    func testCurrentThemeSnapshotHoldsResolvedThemeFromLaunch() {
+        let shared = NighthawkThemeController.shared.theme
+        defer { _ = NighthawkThemeController(stored: shared, systemIsDark: true) }
+
+        let light = NighthawkThemeController(stored: .default, systemIsDark: false)
+        XCTAssertEqual(light.theme, .paper)
+        XCTAssertEqual(NighthawkThemeController.currentTheme, .paper)
+        XCTAssertEqual(ColorAsset.paletteOverride, .none)
+        XCTAssertFalse(NighthawkThemeController.currentTheme.usesCyberpunkChrome)
+
+        let dark = NighthawkThemeController(stored: .default, systemIsDark: true)
+        XCTAssertEqual(dark.theme, .cyberpunk)
+        XCTAssertEqual(NighthawkThemeController.currentTheme, .cyberpunk)
+        XCTAssertEqual(ColorAsset.paletteOverride, .cyberpunk)
     }
 }
 

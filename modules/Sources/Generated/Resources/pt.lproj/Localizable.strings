@@ -339,7 +339,7 @@
 "nighthawk.settingsTab.advanced.appIcon.retro" = "Retrô";
 "nighthawk.settingsTab.advanced.appIcon.toast.updated" = "Ícone do app atualizado!";
 "nighthawk.settingsTab.advanced.theme.title" = "Tema";
-"nighthawk.settingsTab.advanced.theme.default" = "Sistema (Cyberpunk)";
+"nighthawk.settingsTab.advanced.theme.default" = "Sistema";
 "nighthawk.settingsTab.advanced.theme.light" = "Claro";
 "nighthawk.settingsTab.advanced.theme.lightDetail" = "Neutros de névoa, com destaque grafite.";
 "nighthawk.settingsTab.advanced.theme.midnight" = "Meia-noite";

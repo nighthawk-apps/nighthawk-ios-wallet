@@ -339,7 +339,7 @@
 "nighthawk.settingsTab.advanced.appIcon.retro" = "レトロ";
 "nighthawk.settingsTab.advanced.appIcon.toast.updated" = "アプリアイコンを更新しました！";
 "nighthawk.settingsTab.advanced.theme.title" = "テーマ";
-"nighthawk.settingsTab.advanced.theme.default" = "システム（サイバーパンク）";
+"nighthawk.settingsTab.advanced.theme.default" = "システム";
 "nighthawk.settingsTab.advanced.theme.light" = "ライト";
 "nighthawk.settingsTab.advanced.theme.lightDetail" = "霧のようなニュートラルに、グラファイトのアクセント。";
 "nighthawk.settingsTab.advanced.theme.midnight" = "ミッドナイト";

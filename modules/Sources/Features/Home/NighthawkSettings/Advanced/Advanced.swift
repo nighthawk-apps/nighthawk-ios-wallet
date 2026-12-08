@@ -126,8 +126,7 @@ public struct Advanced {
             case .onAppear:
                 state.selectedScreenMode = userStoredPreferences.screenMode()
                 state.selectedAppIcon = userStoredPreferences.appIcon()
-                let storedTheme = userStoredPreferences.theme()
-                state.theme = storedTheme == .default ? .cyberpunk : storedTheme
+                state.theme = userStoredPreferences.theme()
                 state.disableDirectConnection = userStoredPreferences.disableDirectConnection()
                 state.showBanditSettings = userStoredPreferences.isBandit()
                 return .none

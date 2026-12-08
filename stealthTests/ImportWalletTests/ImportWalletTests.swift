@@ -66,12 +66,8 @@ final class ImportWalletTests: XCTestCase {
             },
             exportWallet: { .placeholder },
             areKeysPresent: { false },
-            areLegacyKeysPresent: { false },
-            exportLegacyPhrase: { "" },
-            exportLegacyBirthday: { .zero },
             updateBirthday: { _ in },
-            deleteWallet: {},
-            deleteLegacyWallet: {}
+            deleteWallet: {}
         )
 
         var prefs = UserPreferencesStorageClient.liveValue

@@ -339,7 +339,7 @@
 "nighthawk.settingsTab.advanced.appIcon.retro" = "레트로";
 "nighthawk.settingsTab.advanced.appIcon.toast.updated" = "앱 아이콘을 바꿨습니다!";
 "nighthawk.settingsTab.advanced.theme.title" = "테마";
-"nighthawk.settingsTab.advanced.theme.default" = "시스템(사이버펑크)";
+"nighthawk.settingsTab.advanced.theme.default" = "시스템";
 "nighthawk.settingsTab.advanced.theme.light" = "라이트";
 "nighthawk.settingsTab.advanced.theme.lightDetail" = "안개색 뉴트럴에 그래파이트 포인트.";
 "nighthawk.settingsTab.advanced.theme.midnight" = "미드나잇";

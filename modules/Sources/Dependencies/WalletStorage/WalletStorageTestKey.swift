@@ -19,11 +19,7 @@ extension WalletStorageClient {
         importWallet: { _, _, _ in },
         exportWallet: { .placeholder },
         areKeysPresent: { false },
-        areLegacyKeysPresent: { false },
-        exportLegacyPhrase: { "" },
-        exportLegacyBirthday: { .zero },
         updateBirthday: { _ in },
-        deleteWallet: { },
-        deleteLegacyWallet: { }
+        deleteWallet: { }
     )
 }

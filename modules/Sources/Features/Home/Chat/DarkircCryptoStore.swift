@@ -119,7 +119,6 @@ public actor DarkircCryptoStore {
     private var loaded = false
 
     private let customStorageDir: URL?
-    private let customDatastoreDir: URL?
     private let keychainService: String
     private let keychainAccount: String
 
@@ -138,12 +137,10 @@ public actor DarkircCryptoStore {
 
     public init(
         storageDirectory: URL? = nil,
-        datastoreDirectory: URL? = nil,
         keychainService: String = DarkircCryptoStore.defaultKeychainService,
         keychainAccount: String = DarkircCryptoStore.defaultKeychainAccount
     ) {
         self.customStorageDir = storageDirectory
-        self.customDatastoreDir = datastoreDirectory
         self.keychainService = keychainService
         self.keychainAccount = keychainAccount
     }
@@ -327,12 +324,7 @@ public actor DarkircCryptoStore {
         registeredRustLabels.removeAll()
         loaded = true
         deleteKeychainItem()
-        scrubLegacySecretFiles()
-        let dir = storageDirectory()
-        ChatEncryptedFileStore.remove(
-            encryptedURL: dir.appendingPathComponent("dm_conversations.enc"),
-            legacyPlaintextURL: dir.appendingPathComponent("dm_conversations.json")
-        )
+        ChatEncryptedFileStore.remove(encryptedURL: conversationsURL())
         ChatEncryptedFileStore.clearKey()
         clearDmContacts()
     }
@@ -420,93 +412,8 @@ private extension DarkircCryptoStore {
             return
         }
 
-        // Migrate any legacy plaintext disk files into Keychain, then securely overwrite & delete.
-        let migratedFromDisk = migrateLegacyDiskSecrets()
-        if migratedFromDisk {
-            if saveContactsToKeychain() {
-                scrubLegacySecretFiles()
-            }
-        } else {
-            scrubLegacySecretFiles()
-        }
-
-        let dir = storageDirectory()
-        let convosEnc = dir.appendingPathComponent("dm_conversations.enc")
-        let convosLegacy = dir.appendingPathComponent("dm_conversations.json")
-        if let data = ChatEncryptedFileStore.load(
-            encryptedURL: convosEnc,
-            legacyPlaintextURL: convosLegacy
-        ) {
+        if let data = ChatEncryptedFileStore.load(encryptedURL: conversationsURL()) {
             conversations = (try? decoder.decode([DmConversation].self, from: data)) ?? []
-        }
-    }
-
-    func migrateLegacyDiskSecrets() -> Bool {
-        var didMigrate = false
-        for file in legacySecretFileURLs() {
-            guard FileManager.default.fileExists(atPath: file.path),
-                  let data = try? Data(contentsOf: file) else {
-                continue
-            }
-            if file.lastPathComponent == "dm_contacts.json",
-               let diskContacts = try? decoder.decode([DmContact].self, from: data) {
-                for item in diskContacts where !contacts.contains(where: {
-                    $0.id == item.id || $0.contactLabel.caseInsensitiveCompare(item.contactLabel) == .orderedSame
-                }) {
-                    contacts.append(item)
-                    didMigrate = true
-                }
-            } else if file.lastPathComponent == "darkirc_crypto_bundle.json",
-                      let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let rawContacts = parsed["contacts"] as? [[String: Any]] {
-                for entry in rawContacts {
-                    guard let nick = (entry["nick"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
-                          !nick.isEmpty,
-                          let secretB58 = (entry["myDmChachaSecretBase58"] as? String)
-                            ?? (entry["my_dm_chacha_secret_base58"] as? String),
-                          let publicB58 = (entry["dmChachaPublicBase58"] as? String)
-                            ?? (entry["dm_chacha_public_base58"] as? String) else {
-                        continue
-                    }
-                    if !contacts.contains(where: {
-                        $0.contactLabel.caseInsensitiveCompare(nick) == .orderedSame
-                    }) {
-                        contacts.append(
-                            DmContact(
-                                contactLabel: nick,
-                                theirPublicB58: publicB58,
-                                mySecretB58: secretB58,
-                                myPublicB58: ""
-                            )
-                        )
-                        didMigrate = true
-                    }
-                }
-            }
-        }
-        return didMigrate
-    }
-
-    func legacySecretFileURLs() -> [URL] {
-        let appSupportDir = storageDirectory()
-        let datastoreDir = daemonDatastoreDirectory()
-        return [
-            appSupportDir.appendingPathComponent("dm_contacts.json"),
-            appSupportDir.appendingPathComponent("darkirc_crypto_bundle.json"),
-            datastoreDir.appendingPathComponent("dm_contacts.json"),
-            datastoreDir.appendingPathComponent("darkirc_crypto_bundle.json")
-        ]
-    }
-
-    func scrubLegacySecretFiles() {
-        for url in legacySecretFileURLs() {
-            guard FileManager.default.fileExists(atPath: url.path) else { continue }
-            if let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
-               let size = attrs[.size] as? Int, size > 0 {
-                let zeros = Data(repeating: 0, count: size)
-                try? zeros.write(to: url, options: .atomic)
-            }
-            try? FileManager.default.removeItem(at: url)
         }
     }
 
@@ -516,9 +423,7 @@ private extension DarkircCryptoStore {
     func saveContactsToKeychainStatus() -> OSStatus {
         guard loaded else { return errSecInteractionNotAllowed }
         guard let data = try? encoder.encode(contacts) else { return errSecParam }
-        let status = KeychainGenericPassword.upsert(service: keychainService, account: keychainAccount, data: data)
-        if status == errSecSuccess { scrubLegacySecretFiles() }
-        return status
+        return KeychainGenericPassword.upsert(service: keychainService, account: keychainAccount, data: data)
     }
 
     func readFromKeychainWithStatus() -> (Data?, OSStatus) {
@@ -544,16 +449,13 @@ private extension DarkircCryptoStore {
     }
 
     func saveConversationsToDisk() {
-        let dir = storageDirectory()
-        let convosEnc = dir.appendingPathComponent("dm_conversations.enc")
-        let convosLegacy = dir.appendingPathComponent("dm_conversations.json")
         if let data = try? encoder.encode(conversations) {
-            ChatEncryptedFileStore.saveAsync(
-                data,
-                encryptedURL: convosEnc,
-                legacyPlaintextURL: convosLegacy
-            )
+            ChatEncryptedFileStore.saveAsync(data, encryptedURL: conversationsURL())
         }
+    }
+
+    func conversationsURL() -> URL {
+        storageDirectory().appendingPathComponent("dm_conversations.enc")
     }
 
     func storageDirectory() -> URL {
@@ -570,12 +472,5 @@ private extension DarkircCryptoStore {
         var mutableDir = dir
         try? mutableDir.setResourceValues(resourceValues)
         return dir
-    }
-
-    func daemonDatastoreDirectory() -> URL {
-        if let customDatastoreDir {
-            return customDatastoreDir
-        }
-        return URL(fileURLWithPath: DarkircDaemonManager.shared.datastorePath, isDirectory: true)
     }
 }

@@ -23,7 +23,7 @@ public struct Review {
 
         public var drkAmount: DrkAmount
         public var proposal: Proposal
-        public var fee: DrkAmount { proposal.totalFeeRequired() }
+        public var fee: DrkAmount { proposal.estimatedFee }
         public var memo: RedactableString?
         public var recipient: String
         public var recipientIsExternal = false

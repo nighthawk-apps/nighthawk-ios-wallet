@@ -119,7 +119,7 @@ In-process DarkIRC via UniFFI (`DarkircEventCallback` → Swift `AsyncStream`; s
 
 ## Architecture & UniFFI bridge
 
-- **UI:** SwiftUI + [TCA](https://github.com/pointfreeco/swift-composable-architecture). Tabs: **Chat → Wallet → DEX → DAO → Settings** (opens on Chat). Themes: Cyberpunk (default), Stealth, Midnight, Light, Paper; fonts Outfit, DejaVu Sans Mono / Source Sans 3, Source Serif 4 (Paper), IBM Plex Mono.
+- **UI:** SwiftUI + [TCA](https://github.com/pointfreeco/swift-composable-architecture). Tabs: **Chat → Wallet → DEX → DAO → Settings** (opens on Chat). Themes: System (default: Cyberpunk in dark mode, Paper in light mode), Cyberpunk, Stealth, Midnight, Light, Paper; fonts Outfit, DejaVu Sans Mono / Source Sans 3, Source Serif 4 (Paper), IBM Plex Mono.
 - **SDK:** `SDKSynchronizerLive` / `WalletHandleManager` wrapping `DarkfiWalletHandle` from `blackhawk.swift`, publishing Combine streams into TCA.
 
 | Piece | Role |
@@ -174,7 +174,7 @@ openssl x509 -in lightwalletd.crt -outform DER | openssl dgst -sha256 -hex
 4. Default scheme is `stealth-testnet`; select `stealth-mainnet` for mainnet.
 5. `SIM_ONLY=1` omits the device slice — run a full `./scripts/build-darkfi-mobile-ffi-ios.sh` before device/TestFlight builds.
 6. DarkIRC over Nym can stall on "waiting for peers" if clearnet seed handshakes fail over mixnet exits; switch to Tor or **Continue without Nym**.
-7. `git.dark.fi` returns HTTP 504; DarkFi pin `b87318e80` and its git deps come from GitHub/GitLab/Codeberg mirrors.
+7. git.dark.fi does not publish the Nighthawk DarkFi pin `ad255f5f8` (`nighthawk24/darkfi` `nighthawk-testnet`); its git deps come from GitHub/GitLab/Codeberg mirrors.
 
 ## Disclosure policy
 

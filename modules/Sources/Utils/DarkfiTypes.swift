@@ -40,7 +40,7 @@ extension DrkAmount {
         return NSDecimalNumber(decimal: atomic).int64Value
     }
 
-    // MARK: - Backward-compatible methods (used by existing UI code)
+    // MARK: - Display helpers
 
     public var decimalValue: NSDecimalNumber {
         let decimal = Decimal(self) / Decimal(100_000_000)
@@ -120,9 +120,9 @@ public struct Memo: Equatable, Codable {
 // MARK: - Sync status
 
 public enum DarkfiSyncStatus: Equatable {
-    case unprepared      // Was: disconnected — maps to legacy "unprepared"
+    case unprepared
     case syncing(progress: Float)
-    case upToDate        // Was: synced — maps to legacy "upToDate"
+    case upToDate
     case stopped
     case error(String)
 
@@ -133,9 +133,6 @@ public enum DarkfiSyncStatus: Equatable {
 
     public var isSynced: Bool { self == .upToDate }
 }
-
-// Legacy compatibility alias
-public typealias SyncStatus = DarkfiSyncStatus
 
 // MARK: - Sync Method (mirrors Rust `SyncMethod` exported via UniFFI)
 
@@ -150,7 +147,7 @@ public enum DarkfiSyncMethod: String, Equatable, Codable, CaseIterable {
     case unifOmr
     /// Client-side trial decryption of compact blocks (fallback path).
     case trialDecrypt
-    /// Idle, legacy, or not-yet-determined.
+    /// Idle or not yet determined.
     case unknown
 
     /// Full display name for transaction detail / settings.
@@ -365,9 +362,6 @@ public struct DarkfiError: Error, Equatable {
     }
 }
 
-// Legacy compatibility
-public typealias DarkFiError = DarkfiError
-
 extension Error {
     public func toDarkFiError() -> DarkfiError {
         if let e = self as? DarkfiError { return e }
@@ -417,10 +411,5 @@ public struct Proposal: Equatable {
 
     public init(estimatedFee: DrkAmount = 10_000) {
         self.estimatedFee = estimatedFee
-    }
-
-    /// Legacy compatibility method
-    public func totalFeeRequired() -> DrkAmount {
-        estimatedFee
     }
 }

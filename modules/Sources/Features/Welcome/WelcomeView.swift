@@ -39,7 +39,7 @@ public struct WelcomeView: View {
                 terms
                     .padding(.bottom, 16)
 
-                actions {
+                actions(isCreating: store.isCreatingWallet) {
                     store.send(.createNewWalletTapped)
                 } onRestore: {
                     store.send(.importExistingWalletTapped)
@@ -182,18 +182,29 @@ private extension WelcomeView {
     }
 
     func actions(
+        isCreating: Bool,
         onCreate: @escaping () -> Void,
         onRestore: @escaping () -> Void
     ) -> some View {
         VStack(spacing: 16) {
-            Button(L10n.Nighthawk.Welcome.create, action: onCreate)
-                .buttonStyle(.nighthawkPrimary(width: 210))
-                .accessibilityIdentifier("nighthawk.welcome.create")
+            Button(action: onCreate) {
+                if isCreating {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text(L10n.Nighthawk.Sync.Message.unprepared)
+                    }
+                } else {
+                    Text(L10n.Nighthawk.Welcome.create)
+                }
+            }
+            .buttonStyle(.nighthawkPrimary(width: 210))
+            .accessibilityIdentifier("nighthawk.welcome.create")
 
             Button(L10n.Nighthawk.Welcome.restore, action: onRestore)
                 .buttonStyle(.nighthawkSecondary(width: 210))
                 .accessibilityIdentifier("nighthawk.welcome.restore")
         }
+        .disabled(isCreating)
         .padding(.bottom, 64)
     }
 }

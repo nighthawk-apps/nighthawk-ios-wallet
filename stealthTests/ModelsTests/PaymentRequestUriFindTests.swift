@@ -91,9 +91,26 @@ final class PaymentRequestUriFindTests: XCTestCase {
         XCTAssertNil(rawKey.nhid)
     }
 
-    func testNhidDerivationStubsReturnNil() {
+    func testNhidDerivationRejectsBadInputAndIsDeterministic() throws {
+        // The FFI needs a 22-word phrase and a 32-byte root.
         XCTAssertNil(NighthawkIdentityBridge.nhidRootFromWalletMnemonic(["abandon", "ability"]))
-        XCTAssertNil(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: Data(repeating: 1, count: 32)))
+        XCTAssertNil(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: Data()))
+        XCTAssertNil(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: Data(repeating: 1, count: 31)))
+
+        let root = Data(repeating: 1, count: 32)
+        let first = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root))
+        let again = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root))
+        XCTAssertTrue(first.nhid.hasPrefix("nhid1"))
+        XCTAssertFalse(first.dmPublicKeyB58.isEmpty)
+        XCTAssertEqual(first.nhid, again.nhid)
+        XCTAssertEqual(first.dmPublicKeyB58, again.dmPublicKeyB58)
+
+        // A new persona is a new ID; a new DM epoch keeps the ID and rotates the DM key.
+        let persona = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root, personaIndex: 1))
+        XCTAssertNotEqual(persona.nhid, first.nhid)
+        let rotated = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root, dmEpoch: 1))
+        XCTAssertEqual(rotated.nhid, first.nhid)
+        XCTAssertNotEqual(rotated.dmPublicKeyB58, first.dmPublicKeyB58)
     }
 
     func testSymmetricNhidSafetyNumber() {
@@ -150,6 +167,7 @@ final class PaymentRequestUriFindTests: XCTestCase {
         XCTAssertTrue(embedded.signatureVerified)
 
         // JSON mirror verifies.
+        // swiftlint:disable:next line_length
         let goldenJson = #"{"id":"\#(rustNhid)","k":"\#(rustDmPub)","e":1,"cap":["dm","dr","rtc-audio","rtc-video"],"ts":1700000000,"sig":"\#(rustSig)","n":"Alice"}"#
         let parsedJson = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard(goldenJson))
         XCTAssertTrue(parsedJson.signatureVerified)
@@ -165,7 +183,7 @@ final class PaymentRequestUriFindTests: XCTestCase {
         let tamperedCap = goldenUri.replacingOccurrences(of: "rtc-video", with: "rtc-screen")
         XCTAssertNil(NighthawkIdentityBridge.parseContactCard(tamperedCap))
 
-        let tamperedSig = goldenUri.replacingOccurrences(of: rustSig, with: "A" + rustSig.dropFirst())
+        let tamperedSig = goldenUri.replacingOccurrences(of: rustSig, with: "A\(rustSig.dropFirst())")
         XCTAssertNil(NighthawkIdentityBridge.parseContactCard(tamperedSig))
     }
 }

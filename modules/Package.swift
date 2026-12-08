@@ -30,7 +30,6 @@ let package = Package(
         .library(name: "ImportWallet", targets: ["ImportWallet"]),
         .library(name: "ImportWalletSuccess", targets: ["ImportWalletSuccess"]),
         .library(name: "ImportWarning", targets: ["ImportWarning"]),
-        .library(name: "Migrate", targets: ["Migrate"]),
         .library(name: "Home", targets: ["Home"]),
         .library(name: "TransactionDetail", targets: ["TransactionDetail"]),
         .library(name: "UserPreferencesStorage", targets: ["UserPreferencesStorage"]),
@@ -114,7 +113,6 @@ let package = Package(
                 "Home",
                 "ImportWallet",
                 "ImportWalletSuccess",
-                "Migrate",
                 "MnemonicClient",
                 "Models",
                 "RecoveryPhraseDisplay",
@@ -266,18 +264,6 @@ let package = Package(
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture")
             ],
             path: "Sources/Features/ImportWarning"
-        ),
-        .target(
-            name: "Migrate",
-            dependencies: [
-                "Generated",
-                "UIComponents",
-                "UserDefaults",
-                "UserPreferencesStorage",
-                "WalletStorage",
-                .product(name: "ComposableArchitecture", package: "swift-composable-architecture")
-            ],
-            path: "Sources/Features/Migrate"
         ),
         .target(
             name: "Home",

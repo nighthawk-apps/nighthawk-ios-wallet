@@ -72,79 +72,12 @@ final class HomeTests: XCTestCase {
         }
     }
 
-    func testCryptoStoreMigratesDiskSecretsToKeychainAndRegistersFfiContacts() async throws {
-        let rootDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("HomeCryptoStoreTests-\(UUID().uuidString)", isDirectory: true)
-        let appSupportDir = rootDir.appendingPathComponent("darkirc", isDirectory: true)
-        let datastoreDir = rootDir.appendingPathComponent("darkirc_db", isDirectory: true)
-        try FileManager.default.createDirectory(at: appSupportDir, withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(at: datastoreDir, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: rootDir) }
-
-        let kp1 = generateDmKeypair()
-        let kp2 = generateDmKeypair()
-        XCTAssertFalse(kp1.secretB58.isEmpty)
-        XCTAssertFalse(kp2.publicB58.isEmpty)
-
-        let legacyContact = DmContact(
-            id: "legacy-alice",
-            contactLabel: "alice_test",
-            theirPublicB58: kp2.publicB58,
-            mySecretB58: kp1.secretB58,
-            myPublicB58: kp1.publicB58
-        )
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        let legacyData = try encoder.encode([legacyContact])
-        let appSupportFile = appSupportDir.appendingPathComponent("dm_contacts.json")
-        let datastoreFile = datastoreDir.appendingPathComponent("dm_contacts.json")
-        try legacyData.write(to: appSupportFile)
-        try legacyData.write(to: datastoreFile)
-
-        let service = "com.nighthawkapps.darkfi.test.\(UUID().uuidString)"
-        let store = DarkircCryptoStore(
-            storageDirectory: appSupportDir,
-            datastoreDirectory: datastoreDir,
-            keychainService: service,
-            keychainAccount: "test_contacts"
-        )
-
-        let migrated = await store.allContacts()
-        XCTAssertEqual(migrated.count, 1)
-        XCTAssertEqual(migrated.first?.contactLabel, "alice_test")
-        XCTAssertEqual(migrated.first?.mySecretB58, kp1.secretB58)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: appSupportFile.path))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: datastoreFile.path))
-
-        let kp3 = generateDmKeypair()
-        let added = try await store.addContact(
-            contactLabel: "bob_test",
-            theirPublicB58: kp3.publicB58,
-            mySecretB58: kp1.secretB58,
-            myPublicB58: kp1.publicB58
-        )
-        XCTAssertEqual(added.contactLabel, "bob_test")
-        XCTAssertFalse(FileManager.default.fileExists(atPath: appSupportFile.path))
-        XCTAssertFalse(FileManager.default.fileExists(atPath: datastoreFile.path))
-
-        await store.registerAllWithRust()
-        await store.removeContact(id: added.id)
-        let remaining = await store.allContacts()
-        XCTAssertEqual(remaining.count, 1)
-
-        await store.clearAll()
-        let afterClear = await store.allContacts()
-        XCTAssertTrue(afterClear.isEmpty)
-        NighthawkContactStore.removeAll()
-        DeviceAddressBook.removeAll()
-    }
-
     func testChatOutboxStoreAndChatReducerDeliveryStateTransitions() async throws {
         let dir = FileManager.default.temporaryDirectory
             .appendingPathComponent("HomeOutboxTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
-        let fileURL = dir.appendingPathComponent("outbox.json")
+        let fileURL = dir.appendingPathComponent("outbox.enc")
 
         let outbox1 = ChatOutboxStore(fileURL: fileURL)
         let queuedId = await outbox1.enqueue(id: "queued-123", channel: "#nighthawk", text: "offline hello")

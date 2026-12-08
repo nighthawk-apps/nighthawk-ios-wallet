@@ -119,8 +119,8 @@ public struct NhCallIceConfig: Equatable, Sendable {
     /// `turn:` without `transport=tcp`: the only relay form blackhawk-rtc dials.
     static func isPlainUdpTurn(_ uriLower: String) -> Bool {
         guard uriLower.hasPrefix("turn:") else { return false }
-        guard let q = uriLower.firstIndex(of: "?") else { return true }
-        return !uriLower[uriLower.index(after: q)...].split(separator: "&").contains("transport=tcp")
+        guard let query = uriLower.firstIndex(of: "?") else { return true }
+        return !uriLower[uriLower.index(after: query)...].split(separator: "&").contains("transport=tcp")
     }
 
     public var prefersTurnRelay: Bool {

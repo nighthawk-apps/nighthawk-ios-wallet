@@ -15,7 +15,6 @@ import Generated
 import Home
 import ImportWallet
 import ImportWalletSuccess
-import Migrate
 import MnemonicClient
 import Models
 import RecoveryPhraseDisplay
@@ -83,9 +82,9 @@ public struct AppReducer {
 
     public enum Action {
         case alert(PresentationAction<Alert>)
-        case createWalletFailed(DarkFiError)
+        case createWalletFailed(DarkfiError)
         case createWalletSucceeded
-        case initializeSDKFailed(DarkFiError)
+        case initializeSDKFailed(DarkfiError)
         case initializeSDKSuccess(shouldResetStack: Bool)
         case deleteWalletSuccess
         case deleteWalletFailed
@@ -111,7 +110,6 @@ public struct AppReducer {
         case home(Home)
         case importWallet(ImportWallet)
         case importWalletSuccess(ImportWalletSuccess)
-        case migrate(Migrate)
         case notifications(Notifications)
         case recoveryPhraseDisplay(RecoveryPhraseDisplay)
         case security(Security)
@@ -144,6 +142,9 @@ public struct AppReducer {
                 return .none
             case let .createWalletFailed(error):
                 state.alert = .cantCreateNewWallet(error)
+                for id in state.path.ids {
+                    state.path[id: id, case: \.welcome]?.isCreatingWallet = false
+                }
                 return .none
             case .createWalletSucceeded:
                 state.path = StackState([
@@ -201,9 +202,6 @@ public struct AppReducer {
                 state.splash.hasCompletedInitialRoute = false
                 if let eventsCache = URL.latestEventsCache(for: DarkfiNetwork.activeLabel) {
                     try? fileManager.removeItem(eventsCache)
-                    try? fileManager.removeItem(
-                        eventsCache.deletingPathExtension().appendingPathExtension("enc")
-                    )
                 }
 
                 state.path = StackState([.welcome(.init())])
@@ -362,10 +360,6 @@ private extension AppReducer {
                 case .handleNewUser:
                     state.splash.hasCompletedInitialRoute = true
                     state.path.append(.welcome(.init()))
-                    return .none
-                case .handleMigration:
-                    state.splash.hasCompletedInitialRoute = true
-                    state.path.append(.migrate(.init()))
                     return .none
                 case .handleNeedsBackup:
                     state.splash.hasCompletedInitialRoute = true

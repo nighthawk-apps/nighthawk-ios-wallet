@@ -3,9 +3,8 @@
 //  Home
 //
 //  Encrypts chat JSON payloads on disk using AES-GCM (256-bit) with a
-//  Keychain-backed device-only key, handles one-time migration from legacy
-//  plaintext .json files (with zero-overwrite scrub + deletion), and runs
-//  disk I/O off the main thread on a dedicated serial queue.
+//  Keychain-backed device-only key, and runs disk I/O off the main thread on
+//  a dedicated serial queue.
 //
 
 import CryptoKit
@@ -25,40 +24,25 @@ enum ChatEncryptedFileStore {
         qos: .utility
     )
 
-    /// Load decrypted JSON bytes from `encryptedURL`, migrating and scrubbing
-    /// `legacyPlaintextURL` if it exists.
-    static func load(encryptedURL: URL, legacyPlaintextURL: URL) -> Data? {
-        diskQueue.sync {
-            loadUnlocked(encryptedURL: encryptedURL, legacyPlaintextURL: legacyPlaintextURL)
-        }
+    /// Load decrypted JSON bytes from `encryptedURL`.
+    static func load(encryptedURL: URL) -> Data? {
+        diskQueue.sync { loadUnlocked(encryptedURL: encryptedURL) }
     }
 
     /// Encrypt and atomically write JSON bytes to `encryptedURL` off the main thread.
-    static func saveAsync(_ plaintext: Data, encryptedURL: URL, legacyPlaintextURL: URL? = nil) {
-        diskQueue.async {
-            saveUnlocked(plaintext, encryptedURL: encryptedURL, legacyPlaintextURL: legacyPlaintextURL)
-        }
-    }
-
-    /// Encrypt and atomically write JSON bytes on `diskQueue` synchronously (safe when called from actors/background).
-    static func saveSync(_ plaintext: Data, encryptedURL: URL, legacyPlaintextURL: URL? = nil) {
-        _ = diskQueue.sync {
-            saveUnlocked(plaintext, encryptedURL: encryptedURL, legacyPlaintextURL: legacyPlaintextURL)
-        }
+    static func saveAsync(_ plaintext: Data, encryptedURL: URL) {
+        diskQueue.async { saveUnlocked(plaintext, encryptedURL: encryptedURL) }
     }
 
     /// Encrypt and write when the caller is already running on `diskQueue` (coalesced history drains).
-    static func saveOnDiskQueue(_ plaintext: Data, encryptedURL: URL, legacyPlaintextURL: URL? = nil) {
+    static func saveOnDiskQueue(_ plaintext: Data, encryptedURL: URL) {
         dispatchPrecondition(condition: .onQueue(diskQueue))
-        saveUnlocked(plaintext, encryptedURL: encryptedURL, legacyPlaintextURL: legacyPlaintextURL)
+        saveUnlocked(plaintext, encryptedURL: encryptedURL)
     }
 
-    /// Remove both encrypted and legacy plaintext files safely.
-    static func remove(encryptedURL: URL, legacyPlaintextURL: URL) {
-        diskQueue.sync {
-            scrubAndRemove(legacyPlaintextURL)
-            scrubAndRemove(encryptedURL)
-        }
+    /// Overwrite and remove an encrypted file.
+    static func remove(encryptedURL: URL) {
+        diskQueue.sync { scrubAndRemove(encryptedURL) }
     }
 
     /// Delete the Keychain AES-256 disk key (e.g. full wallet wipe).
@@ -74,43 +58,18 @@ enum ChatEncryptedFileStore {
         SecItemDelete(query as CFDictionary)
     }
 
-    /// Derive the sibling `.enc` URL for a given `.json` URL.
-    static func encryptedURL(forLegacyJSON url: URL) -> URL {
-        url.deletingPathExtension().appendingPathExtension("enc")
-    }
-
     // MARK: - Private (diskQueue)
 
-    private static func loadUnlocked(encryptedURL: URL, legacyPlaintextURL: URL) -> Data? {
-        let fileManager = FileManager.default
-        if fileManager.fileExists(atPath: encryptedURL.path),
-           let sealedData = try? Data(contentsOf: encryptedURL),
-           let key = loadOrCreateKey(),
-           let decrypted = decrypt(sealedData, with: key) {
-            if fileManager.fileExists(atPath: legacyPlaintextURL.path) {
-                scrubAndRemove(legacyPlaintextURL)
-            }
-            return decrypted
-        }
-
-        // One-time migration from legacy plaintext JSON.
-        guard fileManager.fileExists(atPath: legacyPlaintextURL.path),
-              let plaintext = try? Data(contentsOf: legacyPlaintextURL) else {
+    private static func loadUnlocked(encryptedURL: URL) -> Data? {
+        guard let sealedData = try? Data(contentsOf: encryptedURL),
+              let key = loadOrCreateKey() else {
             return nil
         }
-
-        if saveUnlocked(plaintext, encryptedURL: encryptedURL, legacyPlaintextURL: nil) {
-            scrubAndRemove(legacyPlaintextURL)
-        }
-        return plaintext
+        return decrypt(sealedData, with: key)
     }
 
     @discardableResult
-    private static func saveUnlocked(
-        _ plaintext: Data,
-        encryptedURL: URL,
-        legacyPlaintextURL: URL?
-    ) -> Bool {
+    private static func saveUnlocked(_ plaintext: Data, encryptedURL: URL) -> Bool {
         guard let key = loadOrCreateKey(),
               let sealed = encrypt(plaintext, with: key) else {
             return false
@@ -121,9 +80,6 @@ enum ChatEncryptedFileStore {
         do {
             try sealed.write(to: encryptedURL, options: [.atomic, .completeFileProtection])
             excludeFromBackup(encryptedURL)
-            if let legacyPlaintextURL, FileManager.default.fileExists(atPath: legacyPlaintextURL.path) {
-                scrubAndRemove(legacyPlaintextURL)
-            }
             return true
         } catch {
             return false

@@ -192,7 +192,7 @@ public final class WalletHandleManager: @unchecked Sendable {
                     dmEpoch: epoch
                 ) {
                     storage.setNhidDisplay(derived.nhid)
-                    storage.adoptDerivedDmKeypairIfAllowed(
+                    storage.setDerivedDmKeypair(
                         publicKey: derived.dmPublicKeyB58,
                         secretKey: derived.dmSecretKeyB58
                     )
@@ -286,7 +286,7 @@ extension WalletHandleManager {
         let nymSocksPort: UInt16
     }
 
-    static func deriveSyncStatus(light: DrkLightSyncState, fallback: SyncStatus) -> SyncStatus {
+    static func deriveSyncStatus(light: DrkLightSyncState, fallback: DarkfiSyncStatus) -> DarkfiSyncStatus {
         let tip = UInt32(truncatingIfNeeded: max(0, light.chainTip))
         let scanned = UInt32(truncatingIfNeeded: max(0, light.scannedHeight))
         let lowerStatus = light.status.lowercased()

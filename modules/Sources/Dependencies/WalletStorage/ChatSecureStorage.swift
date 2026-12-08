@@ -67,21 +67,12 @@ public struct ChatSecureStorage {
         }
     }
 
-    /// Persists an nhid-derived DM keypair only when no keypair is stored yet, or the stored
-    /// public key already is the derived one. A legacy random keypair is what existing contacts
-    /// encrypt to, so it is never replaced (matches Android `loadShareKeypair`).
-    /// Returns the keypair that is now in effect.
-    @discardableResult
-    public func adoptDerivedDmKeypairIfAllowed(publicKey: String, secretKey: String) -> (publicKey: String, secretKey: String)? {
-        let storedPub = dmPublicKey ?? ""
-        let storedSec = dmSecretKey ?? ""
-        if storedPub.isEmpty || storedSec.isEmpty || storedPub == publicKey {
-            guard !publicKey.isEmpty, !secretKey.isEmpty else { return nil }
-            if storedPub != publicKey { setDmPublicKey(publicKey) }
-            if storedSec != secretKey { setDmSecretKey(secretKey) }
-            return (publicKey, secretKey)
-        }
-        return (storedPub, storedSec)
+    /// Stores the nhid-derived DM keypair, which contact cards advertise
+    /// (matches Android `loadShareKeypair`).
+    public func setDerivedDmKeypair(publicKey: String, secretKey: String) {
+        guard !publicKey.isEmpty, !secretKey.isEmpty else { return }
+        if dmPublicKey != publicKey { setDmPublicKey(publicKey) }
+        if dmSecretKey != secretKey { setDmSecretKey(secretKey) }
     }
 
     // MARK: - DM Secret Key

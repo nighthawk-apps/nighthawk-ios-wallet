@@ -38,15 +38,8 @@ public enum ChatHistoryStore {
         storageDir.appendingPathComponent("chat_history_v1.enc")
     }
 
-    private static var legacyPlaintextURL: URL {
-        storageDir.appendingPathComponent("chat_history_v1.json")
-    }
-
     static func load() -> Snapshot {
-        guard let data = ChatEncryptedFileStore.load(
-            encryptedURL: encryptedFileURL,
-            legacyPlaintextURL: legacyPlaintextURL
-        ),
+        guard let data = ChatEncryptedFileStore.load(encryptedURL: encryptedFileURL),
               let model = try? JSONDecoder().decode(FileModel.self, from: data) else {
             return Snapshot(channels: [:], dms: [:], ids: [])
         }
@@ -107,7 +100,7 @@ public enum ChatHistoryStore {
             dms: snapshot.dms.mapValues { trimmed($0) }
         )
         guard let data = try? JSONEncoder().encode(model) else { return }
-        ChatEncryptedFileStore.saveOnDiskQueue(data, encryptedURL: encryptedFileURL, legacyPlaintextURL: legacyPlaintextURL)
+        ChatEncryptedFileStore.saveOnDiskQueue(data, encryptedURL: encryptedFileURL)
     }
 
     private static func trimmed(_ messages: [Chat.State.Message]) -> [Line] {
@@ -118,7 +111,7 @@ public enum ChatHistoryStore {
         // A drain already queued ahead of the remove would write first; drop any newer unwritten snapshot.
         writer.discard()
         let dir = storageDir
-        ChatEncryptedFileStore.remove(encryptedURL: encryptedFileURL, legacyPlaintextURL: legacyPlaintextURL)
+        ChatEncryptedFileStore.remove(encryptedURL: encryptedFileURL)
         if let contents = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil),
            contents.isEmpty {
             try? FileManager.default.removeItem(at: dir)
