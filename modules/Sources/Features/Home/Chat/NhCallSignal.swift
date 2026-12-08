@@ -105,12 +105,22 @@ public struct NhCallIceConfig: Equatable, Sendable {
         icePolicy == .turnRelayOnly || disableDirectConnection
     }
 
+    /// True when at least one relay the call engine can use is configured. blackhawk-rtc only
+    /// speaks plain UDP TURN and skips `turns:` and `?transport=tcp` entries, so those alone
+    /// must not report "Relayed".
     public var hasTurnServer: Bool {
         iceServers.contains { raw in
             let lower = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-            return (lower.hasPrefix("turn:") || lower.hasPrefix("turns:"))
+            return Self.isPlainUdpTurn(lower)
                 && !Self.isProhibitedGoogleHost(Self.extractHost(lower))
         }
+    }
+
+    /// `turn:` without `transport=tcp`: the only relay form blackhawk-rtc dials.
+    static func isPlainUdpTurn(_ uriLower: String) -> Bool {
+        guard uriLower.hasPrefix("turn:") else { return false }
+        guard let q = uriLower.firstIndex(of: "?") else { return true }
+        return !uriLower[uriLower.index(after: q)...].split(separator: "&").contains("transport=tcp")
     }
 
     public var prefersTurnRelay: Bool {

@@ -739,6 +739,18 @@ class ChatTests: XCTestCase {
         XCTAssertNil(NhCallSignal.deriveSas(callId: "aabbccddeeff0011", fpA: String(repeating: "00", count: 32), fpB: fpB))
     }
 
+    func testNhCallIceConfigDoesNotCountTlsOrTcpOnlyTurnAsRelay() {
+        var cfg = NhCallIceConfig(iceServers: [
+            "turns:turn.nighthawkapps.com:443?transport=tcp",
+            "turn:turn.nighthawkapps.com:3478?transport=tcp"
+        ])
+        XCTAssertFalse(cfg.hasTurnServer)
+        XCTAssertEqual(cfg.policySummary(), NhCallIceConfig.relayMissingSummary)
+        cfg.iceServers.append("turn:turn.nighthawkapps.com:3478")
+        XCTAssertTrue(cfg.hasTurnServer)
+        XCTAssertEqual(cfg.policySummary(), NhCallIceConfig.relayedSummary)
+    }
+
     func testNhCallIceConfigPrefersTurnAndHonorsDisableDirect() {
         let mixed = NhCallIceConfig(
             icePolicy: .allowDirectWithWarning,
