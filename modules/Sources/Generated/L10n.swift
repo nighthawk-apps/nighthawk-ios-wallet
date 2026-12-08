@@ -215,184 +215,406 @@ public enum L10n {
             }
         }
         public enum DaoHub {
+            /// About this DAO
+            public static let aboutDao = L10n.tr("Localizable", "nighthawk.daoHub.aboutDao", fallback: "About this DAO")
             /// Add funds
             public static let addFunds = L10n.tr("Localizable", "nighthawk.daoHub.addFunds", fallback: "Add funds")
-            /// This marks the coins so the DAO can pay them out later.
-            public static let addFundsHint = L10n.tr("Localizable", "nighthawk.daoHub.addFundsHint", fallback: "This marks the coins so the DAO can pay them out later.")
-            /// Admin
-            public static let admin = L10n.tr("Localizable", "nighthawk.daoHub.admin", fallback: "Admin")
-            /// This phone holds every role, including the keys that pay from the treasury.
-            public static let allRolesHint = L10n.tr("Localizable", "nighthawk.daoHub.allRolesHint", fallback: "This phone holds every role, including the keys that pay from the treasury.")
             /// Amount
             public static let amount = L10n.tr("Localizable", "nighthawk.daoHub.amount", fallback: "Amount")
-            /// Block windows
-            public static let blockWindows = L10n.tr("Localizable", "nighthawk.daoHub.blockWindows", fallback: "Block windows")
-            /// Browse DAOs, proposals, and the treasury.
-            public static let browseDescription = L10n.tr("Localizable", "nighthawk.daoHub.browseDescription", fallback: "Browse DAOs, proposals, and the treasury.")
+            /// Block %@
+            public static func block(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.block", String(describing: p1), fallback: "Block %@")
+            }
             /// Screen recording or screenshot detected. Secret hidden.
             public static let captured = L10n.tr("Localizable", "nighthawk.daoHub.captured", fallback: "Screen recording or screenshot detected. Secret hidden.")
             /// Close
             public static let close = L10n.tr("Localizable", "nighthawk.daoHub.close", fallback: "Close")
+            /// Propose
+            public static let confirmPropose = L10n.tr("Localizable", "nighthawk.daoHub.confirmPropose", fallback: "Propose")
+            /// Continue
+            public static let `continue` = L10n.tr("Localizable", "nighthawk.daoHub.continue", fallback: "Continue")
             /// Copy
             public static let copy = L10n.tr("Localizable", "nighthawk.daoHub.copy", fallback: "Copy")
+            /// Create DAO
+            public static let createDao = L10n.tr("Localizable", "nighthawk.daoHub.createDao", fallback: "Create DAO")
+            /// This wallet keeps all six DAO keys. Share access with members from the DAO page once it is on chain.
+            public static let createNote = L10n.tr("Localizable", "nighthawk.daoHub.createNote", fallback: "This wallet keeps all six DAO keys. Share access with members from the DAO page once it is on chain.")
+            /// Create a token
+            public static let createToken = L10n.tr("Localizable", "nighthawk.daoHub.createToken", fallback: "Create a token")
+            /// Custom: %@
+            public static func customDuration(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.customDuration", String(describing: p1), fallback: "Custom: %@")
+            }
             /// DAO
             public static let dao = L10n.tr("Localizable", "nighthawk.daoHub.dao", fallback: "DAO")
+            /// DAO ID
+            public static let daoId = L10n.tr("Localizable", "nighthawk.daoHub.daoId", fallback: "DAO ID")
             /// DAO not found
             public static let daoNotFound = L10n.tr("Localizable", "nighthawk.daoHub.daoNotFound", fallback: "DAO not found")
+            /// The network has not confirmed this DAO yet. Funding and proposals open once it does.
+            public static let daoPendingHint = L10n.tr("Localizable", "nighthawk.daoHub.daoPendingHint", fallback: "The network has not confirmed this DAO yet. Funding and proposals open once it does.")
+            /// %@ days
+            public static func days(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.days", String(describing: p1), fallback: "%@ days")
+            }
             /// Details
             public static let details = L10n.tr("Localizable", "nighthawk.daoHub.details", fallback: "Details")
-            /// Duration
-            public static let duration = L10n.tr("Localizable", "nighthawk.daoHub.duration", fallback: "Duration")
-            /// Leave early quorum empty to use the same number as votes needed.
-            public static let earlyQuorum = L10n.tr("Localizable", "nighthawk.daoHub.earlyQuorum", fallback: "Early quorum")
-            /// Leave empty to use the same number as votes needed.
-            public static let earlyQuorumHint = L10n.tr("Localizable", "nighthawk.daoHub.earlyQuorumHint", fallback: "Leave empty to use the same number as votes needed.")
-            /// Refresh, or start a DAO from this wallet.
-            public static let emptyBody = L10n.tr("Localizable", "nighthawk.daoHub.emptyBody", fallback: "Refresh, or start a DAO from this wallet.")
-            /// Sync has not found a DAO yet.
-            public static let emptyTitle = L10n.tr("Localizable", "nighthawk.daoHub.emptyTitle", fallback: "Sync has not found a DAO yet.")
-            /// Exec height
-            public static let execHeight = L10n.tr("Localizable", "nighthawk.daoHub.execHeight", fallback: "Exec height")
-            /// Exec tx
-            public static let execTx = L10n.tr("Localizable", "nighthawk.daoHub.execTx", fallback: "Exec tx")
-            /// Executor
-            public static let executor = L10n.tr("Localizable", "nighthawk.daoHub.executor", fallback: "Executor")
+            /// Done
+            public static let done = L10n.tr("Localizable", "nighthawk.daoHub.done", fallback: "Done")
+            /// Members vote during this time. When it ends, a member with the pay-out key pays the proposal if it passed. Times are estimates from block height.
+            public static let durationHint = L10n.tr("Localizable", "nighthawk.daoHub.durationHint", fallback: "Members vote during this time. When it ends, a member with the pay-out key pays the proposal if it passed. Times are estimates from block height.")
+            /// Early pay-out quorum
+            public static let earlyQuorum = L10n.tr("Localizable", "nighthawk.daoHub.earlyQuorum", fallback: "Early pay-out quorum")
+            /// Votes that let a proposal pay before voting ends. Leave blank to use the quorum.
+            public static let earlyQuorumHint = L10n.tr("Localizable", "nighthawk.daoHub.earlyQuorumHint", fallback: "Votes that let a proposal pay before voting ends. Leave blank to use the quorum.")
+            /// Start a DAO, or import one a member shared with you.
+            public static let emptyBody = L10n.tr("Localizable", "nighthawk.daoHub.emptyBody", fallback: "Start a DAO, or import one a member shared with you.")
+            /// No DAOs yet
+            public static let emptyTitle = L10n.tr("Localizable", "nighthawk.daoHub.emptyTitle", fallback: "No DAOs yet")
+            /// Voting is still open. Paying now needs the early pay-out key and the early quorum.
+            public static let execEarlyNote = L10n.tr("Localizable", "nighthawk.daoHub.execEarlyNote", fallback: "Voting is still open. Paying now needs the early pay-out key and the early quorum.")
+            /// The treasury pays only if the proposal passed. If it did not, the payment is refused.
+            public static let execNote = L10n.tr("Localizable", "nighthawk.daoHub.execNote", fallback: "The treasury pays only if the proposal passed. If it did not, the payment is refused.")
+            /// Pay-out transaction
+            public static let execTx = L10n.tr("Localizable", "nighthawk.daoHub.execTx", fallback: "Pay-out transaction")
+            /// Nothing was sent. Check your balance and connection, then try again.
+            public static let failedHint = L10n.tr("Localizable", "nighthawk.daoHub.failedHint", fallback: "Nothing was sent. Check your balance and connection, then try again.")
+            /// Didn't go through
+            public static let failedTitle = L10n.tr("Localizable", "nighthawk.daoHub.failedTitle", fallback: "Didn't go through")
+            /// You can follow this proposal. Voting and paying out need keys a DAO owner can share with you.
+            public static let followOnly = L10n.tr("Localizable", "nighthawk.daoHub.followOnly", fallback: "You can follow this proposal. Voting and paying out need keys a DAO owner can share with you.")
+            /// No one can issue more %@ after this. It cannot be undone.
+            public static func freezeMessage(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.freezeMessage", String(describing: p1), fallback: "No one can issue more %@ after this. It cannot be undone.")
+            }
             /// Freeze supply
             public static let freezeSupply = L10n.tr("Localizable", "nighthawk.daoHub.freezeSupply", fallback: "Freeze supply")
-            /// Full copy
-            public static let fullCopy = L10n.tr("Localizable", "nighthawk.daoHub.fullCopy", fallback: "Full copy")
-            /// Funds sent to the treasury
-            public static let fundsSent = L10n.tr("Localizable", "nighthawk.daoHub.fundsSent", fallback: "Funds sent to the treasury")
+            /// Freeze supply?
+            public static let freezeTitle = L10n.tr("Localizable", "nighthawk.daoHub.freezeTitle", fallback: "Freeze supply?")
+            /// From
+            public static let from = L10n.tr("Localizable", "nighthawk.daoHub.from", fallback: "From")
+            /// Coins you add leave the treasury only through a proposal members pass.
+            public static let fundHint = L10n.tr("Localizable", "nighthawk.daoHub.fundHint", fallback: "Coins you add leave the treasury only through a proposal members pass.")
+            /// Coins in the treasury leave only through a proposal members pass.
+            public static let fundNote = L10n.tr("Localizable", "nighthawk.daoHub.fundNote", fallback: "Coins in the treasury leave only through a proposal members pass.")
             /// Governance token
             public static let governanceToken = L10n.tr("Localizable", "nighthawk.daoHub.governanceToken", fallback: "Governance token")
-            /// Group id
-            public static let groupId = L10n.tr("Localizable", "nighthawk.daoHub.groupId", fallback: "DAO id")
-            /// Group imported
-            public static let groupImported = L10n.tr("Localizable", "nighthawk.daoHub.groupImported", fallback: "DAO imported")
-            /// Group submitted
-            public static let groupSubmitted = L10n.tr("Localizable", "nighthawk.daoHub.groupSubmitted", fallback: "DAO submitted")
-            /// DAOs this wallet has scanned. A payment from the treasury waits for a vote.
-            public static let hubIntro = L10n.tr("Localizable", "nighthawk.daoHub.hubIntro", fallback: "DAOs this wallet has scanned. A payment from the treasury waits for a vote.")
-            /// Import group
-            public static let importGroup = L10n.tr("Localizable", "nighthawk.daoHub.importGroup", fallback: "Import DAO")
-            /// Group file
+            /// Members vote with this token. Create one under Governance tokens on the DAO tab first if you need it.
+            public static let governanceTokenHint = L10n.tr("Localizable", "nighthawk.daoHub.governanceTokenHint", fallback: "Members vote with this token. Create one under Governance tokens on the DAO tab first if you need it.")
+            /// Governance tokens
+            public static let governanceTokens = L10n.tr("Localizable", "nighthawk.daoHub.governanceTokens", fallback: "Governance tokens")
+            /// Tokens this wallet can issue. Give them to members so they can vote.
+            public static let governanceTokensHint = L10n.tr("Localizable", "nighthawk.daoHub.governanceTokensHint", fallback: "Tokens this wallet can issue. Give them to members so they can vote.")
+            /// Voting ended
+            public static let groupEnded = L10n.tr("Localizable", "nighthawk.daoHub.groupEnded", fallback: "Voting ended")
+            /// Paid
+            public static let groupPaid = L10n.tr("Localizable", "nighthawk.daoHub.groupPaid", fallback: "Paid")
+            /// Waiting for the network
+            public static let groupPending = L10n.tr("Localizable", "nighthawk.daoHub.groupPending", fallback: "Waiting for the network")
+            /// Voting now
+            public static let groupVoting = L10n.tr("Localizable", "nighthawk.daoHub.groupVoting", fallback: "Voting now")
+            /// %@ hours
+            public static func hours(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.hours", String(describing: p1), fallback: "%@ hours")
+            }
+            /// How long can members vote?
+            public static let howLongToVote = L10n.tr("Localizable", "nighthawk.daoHub.howLongToVote", fallback: "How long can members vote?")
+            /// How much to add?
+            public static let howMuchToAdd = L10n.tr("Localizable", "nighthawk.daoHub.howMuchToAdd", fallback: "How much to add?")
+            /// How much to pay?
+            public static let howMuchToPay = L10n.tr("Localizable", "nighthawk.daoHub.howMuchToPay", fallback: "How much to pay?")
+            /// Shared treasuries run by private votes. Propose a payment, vote, and pay out, each with a review before anything is sent.
+            public static let hubIntro = L10n.tr("Localizable", "nighthawk.daoHub.hubIntro", fallback: "Shared treasuries run by private votes. Propose a payment, vote, and pay out, each with a review before anything is sent.")
+            /// Import DAO
+            public static let importDao = L10n.tr("Localizable", "nighthawk.daoHub.importDao", fallback: "Import DAO")
+            /// Paste the DAO file a member shared. The keys in it decide what you can do.
+            public static let importHint = L10n.tr("Localizable", "nighthawk.daoHub.importHint", fallback: "Paste the DAO file a member shared. The keys in it decide what you can do.")
+            /// DAO file
             public static let importToml = L10n.tr("Localizable", "nighthawk.daoHub.importToml", fallback: "DAO file")
-            /// The chain stores 8 decimals.
-            public static let issueHint = L10n.tr("Localizable", "nighthawk.daoHub.issueHint", fallback: "The chain stores 8 decimals.")
+            /// DAO imported.
+            public static let imported = L10n.tr("Localizable", "nighthawk.daoHub.imported", fallback: "DAO imported.")
+            /// New tokens go to this address. The chain stores 8 decimals.
+            public static let issueHint = L10n.tr("Localizable", "nighthawk.daoHub.issueHint", fallback: "New tokens go to this address. The chain stores 8 decimals.")
             /// Issue more
             public static let issueMore = L10n.tr("Localizable", "nighthawk.daoHub.issueMore", fallback: "Issue more")
-            /// Issue a token
-            public static let issueToken = L10n.tr("Localizable", "nighthawk.daoHub.issueToken", fallback: "Issue a token")
-            /// Mint height
-            public static let mintHeight = L10n.tr("Localizable", "nighthawk.daoHub.mintHeight", fallback: "Mint height")
+            /// That is more than you have.
+            public static let moreThanYouHave = L10n.tr("Localizable", "nighthawk.daoHub.moreThanYouHave", fallback: "That is more than you have.")
             /// Name
             public static let name = L10n.tr("Localizable", "nighthawk.daoHub.name", fallback: "Name")
-            /// No votes yet.
-            public static let noVotes = L10n.tr("Localizable", "nighthawk.daoHub.noVotes", fallback: "No votes yet.")
+            /// Name and token
+            public static let nameAndToken = L10n.tr("Localizable", "nighthawk.daoHub.nameAndToken", fallback: "Name and token")
+            /// Garden club
+            public static let namePlaceholder = L10n.tr("Localizable", "nighthawk.daoHub.namePlaceholder", fallback: "Garden club")
+            /// Network fee
+            public static let networkFee = L10n.tr("Localizable", "nighthawk.daoHub.networkFee", fallback: "Network fee")
+            /// Paid in DRK from your wallet
+            public static let networkFeeValue = L10n.tr("Localizable", "nighthawk.daoHub.networkFeeValue", fallback: "Paid in DRK from your wallet")
+            /// No proposals yet.
+            public static let noProposals = L10n.tr("Localizable", "nighthawk.daoHub.noProposals", fallback: "No proposals yet.")
+            /// No proposals yet. Propose a payment to start a vote.
+            public static let noProposalsCanPropose = L10n.tr("Localizable", "nighthawk.daoHub.noProposalsCanPropose", fallback: "No proposals yet. Propose a payment to start a vote.")
             /// Not scanned yet
             public static let notScannedYet = L10n.tr("Localizable", "nighthawk.daoHub.notScannedYet", fallback: "Not scanned yet")
-            /// Observer
-            public static let observer = L10n.tr("Localizable", "nighthawk.daoHub.observer", fallback: "Observer")
+            /// On chain since
+            public static let onChainSince = L10n.tr("Localizable", "nighthawk.daoHub.onChainSince", fallback: "On chain since")
+            /// 1 day
+            public static let oneDay = L10n.tr("Localizable", "nighthawk.daoHub.oneDay", fallback: "1 day")
+            /// 1 hour
+            public static let oneHourOrLess = L10n.tr("Localizable", "nighthawk.daoHub.oneHourOrLess", fallback: "1 hour")
             /// 1 payment
             public static let onePayment = L10n.tr("Localizable", "nighthawk.daoHub.onePayment", fallback: "1 payment")
-            /// Open
-            public static let statusOpen = L10n.tr("Localizable", "nighthawk.daoHub.open", fallback: "Open")
+            /// Votes open: %@
+            public static func openVotes(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.openVotes", String(describing: p1), fallback: "Votes open: %@")
+            }
+            /// Paid at
+            public static let paidAt = L10n.tr("Localizable", "nighthawk.daoHub.paidAt", fallback: "Paid at")
+            /// Passes when
+            public static let passesWhen = L10n.tr("Localizable", "nighthawk.daoHub.passesWhen", fallback: "Passes when")
+            /// Paste
+            public static let paste = L10n.tr("Localizable", "nighthawk.daoHub.paste", fallback: "Paste")
+            /// Pay out
+            public static let payOut = L10n.tr("Localizable", "nighthawk.daoHub.payOut", fallback: "Pay out")
+            /// Pay out early
+            public static let payOutEarly = L10n.tr("Localizable", "nighthawk.daoHub.payOutEarly", fallback: "Pay out early")
+            /// Needs the early pay-out key and enough votes to meet the early quorum.
+            public static let payOutEarlyHint = L10n.tr("Localizable", "nighthawk.daoHub.payOutEarlyHint", fallback: "Needs the early pay-out key and enough votes to meet the early quorum.")
+            /// Voting has ended. Pay out to send the money if the proposal passed.
+            public static let payOutHint = L10n.tr("Localizable", "nighthawk.daoHub.payOutHint", fallback: "Voting has ended. Pay out to send the money if the proposal passed.")
+            /// Pay %@ %@
+            public static func payTitle(_ p1: Any, _ p2: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.payTitle", String(describing: p1), String(describing: p2), fallback: "Pay %@ %@")
+            }
+            /// Pay to
+            public static let payTo = L10n.tr("Localizable", "nighthawk.daoHub.payTo", fallback: "Pay to")
+            /// Voting ended
+            public static let phaseEnded = L10n.tr("Localizable", "nighthawk.daoHub.phaseEnded", fallback: "Voting ended")
+            /// Ready to pay out if it passed.
+            public static let phaseEndedDetail = L10n.tr("Localizable", "nighthawk.daoHub.phaseEndedDetail", fallback: "Ready to pay out if it passed.")
             /// Paid
-            public static let paid = L10n.tr("Localizable", "nighthawk.daoHub.paid", fallback: "Paid")
-            /// Pay from treasury
-            public static let payFromTreasury = L10n.tr("Localizable", "nighthawk.daoHub.payFromTreasury", fallback: "Pay from treasury")
-            /// Sends the payment from the treasury.
-            public static let payHint = L10n.tr("Localizable", "nighthawk.daoHub.payHint", fallback: "Sends the payment from the treasury.")
-            /// Payment sent from the treasury
-            public static let paymentSent = L10n.tr("Localizable", "nighthawk.daoHub.paymentSent", fallback: "Payment sent from the treasury")
+            public static let phasePaid = L10n.tr("Localizable", "nighthawk.daoHub.phasePaid", fallback: "Paid")
+            /// The treasury has paid this proposal.
+            public static let phasePaidDetail = L10n.tr("Localizable", "nighthawk.daoHub.phasePaidDetail", fallback: "The treasury has paid this proposal.")
+            /// Waiting for the network
+            public static let phasePending = L10n.tr("Localizable", "nighthawk.daoHub.phasePending", fallback: "Waiting for the network")
+            /// Voting opens once the network confirms the proposal.
+            public static let phasePendingDetail = L10n.tr("Localizable", "nighthawk.daoHub.phasePendingDetail", fallback: "Voting opens once the network confirms the proposal.")
+            /// Waiting for the network to confirm this DAO.
+            public static let phasePendingDetailDao = L10n.tr("Localizable", "nighthawk.daoHub.phasePendingDetailDao", fallback: "Waiting for the network to confirm this DAO.")
+            /// Voting now
+            public static let phaseVoting = L10n.tr("Localizable", "nighthawk.daoHub.phaseVoting", fallback: "Voting now")
+            /// Voting closes in about %@.
+            public static func phaseVotingDetail(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.phaseVotingDetail", String(describing: p1), fallback: "Voting closes in about %@.")
+            }
+            /// Voting is open.
+            public static let phaseVotingDetailUnknown = L10n.tr("Localizable", "nighthawk.daoHub.phaseVotingDetailUnknown", fallback: "Voting is open.")
             /// Proposal
             public static let proposal = L10n.tr("Localizable", "nighthawk.daoHub.proposal", fallback: "Proposal")
-            /// Proposal id
-            public static let proposalId = L10n.tr("Localizable", "nighthawk.daoHub.proposalId", fallback: "Proposal id")
+            /// Proposal ID
+            public static let proposalId = L10n.tr("Localizable", "nighthawk.daoHub.proposalId", fallback: "Proposal ID")
             /// Proposal not found
             public static let proposalNotFound = L10n.tr("Localizable", "nighthawk.daoHub.proposalNotFound", fallback: "Proposal not found")
-            /// Proposal submitted! %@…
-            public static func proposalSubmitted(_ p1: Any) -> String {
-                return L10n.tr("Localizable", "nighthawk.daoHub.proposalSubmitted", String(describing: p1), fallback: "Proposal submitted! %@…")
-            }
+            /// Proposals
+            public static let proposals = L10n.tr("Localizable", "nighthawk.daoHub.proposals", fallback: "Proposals")
+            /// Members vote privately. The treasury pays only after the vote passes.
+            public static let proposeNote = L10n.tr("Localizable", "nighthawk.daoHub.proposeNote", fallback: "Members vote privately. The treasury pays only after the vote passes.")
             /// Propose a payment
             public static let proposePayment = L10n.tr("Localizable", "nighthawk.daoHub.proposePayment", fallback: "Propose a payment")
-            /// This will generate ZK proofs on-device and broadcast the proposal transaction.
-            public static let proposeBroadcast = L10n.tr("Localizable", "nighthawk.daoHub.proposeBroadcast", fallback: "This will generate ZK proofs on-device and broadcast the proposal transaction.")
-            /// Propose tx
-            public static let proposeTx = L10n.tr("Localizable", "nighthawk.daoHub.proposeTx", fallback: "Propose tx")
-            /// Proposer
-            public static let proposer = L10n.tr("Localizable", "nighthawk.daoHub.proposer", fallback: "Proposer")
+            /// Proposal transaction
+            public static let proposeTx = L10n.tr("Localizable", "nighthawk.daoHub.proposeTx", fallback: "Proposal transaction")
+            /// Proposed at
+            public static let proposedAt = L10n.tr("Localizable", "nighthawk.daoHub.proposedAt", fallback: "Proposed at")
             /// Proposer minimum
             public static let proposerMinimum = L10n.tr("Localizable", "nighthawk.daoHub.proposerMinimum", fallback: "Proposer minimum")
+            /// Governance tokens a member needs to propose a payment.
+            public static let proposerMinimumHint = L10n.tr("Localizable", "nighthawk.daoHub.proposerMinimumHint", fallback: "Governance tokens a member needs to propose a payment.")
+            /// Building zero-knowledge proofs can take a minute. Keep Nighthawk open.
+            public static let provingHint = L10n.tr("Localizable", "nighthawk.daoHub.provingHint", fallback: "Building zero-knowledge proofs can take a minute. Keep Nighthawk open.")
             /// Recipient
             public static let recipient = L10n.tr("Localizable", "nighthawk.daoHub.recipient", fallback: "Recipient")
-            /// Recipient address
-            public static let recipientAddress = L10n.tr("Localizable", "nighthawk.daoHub.recipientAddress", fallback: "Recipient address")
-            /// Refresh
-            public static let refresh = L10n.tr("Localizable", "nighthawk.daoHub.refresh", fallback: "Refresh")
-            /// This code holds the role secret.
-            public static let roleExportHint = L10n.tr("Localizable", "nighthawk.daoHub.roleExportHint", fallback: "This code holds the role secret.")
-            /// Role export
-            public static let roleExportTitle = L10n.tr("Localizable", "nighthawk.daoHub.roleExportTitle", fallback: "Role export")
-            /// Start a group
-            public static let startGroup = L10n.tr("Localizable", "nighthawk.daoHub.startGroup", fallback: "Start a DAO")
+            /// Use a DarkFi address. The payment goes there only if members vote yes.
+            public static let recipientHint = L10n.tr("Localizable", "nighthawk.daoHub.recipientHint", fallback: "Use a DarkFi address. The payment goes there only if members vote yes.")
+            /// This is not a DarkFi address for this network.
+            public static let recipientInvalid = L10n.tr("Localizable", "nighthawk.daoHub.recipientInvalid", fallback: "This is not a DarkFi address for this network.")
+            /// DarkFi address
+            public static let recipientPlaceholder = L10n.tr("Localizable", "nighthawk.daoHub.recipientPlaceholder", fallback: "DarkFi address")
+            /// Review
+            public static let review = L10n.tr("Localizable", "nighthawk.daoHub.review", fallback: "Review")
+            /// This code holds DAO keys. Show it only to the member it is for.
+            public static let roleExportHint = L10n.tr("Localizable", "nighthawk.daoHub.roleExportHint", fallback: "This code holds DAO keys. Show it only to the member it is for.")
+            /// Share access
+            public static let roleExportTitle = L10n.tr("Localizable", "nighthawk.daoHub.roleExportTitle", fallback: "Share access")
+            /// pay out
+            public static let rolePay = L10n.tr("Localizable", "nighthawk.daoHub.rolePay", fallback: "pay out")
+            /// propose
+            public static let rolePropose = L10n.tr("Localizable", "nighthawk.daoHub.rolePropose", fallback: "propose")
+            /// View only
+            public static let roleViewOnly = L10n.tr("Localizable", "nighthawk.daoHub.roleViewOnly", fallback: "View only")
+            /// vote
+            public static let roleVote = L10n.tr("Localizable", "nighthawk.daoHub.roleVote", fallback: "vote")
+            /// Quorum %@ · passes at %@%% yes
+            public static func rulesSummary(_ p1: Any, _ p2: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.rulesSummary", String(describing: p1), String(describing: p2), fallback: "Quorum %@ · passes at %@%% yes")
+            }
+            /// Seen on chain
+            public static let seenOnChain = L10n.tr("Localizable", "nighthawk.daoHub.seenOnChain", fallback: "Seen on chain")
+            /// These DAOs exist on chain, but this wallet has no keys for them. Import a DAO file to use one.
+            public static let seenOnChainHint = L10n.tr("Localizable", "nighthawk.daoHub.seenOnChainHint", fallback: "These DAOs exist on chain, but this wallet has no keys for them. Import a DAO file to use one.")
+            /// Creating DAO
+            public static let sendingCreate = L10n.tr("Localizable", "nighthawk.daoHub.sendingCreate", fallback: "Creating DAO")
+            /// Paying out
+            public static let sendingExec = L10n.tr("Localizable", "nighthawk.daoHub.sendingExec", fallback: "Paying out")
+            /// Adding funds
+            public static let sendingFund = L10n.tr("Localizable", "nighthawk.daoHub.sendingFund", fallback: "Adding funds")
+            /// Proposing
+            public static let sendingPropose = L10n.tr("Localizable", "nighthawk.daoHub.sendingPropose", fallback: "Proposing")
+            /// Casting vote
+            public static let sendingVote = L10n.tr("Localizable", "nighthawk.daoHub.sendingVote", fallback: "Casting vote")
+            /// Share access
+            public static let shareAccess = L10n.tr("Localizable", "nighthawk.daoHub.shareAccess", fallback: "Share access")
+            /// Full copy
+            public static let shareAll = L10n.tr("Localizable", "nighthawk.daoHub.shareAll", fallback: "Full copy")
+            /// Every key, including pay-out. Only for co-owners.
+            public static let shareAllHint = L10n.tr("Localizable", "nighthawk.daoHub.shareAllHint", fallback: "Every key, including pay-out. Only for co-owners.")
+            /// Pay-out member
+            public static let shareExecutor = L10n.tr("Localizable", "nighthawk.daoHub.shareExecutor", fallback: "Pay-out member")
+            /// Can see votes and pay out passed proposals.
+            public static let shareExecutorHint = L10n.tr("Localizable", "nighthawk.daoHub.shareExecutorHint", fallback: "Can see votes and pay out passed proposals.")
+            /// Show a QR code a member scans to import this DAO. Each choice shares only the keys that role needs.
+            public static let shareHint = L10n.tr("Localizable", "nighthawk.daoHub.shareHint", fallback: "Show a QR code a member scans to import this DAO. Each choice shares only the keys that role needs.")
+            /// Proposer
+            public static let shareProposer = L10n.tr("Localizable", "nighthawk.daoHub.shareProposer", fallback: "Proposer")
+            /// Can propose payments.
+            public static let shareProposerHint = L10n.tr("Localizable", "nighthawk.daoHub.shareProposerHint", fallback: "Can propose payments.")
+            /// Voter
+            public static let shareVoter = L10n.tr("Localizable", "nighthawk.daoHub.shareVoter", fallback: "Voter")
+            /// Can see proposals and vote.
+            public static let shareVoterHint = L10n.tr("Localizable", "nighthawk.daoHub.shareVoterHint", fallback: "Can see proposals and vote.")
+            /// Start a DAO
+            public static let startDao = L10n.tr("Localizable", "nighthawk.daoHub.startDao", fallback: "Start a DAO")
+            /// DAO created
+            public static let successCreate = L10n.tr("Localizable", "nighthawk.daoHub.successCreate", fallback: "DAO created")
+            /// It opens for funding once the network confirms it. Share access with members from the DAO page.
+            public static let successCreateBody = L10n.tr("Localizable", "nighthawk.daoHub.successCreateBody", fallback: "It opens for funding once the network confirms it. Share access with members from the DAO page.")
+            /// Payment sent
+            public static let successExec = L10n.tr("Localizable", "nighthawk.daoHub.successExec", fallback: "Payment sent")
+            /// The treasury payment is on its way to the recipient.
+            public static let successExecBody = L10n.tr("Localizable", "nighthawk.daoHub.successExecBody", fallback: "The treasury payment is on its way to the recipient.")
+            /// Funds added
+            public static let successFund = L10n.tr("Localizable", "nighthawk.daoHub.successFund", fallback: "Funds added")
+            /// The treasury shows them once the network confirms the transaction.
+            public static let successFundBody = L10n.tr("Localizable", "nighthawk.daoHub.successFundBody", fallback: "The treasury shows them once the network confirms the transaction.")
+            /// Proposal sent
+            public static let successPropose = L10n.tr("Localizable", "nighthawk.daoHub.successPropose", fallback: "Proposal sent")
+            /// Members can vote once the network confirms it.
+            public static let successProposeBody = L10n.tr("Localizable", "nighthawk.daoHub.successProposeBody", fallback: "Members can vote once the network confirms it.")
+            /// Vote cast
+            public static let successVote = L10n.tr("Localizable", "nighthawk.daoHub.successVote", fallback: "Vote cast")
+            /// Your vote counts privately once the network confirms it.
+            public static let successVoteBody = L10n.tr("Localizable", "nighthawk.daoHub.successVoteBody", fallback: "Your vote counts privately once the network confirms it.")
+            /// Supply frozen.
+            public static let supplyFrozen = L10n.tr("Localizable", "nighthawk.daoHub.supplyFrozen", fallback: "Supply frozen.")
             /// Supply frozen
-            public static let supplyFrozen = L10n.tr("Localizable", "nighthawk.daoHub.supplyFrozen", fallback: "Supply frozen")
-            /// DAO Hub
+            public static let supplyFrozenShort = L10n.tr("Localizable", "nighthawk.daoHub.supplyFrozenShort", fallback: "Supply frozen")
+            /// DAO
             public static let title = L10n.tr("Localizable", "nighthawk.daoHub.title", fallback: "DAO")
+            /// To
+            public static let to = L10n.tr("Localizable", "nighthawk.daoHub.to", fallback: "To")
+            /// to %@
+            public static func toRecipient(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.toRecipient", String(describing: p1), fallback: "to %@")
+            }
             /// Token
             public static let token = L10n.tr("Localizable", "nighthawk.daoHub.token", fallback: "Token")
-            /// Token created
-            public static let tokenCreated = L10n.tr("Localizable", "nighthawk.daoHub.tokenCreated", fallback: "Token created")
-            /// Token ID (default: DRK)
-            public static let tokenIdPlaceholder = L10n.tr("Localizable", "nighthawk.daoHub.tokenIdPlaceholder", fallback: "Token ID (default: DRK)")
-            /// Token (optional)
-            public static let tokenOptional = L10n.tr("Localizable", "nighthawk.daoHub.tokenOptional", fallback: "Token (optional)")
-            /// Tokens
-            public static let tokens = L10n.tr("Localizable", "nighthawk.daoHub.tokens", fallback: "Tokens")
-            /// Tokens issued
-            public static let tokensIssued = L10n.tr("Localizable", "nighthawk.daoHub.tokensIssued", fallback: "Tokens issued")
+            /// Short name (up to 5 letters)
+            public static let tokenAlias = L10n.tr("Localizable", "nighthawk.daoHub.tokenAlias", fallback: "Short name (up to 5 letters)")
+            /// VOTE
+            public static let tokenAliasPlaceholder = L10n.tr("Localizable", "nighthawk.daoHub.tokenAliasPlaceholder", fallback: "VOTE")
+            /// Token ID
+            public static let tokenIdPlaceholder = L10n.tr("Localizable", "nighthawk.daoHub.tokenIdPlaceholder", fallback: "Token ID")
+            /// Tokens issued.
+            public static let tokenIssued = L10n.tr("Localizable", "nighthawk.daoHub.tokenIssued", fallback: "Tokens issued.")
+            /// %@ tokens
+            public static func tokensAmount(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.tokensAmount", String(describing: p1), fallback: "%@ tokens")
+            }
+            /// Transaction
+            public static let transaction = L10n.tr("Localizable", "nighthawk.daoHub.transaction", fallback: "Transaction")
             /// Treasury
             public static let treasury = L10n.tr("Localizable", "nighthawk.daoHub.treasury", fallback: "Treasury")
-            /// Coins sent to the DAO without the treasury mark cannot be paid out later.
-            public static let treasuryHint = L10n.tr("Localizable", "nighthawk.daoHub.treasuryHint", fallback: "Coins sent to the DAO without the treasury mark cannot be paid out later.")
-            /// Vote NO submitted! TX: %@…
-            public static func voteNoSubmitted(_ p1: Any) -> String {
-                return L10n.tr("Localizable", "nighthawk.daoHub.voteNoSubmitted", String(describing: p1), fallback: "Vote NO submitted! TX: %@…")
+            /// The treasury is empty.
+            public static let treasuryEmpty = L10n.tr("Localizable", "nighthawk.daoHub.treasuryEmpty", fallback: "The treasury is empty.")
+            /// The treasury holds %@ %@.
+            public static func treasuryHolds(_ p1: Any, _ p2: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.treasuryHolds", String(describing: p1), String(describing: p2), fallback: "The treasury holds %@ %@.")
             }
-            /// Your full governance token balance is the vote weight.
-            public static let voteWeight = L10n.tr("Localizable", "nighthawk.daoHub.voteWeight", fallback: "Your full governance token balance is the vote weight.")
-            /// Vote YES submitted! TX: %@…
-            public static func voteYesSubmitted(_ p1: Any) -> String {
-                return L10n.tr("Localizable", "nighthawk.daoHub.voteYesSubmitted", String(describing: p1), fallback: "Vote YES submitted! TX: %@…")
+            /// The treasury holds no %@ yet.
+            public static func treasuryHoldsNone(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.treasuryHoldsNone", String(describing: p1), fallback: "The treasury holds no %@ yet.")
             }
-            /// Voter
-            public static let voter = L10n.tr("Localizable", "nighthawk.daoHub.voter", fallback: "Voter")
-            /// Votes
-            public static let votes = L10n.tr("Localizable", "nighthawk.daoHub.votes", fallback: "Votes")
-            /// Votes needed to count
-            public static let votesNeeded = L10n.tr("Localizable", "nighthawk.daoHub.votesNeeded", fallback: "Votes needed to count")
-            /// Voting window: %@ block windows (%@ hours).
-            public static func votingWindow(_ p1: Any, _ p2: Any) -> String {
-                return L10n.tr("Localizable", "nighthawk.daoHub.votingWindow", String(describing: p1), String(describing: p2), fallback: "Voting window: %@ block windows (%@ hours).")
+            /// %@ treasury
+            public static func treasuryOf(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.treasuryOf", String(describing: p1), fallback: "%@ treasury")
             }
-            /// Waiting
-            public static let waiting = L10n.tr("Localizable", "nighthawk.daoHub.waiting", fallback: "Waiting")
+            /// The treasury holds less than this today. It can pay only once it holds enough.
+            public static let treasuryShortNote = L10n.tr("Localizable", "nighthawk.daoHub.treasuryShortNote", fallback: "The treasury holds less than this today. It can pay only once it holds enough.")
+            /// Try again
+            public static let tryAgain = L10n.tr("Localizable", "nighthawk.daoHub.tryAgain", fallback: "Try again")
+            /// Your vote counts with all your governance tokens. It is private and cannot be changed.
+            public static let voteHint = L10n.tr("Localizable", "nighthawk.daoHub.voteHint", fallback: "Your vote counts with all your governance tokens. It is private and cannot be changed.")
+            /// Vote no
+            public static let voteNo = L10n.tr("Localizable", "nighthawk.daoHub.voteNo", fallback: "Vote no")
+            /// Your vote is private and final.
+            public static let voteNote = L10n.tr("Localizable", "nighthawk.daoHub.voteNote", fallback: "Your vote is private and final.")
+            /// Vote weight
+            public static let voteWeightTitle = L10n.tr("Localizable", "nighthawk.daoHub.voteWeightTitle", fallback: "Vote weight")
+            /// All your %@
+            public static func voteWeightValue(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.voteWeightValue", String(describing: p1), fallback: "All your %@")
+            }
+            /// Vote yes
+            public static let voteYes = L10n.tr("Localizable", "nighthawk.daoHub.voteYes", fallback: "Vote yes")
+            /// Quorum
+            public static let votesNeeded = L10n.tr("Localizable", "nighthawk.daoHub.votesNeeded", fallback: "Quorum")
+            /// Governance tokens that must vote before a proposal can pass.
+            public static let votesNeededHint = L10n.tr("Localizable", "nighthawk.daoHub.votesNeededHint", fallback: "Governance tokens that must vote before a proposal can pass.")
+            /// Voting
+            public static let voting = L10n.tr("Localizable", "nighthawk.daoHub.voting", fallback: "Voting")
+            /// Voting closes at
+            public static let votingCloses = L10n.tr("Localizable", "nighthawk.daoHub.votingCloses", fallback: "Voting closes at")
+            /// Voting rules
+            public static let votingRules = L10n.tr("Localizable", "nighthawk.daoHub.votingRules", fallback: "Voting rules")
+            /// Voting time
+            public static let votingTime = L10n.tr("Localizable", "nighthawk.daoHub.votingTime", fallback: "Voting time")
+            /// Wallet is not ready yet. Finish setup or wait for the wallet to initialize.
+            public static let walletNotReady = L10n.tr("Localizable", "nighthawk.daoHub.walletNotReady", fallback: "Wallet is not ready yet. Finish setup or wait for the wallet to initialize.")
+            /// Wallet sync is stopped. Resume sync from the Wallet tab, then open DAO Hub again.
+            public static let walletStopped = L10n.tr("Localizable", "nighthawk.daoHub.walletStopped", fallback: "Wallet sync is stopped. Resume sync from the Wallet tab, then open DAO Hub again.")
             /// Wallet sync failed: %@
             public static func walletSyncFailed(_ p1: Any) -> String {
                 return L10n.tr("Localizable", "nighthawk.daoHub.walletSyncFailed", String(describing: p1), fallback: "Wallet sync failed: %@")
             }
             /// Wallet sync is still in progress. Open DAO Hub again once your wallet is up to date.
             public static let walletSyncing = L10n.tr("Localizable", "nighthawk.daoHub.walletSyncing", fallback: "Wallet sync is still in progress. Open DAO Hub again once your wallet is up to date.")
-            /// Wallet is not ready yet. Finish setup or wait for the wallet to initialize.
-            public static let walletNotReady = L10n.tr("Localizable", "nighthawk.daoHub.walletNotReady", fallback: "Wallet is not ready yet. Finish setup or wait for the wallet to initialize.")
-            /// Wallet sync is stopped. Resume sync from the Wallet tab, then open DAO Hub again.
-            public static let walletStopped = L10n.tr("Localizable", "nighthawk.daoHub.walletStopped", fallback: "Wallet sync is stopped. Resume sync from the Wallet tab, then open DAO Hub again.")
-            /// Yes share
-            public static let yesShare = L10n.tr("Localizable", "nighthawk.daoHub.yesShare", fallback: "Yes share")
-            /// Yes share required
-            public static let yesShareRequired = L10n.tr("Localizable", "nighthawk.daoHub.yesShareRequired", fallback: "Yes share required")
+            /// Who gets paid?
+            public static let whoGetsPaid = L10n.tr("Localizable", "nighthawk.daoHub.whoGetsPaid", fallback: "Who gets paid?")
+            /// Working…
+            public static let working = L10n.tr("Localizable", "nighthawk.daoHub.working", fallback: "Working…")
+            /// Yes share (%)
+            public static let yesShare = L10n.tr("Localizable", "nighthawk.daoHub.yesShare", fallback: "Yes share (%%)")
+            /// Share of votes that must be yes, from 1 to 100.
+            public static let yesShareHint = L10n.tr("Localizable", "nighthawk.daoHub.yesShareHint", fallback: "Share of votes that must be yes, from 1 to 100.")
+            /// You can %@
+            public static func youCan(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.youCan", String(describing: p1), fallback: "You can %@")
+            }
+            /// You can issue more
+            public static let youCanIssue = L10n.tr("Localizable", "nighthawk.daoHub.youCanIssue", fallback: "You can issue more")
+            /// You have %@ %@.
+            public static func youHave(_ p1: Any, _ p2: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.youHave", String(describing: p1), String(describing: p2), fallback: "You have %@ %@.")
+            }
         }
         public enum ExportSeed {
             /// Export the seed words to a password protected PDF which can be backed up to user secured portable storage devices.

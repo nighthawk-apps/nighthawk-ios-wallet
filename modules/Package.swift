@@ -272,6 +272,7 @@ let package = Package(
                 "AppVersion",
                 "DataManager",
                 "Date",
+                "DerivationTool",
                 "DiskSpaceChecker",
                 "FiatPriceClient",
                 "FileManager",
