@@ -1,56 +1,83 @@
 import Foundation
 
-/// One column of the Flow-style sync stream.
-///
-/// `download`, `pedersen`, and `unifomr` are 0...1 shares of their half.
-/// Pedersen and UnifOMR sum to the lower-half height, so the color split is
-/// the relative UnifOMR share of decrypt work.
-struct FlowStreamColumn: Equatable {
-    var download: Double
-    var pedersen: Double
-    var unifomr: Double
+/// One row per sync stage, top to bottom.
+enum FlowRowName: CaseIterable {
+    /// Bytes per second of compact blocks.
+    case network
+    /// Trial decryption of new outputs.
+    case decrypt
+    /// Merkle (Pedersen) hashing of new commitments.
+    case tree
+    /// UnifOMR clue and PIR work; empty in trial-decrypt sync.
+    case omr
 }
 
-/// Turns scanned-height movement into a right-to-left Flow graph history.
+/// A row's current rate and held peak, both 0...1 of its recent peak.
+struct FlowRow: Equatable {
+    var level: Double
+    var peak: Double
+}
+
+/// One frame of the grid. `flight` is the startup scan position (0..<8) while
+/// the connection comes up, nil once real progress arrives.
+struct FlowGrid: Equatable {
+    var rows: [FlowRowName: FlowRow]
+    var flight: Int?
+
+    func row(_ name: FlowRowName) -> FlowRow { rows[name] ?? FlowRow(level: 0, peak: 0) }
+}
+
+/// Turns the wallet's scanned height, sampled about once a second, into per-row
+/// rates for the sync flow grid. The engine snapshot has no byte counter, so the
+/// network row is newly scanned compact blocks times a fixed size estimate. Work
+/// rows drain a backlog, so decryption and hashing trail a download burst. Each
+/// row is normalized against its own peak over `window` samples; tinted dots hold
+/// the last `peakHold` samples.
 ///
-/// The engine snapshot has no wire-byte counter. Download is the rate of newly
-/// scanned compact blocks times a fixed payload estimate. Pedersen-hash work is
-/// credited per block and drained more slowly than the download spike, so the
-/// lower half trails the upper half. When UnifOMR is on, that decrypt work is
-/// split between Pedersen and UnifOMR.
-///
-/// Startup flight: while a connection is coming up and the height has not moved
-/// yet, `startupFlight: true` steps a light fill through the upper half so the
-/// strip is never blank. The lower (work) half stays empty, so it never looks
-/// like chain height moved. The first real progress switches to the measured rate.
+/// Startup flight: until the height moves, `startupFlight: true` returns a scan
+/// position instead of rates, so the grid is never blank yet never fakes work.
 final class FlowStreamTracker {
-    static let columnCount = 27
+    static let dots = 8
+    static let window = 30
+    static let peakHold = 3
     static let estimatedCompactBlockBytes = 768.0
     static let pedersenHashesPerBlock = 8.0
-    /// Light "in flight" fill, in dots out of 8.
-    static let startupFlightLevels = [1, 2, 3, 2]
+    static let outputsPerBlock = 2.0
 
     private var history: [FlowStreamPoint]
     private var lastHeight: Int64?
     private var lastMs: Double?
     private var pendingHashes = 0.0
+    private var pendingDecrypts = 0.0
     private var sawProgress = false
     private var flightStep = 0
 
-    /// True while the strip shows the startup fill instead of a measured rate.
+    /// True while the grid shows the startup scan instead of measured rates.
     var inStartupFlight: Bool { !sawProgress }
 
     init() {
-        history = Array(repeating: .zero, count: Self.columnCount)
+        history = Array(repeating: .zero, count: Self.window)
     }
 
     func reset() {
-        history = Array(repeating: .zero, count: Self.columnCount)
+        history = Array(repeating: .zero, count: Self.window)
         lastHeight = nil
         lastMs = nil
         pendingHashes = 0
+        pendingDecrypts = 0
         sawProgress = false
         flightStep = 0
+    }
+
+    /// Re-anchor the height baseline without touching the scan or history, e.g. when the
+    /// first real wallet snapshot replaces a placeholder height, so the hand-off is not progress.
+    func rebase(scannedHeight: Int64, nowMs: Double) {
+        lastHeight = scannedHeight
+        lastMs = nowMs
+    }
+
+    func snapshot(flight: Int? = nil) -> FlowGrid {
+        Self.grid(from: history, flight: flight)
     }
 
     func ingest(
@@ -59,45 +86,43 @@ final class FlowStreamTracker {
         statusMessage: String,
         nowMs: Double,
         startupFlight: Bool = false
-    ) -> [FlowStreamColumn] {
+    ) -> FlowGrid {
         defer {
             lastHeight = scannedHeight
             lastMs = nowMs
         }
         guard let lastHeight, let lastMs else {
-            if startupFlight { pushFlight() }
-            return Self.normalize(history)
+            return startupFlight ? nextFlight() : snapshot()
         }
-        let elapsedSeconds = max(0.05, (nowMs - lastMs) / 1000)
+        let dt = max(0.05, (nowMs - lastMs) / 1000)
         let blocks = Double(max(0, scannedHeight - lastHeight))
         if blocks > 0 { sawProgress = true }
-        if startupFlight && !sawProgress {
-            pushFlight()
-            return Self.normalize(history)
-        }
-        let download = blocks * Self.estimatedCompactBlockBytes / elapsedSeconds
+        if startupFlight && !sawProgress { return nextFlight() }
+
         pendingHashes += blocks * Self.pedersenHashesPerBlock
-        let drainFrac = min(0.45, elapsedSeconds / 0.9)
-        let drained = pendingHashes * drainFrac
-        pendingHashes -= drained
-        let hashRate = drained / elapsedSeconds
-        let omrWeight = Self.omrWeight(unifomr: unifomr, statusMessage: statusMessage)
-        let point = FlowStreamPoint(
-            download: download,
-            pedersen: hashRate * (1 - omrWeight),
-            unifomr: hashRate * omrWeight
-        )
+        pendingDecrypts += blocks * Self.outputsPerBlock
+        let hashes = pendingHashes * min(0.45, dt / 0.9)
+        let decrypts = pendingDecrypts * min(0.6, dt / 0.7)
+        pendingHashes -= hashes
+        pendingDecrypts -= decrypts
+        let weight = Self.omrWeight(unifomr: unifomr, statusMessage: statusMessage)
         history.removeFirst()
-        history.append(point)
-        return Self.normalize(history)
+        history.append(
+            FlowStreamPoint(
+                network: blocks * Self.estimatedCompactBlockBytes / dt,
+                // UnifOMR only trial-decrypts the heights its clues match.
+                decrypt: decrypts / dt * (1 - weight * 0.6),
+                tree: hashes / dt,
+                omr: hashes / dt * weight
+            )
+        )
+        return snapshot()
     }
 
-    private func pushFlight() {
-        let levels = Self.startupFlightLevels
-        let level = levels[flightStep % levels.count]
+    private func nextFlight() -> FlowGrid {
+        let position = flightStep % Self.dots
         flightStep += 1
-        history.removeFirst()
-        history.append(FlowStreamPoint(download: 0, pedersen: 0, unifomr: 0, flight: Double(level) / 8))
+        return snapshot(flight: position)
     }
 
     static func omrWeight(unifomr: Bool, statusMessage: String) -> Double {
@@ -114,28 +139,33 @@ final class FlowStreamTracker {
         return 0.4
     }
 
-    static func normalize(_ points: [FlowStreamPoint]) -> [FlowStreamColumn] {
-        let downloadPeak = max(points.map(\.download).max() ?? 0, 1e-6)
-        let lowerPeak = max(points.map { $0.pedersen + $0.unifomr }.max() ?? 0, 1e-6)
-        return points.map { point in
-            let lower = point.pedersen + point.unifomr
-            let height = lower / lowerPeak
-            let omrShare = lower > 0 ? point.unifomr / lower : 0
-            return FlowStreamColumn(
-                download: max(point.flight, min(1, point.download / downloadPeak)),
-                pedersen: min(1, height * (1 - omrShare)),
-                unifomr: min(1, height * omrShare)
-            )
+    /// Normalize the newest sample of each row against that row's window peak.
+    static func grid(from history: [FlowStreamPoint], flight: Int?) -> FlowGrid {
+        var rows: [FlowRowName: FlowRow] = [:]
+        for name in FlowRowName.allCases {
+            let peak = max(history.map { $0.value(name) }.max() ?? 0, 1e-9)
+            let recent = history.suffix(peakHold).map { min(1, $0.value(name) / peak) }
+            let level = recent.last ?? 0
+            rows[name] = FlowRow(level: level, peak: max(level, recent.max() ?? 0))
         }
+        return FlowGrid(rows: rows, flight: flight)
     }
 }
 
 struct FlowStreamPoint: Equatable {
-    var download: Double
-    var pedersen: Double
-    var unifomr: Double
-    /// Absolute startup-flight fill (0...1); not normalized against measured peaks.
-    var flight: Double = 0
+    var network: Double
+    var decrypt: Double
+    var tree: Double
+    var omr: Double
 
-    static let zero = FlowStreamPoint(download: 0, pedersen: 0, unifomr: 0)
+    func value(_ name: FlowRowName) -> Double {
+        switch name {
+        case .network: return network
+        case .decrypt: return decrypt
+        case .tree: return tree
+        case .omr: return omr
+        }
+    }
+
+    static let zero = FlowStreamPoint(network: 0, decrypt: 0, tree: 0, omr: 0)
 }
