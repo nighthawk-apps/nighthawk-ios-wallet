@@ -129,7 +129,10 @@ func sendDirectMessage(
 
     return .run { send in
         do {
-            try sendChatMessage(channel: label, nick: nick, message: text)
+            let deliveryId = try sendChatMessage(channel: label, nick: nick, message: text)
+            if !deliveryId.isEmpty {
+                await Chat.trackAwaitingAck(id: optimisticId, channel: label, text: text, deliveryId: deliveryId)
+            }
             await DarkircCryptoStore.shared.updateConversation(
                 contactId: contactId,
                 lastMessage: text,
@@ -149,7 +152,10 @@ func sendDirectMessage(
                         theirPublic: pkBytes,
                         ratchetCapable: ratchetCapable
                     )
-                    try sendChatMessage(channel: label, nick: nick, message: text)
+                    let deliveryId = try sendChatMessage(channel: label, nick: nick, message: text)
+                    if !deliveryId.isEmpty {
+                        await Chat.trackAwaitingAck(id: optimisticId, channel: label, text: text, deliveryId: deliveryId)
+                    }
                     await DarkircCryptoStore.shared.updateConversation(
                         contactId: contactId,
                         lastMessage: text,

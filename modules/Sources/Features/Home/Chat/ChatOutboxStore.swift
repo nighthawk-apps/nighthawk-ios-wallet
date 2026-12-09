@@ -1,6 +1,8 @@
 import Foundation
 
-/// Offline chat sends (AES-GCM encrypted at rest). Flushed when DarkIRC reports connected.
+/// Outgoing chat sends (AES-GCM encrypted at rest): messages typed offline, flushed when
+/// DarkIRC reports connected, and DMs to Nighthawk contacts kept until the contact
+/// acknowledges them (`delivery == "awaiting_ack"`).
 public actor ChatOutboxStore {
     public static let shared = ChatOutboxStore()
 
@@ -8,13 +10,31 @@ public actor ChatOutboxStore {
         public var id: String
         public var channel: String
         public var text: String
+        /// queued | sending | awaiting_ack | failed
         public var delivery: String
+        /// blackhawk delivery id, set once sent to a contact that acknowledges.
+        public var deliveryId: String?
+        /// Resends so far.
+        public var attempts: Int?
+        /// Earliest time for the next resend.
+        public var nextAttemptAt: Date?
 
-        public init(id: String, channel: String, text: String, delivery: String) {
+        public init(
+            id: String,
+            channel: String,
+            text: String,
+            delivery: String,
+            deliveryId: String? = nil,
+            attempts: Int? = nil,
+            nextAttemptAt: Date? = nil
+        ) {
             self.id = id
             self.channel = channel
             self.text = text
             self.delivery = delivery
+            self.deliveryId = deliveryId
+            self.attempts = attempts
+            self.nextAttemptAt = nextAttemptAt
         }
     }
 
@@ -60,6 +80,38 @@ public actor ChatOutboxStore {
         ensureLoaded()
         guard let idx = records.firstIndex(where: { $0.id == id }) else { return }
         records[idx].delivery = delivery
+        persist()
+    }
+
+    /// Keep a sent DM until the contact acknowledges `deliveryId`.
+    public func trackAwaitingAck(id: String, channel: String, text: String, deliveryId: String, nextAttemptAt: Date) {
+        ensureLoaded()
+        records.removeAll { $0.id == id }
+        records.append(
+            Record(
+                id: id,
+                channel: channel,
+                text: text,
+                delivery: "awaiting_ack",
+                deliveryId: deliveryId,
+                attempts: 0,
+                nextAttemptAt: nextAttemptAt
+            )
+        )
+        persist()
+    }
+
+    public func update(id: String, _ transform: @Sendable (inout Record) -> Void) {
+        ensureLoaded()
+        guard let idx = records.firstIndex(where: { $0.id == id }) else { return }
+        transform(&records[idx])
+        persist()
+    }
+
+    /// Drop the message the contact acknowledged.
+    public func removeByDeliveryId(_ deliveryId: String) {
+        ensureLoaded()
+        records.removeAll { $0.deliveryId == deliveryId }
         persist()
     }
 

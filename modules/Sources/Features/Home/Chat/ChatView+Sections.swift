@@ -975,7 +975,11 @@ extension ChatView {
                         .foregroundColor(Asset.Colors.Nighthawk.peach.color)
                 }
 
-                if let delivery = ChatDeliveryLabel.from(eventId: message.id, isOutgoing: message.isOutgoing) {
+                if let delivery = ChatDeliveryLabel.from(
+                    eventId: message.id,
+                    isOutgoing: message.isOutgoing,
+                    deliveredIds: store.deliveredMessageIds
+                ) {
                     HStack(spacing: 8) {
                         Text(delivery.rawValue)
                             .font(StealthTheme.Chat.meta)

@@ -2735,6 +2735,8 @@ public protocol DarkircEventCallback: AnyObject, Sendable {
     
     func onMessage(eventId: String, channel: String, nick: String, message: String, timestamp: UInt64, isOutgoing: Bool) 
     
+    func onDelivered(channel: String, messageId: String) 
+    
 }
 
 
@@ -2783,6 +2785,32 @@ fileprivate struct UniffiCallbackInterfaceDarkircEventCallback {
                      message: try FfiConverterString.lift(message),
                      timestamp: try FfiConverterUInt64.lift(timestamp),
                      isOutgoing: try FfiConverterBool.lift(isOutgoing)
+                )
+            }
+
+            
+            let writeReturn = { () }
+            uniffiTraitInterfaceCall(
+                callStatus: uniffiCallStatus,
+                makeCall: makeCall,
+                writeReturn: writeReturn
+            )
+        },
+        onDelivered: { (
+            uniffiHandle: UInt64,
+            channel: RustBuffer,
+            messageId: RustBuffer,
+            uniffiOutReturn: UnsafeMutableRawPointer,
+            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
+        ) in
+            let makeCall = {
+                () throws -> () in
+                guard let uniffiObj = try? FfiConverterCallbackInterfaceDarkircEventCallback.handleMap.get(handle: uniffiHandle) else {
+                    throw UniffiInternalError.unexpectedStaleHandle
+                }
+                return uniffiObj.onDelivered(
+                     channel: try FfiConverterString.lift(channel),
+                     messageId: try FfiConverterString.lift(messageId)
                 )
             }
 
@@ -3399,6 +3427,14 @@ public func deriveNhIdentity(nhidRoot: [UInt8], personaIndex: UInt32, dmEpoch: U
     )
 })
 }
+public func dmRetryDelaySecs(attempt: UInt32) -> UInt64?  {
+    return try!  FfiConverterOptionUInt64.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_func_dm_retry_delay_secs(
+        FfiConverterUInt32.lower(attempt),uniffiCallStatus
+    )
+})
+}
 public func formatContactCard(nhidRoot: [UInt8], personaIndex: UInt32, dmEpoch: UInt64, nick: String?, capabilities: [String], timestampUnix: UInt64)throws  -> ContactCardExport  {
     return try  FfiConverterTypeContactCardExport_lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
         uniffiCallStatus in
@@ -3536,6 +3572,16 @@ public func registerDmContactEx(nick: String, mySecret: [UInt8], theirPublic: [U
     )
 }
 }
+public func resendChatMessage(channel: String, nick: String, message: String, messageId: String)throws   {try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_func_resend_chat_message(
+        FfiConverterString.lower(channel),
+        FfiConverterString.lower(nick),
+        FfiConverterString.lower(message),
+        FfiConverterString.lower(messageId),uniffiCallStatus
+    )
+}
+}
 public func safetyNumberForNhids(localNhid: String, peerNhid: String)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
         uniffiCallStatus in
@@ -3545,14 +3591,15 @@ public func safetyNumberForNhids(localNhid: String, peerNhid: String)throws  -> 
     )
 })
 }
-public func sendChatMessage(channel: String, nick: String, message: String)throws   {try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
+public func sendChatMessage(channel: String, nick: String, message: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
         uniffiCallStatus in
     uniffi_blackhawk_fn_func_send_chat_message(
         FfiConverterString.lower(channel),
         FfiConverterString.lower(nick),
         FfiConverterString.lower(message),uniffiCallStatus
     )
-}
+})
 }
 public func setNetworkStorageDir(path: String)  {try! rustCall() {
         uniffiCallStatus in
@@ -3737,6 +3784,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_func_derive_nh_identity() != 44036) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_blackhawk_checksum_func_dm_retry_delay_secs() != 62245) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_blackhawk_checksum_func_format_contact_card() != 54791) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -3785,10 +3835,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_func_register_dm_contact_ex() != 24416) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_blackhawk_checksum_func_resend_chat_message() != 15630) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_blackhawk_checksum_func_safety_number_for_nhids() != 6386) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_send_chat_message() != 14785) {
+    if (uniffi_blackhawk_checksum_func_send_chat_message() != 56301) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_set_network_storage_dir() != 27872) {
@@ -3948,6 +4001,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkirceventcallback_on_message() != 41091) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_blackhawk_checksum_method_darkirceventcallback_on_delivered() != 26480) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_reorgeventcallback_on_reorg() != 45537) {

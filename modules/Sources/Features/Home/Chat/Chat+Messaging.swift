@@ -54,7 +54,7 @@ extension Chat {
         }
         return .run { send in
             do {
-                try sendChatMessage(channel: channelTarget, nick: nick, message: text)
+                _ = try sendChatMessage(channel: channelTarget, nick: nick, message: text)
             } catch {
                 _ = await ChatOutboxStore.shared.enqueue(id: optimisticId, channel: channelTarget, text: text)
                 await send(.ircBridgeError("Message not sent yet. It will send when chat reconnects."))
@@ -190,7 +190,7 @@ extension Chat {
         let optimisticId = message.id
         return .run { send in
             do {
-                try sendChatMessage(channel: channelName, nick: nick, message: actionText)
+                _ = try sendChatMessage(channel: channelName, nick: nick, message: actionText)
             } catch {
                 await send(.ircBridgeError("Message not sent. Check your connection, then send it again."))
                 await send(.removeOptimisticMessage(id: optimisticId, channel: channelName))
@@ -209,7 +209,7 @@ extension Chat {
         let nick = state.nickname
         return .run { send in
             do {
-                try sendChatMessage(channel: target, nick: nick, message: msgContent)
+                _ = try sendChatMessage(channel: target, nick: nick, message: msgContent)
             } catch {
                 await send(.ircBridgeError("Message not sent. Check your connection, then send it again."))
             }
@@ -310,7 +310,7 @@ extension Chat {
         let runtime = darkircRuntime
         return .run { send in
             do {
-                try sendChatMessage(channel: peer, nick: nick, message: wire)
+                _ = try sendChatMessage(channel: peer, nick: nick, message: wire)
             } catch {
                 let targetContact: DmContact?
                 if let contact {
@@ -328,7 +328,7 @@ extension Chat {
                             theirPublic: pkBytes,
                             ratchetCapable: targetContact.ratchetCapable
                         )
-                        try sendChatMessage(channel: targetContact.contactLabel, nick: nick, message: wire)
+                        _ = try sendChatMessage(channel: targetContact.contactLabel, nick: nick, message: wire)
                         return
                     } catch {}
                 }
@@ -924,7 +924,7 @@ extension Chat {
         }
         return .run { send in
             do {
-                try sendChatMessage(channel: channelName, nick: nick, message: encoded)
+                _ = try sendChatMessage(channel: channelName, nick: nick, message: encoded)
             } catch {
                 _ = await ChatOutboxStore.shared.enqueue(id: optimisticId, channel: channelName, text: encoded)
                 await send(.markOutgoingFailed(id: optimisticId, channel: channelName))

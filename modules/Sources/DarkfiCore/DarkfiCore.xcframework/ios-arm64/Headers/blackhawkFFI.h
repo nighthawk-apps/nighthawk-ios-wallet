@@ -250,6 +250,13 @@ typedef void (*UniffiCallbackInterfaceDarkircEventCallbackMethod0)(uint64_t, Rus
     );
 
 #endif
+#ifndef UNIFFI_FFIDEF_CALLBACK_INTERFACE_DARKIRC_EVENT_CALLBACK_METHOD1
+#define UNIFFI_FFIDEF_CALLBACK_INTERFACE_DARKIRC_EVENT_CALLBACK_METHOD1
+typedef void (*UniffiCallbackInterfaceDarkircEventCallbackMethod1)(uint64_t, RustBuffer, RustBuffer, void* _Nonnull, 
+        RustCallStatus *_Nonnull uniffiCallStatus
+    );
+
+#endif
 #ifndef UNIFFI_FFIDEF_CALLBACK_INTERFACE_REORG_EVENT_CALLBACK_METHOD0
 #define UNIFFI_FFIDEF_CALLBACK_INTERFACE_REORG_EVENT_CALLBACK_METHOD0
 typedef void (*UniffiCallbackInterfaceReorgEventCallbackMethod0)(uint64_t, RustBuffer, void* _Nonnull, 
@@ -263,6 +270,7 @@ typedef struct UniffiVTableCallbackInterfaceDarkircEventCallback {
     UniffiCallbackInterfaceFree _Nonnull uniffiFree;
     UniffiCallbackInterfaceClone _Nonnull uniffiClone;
     UniffiCallbackInterfaceDarkircEventCallbackMethod0 _Nonnull onMessage;
+    UniffiCallbackInterfaceDarkircEventCallbackMethod1 _Nonnull onDelivered;
 } UniffiVTableCallbackInterfaceDarkircEventCallback;
 
 #endif
@@ -405,11 +413,6 @@ RustBuffer uniffi_blackhawk_fn_method_darkfiwallethandle_list_transactions(uint6
 RustBuffer uniffi_blackhawk_fn_method_darkfiwallethandle_primary_deposit_address(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_METHOD_DARKFIWALLETHANDLE_REFRESH_NOW
-#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_METHOD_DARKFIWALLETHANDLE_REFRESH_NOW
-RustBuffer uniffi_blackhawk_fn_method_darkfiwallethandle_refresh_now(uint64_t ptr, RustCallStatus *_Nonnull out_status
-);
-#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_METHOD_DARKFIWALLETHANDLE_SET_REORG_CALLBACK
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_METHOD_DARKFIWALLETHANDLE_SET_REORG_CALLBACK
 void uniffi_blackhawk_fn_method_darkfiwallethandle_set_reorg_callback(uint64_t ptr, RustBuffer callback, RustCallStatus *_Nonnull out_status
@@ -532,6 +535,11 @@ RustBuffer uniffi_blackhawk_fn_func_decode_chat_entropy(RustBuffer phrase, RustC
 RustBuffer uniffi_blackhawk_fn_func_derive_nh_identity(RustBuffer nhid_root, uint32_t persona_index, uint64_t dm_epoch, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_DM_RETRY_DELAY_SECS
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_DM_RETRY_DELAY_SECS
+RustBuffer uniffi_blackhawk_fn_func_dm_retry_delay_secs(uint32_t attempt, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_FORMAT_CONTACT_CARD
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_FORMAT_CONTACT_CARD
 RustBuffer uniffi_blackhawk_fn_func_format_contact_card(RustBuffer nhid_root, uint32_t persona_index, uint64_t dm_epoch, RustBuffer nick, RustBuffer capabilities, uint64_t timestamp_unix, RustCallStatus *_Nonnull out_status
@@ -619,6 +627,11 @@ void uniffi_blackhawk_fn_func_register_dm_contact(RustBuffer nick, RustBuffer my
 void uniffi_blackhawk_fn_func_register_dm_contact_ex(RustBuffer nick, RustBuffer my_secret, RustBuffer their_public, int8_t ratchet_capable, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_RESEND_CHAT_MESSAGE
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_RESEND_CHAT_MESSAGE
+void uniffi_blackhawk_fn_func_resend_chat_message(RustBuffer channel, RustBuffer nick, RustBuffer message, RustBuffer message_id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_SAFETY_NUMBER_FOR_NHIDS
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_SAFETY_NUMBER_FOR_NHIDS
 RustBuffer uniffi_blackhawk_fn_func_safety_number_for_nhids(RustBuffer local_nhid, RustBuffer peer_nhid, RustCallStatus *_Nonnull out_status
@@ -626,7 +639,7 @@ RustBuffer uniffi_blackhawk_fn_func_safety_number_for_nhids(RustBuffer local_nhi
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_SEND_CHAT_MESSAGE
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_SEND_CHAT_MESSAGE
-void uniffi_blackhawk_fn_func_send_chat_message(RustBuffer channel, RustBuffer nick, RustBuffer message, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_blackhawk_fn_func_send_chat_message(RustBuffer channel, RustBuffer nick, RustBuffer message, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_SET_NETWORK_STORAGE_DIR
@@ -1067,6 +1080,12 @@ uint16_t uniffi_blackhawk_checksum_func_derive_nh_identity(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_DM_RETRY_DELAY_SECS
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_DM_RETRY_DELAY_SECS
+uint16_t uniffi_blackhawk_checksum_func_dm_retry_delay_secs(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_FORMAT_CONTACT_CARD
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_FORMAT_CONTACT_CARD
 uint16_t uniffi_blackhawk_checksum_func_format_contact_card(void
@@ -1160,6 +1179,12 @@ uint16_t uniffi_blackhawk_checksum_func_register_dm_contact(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_REGISTER_DM_CONTACT_EX
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_REGISTER_DM_CONTACT_EX
 uint16_t uniffi_blackhawk_checksum_func_register_dm_contact_ex(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_RESEND_CHAT_MESSAGE
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_RESEND_CHAT_MESSAGE
+uint16_t uniffi_blackhawk_checksum_func_resend_chat_message(void
     
 );
 #endif
@@ -1427,12 +1452,6 @@ uint16_t uniffi_blackhawk_checksum_method_darkfiwallethandle_primary_deposit_add
     
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_METHOD_DARKFIWALLETHANDLE_REFRESH_NOW
-#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_METHOD_DARKFIWALLETHANDLE_REFRESH_NOW
-uint16_t uniffi_blackhawk_checksum_method_darkfiwallethandle_refresh_now(void
-    
-);
-#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_METHOD_DARKFIWALLETHANDLE_SET_REORG_CALLBACK
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_METHOD_DARKFIWALLETHANDLE_SET_REORG_CALLBACK
 uint16_t uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback(void
@@ -1496,6 +1515,12 @@ uint16_t uniffi_blackhawk_checksum_constructor_darkfiwallethandle_new(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_METHOD_DARKIRCEVENTCALLBACK_ON_MESSAGE
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_METHOD_DARKIRCEVENTCALLBACK_ON_MESSAGE
 uint16_t uniffi_blackhawk_checksum_method_darkirceventcallback_on_message(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_METHOD_DARKIRCEVENTCALLBACK_ON_DELIVERED
+#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_METHOD_DARKIRCEVENTCALLBACK_ON_DELIVERED
+uint16_t uniffi_blackhawk_checksum_method_darkirceventcallback_on_delivered(void
     
 );
 #endif

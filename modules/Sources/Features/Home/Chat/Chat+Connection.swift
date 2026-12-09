@@ -13,12 +13,18 @@ import SubsonicClient
 import SwiftUI
 
 extension Chat {
+    /// What the DarkIRC daemon reports: a message, or a contact's delivery acknowledgement.
+    enum RelayEvent {
+        case message(State.Message)
+        case delivered(messageId: String)
+    }
+
     /// Adapts UniFFI `DarkircEventCallback` into an `AsyncStream`.
     final class ChatEventRelay: DarkircEventCallback, @unchecked Sendable {
-        let continuation: AsyncStream<State.Message>.Continuation
+        let continuation: AsyncStream<RelayEvent>.Continuation
         let myNickname: String
 
-        init(continuation: AsyncStream<State.Message>.Continuation, myNickname: String = "anon") {
+        init(continuation: AsyncStream<RelayEvent>.Continuation, myNickname: String = "anon") {
             self.continuation = continuation
             self.myNickname = myNickname
         }
@@ -31,8 +37,8 @@ extension Chat {
             continuation.finish()
         }
 
-        static func makeStream(myNickname: String) -> (AsyncStream<State.Message>, ChatEventRelay) {
-            let (stream, continuation) = AsyncStream<State.Message>.makeStream()
+        static func makeStream(myNickname: String) -> (AsyncStream<RelayEvent>, ChatEventRelay) {
+            let (stream, continuation) = AsyncStream<RelayEvent>.makeStream()
             return (stream, ChatEventRelay(continuation: continuation, myNickname: myNickname))
         }
 
@@ -54,7 +60,11 @@ extension Chat {
                 timestamp: Date(timeIntervalSince1970: TimeInterval(timestamp) / 1000),
                 isOutgoing: isOutgoing
             )
-            continuation.yield(msg)
+            continuation.yield(.message(msg))
+        }
+
+        func onDelivered(channel: String, messageId: String) {
+            continuation.yield(.delivered(messageId: messageId))
         }
     }
 
@@ -169,8 +179,13 @@ extension Chat {
         await send(.connectionStateChanged(connected))
         await send(.dagSyncStatusUpdate(nil))
 
-        for await msg in stream {
-            await send(.messageReceived(msg))
+        for await event in stream {
+            switch event {
+            case let .message(msg):
+                await send(.messageReceived(msg))
+            case let .delivered(messageId):
+                await send(.messageDelivered(messageId))
+            }
         }
 
         await send(.connectionStateChanged(.disconnected))
@@ -387,21 +402,20 @@ extension Chat {
                 }
             }
         }
-        let outboxFx: Effect<Action> = .run { send in
-            await DarkircCryptoStore.shared.registerAllWithRust()
-            let pending = await ChatOutboxStore.shared.loadAll()
-            for record in pending {
-                await ChatOutboxStore.shared.updateDelivery(id: record.id, delivery: "sending")
-                do {
-                    try sendChatMessage(channel: record.channel, nick: nick, message: record.text)
-                    await ChatOutboxStore.shared.remove(id: record.id)
-                    await send(.markOutgoingSent(id: record.id, channel: record.channel))
-                } catch {
-                    await ChatOutboxStore.shared.updateDelivery(id: record.id, delivery: "failed")
-                    await send(.markOutgoingFailed(id: record.id, channel: record.channel))
+        let outboxFx: Effect<Action> = .merge(
+            .run { send in
+                await DarkircCryptoStore.shared.registerAllWithRust()
+                await Self.flushOutbox(nick: nick, send: send)
+            },
+            .run { send in
+                // While connected, resend unacknowledged DMs as they fall due.
+                while !Task.isCancelled {
+                    try await Task.sleep(nanoseconds: Self.resendTickNanos)
+                    await Self.flushOutbox(nick: nick, send: send)
                 }
             }
-        }
+            .cancellable(id: CancelID.outboxResend, cancelInFlight: true)
+        )
         guard !flushWires.isEmpty else { return outboxFx }
         var byPeer: [String: (contact: DmContact?, wires: [String])] = [:]
         var peerOrder: [String] = []
@@ -520,5 +534,62 @@ public extension DependencyValues {
     var darkircRuntime: DarkircRuntimeClient {
         get { self[DarkircRuntimeClient.self] }
         set { self[DarkircRuntimeClient.self] = newValue }
+    }
+}
+
+extension Chat {
+    static let resendTickNanos: UInt64 = 30 * 1_000_000_000
+
+    /// Send queued messages, and resend DMs awaiting acknowledgement once due. A DM to a
+    /// Nighthawk contact stays queued under blackhawk's delivery id until `onDelivered`;
+    /// after a week without one it is marked failed.
+    static func flushOutbox(nick: String, send: Send<Action>) async {
+        let now = Date()
+        for record in await ChatOutboxStore.shared.loadAll() where record.delivery != "failed" {
+            if let deliveryId = record.deliveryId {
+                guard (record.nextAttemptAt ?? .distantPast) <= now else { continue }
+                let attempt = (record.attempts ?? 0) + 1
+                do {
+                    try resendChatMessage(channel: record.channel, nick: nick, message: record.text, messageId: deliveryId)
+                } catch {
+                    return // Daemon refused; try again on the next tick.
+                }
+                if let delay = dmRetryDelaySecs(attempt: UInt32(attempt)) {
+                    await ChatOutboxStore.shared.update(id: record.id) {
+                        $0.attempts = attempt
+                        $0.nextAttemptAt = now.addingTimeInterval(TimeInterval(delay))
+                    }
+                } else {
+                    await ChatOutboxStore.shared.updateDelivery(id: record.id, delivery: "failed")
+                    await send(.markOutgoingFailed(id: ChatDeliveryLabel.ackedPrefix + deliveryId, channel: record.channel))
+                }
+                continue
+            }
+            await ChatOutboxStore.shared.updateDelivery(id: record.id, delivery: "sending")
+            do {
+                let deliveryId = try sendChatMessage(channel: record.channel, nick: nick, message: record.text)
+                if deliveryId.isEmpty {
+                    await ChatOutboxStore.shared.remove(id: record.id)
+                } else {
+                    await trackAwaitingAck(id: record.id, channel: record.channel, text: record.text, deliveryId: deliveryId)
+                }
+                await send(.markOutgoingSent(id: record.id, channel: record.channel))
+            } catch {
+                await ChatOutboxStore.shared.updateDelivery(id: record.id, delivery: "failed")
+                await send(.markOutgoingFailed(id: record.id, channel: record.channel))
+            }
+        }
+    }
+
+    /// Keep a sent DM until the contact acknowledges it; first resend per blackhawk's schedule.
+    static func trackAwaitingAck(id: String, channel: String, text: String, deliveryId: String) async {
+        let delay = TimeInterval(dmRetryDelaySecs(attempt: 0) ?? 30)
+        await ChatOutboxStore.shared.trackAwaitingAck(
+            id: id,
+            channel: channel,
+            text: text,
+            deliveryId: deliveryId,
+            nextAttemptAt: Date().addingTimeInterval(delay)
+        )
     }
 }

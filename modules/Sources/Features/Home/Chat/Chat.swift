@@ -184,6 +184,8 @@ public struct Chat {
         /// Ready BLE mesh links (0 when mesh is off). Feeds the flow-sync wave like Android.
         public var meshPeerCount: Int = 0
         public var seenEventIds: Set<String> = []
+        /// Delivery ids contacts acknowledged; outgoing `nhmsg:<id>` bubbles show "delivered".
+        public var deliveredMessageIds: Set<String> = ChatDeliveryStore.load()
 
         public var selectedTab: ChatTab = .channels
         public var dmContacts: [DmContact] = []
@@ -256,6 +258,8 @@ public struct Chat {
         case channelSelected(State.Channel)
         case sendMessage
         case messageReceived(State.Message)
+        /// A contact acknowledged the DM blackhawk gave this delivery id.
+        case messageDelivered(String)
         case removeOptimisticMessage(id: String, channel: String)
         case removeOptimisticDm(id: String, contactId: String)
         case bootstrapMessagesReceived([State.Message])
@@ -311,7 +315,7 @@ public struct Chat {
         }
     }
 
-    enum CancelID { case readLoop, connection, callMedia, incomingRingTimeout }
+    enum CancelID { case readLoop, connection, callMedia, incomingRingTimeout, outboxResend }
 
     @Dependency(\.userStoredPreferences) var userStoredPreferences
     @Dependency(\.continuousClock) var clock
@@ -361,7 +365,7 @@ private extension Chat {
                 state.connectionState = .disconnected
                 state.embeddedNodeStatus = .notUsed
                 state.diagnosticDetail = nil
-                return .cancel(id: CancelID.connection)
+                return .merge(.cancel(id: CancelID.connection), .cancel(id: CancelID.outboxResend))
             case .dismissFudNotice:
                 state.fudNotice = nil
                 return .none
@@ -459,6 +463,12 @@ private extension Chat {
                 return handleOpenNotifiedThread(thread, state: &state)
             case let .retryOutgoing(channel, text):
                 return handleRetryOutgoing(channel: channel, text: text, state: &state)
+            case let .messageDelivered(deliveryId):
+                state.deliveredMessageIds.insert(deliveryId)
+                return .run { _ in
+                    ChatDeliveryStore.markDelivered(deliveryId)
+                    await ChatOutboxStore.shared.removeByDeliveryId(deliveryId)
+                }
             case let .markOutgoingSent(id, channel):
                 return updateOutgoingDelivery(state: &state, oldId: id, newId: "local-\(UUID().uuidString)", channel: channel)
             case let .markOutgoingFailed(id, channel):

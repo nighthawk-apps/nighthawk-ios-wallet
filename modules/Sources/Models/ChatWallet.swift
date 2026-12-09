@@ -7,6 +7,8 @@ public enum ChatDeliveryState: String, Equatable {
     case queued
     case sending
     case relayed
+    /// The contact acknowledged it (Nighthawk contacts only).
+    case delivered
     case failed
 }
 
@@ -387,11 +389,41 @@ public enum ChatNotificationPolicy {
 }
 
 public enum ChatDeliveryLabel {
-    public static func from(eventId: String, isOutgoing: Bool) -> ChatDeliveryState? {
+    /// Event-id prefix blackhawk gives every copy of an acknowledged DM.
+    public static let ackedPrefix = "nhmsg:"
+
+    public static func from(
+        eventId: String,
+        isOutgoing: Bool,
+        deliveredIds: Set<String> = []
+    ) -> ChatDeliveryState? {
         if eventId.hasPrefix("failed-") { return .failed }
         if eventId.hasPrefix("queued-") { return .queued }
         if eventId.hasPrefix("local-") { return .sending }
+        if isOutgoing, eventId.hasPrefix(ackedPrefix),
+           deliveredIds.contains(String(eventId.dropFirst(ackedPrefix.count))) {
+            return .delivered
+        }
         if isOutgoing { return .relayed }
         return nil
+    }
+}
+
+/// Delivery ids the contact acknowledged, so "delivered" survives a restart.
+/// Ids are random and say nothing about content; the newest 2,000 are kept.
+public enum ChatDeliveryStore {
+    private static let key = "nighthawk.chat.deliveredIds"
+    private static let maxIds = 2_000
+
+    public static func load() -> Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+    }
+
+    public static func markDelivered(_ deliveryId: String) {
+        var ids = UserDefaults.standard.stringArray(forKey: key) ?? []
+        guard !ids.contains(deliveryId) else { return }
+        ids.append(deliveryId)
+        if ids.count > maxIds { ids.removeFirst(ids.count - maxIds) }
+        UserDefaults.standard.set(ids, forKey: key)
     }
 }
