@@ -106,7 +106,6 @@ extension Chat {
         send: Send<Action>,
         config: DaemonConnectionConfig
     ) async {
-        let daemon = DarkircDaemonManager.shared
         await send(.embeddedNodeStatusChanged(.starting))
         await send(.dagSyncStatusUpdate("Starting chat…"))
 
