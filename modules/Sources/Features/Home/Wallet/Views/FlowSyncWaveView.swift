@@ -16,10 +16,10 @@ struct FlowSyncWaveView: View {
     var statusMessage: String
     var isActive: Bool
     var startupFlight = true
-    var networkColor: Color = StealthTheme.Colors.primary
-    var decryptColor: Color = StealthTheme.Colors.secondaryAccent
-    var treeColor: Color = StealthTheme.Colors.statusSuccess
-    var omrColor: Color = StealthTheme.Colors.statusWarning
+    var networkColor: Color = StealthTheme.Colors.flowNetwork
+    var decryptColor: Color = StealthTheme.Colors.flowDecrypt
+    var treeColor: Color = StealthTheme.Colors.flowTree
+    var omrColor: Color = StealthTheme.Colors.flowOmr
 
     @State private var tracker = FlowStreamTracker()
     @State private var grid = FlowStreamTracker().snapshot()
