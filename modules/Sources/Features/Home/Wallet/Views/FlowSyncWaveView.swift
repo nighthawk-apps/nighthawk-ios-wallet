@@ -68,7 +68,7 @@ struct FlowSyncWaveView: View {
             )
         }
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { date in
-            // Reduced motion pauses the timeline; still sample once a second.
+            // Reduced motion pauses the timeline; still read the height once a second.
             guard isActive, reduceMotion else { return }
             grid = tracker.ingest(
                 scannedHeight: scannedHeight,

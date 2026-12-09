@@ -139,7 +139,7 @@ final class FlowStreamTracker {
         return 0.4
     }
 
-    /// Normalize the newest sample of each row against that row's window peak.
+    /// Normalize the newest reading of each row against that row's window peak.
     static func grid(from history: [FlowStreamPoint], flight: Int?) -> FlowGrid {
         var rows: [FlowRowName: FlowRow] = [:]
         for name in FlowRowName.allCases {
