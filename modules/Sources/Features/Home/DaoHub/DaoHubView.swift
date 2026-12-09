@@ -45,6 +45,7 @@ public struct DaoHubView: View {
             await store.send(.loadHub).finish()
         }
         .onAppear { store.send(.onAppear) }
+        .onDisappear { store.send(.onDisappear) }
         .sheet(item: $store.scope(state: \.flow, action: \.flow)) { flowStore in
             DaoTxFlowView(store: flowStore)
                 .nighthawkFormSheet()
@@ -465,6 +466,10 @@ private extension DaoHubView {
                         .font(.custom(FontFamily.IbmPlexMono.regular.name, size: 13))
                         .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                 }
+                if !detail.hasPlaintextData {
+                    Text(L10n.Nighthawk.DaoHub.noPaymentDetails)
+                        .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                }
                 Text(proposal.daoName)
                     .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
             }
@@ -492,7 +497,12 @@ private extension DaoHubView {
                 }
             }
 
-            if dao?.canExec == true && (phase.isVoting || phase == .ended) {
+            if dao?.canExec == true && (phase.isVoting || phase == .ended) && !detail.hasPlaintextData {
+                Text(L10n.Nighthawk.DaoHub.payOutNeedsDetails)
+                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+            }
+
+            if dao?.canExec == true && (phase.isVoting || phase == .ended) && detail.hasPlaintextData {
                 VStack(alignment: .leading, spacing: 10) {
                     if phase == .ended {
                         Button(L10n.Nighthawk.DaoHub.payOut) { store.send(.payOutTapped) }

@@ -422,6 +422,8 @@
 "nighthawk.daoHub.block" = "Block %@";
 "nighthawk.daoHub.captured" = "Screen recording or screenshot detected. Secret hidden.";
 "nighthawk.daoHub.close" = "Close";
+"nighthawk.daoHub.closesIn" = "Closes in about %@, at block %@";
+"nighthawk.daoHub.closesSoon" = "Closes in under an hour, at block %@";
 "nighthawk.daoHub.confirmPropose" = "Propose";
 "nighthawk.daoHub.continue" = "Continue";
 "nighthawk.daoHub.copy" = "Copy";
@@ -436,7 +438,7 @@
 "nighthawk.daoHub.days" = "%@ days";
 "nighthawk.daoHub.details" = "Details";
 "nighthawk.daoHub.done" = "Done";
-"nighthawk.daoHub.durationHint" = "Members vote during this time. When it ends, a member with the pay-out key pays the proposal if it passed. Times are estimates from block height.";
+"nighthawk.daoHub.durationHint" = "The network counts voting time in 4-hour blocks from the start of the current one, so a vote can close sooner than the option says. Each option shows when it really closes. When voting ends, a member with the pay-out key pays the proposal if it passed. Times are estimates from block height.";
 "nighthawk.daoHub.earlyQuorum" = "Early pay-out quorum";
 "nighthawk.daoHub.earlyQuorumHint" = "Votes that let a proposal pay before voting ends. Leave blank to use the quorum.";
 "nighthawk.daoHub.emptyBody" = "Start a DAO, or import one a member shared with you.";
@@ -478,6 +480,7 @@
 "nighthawk.daoHub.namePlaceholder" = "Garden club";
 "nighthawk.daoHub.networkFee" = "Network fee";
 "nighthawk.daoHub.networkFeeValue" = "Paid in DRK from your wallet";
+"nighthawk.daoHub.noPaymentDetails" = "This wallet sees that a payment was proposed. The amount and recipient stay with the wallet that proposed it.";
 "nighthawk.daoHub.noProposals" = "No proposals yet.";
 "nighthawk.daoHub.noProposalsCanPropose" = "No proposals yet. Propose a payment to start a vote.";
 "nighthawk.daoHub.notScannedYet" = "Not scanned yet";
@@ -493,6 +496,7 @@
 "nighthawk.daoHub.payOutEarly" = "Pay out early";
 "nighthawk.daoHub.payOutEarlyHint" = "Needs the early pay-out key and enough votes to meet the early quorum.";
 "nighthawk.daoHub.payOutHint" = "Voting has ended. Pay out to send the money if the proposal passed.";
+"nighthawk.daoHub.payOutNeedsDetails" = "Only a wallet with this proposal's payment details can pay it out, usually the one that proposed it.";
 "nighthawk.daoHub.payTitle" = "Pay %@ %@";
 "nighthawk.daoHub.payTo" = "Pay to";
 "nighthawk.daoHub.phaseEnded" = "Voting ended";
@@ -520,6 +524,7 @@
 "nighthawk.daoHub.recipientHint" = "Use a DarkFi address. The payment goes there only if members vote yes.";
 "nighthawk.daoHub.recipientInvalid" = "This is not a DarkFi address for this network.";
 "nighthawk.daoHub.recipientPlaceholder" = "DarkFi address";
+"nighthawk.daoHub.resultDao" = "DAO";
 "nighthawk.daoHub.review" = "Review";
 "nighthawk.daoHub.roleExportHint" = "This code holds DAO keys. Show it only to the member it is for.";
 "nighthawk.daoHub.roleExportTitle" = "Share access";

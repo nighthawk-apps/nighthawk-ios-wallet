@@ -181,6 +181,7 @@ private extension DaoTxFlowView {
             ForEach(DaoVotingClock.presets, id: \.self) { windows in
                 choiceRow(
                     title: DaoVotingClock.durationText(windows: windows),
+                    detail: DaoVotingClock.closesText(tip: store.chainTip, windows: windows),
                     selected: store.durationWindows == windows
                 ) {
                     store.send(.durationSelected(windows))
@@ -193,8 +194,14 @@ private extension DaoTxFlowView {
                 ),
                 in: 1...540
             ) {
-                Text(L10n.Nighthawk.DaoHub.customDuration(DaoVotingClock.durationText(windows: store.durationWindows)))
-                    .paragraph(color: Asset.Colors.Nighthawk.textHeader.color)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.Nighthawk.DaoHub.customDuration(DaoVotingClock.durationText(windows: store.durationWindows)))
+                        .paragraph(color: Asset.Colors.Nighthawk.textHeader.color)
+                    if let closes = DaoVotingClock.closesText(tip: store.chainTip, windows: store.durationWindows) {
+                        Text(closes)
+                            .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                    }
+                }
             }
             .padding(.top, 4)
             Text(L10n.Nighthawk.DaoHub.durationHint)
@@ -269,11 +276,17 @@ private extension DaoTxFlowView {
             .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
     }
 
-    func choiceRow(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+    func choiceRow(title: String, detail: String? = nil, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                Text(title)
-                    .paragraph(color: Asset.Colors.Nighthawk.textHeader.color)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .paragraph(color: Asset.Colors.Nighthawk.textHeader.color)
+                    if let detail {
+                        Text(detail)
+                            .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                    }
+                }
                 Spacer()
                 Image(systemName: selected ? "largecircle.fill.circle" : "circle")
                     .foregroundColor(selected ? Asset.Colors.Nighthawk.peach.color : Asset.Colors.Nighthawk.textMuted.color)
@@ -334,6 +347,15 @@ private extension DaoTxFlowView {
         TransactionLineItem(name: L10n.Nighthawk.DaoHub.networkFee, value: L10n.Nighthawk.DaoHub.networkFeeValue)
     }
 
+    /// Creating a DAO returns its name; the mint transaction id is not exposed.
+    var resultLabel: String {
+        switch store.kind {
+        case .propose: return L10n.Nighthawk.DaoHub.proposalId
+        case .create: return L10n.Nighthawk.DaoHub.resultDao
+        case .fund, .vote, .exec: return L10n.Nighthawk.DaoHub.transaction
+        }
+    }
+
     var reviewLines: [TransactionLineItem] {
         switch store.kind {
         case .propose:
@@ -342,7 +364,12 @@ private extension DaoTxFlowView {
                 TransactionLineItem(name: L10n.Nighthawk.DaoHub.payTo, value: store.recipient),
                 TransactionLineItem(
                     name: L10n.Nighthawk.DaoHub.votingTime,
-                    value: DaoVotingClock.durationText(windows: store.durationWindows)
+                    value: [
+                        DaoVotingClock.durationText(windows: store.durationWindows),
+                        DaoVotingClock.closesText(tip: store.chainTip, windows: store.durationWindows)
+                    ]
+                    .compactMap { $0 }
+                    .joined(separator: " · ")
                 )
             ]
             if let dao = store.dao {
@@ -448,7 +475,7 @@ private extension DaoTxFlowView {
                 .padding(.horizontal, 32)
             if let id = store.resultId, !id.isEmpty {
                 VStack(spacing: 8) {
-                    Text(store.kind == .propose ? L10n.Nighthawk.DaoHub.proposalId : L10n.Nighthawk.DaoHub.transaction)
+                    Text(resultLabel)
                         .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
                     Text(id)
                         .font(.custom(FontFamily.IbmPlexMono.regular.name, size: 12))

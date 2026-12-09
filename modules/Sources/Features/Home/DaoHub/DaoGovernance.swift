@@ -51,6 +51,28 @@ enum DaoVotingClock {
 
     /// Voting lengths offered when proposing, in windows.
     static let presets: [Int64] = [1, 6, 18, 42]
+
+    /// First block height after voting closes for a proposal mined in the block
+    /// after `tip`. The chain counts `windows` from the start of the window that
+    /// block falls in, not from the block itself.
+    static func closeHeight(proposedAfter tip: Int64, windows: Int64) -> Int64 {
+        (window(atHeight: tip + 1) + windows) * blocksPerWindow
+    }
+
+    /// Voting time a proposal mined in the block after `tip` really gets. It is
+    /// shorter than `windows` by however much of the current window has passed.
+    static func votingSeconds(proposedAfter tip: Int64, windows: Int64) -> Int64 {
+        max(0, closeHeight(proposedAfter: tip, windows: windows) - (tip + 1)) * blockTargetSeconds
+    }
+
+    /// "Closes in about 23 hours, at block 840" for a proposal sent now, or nil without a chain tip.
+    static func closesText(tip: Int64?, windows: Int64) -> String? {
+        guard let tip, tip > 0 else { return nil }
+        let seconds = votingSeconds(proposedAfter: tip, windows: windows)
+        let block = String(closeHeight(proposedAfter: tip, windows: windows))
+        if seconds < 3600 { return L10n.Nighthawk.DaoHub.closesSoon(block) }
+        return L10n.Nighthawk.DaoHub.closesIn(durationText(seconds: seconds), block)
+    }
 }
 
 /// Where a proposal stands, from the wallet's view of the chain.

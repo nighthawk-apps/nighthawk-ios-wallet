@@ -229,6 +229,14 @@ public enum L10n {
             public static let captured = L10n.tr("Localizable", "nighthawk.daoHub.captured", fallback: "Screen recording or screenshot detected. Secret hidden.")
             /// Close
             public static let close = L10n.tr("Localizable", "nighthawk.daoHub.close", fallback: "Close")
+            /// Closes in about %@, at block %@
+            public static func closesIn(_ p1: Any, _ p2: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.closesIn", String(describing: p1), String(describing: p2), fallback: "Closes in about %@, at block %@")
+            }
+            /// Closes in under an hour, at block %@
+            public static func closesSoon(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.daoHub.closesSoon", String(describing: p1), fallback: "Closes in under an hour, at block %@")
+            }
             /// Propose
             public static let confirmPropose = L10n.tr("Localizable", "nighthawk.daoHub.confirmPropose", fallback: "Propose")
             /// Continue
@@ -261,8 +269,8 @@ public enum L10n {
             public static let details = L10n.tr("Localizable", "nighthawk.daoHub.details", fallback: "Details")
             /// Done
             public static let done = L10n.tr("Localizable", "nighthawk.daoHub.done", fallback: "Done")
-            /// Members vote during this time. When it ends, a member with the pay-out key pays the proposal if it passed. Times are estimates from block height.
-            public static let durationHint = L10n.tr("Localizable", "nighthawk.daoHub.durationHint", fallback: "Members vote during this time. When it ends, a member with the pay-out key pays the proposal if it passed. Times are estimates from block height.")
+            /// The network counts voting time in 4-hour blocks from the start of the current one, so a vote can close sooner than the option says. Each option shows when it really closes. When voting ends, a member with the pay-out key pays the proposal if it passed. Times are estimates from block height.
+            public static let durationHint = L10n.tr("Localizable", "nighthawk.daoHub.durationHint", fallback: "The network counts voting time in 4-hour blocks from the start of the current one, so a vote can close sooner than the option says. Each option shows when it really closes. When voting ends, a member with the pay-out key pays the proposal if it passed. Times are estimates from block height.")
             /// Early pay-out quorum
             public static let earlyQuorum = L10n.tr("Localizable", "nighthawk.daoHub.earlyQuorum", fallback: "Early pay-out quorum")
             /// Votes that let a proposal pay before voting ends. Leave blank to use the quorum.
@@ -349,6 +357,8 @@ public enum L10n {
             public static let networkFee = L10n.tr("Localizable", "nighthawk.daoHub.networkFee", fallback: "Network fee")
             /// Paid in DRK from your wallet
             public static let networkFeeValue = L10n.tr("Localizable", "nighthawk.daoHub.networkFeeValue", fallback: "Paid in DRK from your wallet")
+            /// This wallet sees that a payment was proposed. The amount and recipient stay with the wallet that proposed it.
+            public static let noPaymentDetails = L10n.tr("Localizable", "nighthawk.daoHub.noPaymentDetails", fallback: "This wallet sees that a payment was proposed. The amount and recipient stay with the wallet that proposed it.")
             /// No proposals yet.
             public static let noProposals = L10n.tr("Localizable", "nighthawk.daoHub.noProposals", fallback: "No proposals yet.")
             /// No proposals yet. Propose a payment to start a vote.
@@ -381,6 +391,8 @@ public enum L10n {
             public static let payOutEarlyHint = L10n.tr("Localizable", "nighthawk.daoHub.payOutEarlyHint", fallback: "Needs the early pay-out key and enough votes to meet the early quorum.")
             /// Voting has ended. Pay out to send the money if the proposal passed.
             public static let payOutHint = L10n.tr("Localizable", "nighthawk.daoHub.payOutHint", fallback: "Voting has ended. Pay out to send the money if the proposal passed.")
+            /// Only a wallet with this proposal's payment details can pay it out, usually the one that proposed it.
+            public static let payOutNeedsDetails = L10n.tr("Localizable", "nighthawk.daoHub.payOutNeedsDetails", fallback: "Only a wallet with this proposal's payment details can pay it out, usually the one that proposed it.")
             /// Pay %@ %@
             public static func payTitle(_ p1: Any, _ p2: Any) -> String {
                 return L10n.tr("Localizable", "nighthawk.daoHub.payTitle", String(describing: p1), String(describing: p2), fallback: "Pay %@ %@")
@@ -439,6 +451,8 @@ public enum L10n {
             public static let recipientInvalid = L10n.tr("Localizable", "nighthawk.daoHub.recipientInvalid", fallback: "This is not a DarkFi address for this network.")
             /// DarkFi address
             public static let recipientPlaceholder = L10n.tr("Localizable", "nighthawk.daoHub.recipientPlaceholder", fallback: "DarkFi address")
+            /// DAO
+            public static let resultDao = L10n.tr("Localizable", "nighthawk.daoHub.resultDao", fallback: "DAO")
             /// Review
             public static let review = L10n.tr("Localizable", "nighthawk.daoHub.review", fallback: "Review")
             /// This code holds DAO keys. Show it only to the member it is for.

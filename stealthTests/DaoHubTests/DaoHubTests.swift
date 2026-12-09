@@ -330,6 +330,37 @@ class DaoHubTests: XCTestCase {
         XCTAssertEqual(store.state.screen, .proposalDetail(before.proposalBullaB58))
     }
 
+    func testChainAdvanced_ReloadsOpenProposal() async {
+        let dao = makeDao()
+        let before = makeProposal(dao: dao)
+        let after = makeProposal(dao: dao, isExecuted: true)
+        var initial = DaoHub.State()
+        initial.selectedDao = dao
+        initial.chainTip = 96_000
+        initial.screen = .proposalDetail(before.proposalBullaB58)
+        initial.proposalDetail = ProposalFull(brief: before, proposeTxHash: nil, execTxHash: nil, hasPlaintextData: true)
+        let detail = ProposalFull(brief: after, proposeTxHash: nil, execTxHash: "tx", hasPlaintextData: true)
+        let store = TestStore(initialState: initial, reducer: DaoHub.init) {
+            $0.sdkSynchronizer.getProposal = { _ in detail }
+        }
+
+        await store.send(.chainAdvanced(96_000))
+        await store.send(.chainAdvanced(96_001)) { $0.chainTip = 96_001 }
+        await store.receive(.proposalLoaded(detail)) {
+            $0.isLoading = false
+            $0.proposalDetail = detail
+        }
+    }
+
+    func testChainAdvanced_HubWithNothingPendingDoesNotReload() async {
+        var initial = DaoHub.State()
+        initial.daos = [makeDao()]
+        initial.allProposals = [makeProposal()]
+        let store = TestStore(initialState: initial, reducer: DaoHub.init)
+
+        await store.send(.chainAdvanced(96_001)) { $0.chainTip = 96_001 }
+    }
+
     // MARK: - Import and tokens
 
     func testSubmitImport_ReloadsHub() async {
@@ -572,6 +603,21 @@ final class DaoGovernanceTests: XCTestCase {
         XCTAssertEqual(DaoVotingClock.durationText(windows: 18), "3 days")
         XCTAssertEqual(DaoVotingClock.durationText(seconds: 2_159 * 120), "2 days 23 hours")
         XCTAssertEqual(DaoVotingClock.durationText(seconds: 120), "1 hour")
+    }
+
+    func testCloseHeight_CountsFromTheStartOfTheProposalWindow() {
+        // Mined at 119 (window 0): one window closes at 120, a block later.
+        XCTAssertEqual(DaoVotingClock.closeHeight(proposedAfter: 118, windows: 1), 120)
+        // Mined at 120 (window 1): one window closes at 240.
+        XCTAssertEqual(DaoVotingClock.closeHeight(proposedAfter: 119, windows: 1), 240)
+        XCTAssertEqual(DaoVotingClock.closeHeight(proposedAfter: 123, windows: 6), 840)
+    }
+
+    func testClosesText_ShowsRealTimeLeftAndBlock() {
+        XCTAssertNil(DaoVotingClock.closesText(tip: nil, windows: 1))
+        XCTAssertEqual(DaoVotingClock.closesText(tip: 118, windows: 1), "Closes in under an hour, at block 120")
+        XCTAssertEqual(DaoVotingClock.closesText(tip: 119, windows: 1), "Closes in about 4 hours, at block 240")
+        XCTAssertEqual(DaoVotingClock.closesText(tip: 123, windows: 6), "Closes in about 23 hours, at block 840")
     }
 
     func testPayment_ParsesSummaryLine() {

@@ -74,6 +74,8 @@ public struct DaoHub {
 
     public enum Action: Equatable {
         case onAppear
+        case onDisappear
+        case chainAdvanced(Int64)
         case loadHub
         case hubLoaded([DaoBrief])
         case overviewLoaded([ProposalBrief], [MintAuthorityBrief], [TokenBalanceInfo])
@@ -109,8 +111,10 @@ public struct DaoHub {
         case daoLoad
         case treasury
         case proposalLoad
+        case chain
     }
 
+    @Dependency(\.mainQueue) var mainQueue
     @Dependency(\.sdkSynchronizer) var sdkSynchronizer
 
     public init() {}
@@ -118,7 +122,18 @@ public struct DaoHub {
     public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
-            case .onAppear, .loadHub:
+            case .onAppear:
+                return .merge(loadHub(&state), observeChain())
+
+            case .onDisappear:
+                return .cancel(id: CancelID.chain)
+
+            case let .chainAdvanced(height):
+                guard height > 0, height != state.chainTip else { return .none }
+                state.chainTip = height
+                return refreshOpenScreen(state)
+
+            case .loadHub:
                 return loadHub(&state)
 
             case let .hubLoaded(daos):
@@ -203,7 +218,8 @@ public struct DaoHub {
                     kind: .propose,
                     dao: dao,
                     tokenNames: state.tokenNames,
-                    treasury: state.treasury ?? DaoTreasury()
+                    treasury: state.treasury ?? DaoTreasury(),
+                    chainTip: state.chainTip
                 )
                 return .none
 
@@ -397,6 +413,49 @@ private extension DaoHub {
             }
         }
         .cancellable(id: CancelID.proposalLoad, cancelInFlight: true)
+    }
+
+    /// Follows the chain tip while the hub is on screen. Spaced out so catching
+    /// up a long sync does not reload on every block.
+    func observeChain() -> Effect<Action> {
+        .publisher {
+            sdkSynchronizer.stateStream()
+                .map { Int64($0.latestBlockHeight) }
+                .removeDuplicates()
+                .throttle(for: .seconds(2), scheduler: mainQueue, latest: true)
+                .map(Action.chainAdvanced)
+        }
+        .cancellable(id: CancelID.chain, cancelInFlight: true)
+    }
+
+    /// A vote or pay-out confirms a block or more after its broadcast, and a vote
+    /// closes when the chain crosses a window. Reload the screen on show as blocks
+    /// arrive so its phase and actions follow the chain.
+    func refreshOpenScreen(_ state: State) -> Effect<Action> {
+        let sdk = sdkSynchronizer
+        switch state.screen {
+        case .hub:
+            let waiting = state.daos.contains { $0.mintHeight == nil }
+                || state.allProposals.contains { $0.mintHeight == nil && !$0.isExecuted }
+            guard waiting else { return .none }
+            return .run { send in
+                if let daos = try? await sdk.listDaos() { await send(.hubLoaded(daos)) }
+            }
+        case let .daoDetail(name):
+            guard let current = state.selectedDao else { return .none }
+            return .run { send in
+                let brief = (try? await sdk.listDaos())?.first { $0.name == name } ?? current
+                if let proposals = try? await sdk.listProposals(name) {
+                    await send(.daoLoaded(brief, proposals))
+                }
+            }
+            .cancellable(id: CancelID.daoLoad, cancelInFlight: true)
+        case let .proposalDetail(id):
+            return .run { send in
+                if let detail = try? await sdk.getProposal(id) { await send(.proposalLoaded(detail)) }
+            }
+            .cancellable(id: CancelID.proposalLoad, cancelInFlight: true)
+        }
     }
 
     /// Reload what a broadcast changed, without leaving the current screen.

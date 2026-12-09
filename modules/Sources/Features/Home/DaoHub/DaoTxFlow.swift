@@ -65,6 +65,8 @@ public struct DaoTxFlow {
         var recipient = ""
         // Voting length, in 4-hour windows
         var durationWindows: Int64 = 18
+        /// Wallet's chain tip when the flow opened, for real voting close times.
+        var chainTip: Int64?
         // Create
         var name = ""
         var governanceToken = ""
@@ -84,9 +86,11 @@ public struct DaoTxFlow {
             proposal: ProposalBrief? = nil,
             phase: DaoProposalPhase? = nil,
             tokenNames: DaoTokenNames = DaoTokenNames(),
-            treasury: DaoTreasury = DaoTreasury()
+            treasury: DaoTreasury = DaoTreasury(),
+            chainTip: Int64? = nil
         ) {
             self.kind = kind
+            self.chainTip = chainTip
             self.dao = dao
             self.proposal = proposal
             self.phase = phase
