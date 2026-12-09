@@ -1426,7 +1426,6 @@ public func FfiConverterTypeRtcEngineIcePolicy_lower(_ value: RtcEngineIcePolicy
 public enum RtcVideoCodec: Equatable, Hashable {
     
     case h264
-    case vp8
 
 
 
@@ -1450,8 +1449,6 @@ public struct FfiConverterTypeRtcVideoCodec: FfiConverterRustBuffer {
         
         case 1: return .h264
         
-        case 2: return .vp8
-        
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
@@ -1462,10 +1459,6 @@ public struct FfiConverterTypeRtcVideoCodec: FfiConverterRustBuffer {
         
         case .h264:
             writeInt(&buf, Int32(1))
-        
-        
-        case .vp8:
-            writeInt(&buf, Int32(2))
         
         }
     }
