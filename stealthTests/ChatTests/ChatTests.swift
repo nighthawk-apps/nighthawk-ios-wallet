@@ -93,6 +93,8 @@ class ChatTests: XCTestCase {
             state.diagnosticDetail = nil
             state.selectedChannel = state.channels.first
         }
+        // Connecting starts the outbox resend loop, which runs until it is cancelled.
+        await store.skipInFlightEffects()
     }
     
     func testConnectionState_IsConnectedProperty() {
@@ -581,7 +583,7 @@ class ChatTests: XCTestCase {
             theirPublicB58: "peerKey",
             mySecretB58: "secKey",
             myPublicB58: "pubKey",
-            ratchetCapable: true,
+            pqPublicB64: "pqKeyB64",
             nhId: "nhid1bob",
             dmEpoch: 5,
             capabilities: ["dm", "dr", "rtc-audio"]
@@ -593,6 +595,8 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(decodedModern.nhId, "nhid1bob")
         XCTAssertEqual(decodedModern.dmEpoch, 5)
         XCTAssertEqual(decodedModern.capabilities, ["dm", "dr", "rtc-audio"])
+        XCTAssertEqual(decodedModern.pqPublicB64, "pqKeyB64")
+        XCTAssertTrue(decodedModern.ratchetCapable)
     }
 
     func testChatCallActionsAreNoOpsUntilRtcWired() async {
@@ -604,21 +608,29 @@ class ChatTests: XCTestCase {
         await store.send(.videoCallTapped)
     }
 
-    func testNewDmConversationInitFromContactCard() {
-        let key = "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
+    func testNewDmConversationInitFromContactCard() throws {
+        // A signed card carries the contact's ML-KEM key, which puts the DM on the post-quantum ratchet.
+        let root = Data(repeating: 9, count: 32)
+        let identity = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root, dmEpoch: 2))
         let card = NighthawkIdentityBridge.formatContactCard(
-            nhid: "nhid1peerabc",
-            dmPublicKeyB58: key,
+            nhidRoot: root,
+            dmPublicKeyB58: identity.dmPublicKeyB58,
             dmEpoch: 2,
             nickname: "Peer"
         )
         let state = NewDmConversation.State(initialPeerPublicKey: card)
-        XCTAssertEqual(state.theirPublicKey, key)
+        XCTAssertEqual(state.theirPublicKey, identity.dmPublicKeyB58)
         XCTAssertEqual(state.contactLabel, "Peer")
-        XCTAssertEqual(state.theirNhId, "nhid1peerabc")
+        XCTAssertEqual(state.theirNhId, identity.nhid)
         XCTAssertEqual(state.theirDmEpoch, 2)
+        XCTAssertTrue(state.theirSignatureVerified)
         XCTAssertEqual(state.theirCapabilities, NighthawkIdentityBridge.defaultCapabilities)
-        XCTAssertTrue(state.ratchetCapable)
+        XCTAssertEqual(NighthawkIdentityBridge.pqKeyBytes(state.theirPqPublicB64)?.count, 1184)
+
+        // A bare DM key (a stock DarkIRC contact) has no ML-KEM key and stays on plain saltbox.
+        let plain = NewDmConversation.State(initialPeerPublicKey: identity.dmPublicKeyB58)
+        XCTAssertEqual(plain.theirPublicKey, identity.dmPublicKeyB58)
+        XCTAssertNil(plain.theirPqPublicB64)
     }
 
     func testChatSettingsMyContactInviteUriUsesCardWithoutDrk() throws {

@@ -216,45 +216,55 @@ final class HomeTests: XCTestCase {
         XCTAssertEqual(syncing?.active, true)
     }
 
-    func testFlowStreamStartupFlightStepsLightlyUntilRealProgress() {
+    func testFlowStreamStartupFlightScansUntilRealProgress() {
         let tracker = FlowStreamTracker()
-        func step(_ height: Int64, _ nowMs: Double) -> FlowStreamColumn {
-            let columns = tracker.ingest(
+        func step(_ height: Int64, _ nowMs: Double) -> FlowGrid {
+            tracker.ingest(
                 scannedHeight: height,
                 unifomr: false,
                 statusMessage: "",
                 nowMs: nowMs,
                 startupFlight: true
             )
-            return columns.last ?? FlowStreamColumn(download: -1, pedersen: -1, unifomr: -1)
         }
 
-        let first = step(500, 0)
-        XCTAssertGreaterThan(first.download, 0)
-        XCTAssertLessThanOrEqual(first.download, 0.5)
-        XCTAssertEqual(first.pedersen + first.unifomr, 0, accuracy: 0.001)
-
-        let levels = (1...4).map { step(500, Double($0) * 1000).download }
-        XCTAssertGreaterThan(Set(levels).count, 1)
+        // Until the height moves, the grid sweeps a scan position and shows no work.
+        let flights = (0...4).map { step(500, Double($0) * 1000) }
+        XCTAssertEqual(flights.map(\.flight), [0, 1, 2, 3, 4])
+        for grid in flights {
+            for name in FlowRowName.allCases {
+                XCTAssertEqual(grid.row(name).level, 0, accuracy: 0.001)
+            }
+        }
         XCTAssertTrue(tracker.inStartupFlight)
 
-        XCTAssertGreaterThan(step(510, 5000).download, 0.9)
+        // Real progress ends the scan and fills the network row.
+        let burst = step(510, 5000)
+        XCTAssertNil(burst.flight)
         XCTAssertFalse(tracker.inStartupFlight)
-        XCTAssertLessThan(step(510, 6000).download, 0.05)
+        XCTAssertGreaterThan(burst.row(.network).level, 0.9)
+
+        // A quiet second drops the network level but holds its peak as a tint.
+        let quiet = step(510, 6000)
+        XCTAssertLessThan(quiet.row(.network).level, 0.05)
+        XCTAssertGreaterThan(quiet.row(.network).peak, 0.9)
     }
 
-    func testFlowStreamDownloadLeadsPedersenAndOmrSplitsTheLowerHalf() {
+    func testFlowStreamWorkRowsTrailTheNetworkAndOmrNeedsUnifOMR() {
         let tracker = FlowStreamTracker()
         _ = tracker.ingest(scannedHeight: 0, unifomr: false, statusMessage: "", nowMs: 0)
         let burst = tracker.ingest(scannedHeight: 10, unifomr: false, statusMessage: "trial", nowMs: 1000)
-        let burstColumn = burst.last!
-        XCTAssertGreaterThan(burstColumn.download, 0.9)
-        XCTAssertGreaterThan(burstColumn.pedersen, 0)
-        XCTAssertEqual(burstColumn.unifomr, 0, accuracy: 0.001)
+        XCTAssertGreaterThan(burst.row(.network).level, 0.9)
+        XCTAssertGreaterThan(burst.row(.decrypt).level, 0)
+        XCTAssertGreaterThan(burst.row(.tree).level, 0)
+        XCTAssertEqual(burst.row(.omr).level, 0, accuracy: 0.001)
 
+        // Decryption and hashing drain a backlog, so they keep going after the download stops.
         let trailing = tracker.ingest(scannedHeight: 10, unifomr: false, statusMessage: "trial", nowMs: 2000)
-        XCTAssertLessThan(trailing.last!.download, 0.05)
-        XCTAssertGreaterThan(trailing.last!.pedersen, 0)
+        XCTAssertLessThan(trailing.row(.network).level, 0.05)
+        XCTAssertGreaterThan(trailing.row(.decrypt).level, 0)
+        XCTAssertGreaterThan(trailing.row(.tree).level, 0)
+        XCTAssertEqual(trailing.row(.omr).level, 0, accuracy: 0.001)
 
         let omrTracker = FlowStreamTracker()
         _ = omrTracker.ingest(scannedHeight: 0, unifomr: true, statusMessage: "UnifOMR 2/2", nowMs: 0)
@@ -264,11 +274,15 @@ final class HomeTests: XCTestCase {
             statusMessage: "UnifOMR 2/2 digest",
             nowMs: 1000
         )
-        XCTAssertGreaterThan(omr.last!.unifomr, omr.last!.pedersen)
+        XCTAssertGreaterThan(omr.row(.omr).level, 0.9)
         XCTAssertEqual(
             FlowStreamTracker.omrWeight(unifomr: false, statusMessage: "UnifOMR"),
             0,
             accuracy: 0.001
+        )
+        XCTAssertGreaterThan(
+            FlowStreamTracker.omrWeight(unifomr: true, statusMessage: "UnifOMR 2/2 digest"),
+            FlowStreamTracker.omrWeight(unifomr: true, statusMessage: "scanning")
         )
     }
 
