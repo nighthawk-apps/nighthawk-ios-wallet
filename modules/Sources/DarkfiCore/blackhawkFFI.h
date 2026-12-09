@@ -619,12 +619,7 @@ RustBuffer uniffi_blackhawk_fn_func_parse_contact_card(RustBuffer raw, RustCallS
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_REGISTER_DM_CONTACT
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_REGISTER_DM_CONTACT
-void uniffi_blackhawk_fn_func_register_dm_contact(RustBuffer nick, RustBuffer my_secret, RustBuffer their_public, RustCallStatus *_Nonnull out_status
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_REGISTER_DM_CONTACT_EX
-#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_REGISTER_DM_CONTACT_EX
-void uniffi_blackhawk_fn_func_register_dm_contact_ex(RustBuffer nick, RustBuffer my_secret, RustBuffer their_public, int8_t ratchet_capable, RustCallStatus *_Nonnull out_status
+void uniffi_blackhawk_fn_func_register_dm_contact(RustBuffer nick, RustBuffer my_secret, RustBuffer their_public, RustBuffer their_pq_public, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_FN_FUNC_RESEND_CHAT_MESSAGE
@@ -1173,12 +1168,6 @@ uint16_t uniffi_blackhawk_checksum_func_parse_contact_card(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_REGISTER_DM_CONTACT
 #define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_REGISTER_DM_CONTACT
 uint16_t uniffi_blackhawk_checksum_func_register_dm_contact(void
-    
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_REGISTER_DM_CONTACT_EX
-#define UNIFFI_FFIDEF_UNIFFI_BLACKHAWK_CHECKSUM_FUNC_REGISTER_DM_CONTACT_EX
-uint16_t uniffi_blackhawk_checksum_func_register_dm_contact_ex(void
     
 );
 #endif

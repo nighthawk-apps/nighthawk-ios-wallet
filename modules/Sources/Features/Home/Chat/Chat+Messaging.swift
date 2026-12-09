@@ -322,11 +322,11 @@ extension Chat {
                    let skBytes = Base58.decode(targetContact.mySecretB58), skBytes.count == 32,
                    let pkBytes = Base58.decode(targetContact.theirPublicB58), pkBytes.count == 32 {
                     do {
-                        try registerDmContactEx(
+                        try registerDmContact(
                             nick: targetContact.contactLabel,
                             mySecret: skBytes,
                             theirPublic: pkBytes,
-                            ratchetCapable: targetContact.ratchetCapable
+                            theirPqPublic: NighthawkIdentityBridge.pqKeyBytes(targetContact.pqPublicB64)
                         )
                         _ = try sendChatMessage(channel: targetContact.contactLabel, nick: nick, message: wire)
                         return

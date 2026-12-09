@@ -117,7 +117,7 @@ func sendDirectMessage(
     let secret = contact.mySecretB58
     let theirPublic = contact.theirPublicB58
     let label = contact.contactLabel
-    let ratchetCapable = contact.ratchetCapable
+    let theirPq = NighthawkIdentityBridge.pqKeyBytes(contact.pqPublicB64)
     let nick = state.nickname
     let contactId = contact.id
     let optimisticId = message.id
@@ -146,11 +146,11 @@ func sendDirectMessage(
                let skBytes = Base58.decode(secret), skBytes.count == 32,
                let pkBytes = Base58.decode(theirPublic), pkBytes.count == 32 {
                 do {
-                    try registerDmContactEx(
+                    try registerDmContact(
                         nick: label,
                         mySecret: skBytes,
                         theirPublic: pkBytes,
-                        ratchetCapable: ratchetCapable
+                        theirPqPublic: theirPq
                     )
                     let deliveryId = try sendChatMessage(channel: label, nick: nick, message: text)
                     if !deliveryId.isEmpty {

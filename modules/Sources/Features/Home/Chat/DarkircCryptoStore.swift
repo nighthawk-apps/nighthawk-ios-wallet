@@ -21,7 +21,9 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
     public let mySecretB58: String
     public let myPublicB58: String
     public let createdAt: Date
-    public let ratchetCapable: Bool
+    /// ML-KEM-768 key from the contact's signed card: post-quantum Double Ratchet DMs.
+    /// Nil for a stock DarkIRC contact, whose DMs stay plain saltbox.
+    public let pqPublicB64: String?
     public let nhId: String?
     public let dmEpoch: UInt64?
     public let capabilities: [String]
@@ -33,7 +35,7 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
         case mySecretB58
         case myPublicB58
         case createdAt
-        case ratchetCapable
+        case pqPublicB64
         case nhId
         case dmEpoch
         case capabilities
@@ -46,7 +48,7 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
         mySecretB58: String,
         myPublicB58: String,
         createdAt: Date = Date(),
-        ratchetCapable: Bool = false,
+        pqPublicB64: String? = nil,
         nhId: String? = nil,
         dmEpoch: UInt64? = nil,
         capabilities: [String] = []
@@ -57,7 +59,7 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
         self.mySecretB58 = mySecretB58
         self.myPublicB58 = myPublicB58
         self.createdAt = createdAt
-        self.ratchetCapable = ratchetCapable
+        self.pqPublicB64 = pqPublicB64
         self.nhId = nhId
         self.dmEpoch = dmEpoch
         self.capabilities = capabilities
@@ -71,11 +73,14 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
         mySecretB58 = try container.decode(String.self, forKey: .mySecretB58)
         myPublicB58 = try container.decode(String.self, forKey: .myPublicB58)
         createdAt = try container.decode(Date.self, forKey: .createdAt)
-        ratchetCapable = try container.decodeIfPresent(Bool.self, forKey: .ratchetCapable) ?? false
+        pqPublicB64 = try container.decodeIfPresent(String.self, forKey: .pqPublicB64)
         nhId = try container.decodeIfPresent(String.self, forKey: .nhId)
         dmEpoch = try container.decodeIfPresent(UInt64.self, forKey: .dmEpoch)
         capabilities = try container.decodeIfPresent([String].self, forKey: .capabilities) ?? []
     }
+
+    /// Only a signed card's ML-KEM key puts a contact on the post-quantum Double Ratchet.
+    public var ratchetCapable: Bool { pqPublicB64 != nil }
 }
 
 // MARK: - DmConversation metadata
@@ -181,7 +186,7 @@ public actor DarkircCryptoStore {
         theirPublicB58: String,
         mySecretB58: String,
         myPublicB58: String,
-        ratchetCapable: Bool = false,
+        pqPublicB64: String? = nil,
         nhId: String? = nil,
         dmEpoch: UInt64? = nil,
         capabilities: [String] = []
@@ -201,7 +206,7 @@ public actor DarkircCryptoStore {
             theirPublicB58: theirPublicB58,
             mySecretB58: mySecretB58,
             myPublicB58: myPublicB58,
-            ratchetCapable: ratchetCapable || capabilities.contains("dr"),
+            pqPublicB64: pqPublicB64,
             nhId: resolvedNhId,
             dmEpoch: dmEpoch,
             capabilities: capabilities
@@ -382,11 +387,11 @@ private extension DarkircCryptoStore {
             return false
         }
         do {
-            try registerDmContactEx(
+            try registerDmContact(
                 nick: contact.contactLabel,
                 mySecret: secretBytes,
                 theirPublic: publicBytes,
-                ratchetCapable: contact.ratchetCapable
+                theirPqPublic: NighthawkIdentityBridge.pqKeyBytes(contact.pqPublicB64)
             )
         } catch {
             return false

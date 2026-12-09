@@ -31,7 +31,8 @@ public struct NewDmConversation {
         public var theirCapabilities: [String] = []
         public var theirSignatureVerified: Bool = false
         public var resolvedPeerKey: String = ""
-        public var ratchetCapable: Bool = false
+        /// ML-KEM-768 key from a signed card; nil keeps the contact on plain saltbox DMs.
+        public var theirPqPublicB64: String?
         public var myPublicKey: String = ""
         public var mySecretKey: String = ""
         public var myNhid: String?
@@ -73,7 +74,7 @@ public struct NewDmConversation {
                 theirDmEpoch = nil
                 theirCapabilities = []
                 theirSignatureVerified = false
-                ratchetCapable = false
+                theirPqPublicB64 = nil
                 errorMessage = nil
                 return
             }
@@ -88,7 +89,7 @@ public struct NewDmConversation {
                 theirDmEpoch = card.dmEpoch
                 theirCapabilities = card.capabilities
                 theirSignatureVerified = card.signatureVerified
-                ratchetCapable = card.capabilities.contains("dr") || card.ratchetCapable
+                theirPqPublicB64 = card.pqPublicB64
                 errorMessage = nil
             } else {
                 theirPublicKey = raw
@@ -97,7 +98,7 @@ public struct NewDmConversation {
                 theirDmEpoch = nil
                 theirCapabilities = []
                 theirSignatureVerified = false
-                ratchetCapable = false
+                theirPqPublicB64 = nil
                 errorMessage = NighthawkIdentityBridge.diagnoseCardError(trimmed)
             }
         }
@@ -237,8 +238,7 @@ public struct NewDmConversation {
                     return .none
                 }
                 state.isBusy = true
-                let ratchetCapable = parsedCard.map { $0.capabilities.contains("dr") || $0.ratchetCapable }
-                    ?? state.ratchetCapable
+                let theirPqPublicB64 = parsedCard.map(\.pqPublicB64) ?? state.theirPqPublicB64
                 let theirNhId = parsedCard?.nhid ?? state.theirNhId
                 let theirDmEpoch = parsedCard?.dmEpoch ?? state.theirDmEpoch
                 let theirCapabilities = (parsedCard?.capabilities.isEmpty == false)
@@ -267,7 +267,7 @@ public struct NewDmConversation {
                             theirPublicB58: theirPub,
                             mySecretB58: resolvedSecret,
                             myPublicB58: resolvedPublic,
-                            ratchetCapable: ratchetCapable,
+                            pqPublicB64: theirPqPublicB64,
                             nhId: theirNhId,
                             dmEpoch: theirDmEpoch,
                             capabilities: theirCapabilities

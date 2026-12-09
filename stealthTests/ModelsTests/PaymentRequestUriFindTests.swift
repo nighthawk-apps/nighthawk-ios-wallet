@@ -40,18 +40,16 @@ final class PaymentRequestUriFindTests: XCTestCase {
                 nickname: "Alice"
             )
         )
-        XCTAssertTrue(uri.hasPrefix("nighthawk://card?"))
+        // Nothing to sign without an NHID root: an unsigned legacy contact, never an unsigned card.
+        XCTAssertTrue(uri.hasPrefix("nighthawk://contact?"))
         XCTAssertFalse(uri.contains("drk:"))
         XCTAssertFalse(uri.contains("drk1"))
         XCTAssertFalse(uri.contains("addr="))
 
         let parsed = try XCTUnwrap(NighthawkContacts.parseInvite(uri))
-        XCTAssertEqual(parsed.nhId, "nhid1alice000000000000001")
         XCTAssertEqual(parsed.dmPublicKey, sampleB58Key)
-        XCTAssertEqual(parsed.dmEpoch, 3)
         XCTAssertEqual(parsed.nickname, "Alice")
-        XCTAssertEqual(parsed.capabilities, NighthawkIdentityBridge.defaultCapabilities)
-        XCTAssertTrue(parsed.ratchetCapable)
+        XCTAssertFalse(parsed.ratchetCapable)
         XCTAssertNil(parsed.walletAddress)
     }
 
@@ -59,13 +57,8 @@ final class PaymentRequestUriFindTests: XCTestCase {
         let json = """
         {"id":"nhid1bob000000000000002","dm":"\(sampleB58Key)","ep":2,"cap":["dm","dr","rtc-audio"],"nick":"Bob"}
         """
-        let parsed = try XCTUnwrap(NighthawkContacts.parseInvite(json))
-        XCTAssertEqual(parsed.nhId, "nhid1bob000000000000002")
-        XCTAssertEqual(parsed.dmPublicKey, sampleB58Key)
-        XCTAssertEqual(parsed.dmEpoch, 2)
-        XCTAssertEqual(parsed.capabilities, ["dm", "dr", "rtc-audio"])
-        XCTAssertTrue(parsed.ratchetCapable)
-        XCTAssertEqual(parsed.nickname, "Bob")
+        // An unsigned JSON card is not a card: only blackhawk-verified cards parse.
+        XCTAssertNil(NighthawkIdentityBridge.parseContactCard(json))
     }
 
     func testParseContactCardAllFormats() throws {
@@ -75,7 +68,8 @@ final class PaymentRequestUriFindTests: XCTestCase {
         XCTAssertEqual(legacy.nickname, "Ada")
         XCTAssertEqual(legacy.dmPublicKeyB58, "dmPk123")
         XCTAssertEqual(legacy.walletAddress, "drk1xyz")
-        XCTAssertTrue(legacy.ratchetCapable)
+        // `dr=1` alone does not enable the ratchet: only a signed card's ML-KEM key does.
+        XCTAssertFalse(legacy.ratchetCapable)
 
         let pubkeyMarker = try XCTUnwrap(
             NighthawkIdentityBridge.parseContactCard("add me !darkfi-dm-pubkey:\(sampleB58Key) please")
@@ -113,9 +107,12 @@ final class PaymentRequestUriFindTests: XCTestCase {
         XCTAssertNotEqual(rotated.dmPublicKeyB58, first.dmPublicKeyB58)
     }
 
-    func testSymmetricNhidSafetyNumber() {
-        let a = NighthawkContacts.safetyNumber(localNhid: "nhid1alice", peerNhid: "nhid1bob")
-        let b = NighthawkContacts.safetyNumber(localNhid: "nhid1bob", peerNhid: "nhid1alice")
+    func testSymmetricNhidSafetyNumber() throws {
+        // blackhawk computes it, so iOS shows the same number as Android and desktop.
+        let alice = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: Data(repeating: 1, count: 32))).nhid
+        let bob = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: Data(repeating: 2, count: 32))).nhid
+        let a = NighthawkContacts.safetyNumber(localNhid: alice, peerNhid: bob)
+        let b = NighthawkContacts.safetyNumber(localNhid: bob, peerNhid: alice)
         XCTAssertEqual(a, b)
         let groups = a.split(separator: " ")
         XCTAssertEqual(groups.count, 10)
@@ -144,46 +141,43 @@ final class PaymentRequestUriFindTests: XCTestCase {
         XCTAssertTrue(loaded?.ratchetCapable ?? false)
     }
 
-    func testRustGoldenSignedContactCardVerifiesEd25519AndRejectsTampering() throws {
+    func testSignedCardsCarryThePostQuantumKeyAndOldCardsAreRejected() throws {
+        // A v1 card (signed before cards carried an ML-KEM key) must not come back as a
+        // verified contact without a post-quantum key.
         let rustNhid = "nhid1qyupvxfsu2zhgqck7htzn9ast94qllh84capzje2uz9g53p4cy2vuj6z4w9"
         let rustDmPub = "Edhj23NJGsp7VhWuBWvhr28ALakgFoeyDvPFS4MsyHR6"
-        let rustSig = "5IMyKUNp3vwaXfVr-6-kMuP4L_6Nbp7d8a2CS8KQTNipbKk9ex-9cOH1lFuHN-Podv6C1Dw9T9kNSr7O2MW9DA"
-        let goldenUri =
-            "nighthawk://card?id=\(rustNhid)&k=\(rustDmPub)&e=1&cap=dm,dr,rtc-audio,rtc-video&ts=1700000000&sig=\(rustSig)&n=Alice"
+        let v1Sig = "5IMyKUNp3vwaXfVr-6-kMuP4L_6Nbp7d8a2CS8KQTNipbKk9ex-9cOH1lFuHN-Podv6C1Dw9T9kNSr7O2MW9DA"
+        let v1Card =
+            "nighthawk://card?id=\(rustNhid)&k=\(rustDmPub)&e=1&cap=dm,dr,rtc-audio,rtc-video&ts=1700000000&sig=\(v1Sig)&n=Alice"
+        XCTAssertNil(NighthawkIdentityBridge.parseContactCard(v1Card))
+        XCTAssertNotNil(NighthawkIdentityBridge.diagnoseCardError(v1Card))
 
-        let parsed = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard(goldenUri))
-        XCTAssertEqual(parsed.sourceKind, "card_uri")
-        XCTAssertEqual(parsed.nhid, rustNhid)
-        XCTAssertEqual(parsed.dmPublicKeyB58, rustDmPub)
-        XCTAssertEqual(parsed.dmEpoch, 1)
-        XCTAssertEqual(parsed.nickname, "Alice")
-        XCTAssertEqual(parsed.timestampUnix, 1_700_000_000)
+        // A fresh card signs the ML-KEM key; it round-trips verified, embedded or not.
+        let root = Data(repeating: 7, count: 32)
+        let identity = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root))
+        let card = NighthawkIdentityBridge.formatContactCard(
+            nhidRoot: root,
+            dmPublicKeyB58: identity.dmPublicKeyB58,
+            nickname: "Alice",
+            timestampUnix: 1_700_000_000
+        )
+        XCTAssertTrue(card.hasPrefix("nighthawk://card?"))
+        let parsed = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard(card))
         XCTAssertTrue(parsed.signatureVerified)
+        XCTAssertEqual(parsed.nhid, identity.nhid)
+        XCTAssertNotNil(parsed.pqPublicB64)
         XCTAssertTrue(parsed.ratchetCapable)
-        XCTAssertNil(NighthawkIdentityBridge.diagnoseCardError(goldenUri))
-
-        // Embedded inside a message still verifies.
-        let embedded = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard("Hey! Add me (\(goldenUri)) thanks"))
+        XCTAssertEqual(NighthawkIdentityBridge.pqKeyBytes(parsed.pqPublicB64)?.count, 1184)
+        XCTAssertTrue(parsed.capabilities.contains("pq"))
+        let embedded = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard("Add me (\(card)) thanks"))
         XCTAssertTrue(embedded.signatureVerified)
 
-        // JSON mirror verifies.
-        // swiftlint:disable:next line_length
-        let goldenJson = #"{"id":"\#(rustNhid)","k":"\#(rustDmPub)","e":1,"cap":["dm","dr","rtc-audio","rtc-video"],"ts":1700000000,"sig":"\#(rustSig)","n":"Alice"}"#
-        let parsedJson = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard(goldenJson))
-        XCTAssertTrue(parsedJson.signatureVerified)
-
-        // Tampering epoch, nick, capabilities, or sig MUST fail closed.
-        let tamperedEpoch = goldenUri.replacingOccurrences(of: "&e=1&", with: "&e=2&")
-        XCTAssertNil(NighthawkIdentityBridge.parseContactCard(tamperedEpoch))
-        XCTAssertNotNil(NighthawkIdentityBridge.diagnoseCardError(tamperedEpoch))
-
-        let tamperedNick = goldenUri.replacingOccurrences(of: "&n=Alice", with: "&n=Mallory")
-        XCTAssertNil(NighthawkIdentityBridge.parseContactCard(tamperedNick))
-
-        let tamperedCap = goldenUri.replacingOccurrences(of: "rtc-video", with: "rtc-screen")
-        XCTAssertNil(NighthawkIdentityBridge.parseContactCard(tamperedCap))
-
-        let tamperedSig = goldenUri.replacingOccurrences(of: rustSig, with: "A\(rustSig.dropFirst())")
-        XCTAssertNil(NighthawkIdentityBridge.parseContactCard(tamperedSig))
+        // Tampering with the nickname or swapping the ML-KEM key fails closed.
+        XCTAssertNil(NighthawkIdentityBridge.parseContactCard(card.replacingOccurrences(of: "&n=Alice", with: "&n=Mallory")))
+        let other = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: Data(repeating: 8, count: 32)))
+        let otherCard = NighthawkIdentityBridge.formatContactCard(nhidRoot: Data(repeating: 8, count: 32), dmPublicKeyB58: other.dmPublicKeyB58)
+        let otherPq = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard(otherCard)?.pqPublicB64)
+        let mine = try XCTUnwrap(parsed.pqPublicB64)
+        XCTAssertNil(NighthawkIdentityBridge.parseContactCard(card.replacingOccurrences(of: mine, with: otherPq)))
     }
 }

@@ -300,7 +300,8 @@ public extension ChatSettings {
             public var myPublicKey: String = ""
             public var theirPublicKey: String = ""
             public var walletAddress: String = ""
-            public var ratchetCapable: Bool = false
+            /// ML-KEM-768 key from a signed card; nil keeps the contact on plain saltbox DMs.
+            public var theirPqPublicB64: String?
             public var theirNhId: String?
             public var theirDmEpoch: UInt64?
             public var theirCapabilities: [String] = []
@@ -342,7 +343,7 @@ public extension ChatSettings {
                     state.theirNhId = card.nhid
                     state.theirDmEpoch = card.dmEpoch
                     state.theirCapabilities = card.capabilities
-                    state.ratchetCapable = card.capabilities.contains("dr") || card.ratchetCapable
+                    state.theirPqPublicB64 = card.pqPublicB64
                     state.errorMessage = nil
                     return .none
                 case .generateKeysTapped:
@@ -408,7 +409,7 @@ private extension ChatSettings {
                         theirPublicB58: theirPublic,
                         mySecretB58: mySecret,
                         myPublicB58: myPublic,
-                        ratchetCapable: dialog.ratchetCapable,
+                        pqPublicB64: dialog.theirPqPublicB64,
                         nhId: dialog.theirNhId,
                         dmEpoch: dialog.theirDmEpoch,
                         capabilities: dialog.theirCapabilities
@@ -423,7 +424,7 @@ private extension ChatSettings {
                             nickname: nick,
                             dmPublicKey: theirPublic,
                             walletAddress: walletAddr,
-                            ratchetCapable: dialog.ratchetCapable,
+                            ratchetCapable: dialog.theirPqPublicB64 != nil,
                             nhId: dialog.theirNhId,
                             dmEpoch: dialog.theirDmEpoch,
                             capabilities: dialog.theirCapabilities

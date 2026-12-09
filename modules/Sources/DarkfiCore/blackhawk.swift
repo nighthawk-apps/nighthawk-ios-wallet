@@ -1180,6 +1180,7 @@ public struct ContactCardExport: Equatable, Hashable {
     public var json: String
     public var nhid: String
     public var dmPublicB58: String
+    public var pqPublicB64: String
     public var dmEpoch: UInt64
     public var capabilities: [String]
     public var timestampUnix: UInt64
@@ -1187,11 +1188,12 @@ public struct ContactCardExport: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(uri: String, json: String, nhid: String, dmPublicB58: String, dmEpoch: UInt64, capabilities: [String], timestampUnix: UInt64, signatureB64url: String) {
+    public init(uri: String, json: String, nhid: String, dmPublicB58: String, pqPublicB64: String, dmEpoch: UInt64, capabilities: [String], timestampUnix: UInt64, signatureB64url: String) {
         self.uri = uri
         self.json = json
         self.nhid = nhid
         self.dmPublicB58 = dmPublicB58
+        self.pqPublicB64 = pqPublicB64
         self.dmEpoch = dmEpoch
         self.capabilities = capabilities
         self.timestampUnix = timestampUnix
@@ -1218,6 +1220,7 @@ public struct FfiConverterTypeContactCardExport: FfiConverterRustBuffer {
                 json: FfiConverterString.read(from: &buf), 
                 nhid: FfiConverterString.read(from: &buf), 
                 dmPublicB58: FfiConverterString.read(from: &buf), 
+                pqPublicB64: FfiConverterString.read(from: &buf), 
                 dmEpoch: FfiConverterUInt64.read(from: &buf), 
                 capabilities: FfiConverterSequenceString.read(from: &buf), 
                 timestampUnix: FfiConverterUInt64.read(from: &buf), 
@@ -1230,6 +1233,7 @@ public struct FfiConverterTypeContactCardExport: FfiConverterRustBuffer {
         FfiConverterString.write(value.json, into: &buf)
         FfiConverterString.write(value.nhid, into: &buf)
         FfiConverterString.write(value.dmPublicB58, into: &buf)
+        FfiConverterString.write(value.pqPublicB64, into: &buf)
         FfiConverterUInt64.write(value.dmEpoch, into: &buf)
         FfiConverterSequenceString.write(value.capabilities, into: &buf)
         FfiConverterUInt64.write(value.timestampUnix, into: &buf)
@@ -2056,16 +2060,18 @@ public struct NhIdentity: Equatable, Hashable {
     public var ed25519Public: [UInt8]
     public var dmSecretB58: String
     public var dmPublicB58: String
+    public var pqPublicB64: String
     public var personaIndex: UInt32
     public var dmEpoch: UInt64
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(nhid: String, ed25519Public: [UInt8], dmSecretB58: String, dmPublicB58: String, personaIndex: UInt32, dmEpoch: UInt64) {
+    public init(nhid: String, ed25519Public: [UInt8], dmSecretB58: String, dmPublicB58: String, pqPublicB64: String, personaIndex: UInt32, dmEpoch: UInt64) {
         self.nhid = nhid
         self.ed25519Public = ed25519Public
         self.dmSecretB58 = dmSecretB58
         self.dmPublicB58 = dmPublicB58
+        self.pqPublicB64 = pqPublicB64
         self.personaIndex = personaIndex
         self.dmEpoch = dmEpoch
     }
@@ -2090,6 +2096,7 @@ public struct FfiConverterTypeNhIdentity: FfiConverterRustBuffer {
                 ed25519Public: FfiConverterSequenceUInt8.read(from: &buf), 
                 dmSecretB58: FfiConverterString.read(from: &buf), 
                 dmPublicB58: FfiConverterString.read(from: &buf), 
+                pqPublicB64: FfiConverterString.read(from: &buf), 
                 personaIndex: FfiConverterUInt32.read(from: &buf), 
                 dmEpoch: FfiConverterUInt64.read(from: &buf)
         )
@@ -2100,6 +2107,7 @@ public struct FfiConverterTypeNhIdentity: FfiConverterRustBuffer {
         FfiConverterSequenceUInt8.write(value.ed25519Public, into: &buf)
         FfiConverterString.write(value.dmSecretB58, into: &buf)
         FfiConverterString.write(value.dmPublicB58, into: &buf)
+        FfiConverterString.write(value.pqPublicB64, into: &buf)
         FfiConverterUInt32.write(value.personaIndex, into: &buf)
         FfiConverterUInt64.write(value.dmEpoch, into: &buf)
     }
@@ -2125,6 +2133,7 @@ public struct ParsedContactCard: Equatable, Hashable {
     public var sourceKind: String
     public var nhid: String?
     public var dmPublicB58: String?
+    public var pqPublicB64: String?
     public var dmEpoch: UInt64?
     public var nick: String?
     public var capabilities: [String]
@@ -2134,10 +2143,11 @@ public struct ParsedContactCard: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(sourceKind: String, nhid: String?, dmPublicB58: String?, dmEpoch: UInt64?, nick: String?, capabilities: [String], walletAddress: String?, timestampUnix: UInt64?, signatureVerified: Bool) {
+    public init(sourceKind: String, nhid: String?, dmPublicB58: String?, pqPublicB64: String?, dmEpoch: UInt64?, nick: String?, capabilities: [String], walletAddress: String?, timestampUnix: UInt64?, signatureVerified: Bool) {
         self.sourceKind = sourceKind
         self.nhid = nhid
         self.dmPublicB58 = dmPublicB58
+        self.pqPublicB64 = pqPublicB64
         self.dmEpoch = dmEpoch
         self.nick = nick
         self.capabilities = capabilities
@@ -2165,6 +2175,7 @@ public struct FfiConverterTypeParsedContactCard: FfiConverterRustBuffer {
                 sourceKind: FfiConverterString.read(from: &buf), 
                 nhid: FfiConverterOptionString.read(from: &buf), 
                 dmPublicB58: FfiConverterOptionString.read(from: &buf), 
+                pqPublicB64: FfiConverterOptionString.read(from: &buf), 
                 dmEpoch: FfiConverterOptionUInt64.read(from: &buf), 
                 nick: FfiConverterOptionString.read(from: &buf), 
                 capabilities: FfiConverterSequenceString.read(from: &buf), 
@@ -2178,6 +2189,7 @@ public struct FfiConverterTypeParsedContactCard: FfiConverterRustBuffer {
         FfiConverterString.write(value.sourceKind, into: &buf)
         FfiConverterOptionString.write(value.nhid, into: &buf)
         FfiConverterOptionString.write(value.dmPublicB58, into: &buf)
+        FfiConverterOptionString.write(value.pqPublicB64, into: &buf)
         FfiConverterOptionUInt64.write(value.dmEpoch, into: &buf)
         FfiConverterOptionString.write(value.nick, into: &buf)
         FfiConverterSequenceString.write(value.capabilities, into: &buf)
@@ -3553,22 +3565,13 @@ public func parseContactCard(raw: String)throws  -> ParsedContactCard  {
     )
 })
 }
-public func registerDmContact(nick: String, mySecret: [UInt8], theirPublic: [UInt8])throws   {try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
+public func registerDmContact(nick: String, mySecret: [UInt8], theirPublic: [UInt8], theirPqPublic: [UInt8]?)throws   {try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
         uniffiCallStatus in
     uniffi_blackhawk_fn_func_register_dm_contact(
         FfiConverterString.lower(nick),
         FfiConverterSequenceUInt8.lower(mySecret),
-        FfiConverterSequenceUInt8.lower(theirPublic),uniffiCallStatus
-    )
-}
-}
-public func registerDmContactEx(nick: String, mySecret: [UInt8], theirPublic: [UInt8], ratchetCapable: Bool)throws   {try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
-        uniffiCallStatus in
-    uniffi_blackhawk_fn_func_register_dm_contact_ex(
-        FfiConverterString.lower(nick),
-        FfiConverterSequenceUInt8.lower(mySecret),
         FfiConverterSequenceUInt8.lower(theirPublic),
-        FfiConverterBool.lower(ratchetCapable),uniffiCallStatus
+        FfiConverterOptionSequenceUInt8.lower(theirPqPublic),uniffiCallStatus
     )
 }
 }
@@ -3829,10 +3832,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_func_parse_contact_card() != 14676) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_register_dm_contact() != 39597) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_blackhawk_checksum_func_register_dm_contact_ex() != 24416) {
+    if (uniffi_blackhawk_checksum_func_register_dm_contact() != 56961) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_resend_chat_message() != 15630) {
