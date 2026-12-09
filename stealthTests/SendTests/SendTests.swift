@@ -185,7 +185,7 @@ final class SendTests: XCTestCase {
     /// Background light sync fills the engine snapshot. A zero tip means this
     /// process never reached lightwalletd, which is a failure when the live flag is set.
     private static func waitForLiveTip(_ handle: DarkfiWalletHandle) throws -> Int64 {
-        _ = try handle.refreshNow()
+        _ = try handle.syncSnapshot()
         let deadline = Date().addingTimeInterval(45)
         var tip = try handle.syncSnapshot().chainTip
         while tip <= 0 && Date() < deadline {

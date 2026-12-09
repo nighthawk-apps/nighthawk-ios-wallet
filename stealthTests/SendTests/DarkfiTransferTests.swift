@@ -48,7 +48,7 @@ final class DarkfiTransferTests: XCTestCase {
         }
 
         do {
-            let snapshot = try handle.refreshNow()
+            let snapshot = try handle.syncSnapshot()
             print("Testnet sync snapshot: \(snapshot.scannedBlocks) blocks scanned, tip is \(snapshot.chainTip)")
         } catch {
             throw XCTSkip("Sync failed or node not ready: \(error)")
