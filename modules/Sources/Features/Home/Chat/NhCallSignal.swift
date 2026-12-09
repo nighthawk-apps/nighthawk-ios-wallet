@@ -244,6 +244,15 @@ public struct NhCallIceConfig: Equatable, Sendable {
     }
 
     static func extractHost(_ uriLower: String) -> String {
+        let authority = extractAuthority(uriLower)
+        if authority.hasPrefix("[") {
+            return String(authority.dropFirst().split(separator: "]").first ?? "")
+        }
+        return String(authority.split(separator: ":").first ?? "")
+    }
+
+    /// `host[:port]` with the scheme, `//`, credentials, path and query removed.
+    private static func extractAuthority(_ uriLower: String) -> String {
         let withoutScheme: String
         if let colon = uriLower.firstIndex(of: ":") {
             withoutScheme = String(uriLower[uriLower.index(after: colon)...])
@@ -259,11 +268,78 @@ public struct NhCallIceConfig: Equatable, Sendable {
         } else {
             withoutUserinfo = withoutSlashes
         }
-        let authority = String(withoutUserinfo.split(whereSeparator: { $0 == "/" || $0 == "?" || $0 == "#" }).first ?? "")
+        return String(withoutUserinfo.split(whereSeparator: { $0 == "/" || $0 == "?" || $0 == "#" }).first ?? "")
+    }
+
+    /// The port text after the host, or nil when the URI has none.
+    private static func extractPort(_ uriLower: String) -> String? {
+        let authority = extractAuthority(uriLower)
+        let portText: Substring
         if authority.hasPrefix("[") {
-            return String(authority.dropFirst().split(separator: "]").first ?? "")
+            guard let close = authority.firstIndex(of: "]") else { return nil }
+            let tail = authority[authority.index(after: close)...]
+            portText = tail.hasPrefix(":") ? tail.dropFirst() : tail
+        } else if let colon = authority.firstIndex(of: ":") {
+            portText = authority[authority.index(after: colon)...]
+        } else {
+            return nil
         }
-        return String(authority.split(separator: ":").first ?? "")
+        return portText.isEmpty ? nil : String(portText)
+    }
+
+    // MARK: Chat settings relay field
+
+    /// Which calls the configured servers can relay (shown under the server field in Chat settings).
+    public enum RelayCoverage: Equatable, Sendable {
+        /// No server entered.
+        case noServer
+        /// Only `stun:`/`stuns:`, which cannot relay media.
+        case stunOnly
+        /// A plain UDP `turn:` server: calls that go direct to the relay.
+        case directOnly
+        /// A `turns:` or `?transport=tcp` server: calls whose relay goes through Nym or Tor.
+        case privacyNetworkOnly
+        /// Both kinds.
+        case both
+    }
+
+    private static let serverSchemes = ["turns:", "turn:", "stuns:", "stun:"]
+
+    /// Server entries from the settings field: one per line (commas also split, as stored).
+    public static func parseServerList(_ text: String) -> [String] {
+        text
+            .split { $0 == "\n" || $0 == "," }
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    /// A `turns:`, `turn:`, `stuns:` or `stun:` URI the call engine can dial: a host, an optional
+    /// numeric port, and no Google host. Credentials go in the URI, as
+    /// `turns:user:password@host:443?transport=tcp`.
+    public static func isSupportedServerUri(_ raw: String) -> Bool {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !trimmed.contains(where: \.isWhitespace) else { return false }
+        let lower = trimmed.lowercased()
+        guard serverSchemes.contains(where: { lower.hasPrefix($0) }) else { return false }
+        let host = extractHost(lower)
+        guard !host.isEmpty, !isProhibitedGoogleHost(host) else { return false }
+        guard let port = extractPort(lower) else { return true }
+        guard let value = Int(port) else { return false }
+        return (1...65535).contains(value)
+    }
+
+    public static func relayCoverage(_ servers: [String]) -> RelayCoverage {
+        let usable = servers
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+            .filter { isSupportedServerUri($0) }
+        let udp = usable.contains { isPlainUdpTurn($0) }
+        let stream = usable.contains { isStreamTurn($0) }
+        switch (udp, stream) {
+        case (true, true): return .both
+        case (true, false): return .directOnly
+        case (false, true): return .privacyNetworkOnly
+        case (false, false): return usable.isEmpty ? .noServer : .stunOnly
+        }
     }
 }
 

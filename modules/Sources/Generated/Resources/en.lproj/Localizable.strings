@@ -765,6 +765,18 @@
 "nighthawk.settingsTab.chatSettings.dagHistorySubtitle" = "Each DAG is about one hour of channel history. Default is 8 (upstream darkirc).";
 "nighthawk.settingsTab.chatSettings.fastSyncTitle" = "Fast sync (header-only)";
 "nighthawk.settingsTab.chatSettings.fastSyncSubtitle" = "Matches upstream fast_mod: quicker DAG sync with less history fetch.";
+"nighthawk.settingsTab.chatSettings.callRelaySection" = "CALL RELAY (TURN)";
+"nighthawk.settingsTab.chatSettings.callRelayBody" = "Optional. Calls send audio and video through this server, so your contact never sees your IP. One server per line, with the username and password in the address.";
+"nighthawk.settingsTab.chatSettings.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
+"nighthawk.settingsTab.chatSettings.callRelayInvalid" = "Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed.";
+"nighthawk.settingsTab.chatSettings.callRelayNone" = "No relay set. Calls cannot connect until you add one.";
+"nighthawk.settingsTab.chatSettings.callRelayStunOnly" = "STUN servers cannot relay calls. Add a turn: or turns: server.";
+"nighthawk.settingsTab.chatSettings.callRelayDirectOnly" = "Used when calls go direct. To route calls through Nym or Tor, also add a turns: server.";
+"nighthawk.settingsTab.chatSettings.callRelayNetworkOnly" = "Used when \"Route call relay\" is on in Network settings. For direct calls, also add a turn: server.";
+"nighthawk.settingsTab.chatSettings.callRelayBoth" = "Ready for calls, direct or through Nym or Tor.";
+"nighthawk.settingsTab.chatSettings.callRelaySave" = "Save relay server";
+"nighthawk.settingsTab.chatSettings.callRelaySaved" = "Relay server saved. It applies to your next call.";
+"nighthawk.settingsTab.chatSettings.callRelayCleared" = "Relay server removed.";
 "nighthawk.settingsTab.chatSettings.channelPrivacySection" = "CHANNEL PRIVACY";
 "nighthawk.settingsTab.chatSettings.channelPrivacyBody" = "Public #channels are plaintext on DarkIRC. Only 1:1 DMs use ChaChaBox end-to-end encryption. Group/channel E2E is not available yet.";
 "nighthawk.settingsTab.chatSettings.encryptedContactsSection" = "ENCRYPTED CONTACTS (DM)";

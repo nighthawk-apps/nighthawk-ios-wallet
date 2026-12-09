@@ -722,6 +722,56 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(cfg.policySummary(), NhCallIceConfig.relayedSummary)
     }
 
+    func testCallRelayFieldAcceptsTurnAndStunUrisWithCredentialsAndPorts() {
+        for uri in [
+            "turns:nighthawk:pa:ss/+w=@turn.nighthawkapps.com:443?transport=tcp",
+            "turn:nighthawk:secret@turn.nighthawkapps.com:3478",
+            "TURN:turn.nighthawkapps.com",
+            "turn:[2001:db8::1]:3478",
+            "stun:stun.example.org:3478",
+            "stuns:stun.example.org"
+        ] {
+            XCTAssertTrue(NhCallIceConfig.isSupportedServerUri(uri), uri)
+        }
+    }
+
+    func testCallRelayFieldRejectsOtherSchemesMissingHostsBadPortsSpacesAndGoogle() {
+        for uri in [
+            "",
+            "https://turn.nighthawkapps.com",
+            "turn.nighthawkapps.com:443",
+            "turns:",
+            "turns:user:pass@",
+            "turn:turn.nighthawkapps.com:99999",
+            "turn:turn.nighthawkapps.com:port",
+            "turn:turn.night hawkapps.com",
+            "stun:stun.l.google.com:19302",
+            "turn:user:pass@google.com"
+        ] {
+            XCTAssertFalse(NhCallIceConfig.isSupportedServerUri(uri), uri)
+        }
+    }
+
+    func testCallRelayFieldSplitsLinesAndCommasLikeTheStoredValue() {
+        XCTAssertEqual(
+            NhCallIceConfig.parseServerList("  turns:a@h:443?transport=tcp \n\nturn:a@h:3478, stun:s\n"),
+            ["turns:a@h:443?transport=tcp", "turn:a@h:3478", "stun:s"]
+        )
+    }
+
+    func testCallRelayCoverageFollowsWhichRelayFormsTheEngineDials() {
+        let tls = "turns:u:p@turn.nighthawkapps.com:443?transport=tcp"
+        let tcp = "turn:u:p@turn.nighthawkapps.com:3478?transport=tcp"
+        let udp = "turn:u:p@turn.nighthawkapps.com:3478"
+        XCTAssertEqual(NhCallIceConfig.relayCoverage([]), .noServer)
+        XCTAssertEqual(NhCallIceConfig.relayCoverage(["stun:stun.example.org"]), .stunOnly)
+        XCTAssertEqual(NhCallIceConfig.relayCoverage([udp]), .directOnly)
+        XCTAssertEqual(NhCallIceConfig.relayCoverage([tls]), .privacyNetworkOnly)
+        XCTAssertEqual(NhCallIceConfig.relayCoverage([tcp]), .privacyNetworkOnly)
+        XCTAssertEqual(NhCallIceConfig.relayCoverage([tls, udp]), .both)
+        XCTAssertEqual(NhCallIceConfig.relayCoverage(["turn:u:p@google.com"]), .noServer)
+    }
+
     func testNhCallIceConfigPrefersTurnAndHonorsDisableDirect() {
         let mixed = NhCallIceConfig(
             icePolicy: .allowDirectWithWarning,
