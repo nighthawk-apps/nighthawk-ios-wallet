@@ -50,7 +50,7 @@ extension SDKSynchronizerClient: DependencyKey {
             // Trigger initial sync off the cooperative pool, then poll Rust's background sync thread.
             do {
                 let (snapshot, balance, lightState) = try await Task.detached(priority: .userInitiated) {
-                    let snap = try handle.refreshNow()
+                    let snap = try handle.syncSnapshot()
                     let bal = try handle.confirmedBalanceAtomic()
                     let light = handle.lightSyncSnapshot()
                     return (snap, bal, light)
@@ -111,7 +111,7 @@ extension SDKSynchronizerClient: DependencyKey {
                 throw SDKSynchronizerError.walletNotPrepared
             }
             let (snapshot, balance, lightState) = try await Task.detached(priority: .userInitiated) {
-                let snap = try handle.refreshNow()
+                let snap = try handle.syncSnapshot()
                 let bal = (try? handle.confirmedBalanceAtomic()) ?? WalletHandleManager.shared.latestState.confirmedBalance
                 let light = handle.lightSyncSnapshot()
                 return (snap, bal, light)
@@ -504,7 +504,7 @@ extension SDKSynchronizerClient: DependencyKey {
                             lightwalletdConnected: false,
                             lightStatusMessage: "Rescanning blockchain…"
                         ))
-                        let snapshot = try handle.refreshNow()
+                        let snapshot = try handle.syncSnapshot()
                         let balance = (try? handle.confirmedBalanceAtomic()) ?? 0
                         let lightState = handle.lightSyncSnapshot()
                         let derivedStatus = WalletHandleManager.deriveSyncStatus(

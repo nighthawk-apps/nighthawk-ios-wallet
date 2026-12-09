@@ -690,8 +690,6 @@ public protocol DarkfiWalletHandleProtocol: AnyObject, Sendable {
     
     func primaryDepositAddress() throws  -> String
     
-    func refreshNow() throws  -> DrkSyncSnapshot
-    
     /**
      * Register a callback for chain reorganization events.
      * The callback fires when reorg is detected during sync.
@@ -1026,15 +1024,6 @@ open func primaryDepositAddress()throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
         uniffiCallStatus in
     uniffi_blackhawk_fn_method_darkfiwallethandle_primary_deposit_address(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-open func refreshNow()throws  -> DrkSyncSnapshot  {
-    return try  FfiConverterTypeDrkSyncSnapshot_lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
-        uniffiCallStatus in
-    uniffi_blackhawk_fn_method_darkfiwallethandle_refresh_now(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -3926,9 +3915,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_primary_deposit_address() != 16707) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_refresh_now() != 58100) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback() != 25726) {
