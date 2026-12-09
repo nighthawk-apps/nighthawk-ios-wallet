@@ -730,6 +730,8 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkTitle" = "Wallet network";
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "Used for lightwalletd sync and transaction broadcast. Changing it reconnects the wallet.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Route call relay through %@";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in call settings.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym mixnet (recommended)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "Mixes packets across five hops. Chat uses the clearnet seeds through the mixnet. Cannot reach .onion addresses.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";

@@ -465,6 +465,22 @@ fileprivate final class UniffiHandleMap<T>: @unchecked Sendable {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterUInt16: FfiConverterPrimitive {
+    typealias FfiType = UInt16
+    typealias SwiftType = UInt16
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UInt16 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterInt16: FfiConverterPrimitive {
     typealias FfiType = Int16
     typealias SwiftType = Int16
@@ -885,15 +901,17 @@ public struct RtcEngineConfig: Equatable, Hashable {
     public var iceServers: [String]
     public var disableDirectConnection: Bool
     public var turnCredentials: RtcTurnCredentials?
+    public var relaySocksPort: UInt16?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(video: Bool, icePolicy: RtcEngineIcePolicy, iceServers: [String], disableDirectConnection: Bool, turnCredentials: RtcTurnCredentials?) {
+    public init(video: Bool, icePolicy: RtcEngineIcePolicy, iceServers: [String], disableDirectConnection: Bool, turnCredentials: RtcTurnCredentials?, relaySocksPort: UInt16?) {
         self.video = video
         self.icePolicy = icePolicy
         self.iceServers = iceServers
         self.disableDirectConnection = disableDirectConnection
         self.turnCredentials = turnCredentials
+        self.relaySocksPort = relaySocksPort
     }
 
     
@@ -916,7 +934,8 @@ public struct FfiConverterTypeRtcEngineConfig: FfiConverterRustBuffer {
                 icePolicy: FfiConverterTypeRtcEngineIcePolicy.read(from: &buf), 
                 iceServers: FfiConverterSequenceString.read(from: &buf), 
                 disableDirectConnection: FfiConverterBool.read(from: &buf), 
-                turnCredentials: FfiConverterOptionTypeRtcTurnCredentials.read(from: &buf)
+                turnCredentials: FfiConverterOptionTypeRtcTurnCredentials.read(from: &buf), 
+                relaySocksPort: FfiConverterOptionUInt16.read(from: &buf)
         )
     }
 
@@ -926,6 +945,7 @@ public struct FfiConverterTypeRtcEngineConfig: FfiConverterRustBuffer {
         FfiConverterSequenceString.write(value.iceServers, into: &buf)
         FfiConverterBool.write(value.disableDirectConnection, into: &buf)
         FfiConverterOptionTypeRtcTurnCredentials.write(value.turnCredentials, into: &buf)
+        FfiConverterOptionUInt16.write(value.relaySocksPort, into: &buf)
     }
 }
 
@@ -1479,6 +1499,30 @@ public func FfiConverterTypeRtcVideoCodec_lower(_ value: RtcVideoCodec) -> RustB
     return FfiConverterTypeRtcVideoCodec.lower(value)
 }
 
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionUInt16: FfiConverterRustBuffer {
+    typealias SwiftType = UInt16?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterUInt16.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterUInt16.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
 
 #if swift(>=5.8)
 @_documentation(visibility: private)

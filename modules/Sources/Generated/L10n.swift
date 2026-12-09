@@ -1129,6 +1129,12 @@ public enum L10n {
                 public static let intro = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.intro", fallback: "Wallet, chat, and node traffic go over the Nym mixnet by default, which hides your IP address from servers. Chat reaches the public DarkIRC seeds through that same tunnel. Onion-only peers need Tor. The first connection usually takes a few seconds and can take up to a minute.")
                 public static let walletNetworkTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.walletNetworkTitle", fallback: "Wallet network")
                 public static let walletNetworkSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle", fallback: "Used for lightwalletd sync and transaction broadcast. Changing it reconnects the wallet.")
+                public static func callRelayViaNetwork(_ p1: Any) -> String {
+                    return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayViaNetwork", String(describing: p1), fallback: "Route call relay through %@")
+                }
+                public static func callRelayViaNetworkDesc(_ p1: Any) -> String {
+                    return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc", String(describing: p1), fallback: "Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in call settings.")
+                }
                 public static func nymStatus(_ p1: Any) -> String {
                     return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.nymStatus", String(describing: p1), fallback: "Nym: %@")
                 }

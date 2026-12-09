@@ -427,7 +427,13 @@ extension Chat {
         _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
         let callId = bytes.map { String(format: "%02x", $0) }.joined()
         let unixS = UInt64(Date().timeIntervalSince1970)
-        let iceConfig = NhCallIceConfig.current(disableDirectConnection: userStoredPreferences.disableDirectConnection())
+        let iceConfig = NhCallIceConfig.current(
+            disableDirectConnection: userStoredPreferences.disableDirectConnection(),
+            relaySocksPort: NhCallIceConfig.relaySocksPort(
+                network: state.privacyNetwork,
+                torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050
+            )
+        )
         let started = NhRtcMediaController.shared.startOutgoing(
             callId: callId,
             video: video,
@@ -611,7 +617,13 @@ extension Chat {
             return (false, .none)
         }
         let nowUnixS = UInt64(Date().timeIntervalSince1970)
-        let iceConfig = NhCallIceConfig.current(disableDirectConnection: userStoredPreferences.disableDirectConnection())
+        let iceConfig = NhCallIceConfig.current(
+            disableDirectConnection: userStoredPreferences.disableDirectConnection(),
+            relaySocksPort: NhCallIceConfig.relaySocksPort(
+                network: state.privacyNetwork,
+                torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050
+            )
+        )
         let trimmedChannel = message.channel.trimmingCharacters(in: .whitespacesAndNewlines)
         // Calls only ride a contact's encrypted DM. A public `#channel` line is
         // unauthenticated (anyone can post it), so absorb it without ringing.

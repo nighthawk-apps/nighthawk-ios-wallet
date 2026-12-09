@@ -28,6 +28,11 @@ public struct TorNetworkView: View {
                 // Section 0: Wallet network (Nym / Tor / Direct)
                 walletNetworkSection
 
+                if store.privacyNetwork != .direct {
+                    sectionDivider
+                    callRelaySection
+                }
+
                 if store.privacyNetwork == .tor {
                     sectionDivider
                     builtInTorSection
@@ -165,6 +170,32 @@ private extension NighthawkSetting.PrivacyNetwork {
         case .tor: return L10n.Nighthawk.SettingsTab.TorNetwork.torSubtitle
         case .direct: return L10n.Nighthawk.SettingsTab.TorNetwork.directSubtitle
         }
+    }
+}
+
+// MARK: - Section 1: Calls through the privacy network
+private struct CallRelayToggle: View {
+    let networkName: String
+    @AppStorage(NhCallIceConfig.relayOverNetworkDefaultsKey) private var enabled = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle(isOn: $enabled) {
+                Text(L10n.Nighthawk.SettingsTab.TorNetwork.callRelayViaNetwork(networkName))
+                    .font(.custom(FontFamily.PulpDisplay.regular.name, size: 15))
+            }
+            Text(L10n.Nighthawk.SettingsTab.TorNetwork.callRelayViaNetworkDesc(networkName))
+                .font(.custom(FontFamily.PulpDisplay.regular.name, size: 12))
+                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.7))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+private extension TorNetworkView {
+    var callRelaySection: some View {
+        CallRelayToggle(networkName: store.privacyNetwork == .tor ? "Tor" : "Nym")
+            .padding(.horizontal, 25)
     }
 }
 

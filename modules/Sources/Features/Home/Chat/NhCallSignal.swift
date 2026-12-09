@@ -1,6 +1,7 @@
 import CryptoKit
 import Darwin
 import Foundation
+import Models
 
 /// Compact `NHCALL1:` frames. Wire format matches `blackhawk-rtc` `signaling.rs`
 /// and Android `NhCallSignal.kt`.
@@ -90,30 +91,39 @@ public struct NhCallIceConfig: Equatable, Sendable {
     public var icePolicy: IcePolicy
     public var iceServers: [String]
     public var disableDirectConnection: Bool
+    /// Local Nym/Tor SOCKS port: TURN goes over TCP/TLS through it. Forces relay-only.
+    public var relaySocksPort: UInt16?
 
     public init(
         icePolicy: IcePolicy = .turnRelayOnly,
         iceServers: [String] = [],
-        disableDirectConnection: Bool = false
+        disableDirectConnection: Bool = false,
+        relaySocksPort: UInt16? = nil
     ) {
         self.icePolicy = icePolicy
         self.iceServers = iceServers
         self.disableDirectConnection = disableDirectConnection
+        self.relaySocksPort = relaySocksPort
     }
 
     public var requiresTurnRelay: Bool {
-        icePolicy == .turnRelayOnly || disableDirectConnection
+        icePolicy == .turnRelayOnly || disableDirectConnection || relaySocksPort != nil
     }
 
-    /// True when at least one relay the call engine can use is configured. blackhawk-rtc only
-    /// speaks plain UDP TURN and skips `turns:` and `?transport=tcp` entries, so those alone
-    /// must not report "Relayed".
+    /// True when at least one relay the call engine can use is configured: a plain UDP `turn:`
+    /// entry normally, or a `turns:` / `?transport=tcp` entry when the relay goes through
+    /// `relaySocksPort`. Anything else must not report "Relayed".
     public var hasTurnServer: Bool {
         iceServers.contains { raw in
             let lower = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-            return Self.isPlainUdpTurn(lower)
-                && !Self.isProhibitedGoogleHost(Self.extractHost(lower))
+            let usable = relaySocksPort != nil ? Self.isStreamTurn(lower) : Self.isPlainUdpTurn(lower)
+            return usable && !Self.isProhibitedGoogleHost(Self.extractHost(lower))
         }
+    }
+
+    /// `turns:` or `turn:...?transport=tcp`: what the engine dials through a SOCKS proxy.
+    static func isStreamTurn(_ uriLower: String) -> Bool {
+        uriLower.hasPrefix("turns:") || (uriLower.hasPrefix("turn:") && !isPlainUdpTurn(uriLower))
     }
 
     /// `turn:` without `transport=tcp`: the only relay form blackhawk-rtc dials.
@@ -183,6 +193,20 @@ public struct NhCallIceConfig: Equatable, Sendable {
 
     private static let serversDefaultsKey = "nighthawk.rtc.iceServers"
     private static let allowDirectDefaultsKey = "nighthawk.rtc.allowDirectP2p"
+    /// Opt-in: reach the call relay over TCP/TLS through Nym or Tor. Off by default.
+    public static let relayOverNetworkDefaultsKey = "nighthawk.rtc.relayOverPrivacyNetwork"
+
+    /// Local SOCKS port the call relay goes through, or nil for plain UDP TURN: the setting
+    /// is off, or chat runs Direct. Nym (the default network) and built-in Arti both listen
+    /// on this device.
+    public static func relaySocksPort(network: NighthawkSetting.PrivacyNetwork, torPort: UInt16) -> UInt16? {
+        guard UserDefaults.standard.bool(forKey: relayOverNetworkDefaultsKey) else { return nil }
+        switch network {
+        case .nym: return NighthawkSetting.PrivacyNetwork.nymSocksPort
+        case .tor: return torPort
+        case .direct: return nil
+        }
+    }
 
     public static func storedServers() -> [String] {
         let raw = UserDefaults.standard.string(forKey: serversDefaultsKey) ?? ""
@@ -200,12 +224,13 @@ public struct NhCallIceConfig: Equatable, Sendable {
         UserDefaults.standard.set(joined, forKey: serversDefaultsKey)
     }
 
-    public static func current(disableDirectConnection: Bool) -> NhCallIceConfig {
+    public static func current(disableDirectConnection: Bool, relaySocksPort: UInt16? = nil) -> NhCallIceConfig {
         let allowDirect = !disableDirectConnection && UserDefaults.standard.bool(forKey: allowDirectDefaultsKey)
         return NhCallIceConfig(
             icePolicy: allowDirect ? .allowDirectWithWarning : .turnRelayOnly,
             iceServers: storedServers(),
-            disableDirectConnection: disableDirectConnection
+            disableDirectConnection: disableDirectConnection,
+            relaySocksPort: relaySocksPort
         )
     }
 

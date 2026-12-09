@@ -263,7 +263,8 @@ public final class NhRtcMediaController: @unchecked Sendable {
             icePolicy: policy,
             iceServers: iceConfig.preferredIceServers(),
             disableDirectConnection: iceConfig.disableDirectConnection,
-            turnCredentials: nil
+            turnCredentials: nil,
+            relaySocksPort: iceConfig.relaySocksPort
         )
         return try? CallEngine(config: cfg)
     }
