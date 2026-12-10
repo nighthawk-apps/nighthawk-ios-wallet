@@ -1,6 +1,6 @@
 # UnifOMR limits (darkfi-lightwalletd)
 
-**Current product (Android 3.2.10, iOS 3.2.10, desktop 3.2.10, Moonshine 3.2.10, lightwalletd 0.3.21, blackhawk 0.4.5, proto 2.2.0):** wallet sync is padded compact-block trial decryption (`omit_omr_clues = true`, 1024-block aligned windows). This document describes the experimental `unifomr` server build (`unifomr-v2`) and the opt-in client flag. The default lightwalletd binary does not advertise UnifOMR. Android and iOS network privacy defaults to Nym. Moonshine and desktop Tor prefs default on. DarkFi pin `b87318e80`, Arti 0.48.
+**Current product (Android 3.2.10, iOS 3.2.10, desktop 3.2.10, Moonshine 3.2.10, lightwalletd 0.3.21, blackhawk 0.4.5, proto 2.2.0):** wallet sync is padded compact-block trial decryption (`omit_omr_clues = true`, 1024-block aligned windows). This document describes the experimental `unifomr` server build (`unifomr-v2`) and the opt-in client flag. The default lightwalletd binary does not advertise UnifOMR. Android, iOS, and desktop network privacy defaults to Nym. Moonshine Tor prefs default on. DarkFi pin `b87318e80`, Arti 0.48.
 
 **Active crypto profile:** paper Table-1 **Param2** (ePrint 2026/910), fully wired:
 discrete Gaussian σ=0.5 errors, digest modulus-switch, all ℓ=2 plaintext bits
@@ -101,7 +101,7 @@ A Param2 detection key is about 120 MiB. Clients stream it in 1 MiB chunks. The 
 | Default sync | n/a | trial decrypt (`experimental_unifomr` false) | trial decrypt | trial decrypt | trial decrypt via Android FFI |
 | PIR-failure fallback = full padded window (never sparse match-set fetch) | n/a | ✓ | ✓ | ✓ | via FFI |
 | Power-of-2 padded digest windows, tip-clamped (min bucket 1024) | n/a | ✓ | ✓ | ✓ | via FFI |
-| Network privacy | n/a | Tor pref defaults on | Nym by default; Tor is in-process Arti | Nym by default; Tor is in-process Arti | Tor pref defaults on |
+| Network privacy | n/a | Tor pref defaults on | Nym by default; Tor is in-process Arti | Nym by default; Tor is in-process Arti | Nym by default; Tor is in-process Arti |
 
 Malformed UnifOMR clues are rejected at validation. The wallet default is padded trial decryption. When experimental UnifOMR is on, an empty digest does not fall back to trial decrypt.
 
