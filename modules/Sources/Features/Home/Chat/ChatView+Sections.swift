@@ -805,7 +805,8 @@ extension ChatView {
                             scannedHeight: Int64((store.messages.count + store.dagSyncCount + store.meshPeerCount) * 8),
                             unifomr: false,
                             statusMessage: store.dagSyncProgress ?? store.connectionState.label,
-                            isActive: true
+                            isActive: true,
+                            showRates: false
                         )
                         .padding(.horizontal, 8)
                         // Single caption; hard errors hide the wave and show in the header.
