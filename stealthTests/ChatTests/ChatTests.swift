@@ -126,7 +126,7 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.waitingForPeers.label, "Finding peers…")
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.syncingDag.label, "Syncing messages…")
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.ready.label, "Ready")
-        XCTAssertEqual(Chat.State.EmbeddedNodeStatus.missingBinary.label, "Missing binary")
+        XCTAssertEqual(Chat.State.EmbeddedNodeStatus.missingBinary.label, "Chat component missing")
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.failed.label, "Failed")
     }
     
@@ -634,18 +634,31 @@ class ChatTests: XCTestCase {
     }
 
     func testChatSettingsMyContactInviteUriUsesCardWithoutDrk() throws {
+        // With the NHID root, Chat Settings shares the signed card, ML-KEM key included, so a
+        // contact added from its QR code lands on the post-quantum ratchet.
+        let root = Data(repeating: 7, count: 32)
+        let identity = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root, dmEpoch: 4))
         var state = ChatSettings.State()
-        state.myDmPublicKey = "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
-        state.myNhid = "nhid1localuser"
+        state.myDmPublicKey = identity.dmPublicKeyB58
+        state.myNhid = identity.nhid
         state.dmEpoch = 4
         state.myNickname = "me"
         state.myWalletAddress = "drk1secretwalletaddress"
+        state.myContactCard = ChatSettings.signedContactCard(nhidRoot: root, state: state)
 
         let uri = try XCTUnwrap(state.myContactInviteUri)
         XCTAssertTrue(uri.hasPrefix("nighthawk://card?"))
-        XCTAssertTrue(uri.contains("nhid1localuser"))
+        XCTAssertTrue(uri.contains(identity.nhid))
+        let parsed = try XCTUnwrap(NewDmConversation.State(initialPeerPublicKey: uri).theirPqPublicB64)
+        XCTAssertEqual(NighthawkIdentityBridge.pqKeyBytes(parsed)?.count, 1184)
         XCTAssertFalse(uri.contains("drk1secretwalletaddress"))
         XCTAssertFalse(uri.contains("drk:"))
+
+        // Without the root there is nothing to sign: the bare DM key, still without the address.
+        state.myContactCard = ChatSettings.signedContactCard(nhidRoot: nil, state: state)
+        let bare = try XCTUnwrap(state.myContactInviteUri)
+        XCTAssertTrue(bare.hasPrefix("nighthawk://contact?"))
+        XCTAssertFalse(bare.contains("drk1secretwalletaddress"))
     }
 
     func testNhCallSignalGoldenOfferMatchesRust() {

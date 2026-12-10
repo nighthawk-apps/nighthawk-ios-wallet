@@ -51,8 +51,14 @@ public struct ChatSettings {
         public var myNickname: String = ""
         public var myWalletAddress: String?
         public var isGeneratingKeys: Bool = false
+        /// Signed `nighthawk://card` with the NHID and ML-KEM keys. The reducer builds it from the
+        /// keychain NHID root, so the root itself never enters state.
+        public var myContactCard: String?
 
         public var myContactInviteUri: String? {
+            if let card = myContactCard, !card.isEmpty { return card }
+            // No NHID root (or a DM key that is not derived from it): share the bare DM key as
+            // an unsigned contact URI.
             let dmKey = myDmPublicKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let cleanNhid = myNhid?.trimmingCharacters(in: .whitespacesAndNewlines)
             let effectiveNhid = (cleanNhid?.isEmpty == false) ? cleanNhid : nil
@@ -117,6 +123,7 @@ public struct ChatSettings {
             case .onAppear:
                 loadPreferences(into: &state)
                 state.myNickname = DarkfiChatDefaults.persistentNickname()
+                state.myContactCard = Self.signedContactCard(nhidRoot: ChatSecureStorage().nhidRoot, state: state)
                 return .run { send in
                     let dmContacts = await DarkircCryptoStore.shared.allContacts()
                     await send(.syncDmContacts(dmContacts))
@@ -219,6 +226,7 @@ public struct ChatSettings {
                 state.myDmPublicKey = publicKey
                 userStoredPreferences.setDmPublicKey(publicKey)
                 userStoredPreferences.setDmSecretKey(secret)
+                state.myContactCard = Self.signedContactCard(nhidRoot: ChatSecureStorage().nhidRoot, state: state)
                 return .none
             case .copyPublicKeyTapped:
                 if let publicKey = state.myDmPublicKey {
@@ -364,6 +372,24 @@ public extension ChatSettings {
 }
 
 // MARK: - Persistence
+extension ChatSettings {
+    /// The card Chat Settings shares as its QR code and invite: signed, carrying the ML-KEM key that
+    /// puts DMs on the post-quantum ratchet, when `nhidRoot` derives the current DM key. `nil`
+    /// otherwise, and the invite falls back to the unsigned DM key.
+    static func signedContactCard(nhidRoot: Data?, state: State) -> String? {
+        guard let root = nhidRoot, !root.isEmpty else { return nil }
+        let nick = state.myNickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        let card = NighthawkIdentityBridge.formatContactCard(
+            nhidRoot: root,
+            nhid: state.myNhid,
+            dmPublicKeyB58: state.myDmPublicKey ?? "",
+            dmEpoch: state.dmEpoch,
+            nickname: nick.isEmpty ? nil : nick
+        )
+        return card.hasPrefix("nighthawk://card?") ? card : nil
+    }
+}
+
 private extension ChatSettings {
     func handleAddContactTapped(_ state: inout State) -> Effect<Action> {
         guard var dialog = state.addContactDialog else {
