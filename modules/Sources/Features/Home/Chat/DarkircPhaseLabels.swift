@@ -1,35 +1,36 @@
 import Foundation
+import Generated
 
 /// User-facing copy for native `darkirc_connection_phase` values.
 enum DarkircPhaseLabels {
     static func progressMessage(phase: String) -> String {
         switch phase {
         case "connected":
-            return "Connected"
+            return L10n.Nighthawk.Chat.Status.connected
         case "starting":
-            return "Starting chat…"
+            return L10n.Nighthawk.Chat.Status.starting
         case "waiting_for_peers":
-            return "Looking for peers…"
+            return L10n.Nighthawk.Chat.Status.lookingForPeers
         case "static_sync":
-            return "Syncing…"
+            return L10n.Nighthawk.Chat.Status.syncing
         case "syncing_dag":
-            return "Syncing messages…"
+            return L10n.Nighthawk.Chat.Status.syncingMessages
         case "loading_history":
-            return "Loading chat history…"
+            return L10n.Nighthawk.Chat.Status.loadingHistory
         case "failed":
-            return "Chat could not connect. Check your network, then tap Retry."
+            return L10n.Nighthawk.Chat.Status.failed
         case "stopping":
-            return "Disconnecting…"
+            return L10n.Nighthawk.Chat.Status.disconnecting
         case "stopped":
-            return "Chat is off. Tap Connect to start it."
+            return L10n.Nighthawk.Chat.Status.off
         default:
-            return "Connecting…"
+            return L10n.Nighthawk.Chat.Status.connecting
         }
     }
 
     static func pollStatus(phase: String, elapsedSeconds: Int) -> String {
         let base = progressMessage(phase: phase)
         if elapsedSeconds <= 0 { return base }
-        return "\(base) (\(elapsedSeconds)s)"
+        return L10n.Nighthawk.Chat.Status.withSeconds(base, elapsedSeconds)
     }
 }

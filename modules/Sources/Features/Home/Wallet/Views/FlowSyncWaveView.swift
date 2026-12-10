@@ -51,7 +51,7 @@ struct FlowSyncWaveView: View {
                 HStack {
                     Text("↓ \(Self.formatRate(latest.network))").foregroundStyle(networkColor)
                     Spacer()
-                    Text("⚙ \(Int(latest.decrypt.rounded())) notes/s").foregroundStyle(decryptColor)
+                    Text(L10n.Nighthawk.FlowSync.notesRate(Int(latest.decrypt.rounded()))).foregroundStyle(decryptColor)
                 }
                 .font(.system(size: 11, weight: .semibold, design: .monospaced))
             }
@@ -67,14 +67,14 @@ struct FlowSyncWaveView: View {
             HStack {
                 Text("-\(FlowStreamTracker.window)s")
                 Spacer()
-                Text("now")
+                Text(L10n.Nighthawk.FlowSync.now)
             }
             .font(.system(size: 10, design: .monospaced))
             .foregroundStyle(networkColor.opacity(Self.labelAlpha))
         }
         .padding(.horizontal, Self.sidePadding)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Sync activity over the last minute: network download above the line, decryption and Merkle work below it, newest on the right.")
+        .accessibilityLabel(L10n.Nighthawk.FlowSync.description)
         .onAppear { ingestIfNewSecond(Date()) }
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { date in
             // Reduced motion pauses the timeline; still read the height once a second.

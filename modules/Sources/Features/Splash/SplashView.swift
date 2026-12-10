@@ -152,7 +152,7 @@ private struct NymSplashProgressView: View {
                     .paragraph(color: failed ? StealthTheme.Colors.statusDanger : Asset.Colors.Nighthawk.textHeader.color)
                     .multilineTextAlignment(.center)
                 if stuck {
-                    Text("Nym: \(DarkfiFfiSafe.nymStatus())")
+                    Text(L10n.Nighthawk.Splash.nymStatus(DarkfiFfiSafe.nymStatus()))
                         .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
                         .multilineTextAlignment(.center)
                     Text(L10n.Nighthawk.Splash.nymSlow)

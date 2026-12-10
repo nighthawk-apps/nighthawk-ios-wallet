@@ -5,19 +5,12 @@
 "general.back" = "Kembali";
 "general.done" = "Selesai";
 "general.skip" = "Lewati";
-"general.next" = "Berikutnya";
 "general.send" = "Kirim";
-"general.clear" = "Bersihkan";
 "general.close" = "Tutup";
-"general.max" = "Maks";
 "general.ok" = "Ok";
-"general.yes" = "Ya";
-"general.no" = "Tidak";
 "general.cancel" = "Batal";
-"general.success" = "Berhasil";
 "general.unknown" = "Tidak diketahui";
 "balance" = "%@ %@";
-"balance.available" = "%@ %@ Tersedia";
 "qrCodeFor" = "Kode QR untuk %@";
 "general.dateNotAvailable" = "tanggal tidak tersedia";
 
@@ -34,11 +27,8 @@
 "nighthawk.about.title" = "Tentang";
 "nighthawk.about.message" = "Nighthawk adalah dompet yang mengutamakan privasi, untuk transfer privat, obrolan terenkripsi, dan DAO.\n\nKunci ada pada Anda. Cadangkan frasa pemulihan saat membuat dompet.\n\nTransfer dan token privat, kanal terenkripsi dan pesan langsung, serta alat DAO. Sinkronisasi dan obrolan lewat Nym secara bawaan, dengan Tor di Pengaturan. Aplikasi tidak mengumpulkan telemetri.";
 "nighthawk.about.viewSource" = "Lihat Sumber";
-"nighthawk.about.nighthawkFriends" = "Teman Nighthawk";
-"nighthawk.about.viewLicenses" = "Lihat lisensi";
 
 // MARK: - Licenses Screen
-"nighthawk.licenses.title" = "Lisensi OSS";
 
 // MARK: - App
 "nighthawk.app.launch.alert.sdkInitFailed.title" = "Gagal memulai SDK";
@@ -47,23 +37,13 @@
 
 
 // MARK: - Splash Screen
-"nighthawk.splash.title" = "Nighthawk";
 "nighthawk.splash.retry" = "Coba lagi";
-"nighthawk.splash.subtitle" = "Uang privat di saku Anda.";
 "nighthawk.splash.initialization.alert.failed.title" = "Inisialisasi dompet gagal.";
 "nighthawk.splash.initialization.alert.walletStateFailed.message" = "Status inisialisasi aplikasi: %@.";
 
 // MARK: - Migrate Screen
-"nighthawk.migrateScreen.title" = "Memigrasikan dari versi aplikasi lama";
-"nighthawk.migrateScreen.explanation" = "Ada cara baru yang lebih aman untuk menyimpan data secara lokal, jadi kata seed perlu dimigrasikan untuk memulihkan dompet. Jika tidak ingin migrasi otomatis, Anda harus memulihkan dompet dengan memasukkan kata seed secara manual.\n\nLanjutkan secara otomatis?";
-"nighthawk.migrateScreen.continue" = "Lanjutkan";
-"nighthawk.migrateScreen.restoreManually" = "Pulihkan manual";
-"nighthawk.migrateScreen.migrationFailed.title" = "Migrasi gagal";
-"nighthawk.migrateScreen.migrationFailed.description" = "Terjadi kesalahan dan dompet tidak dapat dimigrasikan otomatis. Ketuk lanjutkan untuk mengimpor dompet secara manual.";
 
 // MARK: - Welcome
-"nighthawk.welcome.subtitle" = "Mulai";
-"nighthawk.welcome.body" = "Jika baru pertama kali memakai Nighthawk, Anda perlu membuat dompet. Jika kembali ke Nighthawk, Anda dapat memulihkan dompet sebelumnya.";
 "nighthawk.welcome.terms1" = "Aplikasi ini perangkat lunak bebas. Penggunaan hanya diatur oleh lisensinya.";
 "nighthawk.welcome.create" = "Buat Dompet";
 "nighthawk.welcome.restore" = "Pulihkan dari Cadangan";
@@ -80,17 +60,14 @@
 "nighthawk.walletCreated.title" = "Dompet dibuat! Selamat!";
 "nighthawk.walletCreated.backupImmediately" = "Demi keamanan dana dan untuk mencegah akibat yang tidak diinginkan, kami SANGAT menyarankan Anda mencadangkan dompet. Ingat, ini dompet mandiri, dan Anda sepenuhnya bertanggung jawab atas dana Anda.";
 "nighthawk.walletCreated.backup" = "Cadangkan dompet Anda";
-"nighthawk.walletCreated.skip" = "Lewati dulu";
 
 // MARK: - Recovery Phrase Display
 "nighthawk.recoveryPhraseDisplay.title" = "Catat seed cadangan Anda";
 "nighthawk.recoveryPhraseDisplay.instructions1" = "Jika Anda kehilangan akses ke ponsel atau dompet Nighthawk, satu-satunya cara mendapatkan kembali DarkFi Anda adalah dengan frasa 22 kata ini dan kode blok awal dompet.";
 "nighthawk.recoveryPhraseDisplay.instructions2" = "Catat di kertas dan simpan di tempat aman.";
-"nighthawk.recoveryPhraseDisplay.birthday" = "Blok awal dompet:";
 "nighthawk.recoveryPhraseDisplay.confirmPhraseWrittenDownCheckBox" = "Saya konfirmasi sudah menyimpan frasa seed saya.";
 "nighthawk.recoveryPhraseDisplay.continue" = "Lanjutkan";
 "nighthawk.recoveryPhraseDisplay.exportAsPdf" = "Ekspor sebagai PDF";
-"nighthawk.recoveryPhraseDisplay.exportAppName" = "Nighthawk Wallet";
 "nighthawk.recoveryPhraseDisplay.pdfHeader" = "Ini kata seed untuk memulihkan DarkFi Anda di Nighthawk Wallet:";
 "nighthawk.recoveryPhraseDisplay.pdfTimestamp" = "PDF cadangan dibuat pada %@";
 
@@ -130,7 +107,6 @@
 // MARK: - Home Screen
 "nighthawk.homeScreen.chat" = "Obrolan";
 "nighthawk.homeScreen.wallet" = "Dompet";
-"nighthawk.homeScreen.transfer" = "Transfer";
 "nighthawk.homeScreen.dex" = "DEX";
 "nighthawk.homeScreen.settings" = "Pengaturan";
 "nighthawk.homeScreen.expectingFunds" = "Mengharapkan %@ %@";
@@ -147,10 +123,7 @@
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "Alamat privasi";
-"nighthawk.walletTab.addresses.topUpYourWallet" = "Isi saldo dompet Anda";
-"nighthawk.walletTab.addresses.topUpYourWalletDescription" = "Beli atau tukar DarkFi lewat mitra pilihan kami.";
 "nighthawk.walletTab.addresses.copy" = "Salin";
-"nighthawk.walletTab.addresses.seeMore" = "Lihat lainnya";
 "nighthawk.walletTab.addresses.copiedToClipboard" = "Disalin ke papan klip!";
 "nighthawk.walletTab.addresses.loading" = "Memuat…";
 
@@ -175,34 +148,18 @@
 "nighthawk.walletTab.actionSend" = "Kirim";
 "nighthawk.walletTab.actionReceive" = "Terima";
 "nighthawk.walletTab.actionRequest" = "Minta";
-"nighthawk.transferTab.topUpWalletTitle" = "Isi saldo dompet Anda";
-"nighthawk.transferTab.topUpWalletDescription" = "Beli DarkFi dengan aman lewat mitra kami.";
 
 // MARK: - Home Screen - Transfer - Receive
-"nighthawk.transferTab.receive.receiveMoneySecurely" = "Terima uang secara privat";
-"nighthawk.transferTab.receive.showQrCodeTitle" = "Tampilkan Kode QR";
-"nighthawk.transferTab.receive.copyAddressTitle" = "Salin alamat privasi";
-"nighthawk.transferTab.receive.copyAddressDescription" = "Alamat dompet Anda akan disalin ke papan klip.";
-"nighthawk.transferTab.receive.receiveMoneyPublicly" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressTitle" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressDescription" = "";
 
 // MARK: - Home Screen - Transfer - Top up wallet
-"nighthawk.transferTab.topUpWallet.stealthExIoTitle" = "Tukar lewat StealthEx.io";
-"nighthawk.transferTab.topUpWallet.stealthExIoDescription" = "Tukar koin tanpa batas.";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertTitle" = "Isi dompet dengan %@?";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertMessage" = "%@ Anda telah disalin ke papan klip.\n\nPilih \"Buka Browser\" di bawah, pilih '%@' sebagai koin penerima di situs %@, lalu tempel %@";
-"nighthawk.transferTab.topUpWallet.openBrowser" = "Buka Browser";
 
 // MARK: - Home Screen - Transfer - Send
 "nighthawk.transferTab.send.chooseHowMuch" = "Pilih jumlah yang akan dikirim";
 "nighthawk.transferTab.send.spendableBalance" = "Saldo yang bisa dipakai (termasuk biaya tx) %@ %@";
 "nighthawk.transferTab.send.continue" = "Lanjutkan";
-"nighthawk.transferTab.send.topUpWallet" = "Isi saldo";
 "nighthawk.transferTab.send.scanCode" = "Pindai kode pembayaran";
 "nighthawk.transferTab.send.toast.notEnoughDrk" = "DRK tidak cukup!";
 "nighthawk.transferTab.send.around" = "sekitar %@ %@";
-"nighthawk.transferTab.send.error" = "Kesalahan";
 "nighthawk.transferTab.send.proposalFailed" = "%@";
 
 // MARK: - Home Screen - Transfer - Scan
@@ -218,7 +175,6 @@
 "nighthawk.transferTab.recipient.chooseRecipient" = "Pilih penerimanya";
 "nighthawk.transferTab.recipient.addAddress" = "Tambahkan alamat di sini";
 "nighthawk.transferTab.recipient.invalid" = "Masukkan penerima yang valid";
-"nighthawk.transferTab.recipient.currentlyUnsupported" = "Pengiriman ke alamat TEX tidak didukung karena perlindungan privasinya lebih rendah";
 "nighthawk.transferTab.recipient.pasteFromClipboard" = "Tempel dari papan klip";
 "nighthawk.transferTab.recipient.continue" = "Lanjutkan";
 
@@ -244,9 +200,7 @@
 "nighthawk.settingsTab.notificationsTitle" = "Notifikasi sinkronisasi";
 "nighthawk.settingsTab.notificationsSubtitle" = "Mengingatkan Anda agar dompet tetap mutakhir";
 "nighthawk.settingsTab.fiatTitle" = "Mata Uang Fiat";
-"nighthawk.settingsTab.fiatSubtitle" = "Pilih mata uang lokal Anda";
 "nighthawk.settingsTab.securityTitle" = "Keamanan";
-"nighthawk.settingsTab.securitySubtitle" = "Aktifkan/Nonaktifkan %@";
 "nighthawk.settingsTab.backupTitle" = "Cadangkan dompet Anda";
 "nighthawk.settingsTab.backupSubtitle" = "Jaga keamanan dompet jika ponsel hilang";
 "nighthawk.settingsTab.rescanTitle" = "Pindai ulang dompet";
@@ -258,22 +212,17 @@
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Kesalahan: %@ (kode: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Tidak dapat memulai sinkronisasi setelah putar balik";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.message" = "Kesalahan: %@ (kode: %@)";
-"nighthawk.settingsTab.changeServerTitle" = "Ubah server";
-"nighthawk.settingsTab.changeServerSubtitle" = "Ubah server backend";
 "nighthawk.settingsTab.chatSettingsTitle" = "Pengaturan Obrolan";
 "nighthawk.settingsTab.chatSettingsSubtitle" = "Enkripsi E2E, sinkron DAG, darkirc tertanam";
 "nighthawk.settingsTab.networkPrivacyTitle" = "Privasi jaringan";
 "nighthawk.settingsTab.networkPrivacySubtitle" = "Dompet lewat Nym, Tor, atau langsung; obrolan lewat Tor";
 "nighthawk.settingsTab.selectSettingPrompt" = "Pilih pengaturan di kiri untuk membukanya.";
-"nighthawk.settingsTab.externalServicesTitle" = "Layanan eksternal";
-"nighthawk.settingsTab.externalServicesSubtitle" = "Ikut serta pada layanan mitra kami";
 "nighthawk.settingsTab.advancedTitle" = "Lanjutan";
 "nighthawk.settingsTab.advancedSubtitle" = "Pengaturan yang jarang dipakai";
 "nighthawk.settingsTab.aboutTitle" = "Tentang";
 "nighthawk.settingsTab.aboutSubtitle" = "Nighthawk v%@ & Lisensi";
 
 // MARK: - Home Screen - Settings tab - Sync notifications
-"nighthawk.settingsTab.syncNotifications.title" = "Notifikasi sinkronisasi";
 "nighthawk.settingsTab.syncNotifications.description" = "Jika dompet Nighthawk lama tertutup, membukanya lagi akan lebih lama saat Anda ingin memakainya.";
 "nighthawk.settingsTab.syncNotifications.weeklyDescription" = "Izinkan notifikasi sinkronisasi untuk mengingatkan Anda membuka dompet setiap minggu.";
 "nighthawk.settingsTab.syncNotifications.monthlyDescription" = "Izinkan notifikasi sinkronisasi untuk mengingatkan Anda membuka dompet setiap bulan.";
@@ -289,7 +238,6 @@
 "nighthawk.settingsTab.syncNotifications.scheduleNotificationFailedAlert.details" = "Notifikasi sinkronisasi belum dapat dijadwalkan saat ini.";
 
 // MARK: - Home Screen - Settings tab - Fiat currency
-"nighthawk.settingsTab.fiatCurrency.title" = "Mata Uang Fiat";
 "nighthawk.settingsTab.fiatCurrency.description" = "Pilih mata uang lokal agar kami dapat menampilkan perkiraan nilai %@ Anda.\n\nSaat aplikasi pertama kali dibuka, nilai tukar diambil dari CoinGecko API v3 untuk menghitung nilai. Jumlah dana Anda tidak pernah diungkapkan ke server mana pun.";
 "nighthawk.settingsTab.fiatCurrency.usd" = "Dolar Amerika Serikat";
 "nighthawk.settingsTab.fiatCurrency.eur" = "Euro";
@@ -313,7 +261,6 @@
 "nighthawk.settingsTab.security.enableValidationReason" = "Autentikasi untuk mengaktifkan %@";
 
 // MARK: - Home Screen - Settings tab - Change server
-"nighthawk.settingsTab.changeServer.title" = "Ubah server";
 "nighthawk.settingsTab.changeServer.default" = "Bawaan (%@)";
 "nighthawk.settingsTab.changeServer.custom" = "Kustom";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Kesalahan ⸱ Ini bukan alamat server yang valid";
@@ -329,7 +276,6 @@
 
 
 // MARK: - Home Screen - Settings tab - Advanced
-"nighthawk.settingsTab.advanced.title" = "Pengaturan lanjutan";
 "nighthawk.settingsTab.advanced.screenMode.title" = "Layar tetap nyala";
 "nighthawk.settingsTab.advanced.screenMode.subtitle" = "Jika Anda sudah lama tidak membuka dompet, sinkronisasi bisa memakan waktu. Mengatur mode layar ke 'Tetap nyala' membuat ponsel tidak tidur saat sinkronisasi.";
 "nighthawk.settingsTab.advanced.screenMode.keepOn" = "Tetap nyala";
@@ -337,7 +283,6 @@
 "nighthawk.settingsTab.advanced.appIcon.title" = "Ikon aplikasi";
 "nighthawk.settingsTab.advanced.appIcon.default" = "Bawaan";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "Retro";
-"nighthawk.settingsTab.advanced.appIcon.toast.updated" = "Ikon aplikasi diperbarui!";
 "nighthawk.settingsTab.display.theme.title" = "Tema";
 "nighthawk.settingsTab.display.theme.default" = "Sistem";
 "nighthawk.settingsTab.display.theme.light" = "Terang";
@@ -385,8 +330,6 @@
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.failed.title" = "Tidak dapat menghapus basis data lokal";
 
 // MARK: - Home Screen - Settings tab - External services
-"nighthawk.settingsTab.externalServices.title" = "Layanan eksternal";
-"nighthawk.settingsTab.externalServices.unstoppableDomainsToggle" = "Aktifkan Layanan Unstoppable Domain";
 
 // MARK: - Transaction details
 "nighthawk.transactionDetails.title" = "Detail transaksi";
@@ -403,7 +346,6 @@
 "nighthawk.transactionDetails.address" = "Alamat";
 "nighthawk.transactionDetails.networkFee" = "Biaya jaringan";
 "nighthawk.transactionDetails.totalAmount" = "Jumlah total";
-"nighthawk.transactionDetails.viewOnExplorer" = "Lihat di penjelajah";
 "nighthawk.transactionDetails.leavingWallet" = "Meninggalkan Nighthawk Wallet";
 "nighthawk.transactionDetails.leavingWarning" = "Risikonya biasanya dapat diterima, tetapi mengunjungi %@ dapat mengungkap minat Anda pada ID transaksi ini";
 "nighthawk.transactionDetails.viewTxDetails" = "Lihat detail TX";
@@ -639,13 +581,8 @@
 "nighthawk.chat.newDm.contactLabelSection" = "LABEL KONTAK";
 "nighthawk.chat.newDm.contactLabelPlaceholder" = "mis. alice";
 "nighthawk.chat.newDm.peerPubkeySection" = "KUNCI PUBLIK PEER";
-"nighthawk.chat.newDm.peerPubkeyPlaceholder" = "Kunci publik Base58";
 "nighthawk.chat.newDm.pasteClipboard" = "Tempel dari papan klip";
-"nighthawk.chat.newDm.myKeypairSection" = "PASANGAN KUNCI SAYA";
 "nighthawk.chat.newDm.generateKeys" = "Buat kunci saya";
-"nighthawk.chat.newDm.myPublicKeyLabel" = "Kunci publik saya:";
-"nighthawk.chat.newDm.copyToShare" = "Salin untuk dibagikan";
-"nighthawk.chat.newDm.shareKeyHint" = "Bagikan kunci ini kepada peer Anda agar mereka dapat mengirim pesan kepada Anda.";
 "nighthawk.chat.newDm.startDm" = "Mulai DM";
 "nighthawk.chat.newDm.pasteAlertTitle" = "Tempel kunci publik";
 "nighthawk.chat.newDm.pasteAction" = "Tempel";

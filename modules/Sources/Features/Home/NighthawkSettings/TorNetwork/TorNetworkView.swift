@@ -92,7 +92,7 @@ private extension TorNetworkView {
             }
 
             if store.disableDirectConnection {
-                Text("Direct (clearnet) connections are permanently disabled in Settings → Advanced.")
+                Text(L10n.Nighthawk.SettingsTab.TorNetwork.directDisabled)
                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 12))
                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                     .fixedSize(horizontal: false, vertical: true)

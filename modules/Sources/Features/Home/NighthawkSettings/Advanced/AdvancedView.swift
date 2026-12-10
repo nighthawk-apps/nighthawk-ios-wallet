@@ -188,13 +188,13 @@ private extension AdvancedView {
                 set: { store.send(.disableDirectConnectionToggled($0)) }
             )
         ) {
-            Text("Disable Direct Connections")
+            Text(L10n.Nighthawk.SettingsTab.Advanced.DisableDirect.title)
                 .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
         }
         .toggleStyle(SwitchToggleStyle(tint: Asset.Colors.Nighthawk.peach.color))
         .padding(.vertical, 8)
 
-        Text("Permanently block Direct (clearnet) fallback and \"Continue without Nym\" across wallet and chat.")
+        Text(L10n.Nighthawk.SettingsTab.Advanced.DisableDirect.detail)
             .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
             .padding(.bottom, 8)
     }

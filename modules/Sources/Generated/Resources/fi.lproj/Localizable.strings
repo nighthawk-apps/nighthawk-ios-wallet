@@ -5,19 +5,12 @@
 "general.back" = "Back";
 "general.done" = "Done";
 "general.skip" = "Skip";
-"general.next" = "Next";
 "general.send" = "Send";
-"general.clear" = "Clear";
 "general.close" = "Close";
-"general.max" = "Max";
 "general.ok" = "Ok";
-"general.yes" = "Yes";
-"general.no" = "No";
 "general.cancel" = "Cancel";
-"general.success" = "Success";
 "general.unknown" = "Unknown";
 "balance" = "%@ %@";
-"balance.available" = "%@ %@ Available";
 "qrCodeFor" = "QR Code for %@";
 "general.dateNotAvailable" = "date not available";
 
@@ -34,11 +27,8 @@
 "nighthawk.about.title" = "About";
 "nighthawk.about.message" = "Nighthawk on yksityisyyteen keskittyvä lompakko yksityisiin siirtoihin, salattuun chattiin ja DAO:ihin.\n\nAvaimet ovat sinulla. Varmuuskopioi palautuslause, kun luot lompakon.\n\nYksityiset siirrot ja tokenit, salatut kanavat ja suorat viestit sekä DAO-työkalut. Synkronointi ja chatti kulkevat oletuksena Nymin kautta, ja Tor on asetuksissa. Sovellus ei kerää telemetriaa.";
 "nighthawk.about.viewSource" = "View Source";
-"nighthawk.about.nighthawkFriends" = "Nighthawk friends";
-"nighthawk.about.viewLicenses" = "View licenses";
 
 // MARK: - Licenses Screen
-"nighthawk.licenses.title" = "OSS Licenses";
 
 // MARK: - App
 "nighthawk.app.launch.alert.sdkInitFailed.title" = "Failed to initialize the SDK";
@@ -47,23 +37,13 @@
 
 
 // MARK: - Splash Screen
-"nighthawk.splash.title" = "Nighthawk";
 "nighthawk.splash.retry" = "Retry";
-"nighthawk.splash.subtitle" = "Private money in your pocket.";
 "nighthawk.splash.initialization.alert.failed.title" = "Wallet initialisation failed.";
 "nighthawk.splash.initialization.alert.walletStateFailed.message" = "App initialisation state: %@.";
 
 // MARK: - Migrate Screen
-"nighthawk.migrateScreen.title" = "Migrating from old app version";
-"nighthawk.migrateScreen.explanation" = "We have a new secured way to store data locally, so we need to migrate your seed words to restore your wallet. If you don't want to migrate automatically then you will have to restore your wallet by adding the seed words manually.\n\nWould you like to proceed automatically?";
-"nighthawk.migrateScreen.continue" = "Continue";
-"nighthawk.migrateScreen.restoreManually" = "Restore manually";
-"nighthawk.migrateScreen.migrationFailed.title" = "Migration failed";
-"nighthawk.migrateScreen.migrationFailed.description" = "An error occurred and we were unable to migrate your wallet automatically. Tap continue to import your wallet manually.";
 
 // MARK: - Welcome
-"nighthawk.welcome.subtitle" = "Get started";
-"nighthawk.welcome.body" = "If it’s your first time using Nighthawk, you’ll need to create a wallet. If you are returning to Nighthawk, you can restore your previous wallet.";
 "nighthawk.welcome.terms1" = "This app is free software. Use is covered only by its license.";
 "nighthawk.welcome.create" = "Create Wallet";
 "nighthawk.welcome.restore" = "Restore From Backup";
@@ -74,17 +54,14 @@
 "nighthawk.walletCreated.title" = "Wallet created! Congratulations!";
 "nighthawk.walletCreated.backupImmediately" = "For the safety of your funds and to prevent unintended consequences, we STRONGLY recommend that you backup your wallet. Please remember, this is a self-custody wallet, and you are solely responsible for managing your funds.";
 "nighthawk.walletCreated.backup" = "Backup your wallet";
-"nighthawk.walletCreated.skip" = "Skip for now";
 
 // MARK: - Recovery Phrase Display
 "nighthawk.recoveryPhraseDisplay.title" = "Write down your backup seed";
 "nighthawk.recoveryPhraseDisplay.instructions1" = "If you lose access to your phone or Nighthawk wallet, the only way you can regain access to your DarkFi is if you have this 22 word phrase and wallet birthday code.";
 "nighthawk.recoveryPhraseDisplay.instructions2" = "Write it down on paper and store it somewhere safe.";
-"nighthawk.recoveryPhraseDisplay.birthday" = "Wallet birthday:";
 "nighthawk.recoveryPhraseDisplay.confirmPhraseWrittenDownCheckBox" = "I confirm I have saved my seed phrase.";
 "nighthawk.recoveryPhraseDisplay.continue" = "Continue";
 "nighthawk.recoveryPhraseDisplay.exportAsPdf" = "Export as PDF";
-"nighthawk.recoveryPhraseDisplay.exportAppName" = "Nighthawk Wallet";
 "nighthawk.recoveryPhraseDisplay.pdfHeader" = "These are seed words used to restore your DarkFi in Nighthawk Wallet:";
 "nighthawk.recoveryPhraseDisplay.pdfTimestamp" = "Backup PDF generated at %@";
 
@@ -124,7 +101,6 @@
 // MARK: - Home Screen
 "nighthawk.homeScreen.chat" = "Keskustelu";
 "nighthawk.homeScreen.wallet" = "Wallet";
-"nighthawk.homeScreen.transfer" = "Transfer";
 "nighthawk.homeScreen.settings" = "Settings";
 "nighthawk.homeScreen.expectingFunds" = "Expecting %@ %@";
 
@@ -137,10 +113,7 @@
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "Unified address";
-"nighthawk.walletTab.addresses.topUpYourWallet" = "Top up your wallet";
-"nighthawk.walletTab.addresses.topUpYourWalletDescription" = "Buy or trade DarkFi through our specially selected partners.";
 "nighthawk.walletTab.addresses.copy" = "Copy";
-"nighthawk.walletTab.addresses.seeMore" = "See more";
 "nighthawk.walletTab.addresses.copiedToClipboard" = "Copied to clipboard!";
 "nighthawk.walletTab.addresses.loading" = "Loading…";
 
@@ -162,34 +135,18 @@
 "nighthawk.transferTab.sendMoneyDescription" = "Let someone scan to send you money.";
 "nighthawk.transferTab.receiveMoneyTitle" = "Receive money";
 "nighthawk.transferTab.receiveMoneyDescription" = "Display your QR code or copy your address.";
-"nighthawk.transferTab.topUpWalletTitle" = "Top up your wallet";
-"nighthawk.transferTab.topUpWalletDescription" = "Securely buy DarkFi through our partners.";
 
 // MARK: - Home Screen - Transfer - Receive
-"nighthawk.transferTab.receive.receiveMoneySecurely" = "Receive money privately";
-"nighthawk.transferTab.receive.showQrCodeTitle" = "Show QR Code";
-"nighthawk.transferTab.receive.copyAddressTitle" = "Copy address";
-"nighthawk.transferTab.receive.copyAddressDescription" = "Your wallet address will be copied to the clipboard.";
-"nighthawk.transferTab.receive.receiveMoneyPublicly" = "Receive money publicly";
-"nighthawk.transferTab.receive.copyNonPrivateAddressTitle" = "Copy a non-private address";
-"nighthawk.transferTab.receive.copyNonPrivateAddressDescription" = "This will copy your t-address.";
 
 // MARK: - Home Screen - Transfer - Top up wallet
-"nighthawk.transferTab.topUpWallet.stealthExIoTitle" = "Swap with StealthEx.io";
-"nighthawk.transferTab.topUpWallet.stealthExIoDescription" = "Swap transparent coins without limits.";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertTitle" = "Fund wallet with %@?";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertMessage" = "Your %@ has been copied to the clipboard.\n\nChoose \"Open Browser\" below, select '%@' as the receiving coin on the %@ site, and then paste your %@";
-"nighthawk.transferTab.topUpWallet.openBrowser" = "Open Browser";
 
 // MARK: - Home Screen - Transfer - Send
 "nighthawk.transferTab.send.chooseHowMuch" = "Choose how much to send";
 "nighthawk.transferTab.send.spendableBalance" = "Spendable balance (incl. tx fee) is %@ %@";
 "nighthawk.transferTab.send.continue" = "Continue";
-"nighthawk.transferTab.send.topUpWallet" = "Top up wallet";
 "nighthawk.transferTab.send.scanCode" = "Scan a payment code";
 "nighthawk.transferTab.send.toast.notEnoughDrk" = "Not enough DRK!";
 "nighthawk.transferTab.send.around" = "around %@ %@";
-"nighthawk.transferTab.send.error" = "Error";
 "nighthawk.transferTab.send.proposalFailed" = "%@";
 
 // MARK: - Home Screen - Transfer - Scan
@@ -205,7 +162,6 @@
 "nighthawk.transferTab.recipient.chooseRecipient" = "Choose who to send it to";
 "nighthawk.transferTab.recipient.addAddress" = "Add address here";
 "nighthawk.transferTab.recipient.invalid" = "Please enter a valid recipient";
-"nighthawk.transferTab.recipient.currentlyUnsupported" = "Sending to TEX addresses is not supported because they offer lower privacy protections";
 "nighthawk.transferTab.recipient.pasteFromClipboard" = "Paste from clipboard";
 "nighthawk.transferTab.recipient.continue" = "Continue";
 
@@ -231,9 +187,7 @@
 "nighthawk.settingsTab.notificationsTitle" = "Sync notifications";
 "nighthawk.settingsTab.notificationsSubtitle" = "Reminding you to keep the wallet up-to-date";
 "nighthawk.settingsTab.fiatTitle" = "Fiat Currency";
-"nighthawk.settingsTab.fiatSubtitle" = "Choose your local currency";
 "nighthawk.settingsTab.securityTitle" = "Security";
-"nighthawk.settingsTab.securitySubtitle" = "Enable/Disable %@";
 "nighthawk.settingsTab.backupTitle" = "Backup your wallet";
 "nighthawk.settingsTab.backupSubtitle" = "Keep your wallet safe in case you lose your phone";
 "nighthawk.settingsTab.rescanTitle" = "Rescan wallet";
@@ -245,17 +199,12 @@
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Error: %@ (code: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Can't start sync process after rewind";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.message" = "Error: %@ (code: %@)";
-"nighthawk.settingsTab.changeServerTitle" = "Change server";
-"nighthawk.settingsTab.changeServerSubtitle" = "Change backend lightwalletd server";
-"nighthawk.settingsTab.externalServicesTitle" = "External services";
-"nighthawk.settingsTab.externalServicesSubtitle" = "Opt-in to our partner services";
 "nighthawk.settingsTab.advancedTitle" = "Advanced";
 "nighthawk.settingsTab.advancedSubtitle" = "Less common settings";
 "nighthawk.settingsTab.aboutTitle" = "About";
 "nighthawk.settingsTab.aboutSubtitle" = "Nighthawk v%@ & Licenses";
 
 // MARK: - Home Screen - Settings tab - Sync notifications
-"nighthawk.settingsTab.syncNotifications.title" = "Sync notifications";
 "nighthawk.settingsTab.syncNotifications.description" = "When Nighthawk wallet is closed for a long period of time, then it will take longer to start up when you do want to use it.";
 "nighthawk.settingsTab.syncNotifications.weeklyDescription" = "Allow sync notifications to remind you to open the wallet every week.";
 "nighthawk.settingsTab.syncNotifications.monthlyDescription" = "Allow sync notifications to remind you to open the wallet every month.";
@@ -271,7 +220,6 @@
 "nighthawk.settingsTab.syncNotifications.scheduleNotificationFailedAlert.details" = "We were unable to schedule your sync notification at this time.";
 
 // MARK: - Home Screen - Settings tab - Fiat currency
-"nighthawk.settingsTab.fiatCurrency.title" = "Fiat Currency";
 "nighthawk.settingsTab.fiatCurrency.description" = "Choose your local currency so that we can show you a close estimate of how much your %@ is worth.\n\nWhen you first open the app, the exchange rate is fetched from CoinGecko API v3 and used to calculate values. Your fund amounts are never revealed to any server.";
 "nighthawk.settingsTab.fiatCurrency.usd" = "United States Dollar";
 "nighthawk.settingsTab.fiatCurrency.eur" = "Euro";
@@ -295,7 +243,6 @@
 "nighthawk.settingsTab.security.enableValidationReason" = "Authenticate to enable %@";
 
 // MARK: - Home Screen - Settings tab - Change server
-"nighthawk.settingsTab.changeServer.title" = "Change server";
 "nighthawk.settingsTab.changeServer.default" = "Default (%@)";
 "nighthawk.settingsTab.changeServer.custom" = "Custom";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Error ⸱ This doesn't look like a valid lightwalletd server";
@@ -311,7 +258,6 @@
 
 
 // MARK: - Home Screen - Settings tab - Advanced
-"nighthawk.settingsTab.advanced.title" = "Advanced settings";
 "nighthawk.settingsTab.advanced.screenMode.title" = "Keep screen on";
 "nighthawk.settingsTab.advanced.screenMode.subtitle" = "If you haven't opened your wallet in a while, the sync process can take some time. Setting screen mode to 'Keep on' will ensure your phone doesn't fall asleep while syncing.";
 "nighthawk.settingsTab.advanced.screenMode.keepOn" = "Keep on";
@@ -319,7 +265,6 @@
 "nighthawk.settingsTab.advanced.appIcon.title" = "App icon";
 "nighthawk.settingsTab.advanced.appIcon.default" = "Default";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "Retro";
-"nighthawk.settingsTab.advanced.appIcon.toast.updated" = "App icon updated!";
 "nighthawk.settingsTab.display.theme.title" = "Theme";
 "nighthawk.settingsTab.display.theme.default" = "Default";
 "nighthawk.settingsTab.display.theme.dark" = "Dark";
@@ -336,8 +281,6 @@
 "nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Pois (oletus) käyttää padded compact-block -kokeilupurkausta, jotta jokainen lompakkomaksu löytyy. Ota käyttöön valitaksesi UnifOMR v2 + streaming Batch PIR: molempien lompakoiden on rekisteröidyttävä ensin tähän samaa unifomr lightwalletd-palveluun, ja se lataa kerran ~30 MiB pooled detection key -avaimen Nym/Torin kautta.";
 
 // MARK: - Home Screen - Settings tab - External services
-"nighthawk.settingsTab.externalServices.title" = "External services";
-"nighthawk.settingsTab.externalServices.unstoppableDomainsToggle" = "Enable Unstoppable Domain Service";
 
 // MARK: - Transaction details
 "nighthawk.transactionDetails.title" = "Transaction details";
@@ -354,7 +297,6 @@
 "nighthawk.transactionDetails.address" = "Address";
 "nighthawk.transactionDetails.networkFee" = "Network fee";
 "nighthawk.transactionDetails.totalAmount" = "Total amount";
-"nighthawk.transactionDetails.viewOnExplorer" = "View on explorer";
 "nighthawk.transactionDetails.leavingWallet" = "Leaving Nighthawk Wallet";
 "nighthawk.transactionDetails.leavingWarning" = "While usually an acceptable risk, you will be possibly exposing your interest in this transaction id by visiting %@";
 "nighthawk.transactionDetails.viewTxDetails" = "View TX details";

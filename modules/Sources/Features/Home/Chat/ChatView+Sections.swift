@@ -326,7 +326,7 @@ extension ChatView {
         AVCaptureDevice.requestAccess(for: .audio) { audioOk in
             guard audioOk else {
                 DispatchQueue.main.async {
-                    permissionAlertMessage = "Allow microphone access in Settings to make calls."
+                    permissionAlertMessage = L10n.Nighthawk.Calls.micNeeded
                 }
                 return
             }
@@ -407,7 +407,7 @@ extension ChatView {
                                     }
                                 }
                             } label: {
-                                Label("Accept video", systemImage: "video.fill")
+                                Label(L10n.Nighthawk.Calls.acceptVideo, systemImage: "video.fill")
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 7)
@@ -419,7 +419,7 @@ extension ChatView {
                                     store.send(.answerCallAudioOnlyTapped)
                                 }
                             } label: {
-                                Label("Audio only", systemImage: "phone.fill")
+                                Label(L10n.Nighthawk.Calls.audioOnly, systemImage: "phone.fill")
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 7)
@@ -432,7 +432,7 @@ extension ChatView {
                                     store.send(.answerCallTapped)
                                 }
                             } label: {
-                                Label("Accept", systemImage: "phone.fill")
+                                Label(L10n.Nighthawk.Calls.accept, systemImage: "phone.fill")
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 7)
@@ -444,7 +444,7 @@ extension ChatView {
                             store.send(.declineCallTapped)
                             store.send(.dismissCallBannerTapped)
                         } label: {
-                            Label("Decline", systemImage: "phone.down.fill")
+                            Label(L10n.Nighthawk.Calls.decline, systemImage: "phone.down.fill")
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 7)
@@ -472,7 +472,7 @@ extension ChatView {
                                 store.send(.toggleCallVideoTapped)
                             } label: {
                                 Label(
-                                    store.callVideoEnabled ? "Cam on" : "Cam off",
+                                    store.callVideoEnabled ? L10n.Nighthawk.Calls.cameraOn : L10n.Nighthawk.Calls.cameraOff,
                                     systemImage: store.callVideoEnabled ? "video.fill" : "video.slash.fill"
                                 )
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
@@ -487,7 +487,7 @@ extension ChatView {
                             store.send(.endCallTapped)
                             store.send(.dismissCallBannerTapped)
                         } label: {
-                            Label("End", systemImage: "phone.down.fill")
+                            Label(L10n.Nighthawk.Calls.end, systemImage: "phone.down.fill")
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 7)
@@ -496,7 +496,7 @@ extension ChatView {
                         }
 
                     case .ended:
-                        Button("Dismiss") {
+                        Button(L10n.Nighthawk.Calls.dismiss) {
                             store.send(.dismissCallBannerTapped)
                         }
                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
@@ -521,21 +521,21 @@ extension ChatView {
         switch phase {
         case .outgoing:
             if store.callPeerRinging {
-                return store.callVideo ? "Ringing · video…" : "Ringing…"
+                return store.callVideo ? L10n.Nighthawk.Calls.ringingVideo : L10n.Nighthawk.Calls.ringing
             }
-            return store.callVideo ? "Video calling…" : "Calling…"
+            return store.callVideo ? L10n.Nighthawk.Calls.callingVideo : L10n.Nighthawk.Calls.calling
         case .incoming:
-            return store.callVideo ? "Incoming video call" : "Incoming audio call"
+            return store.callVideo ? L10n.Nighthawk.Calls.incomingVideo : L10n.Nighthawk.Calls.incomingAudio
         case .active:
             if store.callMediaLinked {
-                return "In call · \(store.callIcePolicySummary)"
+                return L10n.Nighthawk.Calls.inCallWith(store.callIcePolicySummary)
             }
             if store.callIcePolicySummary == NhCallIceConfig.relayMissingSummary {
                 return store.callIcePolicySummary
             }
-            return store.callVideo ? "Connecting video…" : "Connecting audio…"
+            return store.callVideo ? L10n.Nighthawk.Calls.connectingVideo : L10n.Nighthawk.Calls.connectingAudio
         case .ended:
-            return "Call ended"
+            return L10n.Nighthawk.Calls.ended
         }
     }
 
@@ -572,7 +572,7 @@ extension ChatView {
 
                         if let peerNhid, !peerNhid.isEmpty {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("NIGHTHAWK ID")
+                                Text(L10n.Nighthawk.ContactCard.nighthawkId.uppercased())
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
                                     .foregroundColor(StealthTheme.Colors.textMuted)
                                     .tracking(1.2)
@@ -584,7 +584,7 @@ extension ChatView {
                         }
 
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("SAFETY NUMBER")
+                            Text(L10n.Nighthawk.ContactCard.safetyNumber.uppercased())
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
                                 .foregroundColor(StealthTheme.Colors.textMuted)
                                 .tracking(1.2)
@@ -609,7 +609,7 @@ extension ChatView {
                         let caps = contact.capabilities.isEmpty ? (card?.capabilities ?? []) : contact.capabilities
                         if !caps.isEmpty {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("CAPABILITIES")
+                                Text(L10n.Nighthawk.ContactCard.capabilities.uppercased())
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
                                     .foregroundColor(StealthTheme.Colors.textMuted)
                                     .tracking(1.2)
@@ -629,7 +629,7 @@ extension ChatView {
                         )
                         if !myCard.isEmpty {
                             ShareLink(item: myCard) {
-                                Label("Share My Contact Card", systemImage: "square.and.arrow.up")
+                                Label(L10n.Nighthawk.ContactCard.shareMine, systemImage: "square.and.arrow.up")
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
                                     .foregroundColor(StealthTheme.Colors.primary)
                             }
@@ -643,7 +643,7 @@ extension ChatView {
                             showContactInfo = false
                             store.send(.deleteDmContactTapped(contact))
                         } label: {
-                            Label("Delete thread", systemImage: "trash")
+                            Label(L10n.Nighthawk.ContactCard.deleteThread, systemImage: "trash")
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
                                 .foregroundColor(StealthTheme.Colors.statusDanger)
                         }
@@ -652,7 +652,7 @@ extension ChatView {
                 .padding(20)
             }
             .applyNighthawkBackground()
-            .nighthawkTopBar(leading: .close, title: "Contact Info") {
+            .nighthawkTopBar(leading: .close, title: L10n.Nighthawk.ContactCard.contactInfo) {
                 showContactInfo = false
             }
         }
@@ -722,7 +722,7 @@ extension ChatView {
             let canCall = store.connectionState.isConnected
             Button(action: {
                 guard canCall else {
-                    permissionAlertMessage = "Chat is offline. Wait for it to connect, then call."
+                    permissionAlertMessage = L10n.Nighthawk.Calls.chatOffline
                     return
                 }
                 requestCallPermissions(video: false) { _ in
@@ -739,11 +739,11 @@ extension ChatView {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("Audio call")
+            .accessibilityLabel(L10n.Nighthawk.Calls.audioCall)
 
             Button(action: {
                 guard canCall else {
-                    permissionAlertMessage = "Chat is offline. Wait for it to connect, then call."
+                    permissionAlertMessage = L10n.Nighthawk.Calls.chatOffline
                     return
                 }
                 requestCallPermissions(video: true) { camOk in
@@ -764,7 +764,7 @@ extension ChatView {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("Video call")
+            .accessibilityLabel(L10n.Nighthawk.Calls.videoCall)
 
             Button(action: { showContactInfo = true }) {
                 Image(systemName: "info.circle")
@@ -773,7 +773,7 @@ extension ChatView {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("Contact info")
+            .accessibilityLabel(L10n.Nighthawk.ContactCard.contactInfo)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
@@ -1161,7 +1161,7 @@ private struct CallVideoStripView: View {
                         .scaledToFill()
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                 } else {
-                    Text("Waiting for their video…")
+                    Text(L10n.Nighthawk.Calls.waitingForVideo)
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 12))
                         .foregroundColor(StealthTheme.Colors.textMuted)
                 }

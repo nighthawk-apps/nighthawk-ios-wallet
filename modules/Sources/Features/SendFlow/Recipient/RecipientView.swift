@@ -54,7 +54,7 @@ public struct RecipientView: View {
 
             if !store.addressBook.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Saved addresses")
+                    Text(L10n.Nighthawk.TransferTab.Recipient.savedAddresses)
                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
                         .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                     ForEach(store.addressBook) { entry in
@@ -82,12 +82,12 @@ public struct RecipientView: View {
 
             if store.isRecipientValid {
                 NighthawkTextField(
-                    placeholder: "Label to save",
+                    placeholder: L10n.Nighthawk.TransferTab.Recipient.labelToSave,
                     text: $store.saveLabel.sending(\.saveLabelChanged)
                 )
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
-                Button("Save address") { store.send(.saveAddressTapped) }
+                Button(L10n.Nighthawk.TransferTab.Recipient.saveAddress) { store.send(.saveAddressTapped) }
                     .buttonStyle(.nighthawkSecondary())
                     .disabled(store.saveLabel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }

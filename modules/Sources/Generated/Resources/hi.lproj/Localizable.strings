@@ -5,19 +5,12 @@
 "general.back" = "वापस";
 "general.done" = "पूर्ण";
 "general.skip" = "छोड़ें";
-"general.next" = "आगे";
 "general.send" = "भेजें";
-"general.clear" = "साफ़ करें";
 "general.close" = "बंद करें";
-"general.max" = "अधिकतम";
 "general.ok" = "ठीक";
-"general.yes" = "हाँ";
-"general.no" = "नहीं";
 "general.cancel" = "रद्द करें";
-"general.success" = "सफल";
 "general.unknown" = "अज्ञात";
 "balance" = "%@ %@";
-"balance.available" = "%@ %@ उपलब्ध";
 "qrCodeFor" = "%@ का QR कोड";
 "general.dateNotAvailable" = "तारीख उपलब्ध नहीं";
 
@@ -34,11 +27,8 @@
 "nighthawk.about.title" = "परिचय";
 "nighthawk.about.message" = "Nighthawk निजी ट्रांसफ़र, एन्क्रिप्टेड चैट और DAO के लिए गोपनीयता-केंद्रित वॉलेट है।\n\nकुंजियाँ आपके पास रहती हैं। वॉलेट बनाते समय अपनी रिकवरी वाक्यांश का बैकअप लें।\n\nनिजी ट्रांसफ़र और टोकन, एन्क्रिप्टेड चैनल और सीधे संदेश, और DAO उपकरण। सिंक और चैट डिफ़ॉल्ट रूप से Nym से जाते हैं, Tor सेटिंग में उपलब्ध है। ऐप टेलीमेट्री नहीं जुटाता।";
 "nighthawk.about.viewSource" = "स्रोत कोड देखें";
-"nighthawk.about.nighthawkFriends" = "Nighthawk मित्र";
-"nighthawk.about.viewLicenses" = "लाइसेंस देखें";
 
 // MARK: - Licenses Screen
-"nighthawk.licenses.title" = "OSS लाइसेंस";
 
 // MARK: - App
 "nighthawk.app.launch.alert.sdkInitFailed.title" = "SDK आरंभ नहीं हो सका";
@@ -47,23 +37,13 @@
 
 
 // MARK: - Splash Screen
-"nighthawk.splash.title" = "Nighthawk";
 "nighthawk.splash.retry" = "फिर कोशिश करें";
-"nighthawk.splash.subtitle" = "निजी पैसा आपकी जेब में।";
 "nighthawk.splash.initialization.alert.failed.title" = "वॉलेट आरंभ नहीं हो सका।";
 "nighthawk.splash.initialization.alert.walletStateFailed.message" = "ऐप आरंभ स्थिति: %@।";
 
 // MARK: - Migrate Screen
-"nighthawk.migrateScreen.title" = "पुराने ऐप संस्करण से स्थानांतरण";
-"nighthawk.migrateScreen.explanation" = "हम डेटा को स्थानीय रूप से नए, अधिक सुरक्षित तरीके से रखते हैं, इसलिए वॉलेट बहाल करने के लिए आपके सीड शब्दों को स्थानांतरित करना होगा। अगर आप स्वचालित स्थानांतरण नहीं चाहते, तो सीड शब्द खुद दर्ज करके वॉलेट बहाल करना होगा।\n\nक्या आप स्वचालित रूप से आगे बढ़ना चाहते हैं?";
-"nighthawk.migrateScreen.continue" = "जारी रखें";
-"nighthawk.migrateScreen.restoreManually" = "मैन्युअल रूप से बहाल करें";
-"nighthawk.migrateScreen.migrationFailed.title" = "स्थानांतरण विफल";
-"nighthawk.migrateScreen.migrationFailed.description" = "एक त्रुटि हुई और हम वॉलेट को स्वचालित रूप से स्थानांतरित नहीं कर सके। वॉलेट को मैन्युअल रूप से आयात करने के लिए जारी रखें पर टैप करें।";
 
 // MARK: - Welcome
-"nighthawk.welcome.subtitle" = "शुरू करें";
-"nighthawk.welcome.body" = "अगर आप Nighthawk पहली बार इस्तेमाल कर रहे हैं, तो वॉलेट बनाना होगा। अगर आप वापस आ रहे हैं, तो पिछला वॉलेट बहाल कर सकते हैं।";
 "nighthawk.welcome.terms1" = "यह ऐप मुक्त सॉफ़्टवेयर है। उपयोग केवल इसकी लाइसेंस शर्तों के अधीन है।";
 "nighthawk.welcome.create" = "वॉलेट बनाएँ";
 "nighthawk.welcome.restore" = "बैकअप से बहाल करें";
@@ -80,17 +60,14 @@
 "nighthawk.walletCreated.title" = "वॉलेट बन गया! बधाई हो!";
 "nighthawk.walletCreated.backupImmediately" = "आपके धन की सुरक्षा और अनचाहे परिणामों से बचने के लिए हम दृढ़ता से सलाह देते हैं कि वॉलेट का बैकअप लें। याद रखें: यह स्व-अभिरक्षा वाला वॉलेट है और धन संभालने की ज़िम्मेदारी पूरी तरह आपकी है।";
 "nighthawk.walletCreated.backup" = "वॉलेट का बैकअप लें";
-"nighthawk.walletCreated.skip" = "अभी छोड़ें";
 
 // MARK: - Recovery Phrase Display
 "nighthawk.recoveryPhraseDisplay.title" = "अपना बैकअप सीड लिख लें";
 "nighthawk.recoveryPhraseDisplay.instructions1" = "अगर फ़ोन या Nighthawk वॉलेट तक पहुँच खो जाए, तो DarkFi केवल इन 22 शब्दों और वॉलेट जन्मदिन कोड से वापस मिल सकता है।";
 "nighthawk.recoveryPhraseDisplay.instructions2" = "इसे कागज़ पर लिखें और सुरक्षित जगह रखें।";
-"nighthawk.recoveryPhraseDisplay.birthday" = "वॉलेट जन्मदिन:";
 "nighthawk.recoveryPhraseDisplay.confirmPhraseWrittenDownCheckBox" = "पुष्टि है कि सीड वाक्यांश सहेज ली गई है।";
 "nighthawk.recoveryPhraseDisplay.continue" = "जारी रखें";
 "nighthawk.recoveryPhraseDisplay.exportAsPdf" = "PDF के रूप में निर्यात करें";
-"nighthawk.recoveryPhraseDisplay.exportAppName" = "Nighthawk Wallet";
 "nighthawk.recoveryPhraseDisplay.pdfHeader" = "इन सीड शब्दों से आप Nighthawk Wallet में अपना DarkFi बहाल करते हैं:";
 "nighthawk.recoveryPhraseDisplay.pdfTimestamp" = "बैकअप PDF %@ पर बना";
 
@@ -130,7 +107,6 @@
 // MARK: - Home Screen
 "nighthawk.homeScreen.chat" = "चैट";
 "nighthawk.homeScreen.wallet" = "वॉलेट";
-"nighthawk.homeScreen.transfer" = "ट्रांसफ़र";
 "nighthawk.homeScreen.dex" = "DEX";
 "nighthawk.homeScreen.settings" = "सेटिंग्स";
 "nighthawk.homeScreen.expectingFunds" = "अपेक्षित %@ %@";
@@ -147,10 +123,7 @@
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "गोपनीयता पता";
-"nighthawk.walletTab.addresses.topUpYourWallet" = "वॉलेट टॉप अप करें";
-"nighthawk.walletTab.addresses.topUpYourWalletDescription" = "हमारे चुने हुए साझेदारों के ज़रिए DarkFi खरीदें या बदलें।";
 "nighthawk.walletTab.addresses.copy" = "कॉपी करें";
-"nighthawk.walletTab.addresses.seeMore" = "और देखें";
 "nighthawk.walletTab.addresses.copiedToClipboard" = "क्लिपबोर्ड पर कॉपी हो गया!";
 "nighthawk.walletTab.addresses.loading" = "लोड हो रहा है…";
 
@@ -175,34 +148,18 @@
 "nighthawk.walletTab.actionSend" = "भेजें";
 "nighthawk.walletTab.actionReceive" = "प्राप्त करें";
 "nighthawk.walletTab.actionRequest" = "अनुरोध करें";
-"nighthawk.transferTab.topUpWalletTitle" = "वॉलेट टॉप अप करें";
-"nighthawk.transferTab.topUpWalletDescription" = "हमारे साझेदारों के ज़रिए DarkFi सुरक्षित रूप से खरीदें।";
 
 // MARK: - Home Screen - Transfer - Receive
-"nighthawk.transferTab.receive.receiveMoneySecurely" = "निजी रूप से पैसे प्राप्त करें";
-"nighthawk.transferTab.receive.showQrCodeTitle" = "QR कोड दिखाएँ";
-"nighthawk.transferTab.receive.copyAddressTitle" = "गोपनीयता पता कॉपी करें";
-"nighthawk.transferTab.receive.copyAddressDescription" = "आपका वॉलेट पता क्लिपबोर्ड पर कॉपी होगा।";
-"nighthawk.transferTab.receive.receiveMoneyPublicly" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressTitle" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressDescription" = "";
 
 // MARK: - Home Screen - Transfer - Top up wallet
-"nighthawk.transferTab.topUpWallet.stealthExIoTitle" = "StealthEx.io से स्वैप करें";
-"nighthawk.transferTab.topUpWallet.stealthExIoDescription" = "बिना सीमा के सिक्के बदलें।";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertTitle" = "%@ से वॉलेट टॉप अप करें?";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertMessage" = "%@ क्लिपबोर्ड पर कॉपी हो गया है।\n\nनीचे «ब्राउज़र खोलें» चुनें, '%@' को %@ साइट पर प्राप्त सिक्के के रूप में चुनें और फिर %@ चिपकाएँ";
-"nighthawk.transferTab.topUpWallet.openBrowser" = "ब्राउज़र खोलें";
 
 // MARK: - Home Screen - Transfer - Send
 "nighthawk.transferTab.send.chooseHowMuch" = "कितना भेजना है चुनें";
 "nighthawk.transferTab.send.spendableBalance" = "खर्च योग्य शेष (tx शुल्क सहित) %@ %@ है";
 "nighthawk.transferTab.send.continue" = "जारी रखें";
-"nighthawk.transferTab.send.topUpWallet" = "वॉलेट टॉप अप करें";
 "nighthawk.transferTab.send.scanCode" = "भुगतान कोड स्कैन करें";
 "nighthawk.transferTab.send.toast.notEnoughDrk" = "पर्याप्त DRK नहीं!";
 "nighthawk.transferTab.send.around" = "लगभग %@ %@";
-"nighthawk.transferTab.send.error" = "त्रुटि";
 "nighthawk.transferTab.send.proposalFailed" = "%@";
 
 // MARK: - Home Screen - Transfer - Scan
@@ -218,7 +175,6 @@
 "nighthawk.transferTab.recipient.chooseRecipient" = "किसे भेजना है चुनें";
 "nighthawk.transferTab.recipient.addAddress" = "पता यहाँ जोड़ें";
 "nighthawk.transferTab.recipient.invalid" = "कृपया मान्य प्राप्तकर्ता दर्ज करें";
-"nighthawk.transferTab.recipient.currentlyUnsupported" = "TEX पतों पर भेजना समर्थित नहीं है, क्योंकि वे कम गोपनीयता देते हैं";
 "nighthawk.transferTab.recipient.pasteFromClipboard" = "क्लिपबोर्ड से चिपकाएँ";
 "nighthawk.transferTab.recipient.continue" = "जारी रखें";
 
@@ -244,9 +200,7 @@
 "nighthawk.settingsTab.notificationsTitle" = "सिंक सूचनाएँ";
 "nighthawk.settingsTab.notificationsSubtitle" = "वॉलेट को अद्यतन रखने की याद दिलाती हैं";
 "nighthawk.settingsTab.fiatTitle" = "फ़िएट मुद्रा";
-"nighthawk.settingsTab.fiatSubtitle" = "अपनी स्थानीय मुद्रा चुनें";
 "nighthawk.settingsTab.securityTitle" = "सुरक्षा";
-"nighthawk.settingsTab.securitySubtitle" = "%@ चालू/बंद करें";
 "nighthawk.settingsTab.backupTitle" = "वॉलेट का बैकअप लें";
 "nighthawk.settingsTab.backupSubtitle" = "फ़ोन खो जाने पर वॉलेट सुरक्षित रखें";
 "nighthawk.settingsTab.rescanTitle" = "वॉलेट फिर से स्कैन करें";
@@ -258,22 +212,17 @@
 "nighthawk.settingsTab.alert.rescan.failed.message" = "त्रुटि: %@ (कोड: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "रीवाइंड के बाद सिंक शुरू नहीं हो सका";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.message" = "त्रुटि: %@ (कोड: %@)";
-"nighthawk.settingsTab.changeServerTitle" = "सर्वर बदलें";
-"nighthawk.settingsTab.changeServerSubtitle" = "बैकएंड सर्वर बदलें";
 "nighthawk.settingsTab.chatSettingsTitle" = "चैट सेटिंग्स";
 "nighthawk.settingsTab.chatSettingsSubtitle" = "E2E एन्क्रिप्शन, DAG सिंक, एम्बेडेड darkirc";
 "nighthawk.settingsTab.networkPrivacyTitle" = "नेटवर्क गोपनीयता";
 "nighthawk.settingsTab.networkPrivacySubtitle" = "वॉलेट Nym, Tor या सीधे; चैट Tor पर";
 "nighthawk.settingsTab.selectSettingPrompt" = "खोलने के लिए बाईं ओर कोई सेटिंग चुनें।";
-"nighthawk.settingsTab.externalServicesTitle" = "बाहरी सेवाएँ";
-"nighthawk.settingsTab.externalServicesSubtitle" = "साझेदार सेवाएँ चुनकर चालू करें";
 "nighthawk.settingsTab.advancedTitle" = "उन्नत";
 "nighthawk.settingsTab.advancedSubtitle" = "कम इस्तेमाल होने वाली सेटिंग्स";
 "nighthawk.settingsTab.aboutTitle" = "परिचय";
 "nighthawk.settingsTab.aboutSubtitle" = "Nighthawk v%@ और लाइसेंस";
 
 // MARK: - Home Screen - Settings tab - Sync notifications
-"nighthawk.settingsTab.syncNotifications.title" = "सिंक सूचनाएँ";
 "nighthawk.settingsTab.syncNotifications.description" = "जब Nighthawk वॉलेट लंबे समय तक बंद रहे, तो दोबारा इस्तेमाल करने पर शुरू होने में अधिक समय लगेगा।";
 "nighthawk.settingsTab.syncNotifications.weeklyDescription" = "हर हफ़्ते वॉलेट खोलने की याद दिलाने वाली सिंक सूचनाएँ अनुमति दें।";
 "nighthawk.settingsTab.syncNotifications.monthlyDescription" = "हर महीने वॉलेट खोलने की याद दिलाने वाली सिंक सूचनाएँ अनुमति दें।";
@@ -289,7 +238,6 @@
 "nighthawk.settingsTab.syncNotifications.scheduleNotificationFailedAlert.details" = "इस समय आपकी सिंक सूचना शेड्यूल नहीं हो सकी।";
 
 // MARK: - Home Screen - Settings tab - Fiat currency
-"nighthawk.settingsTab.fiatCurrency.title" = "फ़िएट मुद्रा";
 "nighthawk.settingsTab.fiatCurrency.description" = "अपनी स्थानीय मुद्रा चुनें, ताकि हम बता सकें कि आपके %@ की अनुमानित कीमत कितनी है।\n\nऐप पहली बार खुलने पर विनिमय दर CoinGecko API v3 से ली जाती है और गणना में इस्तेमाल होती है। आपकी धनराशि कभी किसी सर्वर को नहीं बताई जाती।";
 "nighthawk.settingsTab.fiatCurrency.usd" = "अमेरिकी डॉलर";
 "nighthawk.settingsTab.fiatCurrency.eur" = "यूरो";
@@ -313,7 +261,6 @@
 "nighthawk.settingsTab.security.enableValidationReason" = "%@ सक्षम करने के लिए प्रमाणित करें";
 
 // MARK: - Home Screen - Settings tab - Change server
-"nighthawk.settingsTab.changeServer.title" = "सर्वर बदलें";
 "nighthawk.settingsTab.changeServer.default" = "डिफ़ॉल्ट (%@)";
 "nighthawk.settingsTab.changeServer.custom" = "कस्टम";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "त्रुटि ⸱ यह मान्य सर्वर पता नहीं लगता";
@@ -329,7 +276,6 @@
 
 
 // MARK: - Home Screen - Settings tab - Advanced
-"nighthawk.settingsTab.advanced.title" = "उन्नत सेटिंग्स";
 "nighthawk.settingsTab.advanced.screenMode.title" = "स्क्रीन चालू रखें";
 "nighthawk.settingsTab.advanced.screenMode.subtitle" = "अगर वॉलेट कुछ समय से नहीं खोला, तो सिंक में समय लग सकता है। «चालू रखें» मोड से फ़ोन सिंक के दौरान सोता नहीं।";
 "nighthawk.settingsTab.advanced.screenMode.keepOn" = "चालू रखें";
@@ -337,7 +283,6 @@
 "nighthawk.settingsTab.advanced.appIcon.title" = "ऐप आइकन";
 "nighthawk.settingsTab.advanced.appIcon.default" = "डिफ़ॉल्ट";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "रेट्रो";
-"nighthawk.settingsTab.advanced.appIcon.toast.updated" = "ऐप आइकन अपडेट हो गया!";
 "nighthawk.settingsTab.display.theme.title" = "थीम";
 "nighthawk.settingsTab.display.theme.default" = "सिस्टम";
 "nighthawk.settingsTab.display.theme.light" = "लाइट";
@@ -385,8 +330,6 @@
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.failed.title" = "स्थानीय डेटाबेस नहीं हटाए जा सके";
 
 // MARK: - Home Screen - Settings tab - External services
-"nighthawk.settingsTab.externalServices.title" = "बाहरी सेवाएँ";
-"nighthawk.settingsTab.externalServices.unstoppableDomainsToggle" = "Unstoppable Domain Service सक्षम करें";
 
 // MARK: - Transaction details
 "nighthawk.transactionDetails.title" = "लेनदेन विवरण";
@@ -403,7 +346,6 @@
 "nighthawk.transactionDetails.address" = "पता";
 "nighthawk.transactionDetails.networkFee" = "नेटवर्क शुल्क";
 "nighthawk.transactionDetails.totalAmount" = "कुल राशि";
-"nighthawk.transactionDetails.viewOnExplorer" = "एक्सप्लोरर पर देखें";
 "nighthawk.transactionDetails.leavingWallet" = "Nighthawk Wallet छोड़ रहे हैं";
 "nighthawk.transactionDetails.leavingWarning" = "आमतौर पर यह स्वीकार्य जोखिम है, लेकिन %@ पर जाने से इस लेनदेन ID में आपकी रुचि सामने आ सकती है";
 "nighthawk.transactionDetails.viewTxDetails" = "TX विवरण देखें";
@@ -665,13 +607,8 @@
 "nighthawk.chat.newDm.contactLabelSection" = "संपर्क लेबल";
 "nighthawk.chat.newDm.contactLabelPlaceholder" = "जैसे alice";
 "nighthawk.chat.newDm.peerPubkeySection" = "पीयर की सार्वजनिक कुंजी";
-"nighthawk.chat.newDm.peerPubkeyPlaceholder" = "Base58 सार्वजनिक कुंजी";
 "nighthawk.chat.newDm.pasteClipboard" = "क्लिपबोर्ड से चिपकाएँ";
-"nighthawk.chat.newDm.myKeypairSection" = "मेरी कुंजी-जोड़ी";
 "nighthawk.chat.newDm.generateKeys" = "मेरी कुंजियाँ बनाएँ";
-"nighthawk.chat.newDm.myPublicKeyLabel" = "मेरी सार्वजनिक कुंजी:";
-"nighthawk.chat.newDm.copyToShare" = "साझा करने के लिए कॉपी करें";
-"nighthawk.chat.newDm.shareKeyHint" = "यह कुंजी अपने पीयर के साथ साझा करें, ताकि वे आपको संदेश भेज सकें।";
 "nighthawk.chat.newDm.startDm" = "DM शुरू करें";
 "nighthawk.chat.newDm.pasteAlertTitle" = "सार्वजनिक कुंजी चिपकाएँ";
 "nighthawk.chat.newDm.pasteAction" = "चिपकाएँ";

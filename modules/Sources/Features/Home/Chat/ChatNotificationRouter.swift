@@ -1,4 +1,5 @@
 import Foundation
+import Generated
 import Models
 import SubsonicClient
 import UIKit
@@ -145,7 +146,7 @@ public enum ChatNotificationRouter {
         let content = UNMutableNotificationContent()
         // Lock-screen safe like chat alerts: never show the contact name; peer stays in userInfo.
         content.title = "Nighthawk"
-        content.body = video ? "Incoming video call" : "Incoming audio call"
+        content.body = video ? L10n.Nighthawk.Calls.incomingVideo : L10n.Nighthawk.Calls.incomingAudio
         content.categoryIdentifier = callCategoryId
         if let cleanPeer {
             content.userInfo = ["nighthawk_call_peer": cleanPeer, "nighthawk_chat_thread": cleanPeer]

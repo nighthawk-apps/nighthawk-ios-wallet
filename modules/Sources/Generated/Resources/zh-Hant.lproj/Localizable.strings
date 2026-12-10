@@ -5,19 +5,12 @@
 "general.back" = "返回";
 "general.done" = "完成";
 "general.skip" = "略過";
-"general.next" = "下一步";
 "general.send" = "傳送";
-"general.clear" = "清除";
 "general.close" = "關閉";
-"general.max" = "最大";
 "general.ok" = "好";
-"general.yes" = "是";
-"general.no" = "否";
 "general.cancel" = "取消";
-"general.success" = "成功";
 "general.unknown" = "未知";
 "balance" = "%@ %@";
-"balance.available" = "%@ %@ 可用";
 "qrCodeFor" = "%@ 的 QR 碼";
 "general.dateNotAvailable" = "日期不可用";
 
@@ -34,11 +27,8 @@
 "nighthawk.about.title" = "關於";
 "nighthawk.about.message" = "Nighthawk 是注重隱私的錢包，用於私下轉帳、加密聊天與 DAO。\n\n金鑰由你持有。建立錢包時請備份恢復短語。\n\n私下轉帳與代幣、加密頻道與私訊，以及 DAO 工具。同步與聊天預設經由 Nym，也可在設定中改用 Tor。應用程式不收集遙測資料。";
 "nighthawk.about.viewSource" = "檢視原始碼";
-"nighthawk.about.nighthawkFriends" = "Nighthawk 好友";
-"nighthawk.about.viewLicenses" = "檢視授權";
 
 // MARK: - Licenses Screen
-"nighthawk.licenses.title" = "OSS 授權";
 
 // MARK: - App
 "nighthawk.app.launch.alert.sdkInitFailed.title" = "SDK 初始化失敗";
@@ -47,23 +37,13 @@
 
 
 // MARK: - Splash Screen
-"nighthawk.splash.title" = "Nighthawk";
 "nighthawk.splash.retry" = "重試";
-"nighthawk.splash.subtitle" = "私密的錢，就在口袋裡。";
 "nighthawk.splash.initialization.alert.failed.title" = "錢包初始化失敗。";
 "nighthawk.splash.initialization.alert.walletStateFailed.message" = "App 初始化狀態：%@。";
 
 // MARK: - Migrate Screen
-"nighthawk.migrateScreen.title" = "從舊版 App 遷移";
-"nighthawk.migrateScreen.explanation" = "我們改以更安全的方式在本地儲存資料，因此需要遷移助記詞才能還原錢包。若不想自動遷移，就必須手動輸入助記詞來還原錢包。\n\n要自動繼續嗎？";
-"nighthawk.migrateScreen.continue" = "繼續";
-"nighthawk.migrateScreen.restoreManually" = "手動還原";
-"nighthawk.migrateScreen.migrationFailed.title" = "遷移失敗";
-"nighthawk.migrateScreen.migrationFailed.description" = "發生錯誤，無法自動遷移錢包。點一下「繼續」以手動匯入錢包。";
 
 // MARK: - Welcome
-"nighthawk.welcome.subtitle" = "開始使用";
-"nighthawk.welcome.body" = "如果是第一次使用 Nighthawk，你需要建立錢包。如果是回來使用，可以還原先前的錢包。";
 "nighthawk.welcome.terms1" = "此 App 是自由軟體。使用僅受其授權條款約束。";
 "nighthawk.welcome.create" = "建立錢包";
 "nighthawk.welcome.restore" = "從備份還原";
@@ -80,17 +60,14 @@
 "nighthawk.walletCreated.title" = "錢包已建立！恭喜！";
 "nighthawk.walletCreated.backupImmediately" = "為了資金安全並避免意外後果，我們強烈建議你備份錢包。請記得：這是自行保管的錢包，資金完全由你負責。";
 "nighthawk.walletCreated.backup" = "備份錢包";
-"nighthawk.walletCreated.skip" = "暫時跳過";
 
 // MARK: - Recovery Phrase Display
 "nighthawk.recoveryPhraseDisplay.title" = "請寫下備份助記詞";
 "nighthawk.recoveryPhraseDisplay.instructions1" = "如果失去手機或 Nighthawk 錢包的存取權，只有這組 22 個詞的助記詞和錢包生日代碼才能取回 DarkFi。";
 "nighthawk.recoveryPhraseDisplay.instructions2" = "請抄在紙上，並存放在安全的地方。";
-"nighthawk.recoveryPhraseDisplay.birthday" = "錢包生日：";
 "nighthawk.recoveryPhraseDisplay.confirmPhraseWrittenDownCheckBox" = "我確認已保存助記詞。";
 "nighthawk.recoveryPhraseDisplay.continue" = "繼續";
 "nighthawk.recoveryPhraseDisplay.exportAsPdf" = "匯出為 PDF";
-"nighthawk.recoveryPhraseDisplay.exportAppName" = "Nighthawk Wallet";
 "nighthawk.recoveryPhraseDisplay.pdfHeader" = "這些助記詞可用來在 Nighthawk Wallet 中還原你的 DarkFi：";
 "nighthawk.recoveryPhraseDisplay.pdfTimestamp" = "備份 PDF 產生於 %@";
 
@@ -130,7 +107,6 @@
 // MARK: - Home Screen
 "nighthawk.homeScreen.chat" = "聊天";
 "nighthawk.homeScreen.wallet" = "錢包";
-"nighthawk.homeScreen.transfer" = "轉帳";
 "nighthawk.homeScreen.dex" = "DEX";
 "nighthawk.homeScreen.settings" = "設定";
 "nighthawk.homeScreen.expectingFunds" = "預期 %@ %@";
@@ -147,10 +123,7 @@
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "隱私地址";
-"nighthawk.walletTab.addresses.topUpYourWallet" = "為錢包充值";
-"nighthawk.walletTab.addresses.topUpYourWalletDescription" = "透過我們精選的合作夥伴買入或兌換 DarkFi。";
 "nighthawk.walletTab.addresses.copy" = "複製";
-"nighthawk.walletTab.addresses.seeMore" = "查看更多";
 "nighthawk.walletTab.addresses.copiedToClipboard" = "已複製到剪貼簿！";
 "nighthawk.walletTab.addresses.loading" = "載入中…";
 
@@ -175,34 +148,18 @@
 "nighthawk.walletTab.actionSend" = "傳送";
 "nighthawk.walletTab.actionReceive" = "接收";
 "nighthawk.walletTab.actionRequest" = "請求";
-"nighthawk.transferTab.topUpWalletTitle" = "為錢包充值";
-"nighthawk.transferTab.topUpWalletDescription" = "透過我們的合作夥伴安全買入 DarkFi。";
 
 // MARK: - Home Screen - Transfer - Receive
-"nighthawk.transferTab.receive.receiveMoneySecurely" = "私下接收款項";
-"nighthawk.transferTab.receive.showQrCodeTitle" = "顯示 QR 碼";
-"nighthawk.transferTab.receive.copyAddressTitle" = "複製隱私地址";
-"nighthawk.transferTab.receive.copyAddressDescription" = "錢包地址會複製到剪貼簿。";
-"nighthawk.transferTab.receive.receiveMoneyPublicly" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressTitle" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressDescription" = "";
 
 // MARK: - Home Screen - Transfer - Top up wallet
-"nighthawk.transferTab.topUpWallet.stealthExIoTitle" = "使用 StealthEx.io 兌換";
-"nighthawk.transferTab.topUpWallet.stealthExIoDescription" = "兌換幣種，沒有上限。";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertTitle" = "使用 %@ 為錢包充值？";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertMessage" = "%@ 已複製到剪貼簿。\n\n請選擇下方的「開啟瀏覽器」，將 '%@' 選為 %@ 網站上的接收幣種，然後貼上 %@";
-"nighthawk.transferTab.topUpWallet.openBrowser" = "開啟瀏覽器";
 
 // MARK: - Home Screen - Transfer - Send
 "nighthawk.transferTab.send.chooseHowMuch" = "選擇要傳送的金額";
 "nighthawk.transferTab.send.spendableBalance" = "可花費餘額（含交易費）為 %@ %@";
 "nighthawk.transferTab.send.continue" = "繼續";
-"nighthawk.transferTab.send.topUpWallet" = "為錢包充值";
 "nighthawk.transferTab.send.scanCode" = "掃描付款碼";
 "nighthawk.transferTab.send.toast.notEnoughDrk" = "DRK 不足！";
 "nighthawk.transferTab.send.around" = "約 %@ %@";
-"nighthawk.transferTab.send.error" = "錯誤";
 "nighthawk.transferTab.send.proposalFailed" = "%@";
 
 // MARK: - Home Screen - Transfer - Scan
@@ -218,7 +175,6 @@
 "nighthawk.transferTab.recipient.chooseRecipient" = "選擇收款人";
 "nighthawk.transferTab.recipient.addAddress" = "在此加入地址";
 "nighthawk.transferTab.recipient.invalid" = "請輸入有效的收款人";
-"nighthawk.transferTab.recipient.currentlyUnsupported" = "不支援傳送到 TEX 地址，因為其隱私保護較弱";
 "nighthawk.transferTab.recipient.pasteFromClipboard" = "從剪貼簿貼上";
 "nighthawk.transferTab.recipient.continue" = "繼續";
 
@@ -244,9 +200,7 @@
 "nighthawk.settingsTab.notificationsTitle" = "同步通知";
 "nighthawk.settingsTab.notificationsSubtitle" = "提醒你讓錢包保持最新";
 "nighthawk.settingsTab.fiatTitle" = "法幣";
-"nighthawk.settingsTab.fiatSubtitle" = "選擇你的本地貨幣";
 "nighthawk.settingsTab.securityTitle" = "安全性";
-"nighthawk.settingsTab.securitySubtitle" = "啟用/停用 %@";
 "nighthawk.settingsTab.backupTitle" = "備份錢包";
 "nighthawk.settingsTab.backupSubtitle" = "手機遺失時保護錢包";
 "nighthawk.settingsTab.rescanTitle" = "重新掃描錢包";
@@ -258,22 +212,17 @@
 "nighthawk.settingsTab.alert.rescan.failed.message" = "錯誤：%@（代碼：%@）";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "回捲後無法開始同步";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.message" = "錯誤：%@（代碼：%@）";
-"nighthawk.settingsTab.changeServerTitle" = "變更伺服器";
-"nighthawk.settingsTab.changeServerSubtitle" = "變更後端伺服器";
 "nighthawk.settingsTab.chatSettingsTitle" = "聊天設定";
 "nighthawk.settingsTab.chatSettingsSubtitle" = "E2E 加密、DAG 同步、內建 darkirc";
 "nighthawk.settingsTab.networkPrivacyTitle" = "網路隱私";
 "nighthawk.settingsTab.networkPrivacySubtitle" = "錢包走 Nym、Tor 或直接連線；聊天走 Tor";
 "nighthawk.settingsTab.selectSettingPrompt" = "在左側選擇一項設定以開啟。";
-"nighthawk.settingsTab.externalServicesTitle" = "外部服務";
-"nighthawk.settingsTab.externalServicesSubtitle" = "選擇啟用合作服務";
 "nighthawk.settingsTab.advancedTitle" = "進階";
 "nighthawk.settingsTab.advancedSubtitle" = "較少用的設定";
 "nighthawk.settingsTab.aboutTitle" = "關於";
 "nighthawk.settingsTab.aboutSubtitle" = "Nighthawk v%@ 與授權";
 
 // MARK: - Home Screen - Settings tab - Sync notifications
-"nighthawk.settingsTab.syncNotifications.title" = "同步通知";
 "nighthawk.settingsTab.syncNotifications.description" = "如果 Nighthawk 錢包關閉很久，下次要使用時啟動會比較久。";
 "nighthawk.settingsTab.syncNotifications.weeklyDescription" = "允許同步通知，每週提醒你開啟錢包。";
 "nighthawk.settingsTab.syncNotifications.monthlyDescription" = "允許同步通知，每月提醒你開啟錢包。";
@@ -289,7 +238,6 @@
 "nighthawk.settingsTab.syncNotifications.scheduleNotificationFailedAlert.details" = "目前無法排程你的同步通知。";
 
 // MARK: - Home Screen - Settings tab - Fiat currency
-"nighthawk.settingsTab.fiatCurrency.title" = "法幣";
 "nighthawk.settingsTab.fiatCurrency.description" = "選擇本地貨幣，以便我們顯示你的 %@ 大約值多少。\n\n第一次開啟 App 時，會從 CoinGecko API v3 取得匯率並用來計算。你的資金金額絕不會透露給任何伺服器。";
 "nighthawk.settingsTab.fiatCurrency.usd" = "美元";
 "nighthawk.settingsTab.fiatCurrency.eur" = "歐元";
@@ -313,7 +261,6 @@
 "nighthawk.settingsTab.security.enableValidationReason" = "驗證以啟用 %@";
 
 // MARK: - Home Screen - Settings tab - Change server
-"nighthawk.settingsTab.changeServer.title" = "變更伺服器";
 "nighthawk.settingsTab.changeServer.default" = "預設（%@）";
 "nighthawk.settingsTab.changeServer.custom" = "自訂";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "錯誤 ⸱ 這看起來不是有效的伺服器地址";
@@ -329,7 +276,6 @@
 
 
 // MARK: - Home Screen - Settings tab - Advanced
-"nighthawk.settingsTab.advanced.title" = "進階設定";
 "nighthawk.settingsTab.advanced.screenMode.title" = "保持螢幕開啟";
 "nighthawk.settingsTab.advanced.screenMode.subtitle" = "如果一陣子沒開啟錢包，同步可能需要一些時間。將螢幕模式設為「保持開啟」，手機就不會在同步時進入睡眠。";
 "nighthawk.settingsTab.advanced.screenMode.keepOn" = "保持開啟";
@@ -337,7 +283,6 @@
 "nighthawk.settingsTab.advanced.appIcon.title" = "App 圖示";
 "nighthawk.settingsTab.advanced.appIcon.default" = "預設";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "復古";
-"nighthawk.settingsTab.advanced.appIcon.toast.updated" = "App 圖示已更新！";
 "nighthawk.settingsTab.display.theme.title" = "主題";
 "nighthawk.settingsTab.display.theme.default" = "系統";
 "nighthawk.settingsTab.display.theme.light" = "淺色";
@@ -385,8 +330,6 @@
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.failed.title" = "無法刪除本地資料庫";
 
 // MARK: - Home Screen - Settings tab - External services
-"nighthawk.settingsTab.externalServices.title" = "外部服務";
-"nighthawk.settingsTab.externalServices.unstoppableDomainsToggle" = "啟用 Unstoppable Domain Service";
 
 // MARK: - Transaction details
 "nighthawk.transactionDetails.title" = "交易詳細資料";
@@ -403,7 +346,6 @@
 "nighthawk.transactionDetails.address" = "地址";
 "nighthawk.transactionDetails.networkFee" = "網路費用";
 "nighthawk.transactionDetails.totalAmount" = "總金額";
-"nighthawk.transactionDetails.viewOnExplorer" = "在瀏覽器中檢視";
 "nighthawk.transactionDetails.leavingWallet" = "即將離開 Nighthawk Wallet";
 "nighthawk.transactionDetails.leavingWarning" = "這通常是可接受的風險，但造訪 %@ 可能會暴露你對此交易 ID 的興趣";
 "nighthawk.transactionDetails.viewTxDetails" = "檢視 TX 詳細資料";
@@ -665,13 +607,8 @@
 "nighthawk.chat.newDm.contactLabelSection" = "聯絡人標籤";
 "nighthawk.chat.newDm.contactLabelPlaceholder" = "例如 alice";
 "nighthawk.chat.newDm.peerPubkeySection" = "對方的公鑰";
-"nighthawk.chat.newDm.peerPubkeyPlaceholder" = "Base58 公鑰";
 "nighthawk.chat.newDm.pasteClipboard" = "從剪貼簿貼上";
-"nighthawk.chat.newDm.myKeypairSection" = "我的密鑰對";
 "nighthawk.chat.newDm.generateKeys" = "產生我的密鑰";
-"nighthawk.chat.newDm.myPublicKeyLabel" = "我的公鑰：";
-"nighthawk.chat.newDm.copyToShare" = "複製以分享";
-"nighthawk.chat.newDm.shareKeyHint" = "把這把公鑰分享給對方，對方才能傳訊息給你。";
 "nighthawk.chat.newDm.startDm" = "開始私訊";
 "nighthawk.chat.newDm.pasteAlertTitle" = "貼上公鑰";
 "nighthawk.chat.newDm.pasteAction" = "貼上";

@@ -236,21 +236,16 @@ extension AlertState where Action == Advanced.Action.Alert {
 
     public static var warnBeforeDisablingDirectConnection: AlertState {
         AlertState {
-            TextState("Disable Direct Connections")
+            TextState(L10n.Nighthawk.SettingsTab.Advanced.DisableDirect.title)
         } actions: {
             ButtonState(role: .destructive, action: .disableDirectConnectionConfirmed) {
-                TextState("Disable Direct")
+                TextState(L10n.Nighthawk.SettingsTab.Advanced.DisableDirect.confirm)
             }
             ButtonState(role: .cancel) {
                 TextState(L10n.General.cancel)
             }
         } message: {
-            TextState(
-                """
-                Permanently block Direct (clearnet) fallback and "Continue without Nym" across wallet and chat. \
-                All traffic will require Nym or Tor.
-                """
-            )
+            TextState(L10n.Nighthawk.SettingsTab.Advanced.DisableDirect.message)
         }
     }
 }

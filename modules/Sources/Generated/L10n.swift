@@ -18,43 +18,25 @@ public enum L10n {
     public static func qrCodeFor(_ p1: Any) -> String {
         return L10n.tr("Localizable", "qrCodeFor", String(describing: p1), fallback: "QR Code for %@")
     }
-    public enum Balance {
-        /// %@ %@ Available
-        public static func available(_ p1: Any, _ p2: Any) -> String {
-            return L10n.tr("Localizable", "balance.available", String(describing: p1), String(describing: p2), fallback: "%@ %@ Available")
-        }
-    }
     public enum General {
         /// Back
         public static let back = L10n.tr("Localizable", "general.back", fallback: "Back")
         /// Cancel
         public static let cancel = L10n.tr("Localizable", "general.cancel", fallback: "Cancel")
-        /// Clear
-        public static let clear = L10n.tr("Localizable", "general.clear", fallback: "Clear")
         /// Close
         public static let close = L10n.tr("Localizable", "general.close", fallback: "Close")
         /// date not available
         public static let dateNotAvailable = L10n.tr("Localizable", "general.dateNotAvailable", fallback: "date not available")
         /// Done
         public static let done = L10n.tr("Localizable", "general.done", fallback: "Done")
-        /// Max
-        public static let max = L10n.tr("Localizable", "general.max", fallback: "Max")
-        /// Next
-        public static let next = L10n.tr("Localizable", "general.next", fallback: "Next")
-        /// No
-        public static let no = L10n.tr("Localizable", "general.no", fallback: "No")
-        /// Ok
-        public static let ok = L10n.tr("Localizable", "general.ok", fallback: "Ok")
+        /// OK
+        public static let ok = L10n.tr("Localizable", "general.ok", fallback: "OK")
         /// Send
         public static let send = L10n.tr("Localizable", "general.send", fallback: "Send")
         /// Skip
         public static let skip = L10n.tr("Localizable", "general.skip", fallback: "Skip")
-        /// Success
-        public static let success = L10n.tr("Localizable", "general.success", fallback: "Success")
         /// Unknown
         public static let unknown = L10n.tr("Localizable", "general.unknown", fallback: "Unknown")
-        /// Yes
-        public static let yes = L10n.tr("Localizable", "general.yes", fallback: "Yes")
     }
     public enum Nefs {
         /// Not enough space on disk to do synchronisation!
@@ -62,133 +44,26 @@ public enum L10n {
     }
     public enum Nighthawk {
         public enum About {
-            /// Nighthawk is a privacy-focussed wallet for private transfers, encrypted chat, and DAOs.
+            /// Nighthawk is a privacy-focused wallet for private transfers, encrypted chat, and DAOs.
             ///
             /// You hold the keys. Back up your recovery phrase when you create a wallet.
             ///
             /// Private transfers and tokens, encrypted channels and direct messages, and DAO tools. Sync and chat go through Nym by default, with Tor available in Settings. The app does not collect telemetry.
-            public static let message = L10n.tr("Localizable", "nighthawk.about.message", fallback: "Nighthawk is a privacy-focussed wallet for private transfers, encrypted chat, and DAOs.\n\nYou hold the keys. Back up your recovery phrase when you create a wallet.\n\nPrivate transfers and tokens, encrypted channels and direct messages, and DAO tools. Sync and chat go through Nym by default, with Tor available in Settings. The app does not collect telemetry.")
-            /// Nighthawk friends
-            public static let nighthawkFriends = L10n.tr("Localizable", "nighthawk.about.nighthawkFriends", fallback: "Nighthawk friends")
+            public static let message = L10n.tr("Localizable", "nighthawk.about.message", fallback: "Nighthawk is a privacy-focused wallet for private transfers, encrypted chat, and DAOs.\n\nYou hold the keys. Back up your recovery phrase when you create a wallet.\n\nPrivate transfers and tokens, encrypted channels and direct messages, and DAO tools. Sync and chat go through Nym by default, with Tor available in Settings. The app does not collect telemetry.")
+            /// Open-source licenses
+            public static let openSourceLicenses = L10n.tr("Localizable", "nighthawk.about.openSourceLicenses", fallback: "Open-source licenses")
             /// About
             public static let title = L10n.tr("Localizable", "nighthawk.about.title", fallback: "About")
-            /// View licenses
-            public static let viewLicenses = L10n.tr("Localizable", "nighthawk.about.viewLicenses", fallback: "View licenses")
-            /// View Source
-            public static let viewSource = L10n.tr("Localizable", "nighthawk.about.viewSource", fallback: "View Source")
-            /// Open Source Licenses
-            public static let openSourceLicenses = L10n.tr("Localizable", "nighthawk.about.openSourceLicenses", fallback: "Open Source Licenses")
-            /// Version %@ (%@)
-            public static func versionWithBuild(_ p1: Any, _ p2: Any) -> String {
-                return L10n.tr("Localizable", "nighthawk.about.versionWithBuild", String(describing: p1), String(describing: p2), fallback: "Version %@ (%@)")
-            }
             /// Version %@
             public static func versionOnly(_ p1: Any) -> String {
                 return L10n.tr("Localizable", "nighthawk.about.versionOnly", String(describing: p1), fallback: "Version %@")
             }
-        }
-        public enum Chat {
-            public static let peers = L10n.tr("Localizable", "nighthawk.chat.peers", fallback: "Peers")
-            public static let retry = L10n.tr("Localizable", "nighthawk.chat.retry", fallback: "Retry")
-            public static let outboundPeers = L10n.tr("Localizable", "nighthawk.chat.outboundPeers", fallback: "Outbound peers")
-            public static let title = L10n.tr("Localizable", "nighthawk.chat.title", fallback: "DarkFi IRC")
-            public static let subtitle = L10n.tr("Localizable", "nighthawk.chat.subtitle", fallback: "End-to-end encrypted chat\npowered by the DarkFi P2P network")
-            public static let connect = L10n.tr("Localizable", "nighthawk.chat.connect", fallback: "Connect")
-            public static let networkHint = L10n.tr("Localizable", "nighthawk.chat.networkHint", fallback: "Check your network settings or configure Tor in Settings.")
-            public static let newDm = L10n.tr("Localizable", "nighthawk.chat.newDm", fallback: "New DM")
-            public static let request = L10n.tr("Localizable", "nighthawk.chat.request", fallback: "Request")
-            public static let settings = L10n.tr("Localizable", "nighthawk.chat.settings", fallback: "Settings")
-            public static let shareKey = L10n.tr("Localizable", "nighthawk.chat.shareKey", fallback: "Share Key")
-            public static let noMessages = L10n.tr("Localizable", "nighthawk.chat.noMessages", fallback: "No messages yet")
-            /// Could not decrypt
-            public static let couldNotDecrypt = L10n.tr("Localizable", "nighthawk.chat.couldNotDecrypt", fallback: "Could not decrypt")
-            public static func ircStatus(_ p1: Any) -> String {
-                L10n.tr("Localizable", "nighthawk.chat.ircStatus", String(describing: p1), fallback: "IRC: %@")
+            /// Version %@ (%@)
+            public static func versionWithBuild(_ p1: Any, _ p2: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.about.versionWithBuild", String(describing: p1), String(describing: p2), fallback: "Version %@ (%@)")
             }
-            public static func nodeStatus(_ p1: Any) -> String {
-                L10n.tr("Localizable", "nighthawk.chat.nodeStatus", String(describing: p1), fallback: "Node: %@")
-            }
-            public static let clearnetAlertTitle = L10n.tr("Localizable", "nighthawk.chat.clearnetAlertTitle", fallback: "Open clearnet link?")
-            public static let clearnetOpenBrowser = L10n.tr("Localizable", "nighthawk.chat.clearnetOpenBrowser", fallback: "Open in browser")
-            public static let clearnetCopyLink = L10n.tr("Localizable", "nighthawk.chat.clearnetCopyLink", fallback: "Copy link")
-            public static let clearnetAlertMessage = L10n.tr("Localizable", "nighthawk.chat.clearnetAlertMessage", fallback: "This opens http(s) outside Nym/Tor and can leak your IP.")
-            public static let routeNym = L10n.tr("Localizable", "nighthawk.chat.routeNym", fallback: "Nym mixnet")
-            public static let routeTor = L10n.tr("Localizable", "nighthawk.chat.routeTor", fallback: "Tor")
-            public static let routeDirect = L10n.tr("Localizable", "nighthawk.chat.routeDirect", fallback: "Direct (clearnet)")
-            public static let routeBootstrapping = L10n.tr("Localizable", "nighthawk.chat.routeBootstrapping", fallback: "Bootstrapping…")
-            public static let routeDegraded = L10n.tr("Localizable", "nighthawk.chat.routeDegraded", fallback: "Degraded")
-            public static let routeOffline = L10n.tr("Localizable", "nighthawk.chat.routeOffline", fallback: "Offline")
-            public static let activePrivacyRoute = L10n.tr("Localizable", "nighthawk.chat.activePrivacyRoute", fallback: "Active privacy route")
-            public static func lightwalletdHeight(_ p1: Any) -> String {
-                L10n.tr("Localizable", "nighthawk.chat.lightwalletdHeight", String(describing: p1), fallback: "Lightwalletd height %@")
-            }
-            public static let lightwalletdHeightUnavailable = L10n.tr("Localizable", "nighthawk.chat.lightwalletdHeightUnavailable", fallback: "Lightwalletd height unavailable")
-            public static func transportSummary(_ p1: Any) -> String {
-                L10n.tr("Localizable", "nighthawk.chat.transportSummary", String(describing: p1), fallback: "Transport: %@")
-            }
-            public static let directE2eBadge = L10n.tr("Localizable", "nighthawk.chat.directE2eBadge", fallback: "Direct message · E2E")
-            public static let publicPlaintextBadge = L10n.tr("Localizable", "nighthawk.chat.publicPlaintextBadge", fallback: "Public channel · plaintext on the DAG")
-            public static let sharePubkeyTitle = L10n.tr("Localizable", "nighthawk.chat.sharePubkeyTitle", fallback: "Share Your Public Key")
-            public static let sharePubkeyCopy = L10n.tr("Localizable", "nighthawk.chat.sharePubkeyCopy", fallback: "Copy public key")
-            public static let sharePubkeyMessage = L10n.tr("Localizable", "nighthawk.chat.sharePubkeyMessage", fallback: "Copies your DM public key. A keypair is created only the first time. Share it over a channel you trust. Anyone with this key can send you encrypted DMs.")
-            public static let myPublicKeyCopied = L10n.tr("Localizable", "nighthawk.chat.myPublicKeyCopied", fallback: "MY PUBLIC KEY (copied)")
-            public static let noDmContactsTitle = L10n.tr("Localizable", "nighthawk.chat.noDmContactsTitle", fallback: "No DM contacts")
-            public static let noDmContactsBody = L10n.tr("Localizable", "nighthawk.chat.noDmContactsBody", fallback: "Tap \"New DM\" to exchange ChaCha20 public keys with a peer and start an encrypted conversation.")
-            public static let e2eEncrypted = L10n.tr("Localizable", "nighthawk.chat.e2eEncrypted", fallback: "E2E encrypted")
-            public static let copyMessage = L10n.tr("Localizable", "nighthawk.chat.copyMessage", fallback: "Copy Message")
-            public static func queueFile(_ p1: Any) -> String {
-                L10n.tr("Localizable", "nighthawk.chat.queueFile", String(describing: p1), fallback: "Queue %@")
-            }
-            public static let paymentRequest = L10n.tr("Localizable", "nighthawk.chat.paymentRequest", fallback: "Payment request")
-            public static let pay = L10n.tr("Localizable", "nighthawk.chat.pay", fallback: "Pay")
-            public static func paymentPhase(_ p1: Any) -> String {
-                L10n.tr("Localizable", "nighthawk.chat.paymentPhase", String(describing: p1), fallback: "Payment %@")
-            }
-            public static let link = L10n.tr("Localizable", "nighthawk.chat.link", fallback: "Link")
-            public static let sendOrRequestDrk = L10n.tr("Localizable", "nighthawk.chat.sendOrRequestDrk", fallback: "Send or request DRK")
-            public static let messagePlaceholder = L10n.tr("Localizable", "nighthawk.chat.messagePlaceholder", fallback: "Message")
-            public static let amountDrkPlaceholder = L10n.tr("Localizable", "nighthawk.chat.amountDrkPlaceholder", fallback: "Amount (DRK)")
-            public static let payToAddressPlaceholder = L10n.tr("Localizable", "nighthawk.chat.payToAddressPlaceholder", fallback: "Pay to address")
-            public static let tip = L10n.tr("Localizable", "nighthawk.chat.tip", fallback: "Tip")
-            public enum NewDm {
-                public static let title = L10n.tr("Localizable", "nighthawk.chat.newDm.title", fallback: "New DM Conversation")
-                public static let subtitle = L10n.tr("Localizable", "nighthawk.chat.newDm.subtitle", fallback: "Exchange public keys with your peer to start an end-to-end encrypted DM using ChaCha20.")
-                public static let contactLabelSection = L10n.tr("Localizable", "nighthawk.chat.newDm.contactLabelSection", fallback: "CONTACT LABEL")
-                public static let contactLabelPlaceholder = L10n.tr("Localizable", "nighthawk.chat.newDm.contactLabelPlaceholder", fallback: "e.g. alice")
-                public static let peerPubkeySection = L10n.tr("Localizable", "nighthawk.chat.newDm.peerPubkeySection", fallback: "PEER'S PUBLIC KEY")
-                public static let peerPubkeyPlaceholder = L10n.tr("Localizable", "nighthawk.chat.newDm.peerPubkeyPlaceholder", fallback: "Base58 public key")
-                public static let pasteClipboard = L10n.tr("Localizable", "nighthawk.chat.newDm.pasteClipboard", fallback: "Paste from Clipboard")
-                public static let myKeypairSection = L10n.tr("Localizable", "nighthawk.chat.newDm.myKeypairSection", fallback: "MY KEYPAIR")
-                public static let generateKeys = L10n.tr("Localizable", "nighthawk.chat.newDm.generateKeys", fallback: "Generate My Keys")
-                public static let myPublicKeyLabel = L10n.tr("Localizable", "nighthawk.chat.newDm.myPublicKeyLabel", fallback: "My Public Key:")
-                public static let copyToShare = L10n.tr("Localizable", "nighthawk.chat.newDm.copyToShare", fallback: "Copy to Share")
-                public static let shareKeyHint = L10n.tr("Localizable", "nighthawk.chat.newDm.shareKeyHint", fallback: "Share this key with your peer so they can message you.")
-                public static let startDm = L10n.tr("Localizable", "nighthawk.chat.newDm.startDm", fallback: "Start DM")
-                public static let pasteAlertTitle = L10n.tr("Localizable", "nighthawk.chat.newDm.pasteAlertTitle", fallback: "Paste Public Key")
-                public static let pasteAction = L10n.tr("Localizable", "nighthawk.chat.newDm.pasteAction", fallback: "Paste")
-                public static let pasteAlertMessage = L10n.tr("Localizable", "nighthawk.chat.newDm.pasteAlertMessage", fallback: "Paste the DM public key from clipboard? The key will be extracted from !darkfi-dm-pubkey: format if present.")
-                public static let errorKeygen = L10n.tr("Localizable", "nighthawk.chat.newDm.errorKeygen", fallback: "Failed to generate DM keypair")
-                public static let errorInvalidClipboard = L10n.tr("Localizable", "nighthawk.chat.newDm.errorInvalidClipboard", fallback: "Clipboard does not contain a valid base58 public key.")
-                public static let errorSaveKeychain = L10n.tr("Localizable", "nighthawk.chat.newDm.errorSaveKeychain", fallback: "Could not save this contact to the Keychain.")
-            }
-        }
-        public enum Receive {
-            public static let sendAndReceive = L10n.tr("Localizable", "nighthawk.receive.sendAndReceive", fallback: "Send and receive DRK")
-            public static let receivePrivately = L10n.tr("Localizable", "nighthawk.receive.receivePrivately", fallback: "Receive money privately")
-            public static let showQr = L10n.tr("Localizable", "nighthawk.receive.showQr", fallback: "Show QR Code")
-            public static let showQrDetail = L10n.tr("Localizable", "nighthawk.receive.showQrDetail", fallback: "Let someone scan to send you money.")
-            public static let copyAddress = L10n.tr("Localizable", "nighthawk.receive.copyAddress", fallback: "Copy private address")
-            public static let copyAddressDetail = L10n.tr("Localizable", "nighthawk.receive.copyAddressDetail", fallback: "Your wallet address will be copied to the clipboard.")
-            public static let newAddressGenerated = L10n.tr("Localizable", "nighthawk.receive.newAddressGenerated", fallback: "New address generated")
-            public static let generateFailed = L10n.tr("Localizable", "nighthawk.receive.generateFailed", fallback: "Failed to generate address")
-        }
-        public enum RequestMoney {
-            public static let title = L10n.tr("Localizable", "nighthawk.requestMoney.title", fallback: "Request money")
-            public static let subtitle = L10n.tr("Localizable", "nighthawk.requestMoney.subtitle", fallback: "One receive address. The QR is a drk: invoice with the amount and memo you enter.")
-            public static let amount = L10n.tr("Localizable", "nighthawk.requestMoney.amount", fallback: "Amount")
-            public static let memo = L10n.tr("Localizable", "nighthawk.requestMoney.memo", fallback: "Memo")
-            public static let copied = L10n.tr("Localizable", "nighthawk.requestMoney.copied", fallback: "Copied")
-            public static let copyInvoice = L10n.tr("Localizable", "nighthawk.requestMoney.copyInvoice", fallback: "Copy invoice")
+            /// View Source
+            public static let viewSource = L10n.tr("Localizable", "nighthawk.about.viewSource", fallback: "View Source")
         }
         public enum App {
             public enum DeleteWallet {
@@ -212,6 +87,339 @@ public enum L10n {
                         public static let title = L10n.tr("Localizable", "nighthawk.app.launch.alert.sdkInitFailed.title", fallback: "Failed to initialize the SDK")
                     }
                 }
+            }
+        }
+        public enum Calls {
+            /// Accept
+            public static let accept = L10n.tr("Localizable", "nighthawk.calls.accept", fallback: "Accept")
+            /// Accept video
+            public static let acceptVideo = L10n.tr("Localizable", "nighthawk.calls.acceptVideo", fallback: "Accept video")
+            /// Accepted audio call
+            public static let acceptedAudio = L10n.tr("Localizable", "nighthawk.calls.acceptedAudio", fallback: "Accepted audio call")
+            /// Accepted video call
+            public static let acceptedVideo = L10n.tr("Localizable", "nighthawk.calls.acceptedVideo", fallback: "Accepted video call")
+            /// Answer
+            public static let answer = L10n.tr("Localizable", "nighthawk.calls.answer", fallback: "Answer")
+            /// Call answered
+            public static let answered = L10n.tr("Localizable", "nighthawk.calls.answered", fallback: "Call answered")
+            /// Audio call
+            public static let audioCall = L10n.tr("Localizable", "nighthawk.calls.audioCall", fallback: "Audio call")
+            /// Audio only
+            public static let audioOnly = L10n.tr("Localizable", "nighthawk.calls.audioOnly", fallback: "Audio only")
+            /// Calling…
+            public static let calling = L10n.tr("Localizable", "nighthawk.calls.calling", fallback: "Calling…")
+            /// Video calling…
+            public static let callingVideo = L10n.tr("Localizable", "nighthawk.calls.callingVideo", fallback: "Video calling…")
+            /// Camera off
+            public static let cameraOff = L10n.tr("Localizable", "nighthawk.calls.cameraOff", fallback: "Camera off")
+            /// Camera on
+            public static let cameraOn = L10n.tr("Localizable", "nighthawk.calls.cameraOn", fallback: "Camera on")
+            /// Chat is offline. Wait for it to connect, then call.
+            public static let chatOffline = L10n.tr("Localizable", "nighthawk.calls.chatOffline", fallback: "Chat is offline. Wait for it to connect, then call.")
+            /// Connecting audio…
+            public static let connectingAudio = L10n.tr("Localizable", "nighthawk.calls.connectingAudio", fallback: "Connecting audio…")
+            /// Connecting video…
+            public static let connectingVideo = L10n.tr("Localizable", "nighthawk.calls.connectingVideo", fallback: "Connecting video…")
+            /// Decline
+            public static let decline = L10n.tr("Localizable", "nighthawk.calls.decline", fallback: "Decline")
+            /// Call declined
+            public static let declined = L10n.tr("Localizable", "nighthawk.calls.declined", fallback: "Call declined")
+            /// Dismiss
+            public static let dismiss = L10n.tr("Localizable", "nighthawk.calls.dismiss", fallback: "Dismiss")
+            /// End
+            public static let end = L10n.tr("Localizable", "nighthawk.calls.end", fallback: "End")
+            /// Call ended
+            public static let ended = L10n.tr("Localizable", "nighthawk.calls.ended", fallback: "Call ended")
+            /// In call
+            public static let inCall = L10n.tr("Localizable", "nighthawk.calls.inCall", fallback: "In call")
+            /// In call · %@
+            public static func inCallWith(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.calls.inCallWith", String(describing: p1), fallback: "In call · %@")
+            }
+            /// Incoming audio call
+            public static let incomingAudio = L10n.tr("Localizable", "nighthawk.calls.incomingAudio", fallback: "Incoming audio call")
+            /// Incoming video call
+            public static let incomingVideo = L10n.tr("Localizable", "nighthawk.calls.incomingVideo", fallback: "Incoming video call")
+            /// Allow microphone access in Settings to make calls.
+            public static let micNeeded = L10n.tr("Localizable", "nighthawk.calls.micNeeded", fallback: "Allow microphone access in Settings to make calls.")
+            /// Outgoing audio call
+            public static let outgoingAudio = L10n.tr("Localizable", "nighthawk.calls.outgoingAudio", fallback: "Outgoing audio call")
+            /// Outgoing video call
+            public static let outgoingVideo = L10n.tr("Localizable", "nighthawk.calls.outgoingVideo", fallback: "Outgoing video call")
+            /// Permission required
+            public static let permissionRequired = L10n.tr("Localizable", "nighthawk.calls.permissionRequired", fallback: "Permission required")
+            /// Calls need a relay server. Add one in Chat settings.
+            public static let relayMissing = L10n.tr("Localizable", "nighthawk.calls.relayMissing", fallback: "Calls need a relay server. Add one in Chat settings.")
+            /// Ringing…
+            public static let ringing = L10n.tr("Localizable", "nighthawk.calls.ringing", fallback: "Ringing…")
+            /// Ringing · video…
+            public static let ringingVideo = L10n.tr("Localizable", "nighthawk.calls.ringingVideo", fallback: "Ringing · video…")
+            /// Could not reach your contact. Check your connection and call again.
+            public static let unreachable = L10n.tr("Localizable", "nighthawk.calls.unreachable", fallback: "Could not reach your contact. Check your connection and call again.")
+            /// Video call
+            public static let videoCall = L10n.tr("Localizable", "nighthawk.calls.videoCall", fallback: "Video call")
+            /// Waiting for their video…
+            public static let waitingForVideo = L10n.tr("Localizable", "nighthawk.calls.waitingForVideo", fallback: "Waiting for their video…")
+        }
+        public enum Chat {
+            /// Active privacy route
+            public static let activePrivacyRoute = L10n.tr("Localizable", "nighthawk.chat.activePrivacyRoute", fallback: "Active privacy route")
+            /// Amount (DRK)
+            public static let amountDrkPlaceholder = L10n.tr("Localizable", "nighthawk.chat.amountDrkPlaceholder", fallback: "Amount (DRK)")
+            /// This opens http(s) outside Nym/Tor and can leak your IP.
+            public static let clearnetAlertMessage = L10n.tr("Localizable", "nighthawk.chat.clearnetAlertMessage", fallback: "This opens http(s) outside Nym/Tor and can leak your IP.")
+            /// Open clearnet link?
+            public static let clearnetAlertTitle = L10n.tr("Localizable", "nighthawk.chat.clearnetAlertTitle", fallback: "Open clearnet link?")
+            /// Copy link
+            public static let clearnetCopyLink = L10n.tr("Localizable", "nighthawk.chat.clearnetCopyLink", fallback: "Copy link")
+            /// Open in browser
+            public static let clearnetOpenBrowser = L10n.tr("Localizable", "nighthawk.chat.clearnetOpenBrowser", fallback: "Open in browser")
+            /// Connect
+            public static let connect = L10n.tr("Localizable", "nighthawk.chat.connect", fallback: "Connect")
+            /// Copy Message
+            public static let copyMessage = L10n.tr("Localizable", "nighthawk.chat.copyMessage", fallback: "Copy Message")
+            /// Could not decrypt
+            public static let couldNotDecrypt = L10n.tr("Localizable", "nighthawk.chat.couldNotDecrypt", fallback: "Could not decrypt")
+            /// Direct message · E2E
+            public static let directE2eBadge = L10n.tr("Localizable", "nighthawk.chat.directE2eBadge", fallback: "Direct message · E2E")
+            /// E2E encrypted
+            public static let e2eEncrypted = L10n.tr("Localizable", "nighthawk.chat.e2eEncrypted", fallback: "E2E encrypted")
+            /// IRC: %@
+            public static func ircStatus(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.chat.ircStatus", String(describing: p1), fallback: "IRC: %@")
+            }
+            /// Lightwalletd height %@
+            public static func lightwalletdHeight(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.chat.lightwalletdHeight", String(describing: p1), fallback: "Lightwalletd height %@")
+            }
+            /// Lightwalletd height unavailable
+            public static let lightwalletdHeightUnavailable = L10n.tr("Localizable", "nighthawk.chat.lightwalletdHeightUnavailable", fallback: "Lightwalletd height unavailable")
+            /// Link
+            public static let link = L10n.tr("Localizable", "nighthawk.chat.link", fallback: "Link")
+            /// Message
+            public static let messagePlaceholder = L10n.tr("Localizable", "nighthawk.chat.messagePlaceholder", fallback: "Message")
+            /// MY PUBLIC KEY (copied)
+            public static let myPublicKeyCopied = L10n.tr("Localizable", "nighthawk.chat.myPublicKeyCopied", fallback: "MY PUBLIC KEY (copied)")
+            /// Check your network settings or configure Tor in Settings.
+            public static let networkHint = L10n.tr("Localizable", "nighthawk.chat.networkHint", fallback: "Check your network settings or configure Tor in Settings.")
+            /// New DM
+            public static let newDm = L10n.tr("Localizable", "nighthawk.chat.newDm", fallback: "New DM")
+            /// Tap "New DM" to exchange ChaCha20 public keys with a peer and start an encrypted conversation.
+            public static let noDmContactsBody = L10n.tr("Localizable", "nighthawk.chat.noDmContactsBody", fallback: "Tap \"New DM\" to exchange ChaCha20 public keys with a peer and start an encrypted conversation.")
+            /// No DM contacts
+            public static let noDmContactsTitle = L10n.tr("Localizable", "nighthawk.chat.noDmContactsTitle", fallback: "No DM contacts")
+            /// No messages yet
+            public static let noMessages = L10n.tr("Localizable", "nighthawk.chat.noMessages", fallback: "No messages yet")
+            /// Node: %@
+            public static func nodeStatus(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.chat.nodeStatus", String(describing: p1), fallback: "Node: %@")
+            }
+            /// Outbound peers
+            public static let outboundPeers = L10n.tr("Localizable", "nighthawk.chat.outboundPeers", fallback: "Outbound peers")
+            /// Pay
+            public static let pay = L10n.tr("Localizable", "nighthawk.chat.pay", fallback: "Pay")
+            /// Pay to address
+            public static let payToAddressPlaceholder = L10n.tr("Localizable", "nighthawk.chat.payToAddressPlaceholder", fallback: "Pay to address")
+            /// Payment %@
+            public static func paymentPhase(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.chat.paymentPhase", String(describing: p1), fallback: "Payment %@")
+            }
+            /// Payment request
+            public static let paymentRequest = L10n.tr("Localizable", "nighthawk.chat.paymentRequest", fallback: "Payment request")
+            /// Peers
+            public static let peers = L10n.tr("Localizable", "nighthawk.chat.peers", fallback: "Peers")
+            /// Public channel · plaintext on the DAG
+            public static let publicPlaintextBadge = L10n.tr("Localizable", "nighthawk.chat.publicPlaintextBadge", fallback: "Public channel · plaintext on the DAG")
+            /// Queue %@
+            public static func queueFile(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.chat.queueFile", String(describing: p1), fallback: "Queue %@")
+            }
+            /// Request
+            public static let request = L10n.tr("Localizable", "nighthawk.chat.request", fallback: "Request")
+            /// Retry
+            public static let retry = L10n.tr("Localizable", "nighthawk.chat.retry", fallback: "Retry")
+            /// Bootstrapping…
+            public static let routeBootstrapping = L10n.tr("Localizable", "nighthawk.chat.routeBootstrapping", fallback: "Bootstrapping…")
+            /// Degraded
+            public static let routeDegraded = L10n.tr("Localizable", "nighthawk.chat.routeDegraded", fallback: "Degraded")
+            /// Direct (clearnet)
+            public static let routeDirect = L10n.tr("Localizable", "nighthawk.chat.routeDirect", fallback: "Direct (clearnet)")
+            /// Nym mixnet
+            public static let routeNym = L10n.tr("Localizable", "nighthawk.chat.routeNym", fallback: "Nym mixnet")
+            /// Offline
+            public static let routeOffline = L10n.tr("Localizable", "nighthawk.chat.routeOffline", fallback: "Offline")
+            /// Tor
+            public static let routeTor = L10n.tr("Localizable", "nighthawk.chat.routeTor", fallback: "Tor")
+            /// Send or request DRK
+            public static let sendOrRequestDrk = L10n.tr("Localizable", "nighthawk.chat.sendOrRequestDrk", fallback: "Send or request DRK")
+            /// Settings
+            public static let settings = L10n.tr("Localizable", "nighthawk.chat.settings", fallback: "Settings")
+            /// Share Key
+            public static let shareKey = L10n.tr("Localizable", "nighthawk.chat.shareKey", fallback: "Share Key")
+            /// Copy public key
+            public static let sharePubkeyCopy = L10n.tr("Localizable", "nighthawk.chat.sharePubkeyCopy", fallback: "Copy public key")
+            /// Copies your DM public key. A keypair is created only the first time. Share it over a channel you trust. Anyone with this key can send you encrypted DMs.
+            public static let sharePubkeyMessage = L10n.tr("Localizable", "nighthawk.chat.sharePubkeyMessage", fallback: "Copies your DM public key. A keypair is created only the first time. Share it over a channel you trust. Anyone with this key can send you encrypted DMs.")
+            /// Share Your Public Key
+            public static let sharePubkeyTitle = L10n.tr("Localizable", "nighthawk.chat.sharePubkeyTitle", fallback: "Share Your Public Key")
+            /// End-to-end encrypted chat
+            /// powered by the DarkFi P2P network
+            public static let subtitle = L10n.tr("Localizable", "nighthawk.chat.subtitle", fallback: "End-to-end encrypted chat\npowered by the DarkFi P2P network")
+            /// Tip
+            public static let tip = L10n.tr("Localizable", "nighthawk.chat.tip", fallback: "Tip")
+            /// DarkFi IRC
+            public static let title = L10n.tr("Localizable", "nighthawk.chat.title", fallback: "DarkFi IRC")
+            /// Transport: %@
+            public static func transportSummary(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.chat.transportSummary", String(describing: p1), fallback: "Transport: %@")
+            }
+            public enum Errors {
+                /// Command %@ stays on public channels. This DM is encrypted to %@.
+                public static func commandStaysPublic(_ p1: Any, _ p2: Any) -> String {
+                    return L10n.tr("Localizable", "nighthawk.chat.errors.commandStaysPublic", String(describing: p1), String(describing: p2), fallback: "Command %@ stays on public channels. This DM is encrypted to %@.")
+                }
+                /// Enter a wallet address to pay.
+                public static let enterPayAddress = L10n.tr("Localizable", "nighthawk.chat.errors.enterPayAddress", fallback: "Enter a wallet address to pay.")
+                /// File offers need Nym, Tor, or nearby mesh. Clearnet is rejected.
+                public static let fudNeedsTransport = L10n.tr("Localizable", "nighthawk.chat.errors.fudNeedsTransport", fallback: "File offers need Nym, Tor, or nearby mesh. Clearnet is rejected.")
+                /// File offers are off. Turn them on in Chat settings.
+                public static let fudOff = L10n.tr("Localizable", "nighthawk.chat.errors.fudOff", fallback: "File offers are off. Turn them on in Chat settings.")
+                /// Could not queue the file offer.
+                public static let fudQueueFailed = L10n.tr("Localizable", "nighthawk.chat.errors.fudQueueFailed", fallback: "Could not queue the file offer.")
+                /// Enter a valid contact nickname.
+                public static let invalidNickname = L10n.tr("Localizable", "nighthawk.chat.errors.invalidNickname", fallback: "Enter a valid contact nickname.")
+                /// Joined channel: %@
+                public static func joinedChannel(_ p1: Any) -> String {
+                    return L10n.tr("Localizable", "nighthawk.chat.errors.joinedChannel", String(describing: p1), fallback: "Joined channel: %@")
+                }
+                /// Message not sent. Check your connection, then send it again.
+                public static let messageNotSent = L10n.tr("Localizable", "nighthawk.chat.errors.messageNotSent", fallback: "Message not sent. Check your connection, then send it again.")
+                /// Message not sent yet. It will send when chat reconnects.
+                public static let messageQueued = L10n.tr("Localizable", "nighthawk.chat.errors.messageQueued", fallback: "Message not sent yet. It will send when chat reconnects.")
+                /// Your nickname is now: %@
+                public static func nicknameChanged(_ p1: Any) -> String {
+                    return L10n.tr("Localizable", "nighthawk.chat.errors.nicknameChanged", String(describing: p1), fallback: "Your nickname is now: %@")
+                }
+                /// Wallet address is not ready yet.
+                public static let walletAddressNotReady = L10n.tr("Localizable", "nighthawk.chat.errors.walletAddressNotReady", fallback: "Wallet address is not ready yet.")
+            }
+            public enum NewDm {
+                /// e.g. alice
+                public static let contactLabelPlaceholder = L10n.tr("Localizable", "nighthawk.chat.newDm.contactLabelPlaceholder", fallback: "e.g. alice")
+                /// CONTACT LABEL
+                public static let contactLabelSection = L10n.tr("Localizable", "nighthawk.chat.newDm.contactLabelSection", fallback: "CONTACT LABEL")
+                /// Clipboard does not contain a valid base58 public key.
+                public static let errorInvalidClipboard = L10n.tr("Localizable", "nighthawk.chat.newDm.errorInvalidClipboard", fallback: "Clipboard does not contain a valid base58 public key.")
+                /// Failed to generate DM keypair
+                public static let errorKeygen = L10n.tr("Localizable", "nighthawk.chat.newDm.errorKeygen", fallback: "Failed to generate DM keypair")
+                /// Could not save this contact to the Keychain.
+                public static let errorSaveKeychain = L10n.tr("Localizable", "nighthawk.chat.newDm.errorSaveKeychain", fallback: "Could not save this contact to the Keychain.")
+                /// Generate My Keys
+                public static let generateKeys = L10n.tr("Localizable", "nighthawk.chat.newDm.generateKeys", fallback: "Generate My Keys")
+                /// Paste
+                public static let pasteAction = L10n.tr("Localizable", "nighthawk.chat.newDm.pasteAction", fallback: "Paste")
+                /// Paste the DM public key from clipboard? The key will be extracted from !darkfi-dm-pubkey: format if present.
+                public static let pasteAlertMessage = L10n.tr("Localizable", "nighthawk.chat.newDm.pasteAlertMessage", fallback: "Paste the DM public key from clipboard? The key will be extracted from !darkfi-dm-pubkey: format if present.")
+                /// Paste Public Key
+                public static let pasteAlertTitle = L10n.tr("Localizable", "nighthawk.chat.newDm.pasteAlertTitle", fallback: "Paste Public Key")
+                /// Paste from Clipboard
+                public static let pasteClipboard = L10n.tr("Localizable", "nighthawk.chat.newDm.pasteClipboard", fallback: "Paste from Clipboard")
+                /// PEER'S PUBLIC KEY
+                public static let peerPubkeySection = L10n.tr("Localizable", "nighthawk.chat.newDm.peerPubkeySection", fallback: "PEER'S PUBLIC KEY")
+                /// Start DM
+                public static let startDm = L10n.tr("Localizable", "nighthawk.chat.newDm.startDm", fallback: "Start DM")
+                /// Exchange public keys with your peer to start an end-to-end encrypted DM using ChaCha20.
+                public static let subtitle = L10n.tr("Localizable", "nighthawk.chat.newDm.subtitle", fallback: "Exchange public keys with your peer to start an end-to-end encrypted DM using ChaCha20.")
+                /// New DM Conversation
+                public static let title = L10n.tr("Localizable", "nighthawk.chat.newDm.title", fallback: "New DM Conversation")
+            }
+            public enum Status {
+                /// Connected
+                public static let connected = L10n.tr("Localizable", "nighthawk.chat.status.connected", fallback: "Connected")
+                /// Connecting…
+                public static let connecting = L10n.tr("Localizable", "nighthawk.chat.status.connecting", fallback: "Connecting…")
+                /// Disconnecting…
+                public static let disconnecting = L10n.tr("Localizable", "nighthawk.chat.status.disconnecting", fallback: "Disconnecting…")
+                /// Chat could not connect. Check your network, then tap Retry.
+                public static let failed = L10n.tr("Localizable", "nighthawk.chat.status.failed", fallback: "Chat could not connect. Check your network, then tap Retry.")
+                /// Failed
+                public static let failedShort = L10n.tr("Localizable", "nighthawk.chat.status.failedShort", fallback: "Failed")
+                /// Loading chat history…
+                public static let loadingHistory = L10n.tr("Localizable", "nighthawk.chat.status.loadingHistory", fallback: "Loading chat history…")
+                /// Looking for peers…
+                public static let lookingForPeers = L10n.tr("Localizable", "nighthawk.chat.status.lookingForPeers", fallback: "Looking for peers…")
+                /// Chat component missing
+                public static let missingBinary = L10n.tr("Localizable", "nighthawk.chat.status.missingBinary", fallback: "Chat component missing")
+                /// Nym could not reach chat peers. Connecting directly for this session…
+                public static let nymFallbackDirect = L10n.tr("Localizable", "nighthawk.chat.status.nymFallbackDirect", fallback: "Nym could not reach chat peers. Connecting directly for this session…")
+                /// Nym is not connected. Check Nym in Settings, then tap Retry.
+                public static let nymNotConnected = L10n.tr("Localizable", "nighthawk.chat.status.nymNotConnected", fallback: "Nym is not connected. Check Nym in Settings, then tap Retry.")
+                /// Chat is off. Tap Connect to start it.
+                public static let off = L10n.tr("Localizable", "nighthawk.chat.status.off", fallback: "Chat is off. Tap Connect to start it.")
+                /// Ready
+                public static let ready = L10n.tr("Localizable", "nighthawk.chat.status.ready", fallback: "Ready")
+                /// Connecting directly on the simulator…
+                public static let simulatorDirect = L10n.tr("Localizable", "nighthawk.chat.status.simulatorDirect", fallback: "Connecting directly on the simulator…")
+                /// Starting chat…
+                public static let starting = L10n.tr("Localizable", "nighthawk.chat.status.starting", fallback: "Starting chat…")
+                /// Syncing…
+                public static let syncing = L10n.tr("Localizable", "nighthawk.chat.status.syncing", fallback: "Syncing…")
+                /// Syncing messages…
+                public static let syncingMessages = L10n.tr("Localizable", "nighthawk.chat.status.syncingMessages", fallback: "Syncing messages…")
+                /// Tor is not reachable. Check Tor in Settings, then tap Retry.
+                public static let torUnreachable = L10n.tr("Localizable", "nighthawk.chat.status.torUnreachable", fallback: "Tor is not reachable. Check Tor in Settings, then tap Retry.")
+                /// Waiting for Nym…
+                public static let waitingForNym = L10n.tr("Localizable", "nighthawk.chat.status.waitingForNym", fallback: "Waiting for Nym…")
+                /// Waiting for Tor…
+                public static let waitingForTor = L10n.tr("Localizable", "nighthawk.chat.status.waitingForTor", fallback: "Waiting for Tor…")
+                /// %@ (%@s)
+                public static func withSeconds(_ p1: Any, _ p2: Any) -> String {
+                    return L10n.tr("Localizable", "nighthawk.chat.status.withSeconds", String(describing: p1), String(describing: p2), fallback: "%@ (%@s)")
+                }
+            }
+        }
+        public enum ContactCard {
+            /// Capabilities
+            public static let capabilities = L10n.tr("Localizable", "nighthawk.contactCard.capabilities", fallback: "Capabilities")
+            /// Capabilities: %@
+            public static func capabilitiesList(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.contactCard.capabilitiesList", String(describing: p1), fallback: "Capabilities: %@")
+            }
+            /// Clear
+            public static let clear = L10n.tr("Localizable", "nighthawk.contactCard.clear", fallback: "Clear")
+            /// Contact info
+            public static let contactInfo = L10n.tr("Localizable", "nighthawk.contactCard.contactInfo", fallback: "Contact info")
+            /// Copied
+            public static let copied = L10n.tr("Localizable", "nighthawk.contactCard.copied", fallback: "Copied")
+            /// Copy card
+            public static let copyCard = L10n.tr("Localizable", "nighthawk.contactCard.copyCard", fallback: "Copy card")
+            /// Copy Nighthawk ID
+            public static let copyNighthawkId = L10n.tr("Localizable", "nighthawk.contactCard.copyNighthawkId", fallback: "Copy Nighthawk ID")
+            /// Delete thread
+            public static let deleteThread = L10n.tr("Localizable", "nighthawk.contactCard.deleteThread", fallback: "Delete thread")
+            /// DM key: %@
+            public static func dmKey(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.contactCard.dmKey", String(describing: p1), fallback: "DM key: %@")
+            }
+            /// My Nighthawk card
+            public static let myCard = L10n.tr("Localizable", "nighthawk.contactCard.myCard", fallback: "My Nighthawk card")
+            /// Nighthawk ID
+            public static let nighthawkId = L10n.tr("Localizable", "nighthawk.contactCard.nighthawkId", fallback: "Nighthawk ID")
+            /// nighthawk://card link or DM public key
+            public static let pastePlaceholder = L10n.tr("Localizable", "nighthawk.contactCard.pastePlaceholder", fallback: "nighthawk://card link or DM public key")
+            /// Nighthawk ID: %@
+            public static func peerNighthawkId(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.contactCard.peerNighthawkId", String(describing: p1), fallback: "Nighthawk ID: %@")
+            }
+            /// Safety number
+            public static let safetyNumber = L10n.tr("Localizable", "nighthawk.contactCard.safetyNumber", fallback: "Safety number")
+            /// Share
+            public static let share = L10n.tr("Localizable", "nighthawk.contactCard.share", fallback: "Share")
+            /// Share my contact card
+            public static let shareMine = L10n.tr("Localizable", "nighthawk.contactCard.shareMine", fallback: "Share my contact card")
+            /// Your Nighthawk ID: %@
+            public static func yourNighthawkId(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.contactCard.yourNighthawkId", String(describing: p1), fallback: "Your Nighthawk ID: %@")
             }
         }
         public enum DaoHub {
@@ -615,7 +823,7 @@ public enum L10n {
             public static let whoGetsPaid = L10n.tr("Localizable", "nighthawk.daoHub.whoGetsPaid", fallback: "Who gets paid?")
             /// Working…
             public static let working = L10n.tr("Localizable", "nighthawk.daoHub.working", fallback: "Working…")
-            /// Yes share (%)
+            /// Yes share (%%)
             public static let yesShare = L10n.tr("Localizable", "nighthawk.daoHub.yesShare", fallback: "Yes share (%%)")
             /// Share of votes that must be yes, from 1 to 100.
             public static let yesShareHint = L10n.tr("Localizable", "nighthawk.daoHub.yesShareHint", fallback: "Share of votes that must be yes, from 1 to 100.")
@@ -630,6 +838,14 @@ public enum L10n {
                 return L10n.tr("Localizable", "nighthawk.daoHub.youHave", String(describing: p1), String(describing: p2), fallback: "You have %@ %@.")
             }
         }
+        public enum Dex {
+            /// Coming soon
+            public static let comingSoon = L10n.tr("Localizable", "nighthawk.dex.comingSoon", fallback: "Coming soon")
+            /// The DarkFi DEX will live here. Send, receive, and request stay on Wallet.
+            public static let comingSoonBody = L10n.tr("Localizable", "nighthawk.dex.comingSoonBody", fallback: "The DarkFi DEX will live here. Send, receive, and request stay on Wallet.")
+            /// DEX
+            public static let title = L10n.tr("Localizable", "nighthawk.dex.title", fallback: "DEX")
+        }
         public enum ExportSeed {
             /// Export the seed words to a password protected PDF which can be backed up to user secured portable storage devices.
             public static let description = L10n.tr("Localizable", "nighthawk.exportSeed.description", fallback: "Export the seed words to a password protected PDF which can be backed up to user secured portable storage devices.")
@@ -640,27 +856,27 @@ public enum L10n {
             /// Export as PDF
             public static let title = L10n.tr("Localizable", "nighthawk.exportSeed.title", fallback: "Export as PDF")
         }
-        public enum Dex {
-            /// Coming soon
-            public static let comingSoon = L10n.tr("Localizable", "nighthawk.dex.comingSoon", fallback: "Coming soon")
-            /// The DarkFi DEX will live here. Send, receive, and request stay on Wallet.
-            public static let comingSoonBody = L10n.tr("Localizable", "nighthawk.dex.comingSoonBody", fallback: "The DarkFi DEX will live here. Send, receive, and request stay on Wallet.")
-            /// DEX
-            public static let title = L10n.tr("Localizable", "nighthawk.dex.title", fallback: "DEX")
+        public enum FlowSync {
+            /// Sync activity over the last minute: network download above the line, decryption and Merkle work below it, newest on the right.
+            public static let description = L10n.tr("Localizable", "nighthawk.flowSync.description", fallback: "Sync activity over the last minute: network download above the line, decryption and Merkle work below it, newest on the right.")
+            /// ⚙ %@ notes/s
+            public static func notesRate(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.flowSync.notesRate", String(describing: p1), fallback: "⚙ %@ notes/s")
+            }
+            /// now
+            public static let now = L10n.tr("Localizable", "nighthawk.flowSync.now", fallback: "now")
         }
         public enum HomeScreen {
             /// Chat
             public static let chat = L10n.tr("Localizable", "nighthawk.homeScreen.chat", fallback: "Chat")
+            /// DEX
+            public static let dex = L10n.tr("Localizable", "nighthawk.homeScreen.dex", fallback: "DEX")
             /// Expecting %@ %@
             public static func expectingFunds(_ p1: Any, _ p2: Any) -> String {
                 return L10n.tr("Localizable", "nighthawk.homeScreen.expectingFunds", String(describing: p1), String(describing: p2), fallback: "Expecting %@ %@")
             }
-            /// DEX
-            public static let dex = L10n.tr("Localizable", "nighthawk.homeScreen.dex", fallback: "DEX")
             /// Settings
             public static let settings = L10n.tr("Localizable", "nighthawk.homeScreen.settings", fallback: "Settings")
-            /// Transfer
-            public static let transfer = L10n.tr("Localizable", "nighthawk.homeScreen.transfer", fallback: "Transfer")
             /// Wallet
             public static let wallet = L10n.tr("Localizable", "nighthawk.homeScreen.wallet", fallback: "Wallet")
         }
@@ -704,66 +920,92 @@ public enum L10n {
             /// Before you continue
             public static let title = L10n.tr("Localizable", "nighthawk.importWarning.title", fallback: "Before you continue")
         }
-        public enum Licenses {
-            /// OSS Licenses
-            public static let title = L10n.tr("Localizable", "nighthawk.licenses.title", fallback: "OSS Licenses")
-        }
         public enum LocalAuthentication {
             /// You must authenticate to access your Nighthawk wallet.
             public static let accessWalletReason = L10n.tr("Localizable", "nighthawk.localAuthentication.accessWalletReason", fallback: "You must authenticate to access your Nighthawk wallet.")
             /// You must authenticate to send funds from your wallet.
             public static let sendFundsReason = L10n.tr("Localizable", "nighthawk.localAuthentication.sendFundsReason", fallback: "You must authenticate to send funds from your wallet.")
         }
-        public enum MigrateScreen {
-            /// Continue
-            public static let `continue` = L10n.tr("Localizable", "nighthawk.migrateScreen.continue", fallback: "Continue")
-            /// We have a new secured way to store data locally, so we need to migrate your seed words to restore your wallet. If you don't want to migrate automatically then you will have to restore your wallet by adding the seed words manually.
-            ///
-            /// Would you like to proceed automatically?
-            public static let explanation = L10n.tr("Localizable", "nighthawk.migrateScreen.explanation", fallback: "We have a new secured way to store data locally, so we need to migrate your seed words to restore your wallet. If you don't want to migrate automatically then you will have to restore your wallet by adding the seed words manually.\n\nWould you like to proceed automatically?")
-            /// Restore manually
-            public static let restoreManually = L10n.tr("Localizable", "nighthawk.migrateScreen.restoreManually", fallback: "Restore manually")
-            /// Migrating from old app version
-            public static let title = L10n.tr("Localizable", "nighthawk.migrateScreen.title", fallback: "Migrating from old app version")
-            public enum MigrationFailed {
-                /// An error occurred and we were unable to migrate your wallet automatically. Tap continue to import your wallet manually.
-                public static let description = L10n.tr("Localizable", "nighthawk.migrateScreen.migrationFailed.description", fallback: "An error occurred and we were unable to migrate your wallet automatically. Tap continue to import your wallet manually.")
-                /// Migration failed
-                public static let title = L10n.tr("Localizable", "nighthawk.migrateScreen.migrationFailed.title", fallback: "Migration failed")
-            }
+        public enum Notifications {
+            /// New private message
+            public static let newPrivateMessage = L10n.tr("Localizable", "nighthawk.notifications.newPrivateMessage", fallback: "New private message")
+        }
+        public enum Receive {
+            /// Copy private address
+            public static let copyAddress = L10n.tr("Localizable", "nighthawk.receive.copyAddress", fallback: "Copy private address")
+            /// Your wallet address will be copied to the clipboard.
+            public static let copyAddressDetail = L10n.tr("Localizable", "nighthawk.receive.copyAddressDetail", fallback: "Your wallet address will be copied to the clipboard.")
+            /// Failed to generate address
+            public static let generateFailed = L10n.tr("Localizable", "nighthawk.receive.generateFailed", fallback: "Failed to generate address")
+            /// New address generated
+            public static let newAddressGenerated = L10n.tr("Localizable", "nighthawk.receive.newAddressGenerated", fallback: "New address generated")
+            /// Receive money privately
+            public static let receivePrivately = L10n.tr("Localizable", "nighthawk.receive.receivePrivately", fallback: "Receive money privately")
+            /// Send and receive DRK
+            public static let sendAndReceive = L10n.tr("Localizable", "nighthawk.receive.sendAndReceive", fallback: "Send and receive DRK")
+            /// Show QR Code
+            public static let showQr = L10n.tr("Localizable", "nighthawk.receive.showQr", fallback: "Show QR Code")
+            /// Let someone scan to send you money.
+            public static let showQrDetail = L10n.tr("Localizable", "nighthawk.receive.showQrDetail", fallback: "Let someone scan to send you money.")
         }
         public enum RecoveryPhraseDisplay {
-            /// Wallet birthday:
-            public static let birthday = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.birthday", fallback: "Wallet birthday:")
             /// I confirm I have saved my seed phrase.
             public static let confirmPhraseWrittenDownCheckBox = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.confirmPhraseWrittenDownCheckBox", fallback: "I confirm I have saved my seed phrase.")
+            /// Check the box to confirm you saved the seed phrase.
+            public static let confirmSavedHint = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.confirmSavedHint", fallback: "Check the box to confirm you saved the seed phrase.")
             /// Continue
             public static let `continue` = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.continue", fallback: "Continue")
-            /// Nighthawk Wallet
-            public static let exportAppName = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.exportAppName", fallback: "Nighthawk Wallet")
             /// Export as PDF
             public static let exportAsPdf = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.exportAsPdf", fallback: "Export as PDF")
+            /// The first launch can take a few minutes while the network starts.
+            public static let firstLaunchSlow = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.firstLaunchSlow", fallback: "The first launch can take a few minutes while the network starts.")
             /// If you lose access to your phone or Nighthawk wallet, the only way you can regain access to your DarkFi is if you have this 22 word phrase and wallet birthday code.
             public static let instructions1 = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.instructions1", fallback: "If you lose access to your phone or Nighthawk wallet, the only way you can regain access to your DarkFi is if you have this 22 word phrase and wallet birthday code.")
             /// Write it down on paper and store it somewhere safe.
             public static let instructions2 = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.instructions2", fallback: "Write it down on paper and store it somewhere safe.")
+            /// Opening wallet…
+            public static let openingWallet = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.openingWallet", fallback: "Opening wallet…")
             /// These are seed words used to restore your DarkFi in Nighthawk Wallet:
             public static let pdfHeader = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.pdfHeader", fallback: "These are seed words used to restore your DarkFi in Nighthawk Wallet:")
             /// Backup PDF generated at %@
             public static func pdfTimestamp(_ p1: Any) -> String {
                 return L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.pdfTimestamp", String(describing: p1), fallback: "Backup PDF generated at %@")
             }
+            /// Enter the requested words from your recovery phrase to confirm you wrote it down.
+            public static let quizSubtitle = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.quizSubtitle", fallback: "Enter the requested words from your recovery phrase to confirm you wrote it down.")
+            /// Confirm Backup (3 Words)
+            public static let quizTitle = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.quizTitle", fallback: "Confirm Backup (3 Words)")
+            /// Screen recording or screenshot detected.
+            /// Seed phrase hidden for security.
+            public static let screenCaptured = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.screenCaptured", fallback: "Screen recording or screenshot detected.\nSeed phrase hidden for security.")
             /// Write down your backup seed
             public static let title = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.title", fallback: "Write down your backup seed")
-            public static let screenCaptured = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.screenCaptured", fallback: "Screen recording or screenshot detected.\nSeed phrase hidden for security.")
-            public static let quizTitle = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.quizTitle", fallback: "Confirm Backup (3 Words)")
-            public static let quizSubtitle = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.quizSubtitle", fallback: "Enter the requested words from your recovery phrase to confirm you wrote it down.")
-            public static func wordPlaceholder(_ p1: Any) -> String {
-                return L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.wordPlaceholder", String(describing: p1), fallback: "Word #%@")
-            }
+            /// Word #%@ does not match
             public static func wordMismatch(_ p1: Any) -> String {
                 return L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.wordMismatch", String(describing: p1), fallback: "Word #%@ does not match")
             }
+            /// Word #%@
+            public static func wordPlaceholder(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.wordPlaceholder", String(describing: p1), fallback: "Word #%@")
+            }
+        }
+        public enum RequestMoney {
+            /// Amount
+            public static let amount = L10n.tr("Localizable", "nighthawk.requestMoney.amount", fallback: "Amount")
+            /// Copied
+            public static let copied = L10n.tr("Localizable", "nighthawk.requestMoney.copied", fallback: "Copied")
+            /// Copy invoice
+            public static let copyInvoice = L10n.tr("Localizable", "nighthawk.requestMoney.copyInvoice", fallback: "Copy invoice")
+            /// Memo
+            public static let memo = L10n.tr("Localizable", "nighthawk.requestMoney.memo", fallback: "Memo")
+            /// One receive address. The QR is a drk: invoice with the amount and memo you enter.
+            public static let subtitle = L10n.tr("Localizable", "nighthawk.requestMoney.subtitle", fallback: "One receive address. The QR is a drk: invoice with the amount and memo you enter.")
+            /// Request money
+            public static let title = L10n.tr("Localizable", "nighthawk.requestMoney.title", fallback: "Request money")
+        }
+        public enum Seed {
+            /// Wallet height
+            public static let walletHeight = L10n.tr("Localizable", "nighthawk.seed.walletHeight", fallback: "Wallet height")
         }
         public enum SettingsTab {
             /// Nighthawk v%@ & Licenses
@@ -780,32 +1022,20 @@ public enum L10n {
             public static let backupSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.backupSubtitle", fallback: "Keep your wallet safe in case you lose your phone")
             /// Backup your wallet
             public static let backupTitle = L10n.tr("Localizable", "nighthawk.settingsTab.backupTitle", fallback: "Backup your wallet")
-            /// Change backend server
-            public static let changeServerSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.changeServerSubtitle", fallback: "Change backend server")
-            /// Change server
-            public static let changeServerTitle = L10n.tr("Localizable", "nighthawk.settingsTab.changeServerTitle", fallback: "Change server")
             /// E2E encryption, DAG sync, embedded darkirc
             public static let chatSettingsSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettingsSubtitle", fallback: "E2E encryption, DAG sync, embedded darkirc")
             /// Chat Settings
             public static let chatSettingsTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettingsTitle", fallback: "Chat Settings")
-            /// Wallet over Nym, Tor or direct; chat over Tor
-            public static let networkPrivacySubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.networkPrivacySubtitle", fallback: "Sync server, call relay, and the Nym or Tor network. Nym by default.")
-            /// Network privacy
-            public static let networkPrivacyTitle = L10n.tr("Localizable", "nighthawk.settingsTab.networkPrivacyTitle", fallback: "Network")
-            /// Select a setting on the left to open it.
-            public static let selectSettingPrompt = L10n.tr("Localizable", "nighthawk.settingsTab.selectSettingPrompt", fallback: "Select a setting on the left to open it.")
-            /// Opt-in to our partner services
-            public static let externalServicesSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.externalServicesSubtitle", fallback: "Opt-in to our partner services")
-            /// External services
-            public static let externalServicesTitle = L10n.tr("Localizable", "nighthawk.settingsTab.externalServicesTitle", fallback: "External services")
-            /// Choose your local currency
-            public static let fiatSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.fiatSubtitle", fallback: "Choose your local currency")
-            /// Fiat Currency
-            public static let fiatTitle = L10n.tr("Localizable", "nighthawk.settingsTab.fiatTitle", fallback: "Fiat Currency")
-            /// Display
-            public static let displayTitle = L10n.tr("Localizable", "nighthawk.settingsTab.displayTitle", fallback: "Display")
             /// Theme and fiat currency
             public static let displaySubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.displaySubtitle", fallback: "Theme and fiat currency")
+            /// Display
+            public static let displayTitle = L10n.tr("Localizable", "nighthawk.settingsTab.displayTitle", fallback: "Display")
+            /// Fiat Currency
+            public static let fiatTitle = L10n.tr("Localizable", "nighthawk.settingsTab.fiatTitle", fallback: "Fiat Currency")
+            /// Sync server, call relay, and the Nym or Tor network. Nym by default.
+            public static let networkPrivacySubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.networkPrivacySubtitle", fallback: "Sync server, call relay, and the Nym or Tor network. Nym by default.")
+            /// Network
+            public static let networkPrivacyTitle = L10n.tr("Localizable", "nighthawk.settingsTab.networkPrivacyTitle", fallback: "Network")
             /// Reminding you to keep the wallet up-to-date
             public static let notificationsSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.notificationsSubtitle", fallback: "Reminding you to keep the wallet up-to-date")
             /// Sync notifications
@@ -814,37 +1044,27 @@ public enum L10n {
             public static let rescanSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.rescanSubtitle", fallback: "Rescan wallet balances to troubleshoot issues")
             /// Rescan wallet
             public static let rescanTitle = L10n.tr("Localizable", "nighthawk.settingsTab.rescanTitle", fallback: "Rescan wallet")
-            /// Enable/Disable %@
-            public static func securitySubtitle(_ p1: Any) -> String {
-                return L10n.tr("Localizable", "nighthawk.settingsTab.securitySubtitle", String(describing: p1), fallback: "Enable/Disable %@")
-            }
-            /// Security
-            public static let securityTitle = L10n.tr("Localizable", "nighthawk.settingsTab.securityTitle", fallback: "Security")
-            /// Settings
-            public static let settings = L10n.tr("Localizable", "nighthawk.settingsTab.settings", fallback: "Settings")
+            /// %@ & 6-digit PIN
             public static func securityBiometricsAndPin(_ p1: Any) -> String {
                 return L10n.tr("Localizable", "nighthawk.settingsTab.securityBiometricsAndPin", String(describing: p1), fallback: "%@ & 6-digit PIN")
             }
+            /// 6-digit App PIN
             public static let securityPinOnly = L10n.tr("Localizable", "nighthawk.settingsTab.securityPinOnly", fallback: "6-digit App PIN")
-            public static let shareTitle = L10n.tr("Localizable", "nighthawk.settingsTab.shareTitle", fallback: "Share Nighthawk")
-            public static let shareSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.shareSubtitle", fallback: "Invite friends to Nighthawk Wallet")
-            public static let shareSubject = L10n.tr("Localizable", "nighthawk.settingsTab.shareSubject", fallback: "Nighthawk Wallet")
+            /// Security
+            public static let securityTitle = L10n.tr("Localizable", "nighthawk.settingsTab.securityTitle", fallback: "Security")
+            /// Select a setting on the left to open it.
+            public static let selectSettingPrompt = L10n.tr("Localizable", "nighthawk.settingsTab.selectSettingPrompt", fallback: "Select a setting on the left to open it.")
+            /// Settings
+            public static let settings = L10n.tr("Localizable", "nighthawk.settingsTab.settings", fallback: "Settings")
+            /// Private DarkFi wallet & encrypted DarkIRC chat — Nighthawk Wallet
             public static let shareMessage = L10n.tr("Localizable", "nighthawk.settingsTab.shareMessage", fallback: "Private DarkFi wallet & encrypted DarkIRC chat — Nighthawk Wallet")
+            /// Nighthawk Wallet
+            public static let shareSubject = L10n.tr("Localizable", "nighthawk.settingsTab.shareSubject", fallback: "Nighthawk Wallet")
+            /// Invite friends to Nighthawk Wallet
+            public static let shareSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.shareSubtitle", fallback: "Invite friends to Nighthawk Wallet")
+            /// Share Nighthawk
+            public static let shareTitle = L10n.tr("Localizable", "nighthawk.settingsTab.shareTitle", fallback: "Share Nighthawk")
             public enum Advanced {
-                /// Advanced settings
-                public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.title", fallback: "Advanced settings")
-                public enum Sounds {
-                    public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.sounds.title", fallback: "Sounds")
-                    public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.sounds.subtitle", fallback: "Play a short sound for a new chat, a connection, a sent transaction, and a received payment.")
-                }
-                public enum Mesh {
-                    public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.mesh.title", fallback: "Nearby mesh")
-                    public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.mesh.subtitle", fallback: "Relay DarkIRC with nearby Nighthawk phones over Bluetooth. Share-internet stays off.")
-                }
-                public enum UnifOmr {
-                    public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.unifOmr.title", fallback: "UnifOMR v2 (opt-in)")
-                    public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.unifOmr.subtitle", fallback: "Off (default) uses padded compact-block trial decryption so every wallet payment is found. Turn on to opt into UnifOMR v2 + streaming Batch PIR: both wallets must register on this same unifomr lightwalletd first, and it uploads a ~30 MiB pooled detection key once over Nym/Tor.")
-                }
                 public enum AppIcon {
                     /// Default
                     public static let `default` = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.appIcon.default", fallback: "Default")
@@ -852,13 +1072,9 @@ public enum L10n {
                     public static let retro = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.appIcon.retro", fallback: "Retro")
                     /// App icon
                     public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.appIcon.title", fallback: "App icon")
-                    public enum Toast {
-                        /// App icon updated!
-                        public static let updated = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.appIcon.toast.updated", fallback: "App icon updated!")
-                    }
                 }
                 public enum DeleteWallet {
-                    /// CAUTION: This will completely wipe your wallet and you will be unable to recover funds without your seed words. Ensure you have you have them saved somewhere safe before proceeding. Wallet deletion is an extremely sensitive operation. So sensitive, in fact, that you must manually close the app and restart Nighthawk before creating a new wallet or restoring a wallet.
+                    /// CAUTION: Completely nukes this wallet — seed words, SQLCipher pass, and on-device databases. You cannot recover funds without your seed. Close and relaunch the app before creating or restoring a wallet.
                     public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.deleteWallet.subtitle", fallback: "CAUTION: Completely nukes this wallet — seed words, SQLCipher pass, and on-device databases. You cannot recover funds without your seed. Close and relaunch the app before creating or restoring a wallet.")
                     /// Nuke wallet
                     public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.deleteWallet.title", fallback: "Nuke wallet")
@@ -879,27 +1095,43 @@ public enum L10n {
                         }
                     }
                 }
+                public enum DisableDirect {
+                    /// Disable Direct
+                    public static let confirm = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.disableDirect.confirm", fallback: "Disable Direct")
+                    /// Permanently block Direct (clearnet) fallback and "Continue without Nym" across wallet and chat.
+                    public static let detail = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.disableDirect.detail", fallback: "Permanently block Direct (clearnet) fallback and \"Continue without Nym\" across wallet and chat.")
+                    /// Permanently block Direct (clearnet) fallback and "Continue without Nym" across wallet and chat. All traffic will require Nym or Tor.
+                    public static let message = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.disableDirect.message", fallback: "Permanently block Direct (clearnet) fallback and \"Continue without Nym\" across wallet and chat. All traffic will require Nym or Tor.")
+                    /// Disable direct connections
+                    public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.disableDirect.title", fallback: "Disable direct connections")
+                }
+                public enum Mesh {
+                    /// Relay DarkIRC with nearby Nighthawk phones over Bluetooth. Share-internet stays off.
+                    public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.mesh.subtitle", fallback: "Relay DarkIRC with nearby Nighthawk phones over Bluetooth. Share-internet stays off.")
+                    /// Nearby mesh
+                    public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.mesh.title", fallback: "Nearby mesh")
+                }
                 public enum NukeLocalDatabases {
-                    /// Delete local databases
-                    public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.title", fallback: "Delete local databases")
                     /// Removes the on-device wallet DB and sync cache only. Your seed words stay in Keychain so you can reopen and rescan. Use this after a native upgrade that cannot open an older database.
                     public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle", fallback: "Removes the on-device wallet DB and sync cache only. Your seed words stay in Keychain so you can reopen and rescan. Use this after a native upgrade that cannot open an older database.")
+                    /// Delete local databases
+                    public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.title", fallback: "Delete local databases")
                     public enum Alert {
-                        /// Delete local databases?
-                        public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title", fallback: "Delete local databases?")
-                        /// This deletes darkfi_wallet.db and darkfi_cache on this device. Your recovery phrase is kept. The wallet will reopen and rescan from the network.
-                        public static let message = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.message", fallback: "This deletes darkfi_wallet.db and darkfi_cache on this device. Your recovery phrase is kept. The wallet will reopen and rescan from the network.")
                         /// Delete databases
                         public static let confirm = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.confirm", fallback: "Delete databases")
-                        public enum Success {
-                            /// Local databases cleared
-                            public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.success.title", fallback: "Local databases cleared")
-                            /// Wallet data was removed. Reopening from your seed and starting a fresh scan.
-                            public static let message = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.success.message", fallback: "Wallet data was removed. Reopening from your seed and starting a fresh scan.")
-                        }
+                        /// This deletes darkfi_wallet.db and darkfi_cache on this device. Your recovery phrase is kept. The wallet will reopen and rescan from the network.
+                        public static let message = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.message", fallback: "This deletes darkfi_wallet.db and darkfi_cache on this device. Your recovery phrase is kept. The wallet will reopen and rescan from the network.")
+                        /// Delete local databases?
+                        public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title", fallback: "Delete local databases?")
                         public enum Failed {
                             /// Could not delete local databases
                             public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.failed.title", fallback: "Could not delete local databases")
+                        }
+                        public enum Success {
+                            /// Wallet data was removed. Reopening from your seed and starting a fresh scan.
+                            public static let message = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.success.message", fallback: "Wallet data was removed. Reopening from your seed and starting a fresh scan.")
+                            /// Local databases cleared
+                            public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.success.title", fallback: "Local databases cleared")
                         }
                     }
                 }
@@ -912,6 +1144,18 @@ public enum L10n {
                     public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.screenMode.subtitle", fallback: "If you haven't opened your wallet in a while, the sync process can take some time. Setting screen mode to 'Keep on' will ensure your phone doesn't fall asleep while syncing.")
                     /// Keep screen on
                     public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.screenMode.title", fallback: "Keep screen on")
+                }
+                public enum Sounds {
+                    /// Play a short sound for a new chat, a connection, a sent transaction, and a received payment.
+                    public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.sounds.subtitle", fallback: "Play a short sound for a new chat, a connection, a sent transaction, and a received payment.")
+                    /// Sounds
+                    public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.sounds.title", fallback: "Sounds")
+                }
+                public enum UnifOmr {
+                    /// Off (default): trial decryption finds every payment from the note itself, including sends from drk or another server. On: UnifOMR v2. The server finds your payments without learning which ones are yours, but only payments from senders who also use UnifOMR on this server arrive this way. Uploads a one-time ~30 MiB detection key over Nym or Tor.
+                    public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.unifOmr.subtitle", fallback: "Off (default): trial decryption finds every payment from the note itself, including sends from drk or another server. On: UnifOMR v2. The server finds your payments without learning which ones are yours, but only payments from senders who also use UnifOMR on this server arrive this way. Uploads a one-time ~30 MiB detection key over Nym or Tor.")
+                    /// UnifOMR v2 (opt-in)
+                    public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.unifOmr.title", fallback: "UnifOMR v2 (opt-in)")
                 }
             }
             public enum Alert {
@@ -957,10 +1201,26 @@ public enum L10n {
                 }
                 /// Custom servers are not operated by Nighthawk. We recommend using Tor for enhanced privacy when making transactions.
                 public static let disclaimer = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.disclaimer", fallback: "Custom servers are not operated by Nighthawk. We recommend using Tor for enhanced privacy when making transactions.")
+                /// https://host:443 or 127.0.0.1:9067
+                public static let placeholder = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.placeholder", fallback: "https://host:443 or 127.0.0.1:9067")
+                /// The port you entered is not a standard DarkFi lightwallet port (9067 or 443 for TLS). Using a non-standard port may prevent sync.
+                public static let portWarningMessage = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.portWarningMessage", fallback: "The port you entered is not a standard DarkFi lightwallet port (9067 or 443 for TLS). Using a non-standard port may prevent sync.")
+                /// Non-Standard Port
+                public static let portWarningTitle = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.portWarningTitle", fallback: "Non-Standard Port")
+                /// Use Anyway
+                public static let portWarningUseAnyway = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.portWarningUseAnyway", fallback: "Use Anyway")
+                /// Local Lightwalletd
+                public static let presetLocal = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.presetLocal", fallback: "Local Lightwalletd")
+                /// Nighthawk Testnet (HTTPS)
+                public static let presetTestnet = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.presetTestnet", fallback: "Nighthawk Testnet (HTTPS)")
+                /// Presets
+                public static let presets = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.presets", fallback: "Presets")
                 /// Save
                 public static let save = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.save", fallback: "Save")
-                /// Change server
-                public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.title", fallback: "Change server")
+                /// Required for remote servers; pinned by SHA-256 certificate digest.
+                public static let useTlsSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.useTlsSubtitle", fallback: "Required for remote servers; pinned by SHA-256 certificate digest.")
+                /// Use TLS (HTTPS)
+                public static let useTlsTitle = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.useTlsTitle", fallback: "Use TLS (HTTPS)")
                 public enum Alert {
                     public enum ChangeServerFailed {
                         /// Error: %@ (code: %@)
@@ -975,61 +1235,82 @@ public enum L10n {
                     /// Error ⸱ This doesn't look like a valid server address
                     public static let invalidLightwalletd = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd", fallback: "Error ⸱ This doesn't look like a valid server address")
                 }
-                public static let placeholder = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.placeholder", fallback: "https://host:443 or 127.0.0.1:9067")
-                public static let useTlsTitle = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.useTlsTitle", fallback: "Use TLS (HTTPS)")
-                public static let useTlsSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.useTlsSubtitle", fallback: "Required for remote servers; pinned by SHA-256 certificate digest.")
-                public static let presets = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.presets", fallback: "Presets")
-                public static let presetTestnet = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.presetTestnet", fallback: "Nighthawk Testnet (HTTPS)")
-                public static let presetLocal = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.presetLocal", fallback: "Local Lightwalletd")
-                public static let portWarningTitle = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.portWarningTitle", fallback: "Non-Standard Port")
-                public static let portWarningUseAnyway = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.portWarningUseAnyway", fallback: "Use Anyway")
-                public static let portWarningMessage = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.portWarningMessage", fallback: "The port you entered is not a standard DarkFi lightwallet port (9067 or 443 for TLS). Using a non-standard port may prevent sync.")
             }
             public enum ChatSettings {
-                public static let fileOffersSection = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.fileOffersSection", fallback: "FILE OFFERS")
-                public static let allowFudTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.allowFudTitle", fallback: "Allow fud:// file offers")
-                public static let allowFudSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.allowFudSubtitle", fallback: "A tap queues the offer on this phone. It is sent only over Nym, Tor, or nearby mesh, and the file is not downloaded automatically.")
-                public static let embeddedNodeSection = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.embeddedNodeSection", fallback: "EMBEDDED NODE SYNC")
-                public static let useEmbeddedTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.useEmbeddedTitle", fallback: "Use embedded darkirc")
-                public static let useEmbeddedSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.useEmbeddedSubtitle", fallback: "Run darkirc inside the app")
-                public static let dagHistoryTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.dagHistoryTitle", fallback: "DAG history hours (1–24)")
-                public static let dagHistorySubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.dagHistorySubtitle", fallback: "Each DAG is about one hour of channel history. Default is 8 (upstream darkirc).")
-                public static let fastSyncTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.fastSyncTitle", fallback: "Fast sync (header-only)")
-                public static let fastSyncSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.fastSyncSubtitle", fallback: "Matches upstream fast_mod: quicker DAG sync with less history fetch.")
-                public static let channelPrivacySection = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.channelPrivacySection", fallback: "CHANNEL PRIVACY")
-                public static let channelPrivacyBody = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.channelPrivacyBody", fallback: "Public #channels are plaintext on DarkIRC. Only 1:1 DMs use ChaChaBox end-to-end encryption. Group/channel E2E is not available yet.")
-                public static let encryptedContactsSection = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.encryptedContactsSection", fallback: "ENCRYPTED CONTACTS (DM)")
-                public static let yourPublicKey = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.yourPublicKey", fallback: "Your public key (share with contact):")
-                public static let safetyNumber = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.safetyNumber", fallback: "Safety number")
-                public static let generateDmKeys = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.generateDmKeys", fallback: "Generate my DM keys")
-                public static let noContacts = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.noContacts", fallback: "No encrypted contacts configured.")
-                public static let remove = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.remove", fallback: "Remove")
+                /// Add encrypted contact
                 public static let addContact = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.addContact", fallback: "Add encrypted contact")
+                /// Add contact
+                public static let addContactButton = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.addContactButton", fallback: "Add contact")
+                /// Add Encrypted Contact
+                public static let addContactSheetTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.addContactSheetTitle", fallback: "Add Encrypted Contact")
+                /// A tap queues the offer on this phone. It is sent only over Nym, Tor, or nearby mesh, and the file is not downloaded automatically.
+                public static let allowFudSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.allowFudSubtitle", fallback: "A tap queues the offer on this phone. It is sent only over Nym, Tor, or nearby mesh, and the file is not downloaded automatically.")
+                /// Allow fud:// file offers
+                public static let allowFudTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.allowFudTitle", fallback: "Allow fud:// file offers")
+                /// Apply & reconnect
                 public static let applyReconnect = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.applyReconnect", fallback: "Apply & reconnect")
-                public static let inviteQrTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.inviteQrTitle", fallback: "Contact Invite QR (nighthawk://contact)")
+                /// Public #channels are plaintext on DarkIRC. Only 1:1 DMs use ChaChaBox end-to-end encryption. Group/channel E2E is not available yet.
+                public static let channelPrivacyBody = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.channelPrivacyBody", fallback: "Public #channels are plaintext on DarkIRC. Only 1:1 DMs use ChaChaBox end-to-end encryption. Group/channel E2E is not available yet.")
+                /// CHANNEL PRIVACY
+                public static let channelPrivacySection = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.channelPrivacySection", fallback: "CHANNEL PRIVACY")
+                /// Copy contact invite URI
                 public static let copyInviteUri = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.copyInviteUri", fallback: "Copy contact invite URI")
-                public static let pasteInvitePlaceholder = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.pasteInvitePlaceholder", fallback: "Paste nighthawk://contact?... invite")
+                /// Each DAG is about one hour of channel history. Default is 8 (upstream darkirc).
+                public static let dagHistorySubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.dagHistorySubtitle", fallback: "Each DAG is about one hour of channel history. Default is 8 (upstream darkirc).")
+                /// DAG history hours (1–24)
+                public static let dagHistoryTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.dagHistoryTitle", fallback: "DAG history hours (1–24)")
+                /// EMBEDDED NODE SYNC
+                public static let embeddedNodeSection = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.embeddedNodeSection", fallback: "EMBEDDED NODE SYNC")
+                /// ENCRYPTED CONTACTS (DM)
+                public static let encryptedContactsSection = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.encryptedContactsSection", fallback: "ENCRYPTED CONTACTS (DM)")
+                /// Provide valid 32-byte Base58 DM keys.
+                public static let errorInvalidDmKeys = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.errorInvalidDmKeys", fallback: "Provide valid 32-byte Base58 DM keys.")
+                /// Unrecognized invite URI. Expected nighthawk://contact?... or drk:...
+                public static let errorInvalidInvite = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.errorInvalidInvite", fallback: "Unrecognized invite URI. Expected nighthawk://contact?... or drk:...")
+                /// Enter a valid contact nickname (cannot start with #).
+                public static let errorInvalidNick = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.errorInvalidNick", fallback: "Enter a valid contact nickname (cannot start with #).")
+                /// Enter DM keys or a DarkFi wallet address.
+                public static let errorMissingContactData = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.errorMissingContactData", fallback: "Enter DM keys or a DarkFi wallet address.")
+                /// Matches upstream fast_mod: quicker DAG sync with less history fetch.
+                public static let fastSyncSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.fastSyncSubtitle", fallback: "Matches upstream fast_mod: quicker DAG sync with less history fetch.")
+                /// Fast sync (header-only)
+                public static let fastSyncTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.fastSyncTitle", fallback: "Fast sync (header-only)")
+                /// FILE OFFERS
+                public static let fileOffersSection = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.fileOffersSection", fallback: "FILE OFFERS")
+                /// Fill
                 public static let fill = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.fill", fallback: "Fill")
-                public static let nickname = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.nickname", fallback: "Nickname")
-                public static let peerDmPubkeyPlaceholder = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder", fallback: "Peer DM public key (Base58)")
-                public static let myDmSecretPlaceholder = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder", fallback: "My DM secret key (Base58)")
+                /// Generate my DM keys
+                public static let generateDmKeys = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.generateDmKeys", fallback: "Generate my DM keys")
+                /// Generate my DM keypair
                 public static let generateKeypair = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.generateKeypair", fallback: "Generate my DM keypair")
+                /// Contact Invite QR (nighthawk://contact)
+                public static let inviteQrTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.inviteQrTitle", fallback: "Contact Invite QR (nighthawk://contact)")
+                /// My DM secret key (Base58)
+                public static let myDmSecretPlaceholder = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder", fallback: "My DM secret key (Base58)")
+                /// My public key: %@
                 public static func myPublicKeyValue(_ p1: Any) -> String {
                     return L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.myPublicKeyValue", String(describing: p1), fallback: "My public key: %@")
                 }
+                /// Nickname
+                public static let nickname = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.nickname", fallback: "Nickname")
+                /// No encrypted contacts configured.
+                public static let noContacts = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.noContacts", fallback: "No encrypted contacts configured.")
+                /// Paste nighthawk://contact?... invite
+                public static let pasteInvitePlaceholder = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.pasteInvitePlaceholder", fallback: "Paste nighthawk://contact?... invite")
+                /// Peer DM public key (Base58)
+                public static let peerDmPubkeyPlaceholder = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder", fallback: "Peer DM public key (Base58)")
+                /// Remove
+                public static let remove = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.remove", fallback: "Remove")
+                /// Safety number
+                public static let safetyNumber = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.safetyNumber", fallback: "Safety number")
+                /// Run darkirc inside the app
+                public static let useEmbeddedSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.useEmbeddedSubtitle", fallback: "Run darkirc inside the app")
+                /// Use embedded darkirc
+                public static let useEmbeddedTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.useEmbeddedTitle", fallback: "Use embedded darkirc")
+                /// DarkFi wallet address (optional)
                 public static let walletAddressOptional = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.walletAddressOptional", fallback: "DarkFi wallet address (optional)")
-                public static let addContactButton = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.addContactButton", fallback: "Add contact")
-                public static let addContactSheetTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.addContactSheetTitle", fallback: "Add Encrypted Contact")
-                public static let errorInvalidInvite = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.errorInvalidInvite", fallback: "Unrecognized invite URI. Expected nighthawk://contact?... or drk:...")
-                public static let errorInvalidNick = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.errorInvalidNick", fallback: "Enter a valid contact nickname (cannot start with #).")
-                public static let errorInvalidDmKeys = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.errorInvalidDmKeys", fallback: "Provide valid 32-byte Base58 DM keys.")
-                public static let errorMissingContactData = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.errorMissingContactData", fallback: "Enter DM keys or a DarkFi wallet address.")
-            }
-            public enum ExternalServices {
-                /// External services
-                public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.externalServices.title", fallback: "External services")
-                /// Enable Unstoppable Domain Service
-                public static let unstoppableDomainsToggle = L10n.tr("Localizable", "nighthawk.settingsTab.externalServices.unstoppableDomainsToggle", fallback: "Enable Unstoppable Domain Service")
+                /// Your public key (share with contact):
+                public static let yourPublicKey = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.yourPublicKey", fallback: "Your public key (share with contact):")
             }
             public enum Display {
                 public enum Theme {
@@ -1088,8 +1369,6 @@ public enum L10n {
                 public static let off = L10n.tr("Localizable", "nighthawk.settingsTab.fiatCurrency.off", fallback: "Off")
                 /// Singapore Dollar
                 public static let sgd = L10n.tr("Localizable", "nighthawk.settingsTab.fiatCurrency.sgd", fallback: "Singapore Dollar")
-                /// Fiat Currency
-                public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.fiatCurrency.title", fallback: "Fiat Currency")
                 /// United States Dollar
                 public static let usd = L10n.tr("Localizable", "nighthawk.settingsTab.fiatCurrency.usd", fallback: "United States Dollar")
             }
@@ -1102,6 +1381,10 @@ public enum L10n {
                 public static func biometricsEnabled(_ p1: Any) -> String {
                     return L10n.tr("Localizable", "nighthawk.settingsTab.security.biometricsEnabled", String(describing: p1), fallback: "%@ enabled")
                 }
+                /// Biometrics
+                public static let biometricsTitle = L10n.tr("Localizable", "nighthawk.settingsTab.security.biometricsTitle", fallback: "Biometrics")
+                /// Face ID / Touch ID is not configured on this device. You can still protect the wallet with a 6-digit App PIN below.
+                public static let biometricsUnavailable = L10n.tr("Localizable", "nighthawk.settingsTab.security.biometricsUnavailable", fallback: "Face ID / Touch ID is not configured on this device. You can still protect the wallet with a 6-digit App PIN below.")
                 /// Authenticate to disable %@
                 public static func disableValidationReason(_ p1: Any) -> String {
                     return L10n.tr("Localizable", "nighthawk.settingsTab.security.disableValidationReason", String(describing: p1), fallback: "Authenticate to disable %@")
@@ -1110,84 +1393,66 @@ public enum L10n {
                 public static func enableValidationReason(_ p1: Any) -> String {
                     return L10n.tr("Localizable", "nighthawk.settingsTab.security.enableValidationReason", String(describing: p1), fallback: "Authenticate to enable %@")
                 }
-                public static let biometricsTitle = L10n.tr("Localizable", "nighthawk.settingsTab.security.biometricsTitle", fallback: "Biometrics")
-                public static let biometricsUnavailable = L10n.tr("Localizable", "nighthawk.settingsTab.security.biometricsUnavailable", fallback: "Face ID / Touch ID is not configured on this device. You can still protect the wallet with a 6-digit App PIN below.")
-                public static let pinTitle = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinTitle", fallback: "App PIN (6-digit)")
-                public static let pinEnabled = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinEnabled", fallback: "Enabled")
-                public static let pinOff = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinOff", fallback: "Off")
-                public static let pinDescription = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinDescription", fallback: "Locks wallet launch and resume after 10 minutes away. Stored in Keychain as a salted PBKDF2-SHA256 hash.")
+                /// Change PIN
                 public static let pinChange = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinChange", fallback: "Change PIN")
-                public static let pinVerify = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinVerify", fallback: "Verify PIN")
-                public static let pinDisable = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinDisable", fallback: "Disable PIN")
-                public static let pinSet = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinSet", fallback: "Set 6-digit PIN")
+                /// Confirm
                 public static let pinConfirm = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinConfirm", fallback: "Confirm")
-                public static let pinPromptSetupEnter = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptSetupEnter", fallback: "Enter a new 6-digit PIN")
-                public static let pinPromptSetupConfirm = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptSetupConfirm", fallback: "Re-enter your 6-digit PIN to confirm")
-                public static let pinPromptChangeCurrent = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptChangeCurrent", fallback: "Enter your current 6-digit PIN")
-                public static let pinPromptChangeNew = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptChangeNew", fallback: "Enter your new 6-digit PIN")
-                public static let pinPromptChangeConfirm = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptChangeConfirm", fallback: "Re-enter your new 6-digit PIN")
-                public static let pinPromptDisable = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptDisable", fallback: "Enter your current PIN to disable")
-                public static let pinPromptVerify = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptVerify", fallback: "Enter your 6-digit PIN to verify")
+                /// Locks wallet launch and resume after 10 minutes away. Stored in Keychain as a salted PBKDF2-SHA256 hash.
+                public static let pinDescription = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinDescription", fallback: "Locks wallet launch and resume after 10 minutes away. Stored in Keychain as a salted PBKDF2-SHA256 hash.")
+                /// Disable PIN
+                public static let pinDisable = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinDisable", fallback: "Disable PIN")
+                /// Enabled
+                public static let pinEnabled = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinEnabled", fallback: "Enabled")
+                /// Incorrect current PIN.
+                public static let pinErrorCurrentIncorrect = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorCurrentIncorrect", fallback: "Incorrect current PIN.")
+                /// Enter exactly %@ digits.
                 public static func pinErrorDigits(_ p1: Any) -> String {
                     return L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorDigits", String(describing: p1), fallback: "Enter exactly %@ digits.")
                 }
-                public static let pinErrorNewMismatch = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorNewMismatch", fallback: "New PINs did not match. Try again.")
-                public static let pinErrorMismatch = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorMismatch", fallback: "PINs did not match. Try again.")
-                public static let pinErrorUpdateKeychain = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorUpdateKeychain", fallback: "Could not update PIN in Keychain.")
-                public static let pinErrorStoreKeychain = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorStoreKeychain", fallback: "Could not store PIN in Keychain.")
-                public static let pinErrorCurrentIncorrect = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorCurrentIncorrect", fallback: "Incorrect current PIN.")
+                /// Incorrect PIN.
                 public static let pinErrorIncorrect = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorIncorrect", fallback: "Incorrect PIN.")
+                /// Too many attempts. Try again in %@.
                 public static func pinErrorLockedOut(_ p1: Any) -> String {
                     return L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorLockedOut", String(describing: p1), fallback: "Too many attempts. Try again in %@.")
                 }
-                public static let pinStatusUpdated = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinStatusUpdated", fallback: "App PIN updated.")
-                public static let pinStatusEnabled = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinStatusEnabled", fallback: "6-digit App PIN enabled.")
+                /// PINs did not match. Try again.
+                public static let pinErrorMismatch = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorMismatch", fallback: "PINs did not match. Try again.")
+                /// New PINs did not match. Try again.
+                public static let pinErrorNewMismatch = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorNewMismatch", fallback: "New PINs did not match. Try again.")
+                /// Could not store PIN in Keychain.
+                public static let pinErrorStoreKeychain = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorStoreKeychain", fallback: "Could not store PIN in Keychain.")
+                /// Could not update PIN in Keychain.
+                public static let pinErrorUpdateKeychain = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinErrorUpdateKeychain", fallback: "Could not update PIN in Keychain.")
+                /// Off
+                public static let pinOff = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinOff", fallback: "Off")
+                /// Re-enter your new 6-digit PIN
+                public static let pinPromptChangeConfirm = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptChangeConfirm", fallback: "Re-enter your new 6-digit PIN")
+                /// Enter your current 6-digit PIN
+                public static let pinPromptChangeCurrent = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptChangeCurrent", fallback: "Enter your current 6-digit PIN")
+                /// Enter your new 6-digit PIN
+                public static let pinPromptChangeNew = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptChangeNew", fallback: "Enter your new 6-digit PIN")
+                /// Enter your current PIN to disable
+                public static let pinPromptDisable = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptDisable", fallback: "Enter your current PIN to disable")
+                /// Re-enter your 6-digit PIN to confirm
+                public static let pinPromptSetupConfirm = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptSetupConfirm", fallback: "Re-enter your 6-digit PIN to confirm")
+                /// Enter a new 6-digit PIN
+                public static let pinPromptSetupEnter = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptSetupEnter", fallback: "Enter a new 6-digit PIN")
+                /// Enter your 6-digit PIN to verify
+                public static let pinPromptVerify = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinPromptVerify", fallback: "Enter your 6-digit PIN to verify")
+                /// Set 6-digit PIN
+                public static let pinSet = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinSet", fallback: "Set 6-digit PIN")
+                /// App PIN disabled.
                 public static let pinStatusDisabled = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinStatusDisabled", fallback: "App PIN disabled.")
+                /// 6-digit App PIN enabled.
+                public static let pinStatusEnabled = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinStatusEnabled", fallback: "6-digit App PIN enabled.")
+                /// App PIN updated.
+                public static let pinStatusUpdated = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinStatusUpdated", fallback: "App PIN updated.")
+                /// PIN verified.
                 public static let pinStatusVerified = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinStatusVerified", fallback: "PIN verified.")
-            }
-            public enum TorNetwork {
-                public static let callRelaySection = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelaySection", fallback: "Call relay (TURN)")
-                public static let callRelayBody = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayBody", fallback: "Optional. Calls send audio and video through this server, so your contact never sees your IP. One server per line, with the username and password in the address.")
-                public static let callRelayPlaceholder = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayPlaceholder", fallback: "turns:user:password@turn.example.com:443?transport=tcp")
-                public static let callRelayInvalid = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayInvalid", fallback: "Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed.")
-                public static let callRelayNone = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayNone", fallback: "No relay set. Calls cannot connect until you add one.")
-                public static let callRelayStunOnly = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayStunOnly", fallback: "STUN servers cannot relay calls. Add a turn: or turns: server.")
-                public static let callRelayDirectOnly = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayDirectOnly", fallback: "Used when calls go direct. To route calls through Nym or Tor, also add a turns: server.")
-                public static let callRelayNetworkOnly = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayNetworkOnly", fallback: "Used when \"Route call relay through Nym/Tor\" is on below. For direct calls, also add a turn: server.")
-                public static let callRelayBoth = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayBoth", fallback: "Ready for calls, direct or through Nym or Tor.")
-                public static let callRelaySave = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelaySave", fallback: "Save relay server")
-                public static let callRelaySaved = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelaySaved", fallback: "Relay server saved. It applies to your next call.")
-                public static let callRelayCleared = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayCleared", fallback: "Relay server removed.")
-                public static let serverTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.serverTitle", fallback: "Server")
-                public static let serverSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.serverSubtitle", fallback: "The lightwalletd server the wallet syncs from.")
-                public static let intro = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.intro", fallback: "Wallet, chat, and node traffic go over the Nym mixnet by default, which hides your IP address from servers. Chat reaches the public DarkIRC seeds through that same tunnel. Onion-only peers need Tor. The first connection usually takes a few seconds and can take up to a minute.")
-                public static let walletNetworkTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.walletNetworkTitle", fallback: "Wallet network")
-                public static let walletNetworkSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle", fallback: "Used for lightwalletd sync and transaction broadcast. Changing it reconnects the wallet.")
-                public static func callRelayViaNetwork(_ p1: Any) -> String {
-                    return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayViaNetwork", String(describing: p1), fallback: "Route call relay through %@")
-                }
-                public static func callRelayViaNetworkDesc(_ p1: Any) -> String {
-                    return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc", String(describing: p1), fallback: "Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in Call relay above.")
-                }
-                public static func nymStatus(_ p1: Any) -> String {
-                    return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.nymStatus", String(describing: p1), fallback: "Nym: %@")
-                }
-                public static let nymTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.nymTitle", fallback: "Nym mixnet (recommended)")
-                public static let nymSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.nymSubtitle", fallback: "Mixes packets across five hops. Chat uses the clearnet seeds through the mixnet. Cannot reach .onion addresses.")
-                public static let torTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.torTitle", fallback: "Tor")
-                public static let torSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.torSubtitle", fallback: "Onion routing through built-in Arti or the SOCKS endpoint below.")
-                public static let directTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.directTitle", fallback: "Direct")
-                public static let directSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.directSubtitle", fallback: "Connects straight to the server. It sees your IP address.")
-                public static let builtInTorTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.builtInTorTitle", fallback: "Built-in Tor (Arti)")
-                public static let builtInTorSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.builtInTorSubtitle", fallback: "Runs Arti (Rust Tor) inside the app and exposes a loopback SOCKS listener. This is separate from an external Tor/SOCKS app you configure below.")
-                public static let useBuiltInArti = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.useBuiltInArti", fallback: "Use built-in Arti")
-                public static let enableTorHint = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.enableTorHint", fallback: "Enable app-wide Tor routing above to use built-in Arti.")
-                public static let socksEndpointTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.socksEndpointTitle", fallback: "SOCKS endpoint")
-                public static let socksDescriptionEmbedded = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.socksDescriptionEmbedded", fallback: "Loopback address where built-in Arti listens (default 127.0.0.1:9050). Embedded DarkIRC uses this proxy for .onion P2P seeds.")
-                public static let socksDescriptionExternal = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.socksDescriptionExternal", fallback: "Host and port of your external Tor or SOCKS proxy. Required when built-in Arti is off.")
-                public static let socksHost = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.socksHost", fallback: "SOCKS host")
-                public static let socksPort = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.socksPort", fallback: "SOCKS port")
-                public static let footer = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.footer", fallback: "Changing built-in Tor or SOCKS restarts embedded DarkIRC when enabled so P2P/event-graph transport matches. Open Chat to verify green status lights.")
+                /// App PIN (6-digit)
+                public static let pinTitle = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinTitle", fallback: "App PIN (6-digit)")
+                /// Verify PIN
+                public static let pinVerify = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinVerify", fallback: "Verify PIN")
             }
             public enum SyncNotifications {
                 /// When Nighthawk wallet is closed for a long period of time, then it will take longer to start up when you do want to use it.
@@ -1198,8 +1463,6 @@ public enum L10n {
                 public static let monthlyOption = L10n.tr("Localizable", "nighthawk.settingsTab.syncNotifications.monthlyOption", fallback: "Monthly")
                 /// Off
                 public static let offOption = L10n.tr("Localizable", "nighthawk.settingsTab.syncNotifications.offOption", fallback: "Off")
-                /// Sync notifications
-                public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.syncNotifications.title", fallback: "Sync notifications")
                 /// Allow sync notifications to remind you to open the wallet every week.
                 public static let weeklyDescription = L10n.tr("Localizable", "nighthawk.settingsTab.syncNotifications.weeklyDescription", fallback: "Allow sync notifications to remind you to open the wallet every week.")
                 /// Weekly
@@ -1225,29 +1488,122 @@ public enum L10n {
                     public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.syncNotifications.scheduleNotificationFailedAlert.title", fallback: "Failed to schedule notification")
                 }
             }
+            public enum TorNetwork {
+                /// Runs Arti (Rust Tor) inside the app and exposes a loopback SOCKS listener. This is separate from an external Tor/SOCKS app you configure below.
+                public static let builtInTorSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.builtInTorSubtitle", fallback: "Runs Arti (Rust Tor) inside the app and exposes a loopback SOCKS listener. This is separate from an external Tor/SOCKS app you configure below.")
+                /// Built-in Tor (Arti)
+                public static let builtInTorTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.builtInTorTitle", fallback: "Built-in Tor (Arti)")
+                /// Optional. Calls send audio and video through this server, so your contact never sees your IP. One server per line, with the username and password in the address.
+                public static let callRelayBody = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayBody", fallback: "Optional. Calls send audio and video through this server, so your contact never sees your IP. One server per line, with the username and password in the address.")
+                /// Ready for calls, direct or through Nym or Tor.
+                public static let callRelayBoth = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayBoth", fallback: "Ready for calls, direct or through Nym or Tor.")
+                /// Relay server removed.
+                public static let callRelayCleared = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayCleared", fallback: "Relay server removed.")
+                /// Used when calls go direct. To route calls through Nym or Tor, also add a turns: server.
+                public static let callRelayDirectOnly = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayDirectOnly", fallback: "Used when calls go direct. To route calls through Nym or Tor, also add a turns: server.")
+                /// Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed.
+                public static let callRelayInvalid = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayInvalid", fallback: "Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed.")
+                /// Used when "Route call relay through Nym/Tor" is on below. For direct calls, also add a turn: server.
+                public static let callRelayNetworkOnly = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayNetworkOnly", fallback: "Used when \"Route call relay through Nym/Tor\" is on below. For direct calls, also add a turn: server.")
+                /// No relay set. Calls cannot connect until you add one.
+                public static let callRelayNone = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayNone", fallback: "No relay set. Calls cannot connect until you add one.")
+                /// turns:user:password@turn.example.com:443?transport=tcp
+                public static let callRelayPlaceholder = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayPlaceholder", fallback: "turns:user:password@turn.example.com:443?transport=tcp")
+                /// Save relay server
+                public static let callRelaySave = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelaySave", fallback: "Save relay server")
+                /// Relay server saved. It applies to your next call.
+                public static let callRelaySaved = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelaySaved", fallback: "Relay server saved. It applies to your next call.")
+                /// Call relay (TURN)
+                public static let callRelaySection = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelaySection", fallback: "Call relay (TURN)")
+                /// STUN servers cannot relay calls. Add a turn: or turns: server.
+                public static let callRelayStunOnly = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayStunOnly", fallback: "STUN servers cannot relay calls. Add a turn: or turns: server.")
+                /// Route call relay through %@
+                public static func callRelayViaNetwork(_ p1: Any) -> String {
+                    return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayViaNetwork", String(describing: p1), fallback: "Route call relay through %@")
+                }
+                /// Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in Call relay above.
+                public static func callRelayViaNetworkDesc(_ p1: Any) -> String {
+                    return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc", String(describing: p1), fallback: "Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in Call relay above.")
+                }
+                /// Direct (clearnet) connections are permanently disabled in Settings → Advanced.
+                public static let directDisabled = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.directDisabled", fallback: "Direct (clearnet) connections are permanently disabled in Settings → Advanced.")
+                /// Connects straight to the server. It sees your IP address.
+                public static let directSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.directSubtitle", fallback: "Connects straight to the server. It sees your IP address.")
+                /// Direct
+                public static let directTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.directTitle", fallback: "Direct")
+                /// Enable app-wide Tor routing above to use built-in Arti.
+                public static let enableTorHint = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.enableTorHint", fallback: "Enable app-wide Tor routing above to use built-in Arti.")
+                /// Changing built-in Tor or SOCKS restarts embedded DarkIRC when enabled so P2P/event-graph transport matches. Open Chat to verify green status lights.
+                public static let footer = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.footer", fallback: "Changing built-in Tor or SOCKS restarts embedded DarkIRC when enabled so P2P/event-graph transport matches. Open Chat to verify green status lights.")
+                /// Wallet, chat, and node traffic go over the Nym mixnet by default, which hides your IP address from servers. Chat reaches the public DarkIRC seeds through that same tunnel. Onion-only peers need Tor. The first connection usually takes a few seconds and can take up to a minute.
+                public static let intro = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.intro", fallback: "Wallet, chat, and node traffic go over the Nym mixnet by default, which hides your IP address from servers. Chat reaches the public DarkIRC seeds through that same tunnel. Onion-only peers need Tor. The first connection usually takes a few seconds and can take up to a minute.")
+                /// Nym: %@
+                public static func nymStatus(_ p1: Any) -> String {
+                    return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.nymStatus", String(describing: p1), fallback: "Nym: %@")
+                }
+                /// Mixes packets across five hops. Chat uses the clearnet seeds through the mixnet. Cannot reach .onion addresses.
+                public static let nymSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.nymSubtitle", fallback: "Mixes packets across five hops. Chat uses the clearnet seeds through the mixnet. Cannot reach .onion addresses.")
+                /// Nym mixnet (recommended)
+                public static let nymTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.nymTitle", fallback: "Nym mixnet (recommended)")
+                /// The lightwalletd server the wallet syncs from.
+                public static let serverSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.serverSubtitle", fallback: "The lightwalletd server the wallet syncs from.")
+                /// Server
+                public static let serverTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.serverTitle", fallback: "Server")
+                /// Loopback address where built-in Arti listens (default 127.0.0.1:9050). Embedded DarkIRC uses this proxy for .onion P2P seeds.
+                public static let socksDescriptionEmbedded = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.socksDescriptionEmbedded", fallback: "Loopback address where built-in Arti listens (default 127.0.0.1:9050). Embedded DarkIRC uses this proxy for .onion P2P seeds.")
+                /// Host and port of your external Tor or SOCKS proxy. Required when built-in Arti is off.
+                public static let socksDescriptionExternal = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.socksDescriptionExternal", fallback: "Host and port of your external Tor or SOCKS proxy. Required when built-in Arti is off.")
+                /// SOCKS endpoint
+                public static let socksEndpointTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.socksEndpointTitle", fallback: "SOCKS endpoint")
+                /// SOCKS host
+                public static let socksHost = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.socksHost", fallback: "SOCKS host")
+                /// SOCKS port
+                public static let socksPort = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.socksPort", fallback: "SOCKS port")
+                /// Onion routing through built-in Arti or the SOCKS endpoint below.
+                public static let torSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.torSubtitle", fallback: "Onion routing through built-in Arti or the SOCKS endpoint below.")
+                /// Tor
+                public static let torTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.torTitle", fallback: "Tor")
+                /// Use built-in Arti
+                public static let useBuiltInArti = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.useBuiltInArti", fallback: "Use built-in Arti")
+                /// Used for lightwalletd sync and transaction broadcast. Changing it reconnects the wallet.
+                public static let walletNetworkSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle", fallback: "Used for lightwalletd sync and transaction broadcast. Changing it reconnects the wallet.")
+                /// Wallet network
+                public static let walletNetworkTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.walletNetworkTitle", fallback: "Wallet network")
+            }
         }
         public enum Splash {
-            /// Retry
-            public static let retry = L10n.tr("Localizable", "nighthawk.splash.retry", fallback: "Retry")
-            /// Private money in your pocket.
-            public static let subtitle = L10n.tr("Localizable", "nighthawk.splash.subtitle", fallback: "Private money in your pocket.")
-            /// Nighthawk
-            public static let title = L10n.tr("Localizable", "nighthawk.splash.title", fallback: "Nighthawk")
+            /// Continue without Nym
+            public static let continueWithoutNym = L10n.tr("Localizable", "nighthawk.splash.continueWithoutNym", fallback: "Continue without Nym")
+            /// Enter App PIN
             public static let enterAppPin = L10n.tr("Localizable", "nighthawk.splash.enterAppPin", fallback: "Enter App PIN")
-            public static let sixDigitPin = L10n.tr("Localizable", "nighthawk.splash.sixDigitPin", fallback: "6-digit PIN")
-            public static let unlock = L10n.tr("Localizable", "nighthawk.splash.unlock", fallback: "Unlock")
-            public static let pinErrorLength = L10n.tr("Localizable", "nighthawk.splash.pinErrorLength", fallback: "Enter your 6-digit PIN.")
-            public static let pinErrorIncorrect = L10n.tr("Localizable", "nighthawk.splash.pinErrorIncorrect", fallback: "Incorrect PIN. Try again.")
-            public static func pinErrorLockedOut(_ p1: Any) -> String {
-                return L10n.tr("Localizable", "nighthawk.splash.pinErrorLockedOut", String(describing: p1), fallback: "Too many attempts. Try again in %@.")
-            }
-            public static let nymFailed = L10n.tr("Localizable", "nighthawk.splash.nymFailed", fallback: "Nym mixnet connection failed")
+            /// Connecting to the Nym mixnet… %@ s
             public static func nymConnecting(_ p1: Any) -> String {
                 return L10n.tr("Localizable", "nighthawk.splash.nymConnecting", String(describing: p1), fallback: "Connecting to the Nym mixnet… %@ s")
             }
-            public static let nymSlow = L10n.tr("Localizable", "nighthawk.splash.nymSlow", fallback: "Taking longer than usual. Keep waiting, or continue without Nym.")
-            public static let continueWithoutNym = L10n.tr("Localizable", "nighthawk.splash.continueWithoutNym", fallback: "Continue without Nym")
+            /// Nym mixnet connection failed
+            public static let nymFailed = L10n.tr("Localizable", "nighthawk.splash.nymFailed", fallback: "Nym mixnet connection failed")
+            /// Wallet and chat use your regular network for this session. You can switch back to Nym in Settings.
             public static let nymSessionHint = L10n.tr("Localizable", "nighthawk.splash.nymSessionHint", fallback: "Wallet and chat use your regular network for this session. You can switch back to Nym in Settings.")
+            /// Taking longer than usual. Keep waiting, or continue without Nym.
+            public static let nymSlow = L10n.tr("Localizable", "nighthawk.splash.nymSlow", fallback: "Taking longer than usual. Keep waiting, or continue without Nym.")
+            /// Nym: %@
+            public static func nymStatus(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.splash.nymStatus", String(describing: p1), fallback: "Nym: %@")
+            }
+            /// Incorrect PIN. Try again.
+            public static let pinErrorIncorrect = L10n.tr("Localizable", "nighthawk.splash.pinErrorIncorrect", fallback: "Incorrect PIN. Try again.")
+            /// Enter your 6-digit PIN.
+            public static let pinErrorLength = L10n.tr("Localizable", "nighthawk.splash.pinErrorLength", fallback: "Enter your 6-digit PIN.")
+            /// Too many attempts. Try again in %@.
+            public static func pinErrorLockedOut(_ p1: Any) -> String {
+                return L10n.tr("Localizable", "nighthawk.splash.pinErrorLockedOut", String(describing: p1), fallback: "Too many attempts. Try again in %@.")
+            }
+            /// Retry
+            public static let retry = L10n.tr("Localizable", "nighthawk.splash.retry", fallback: "Retry")
+            /// 6-digit PIN
+            public static let sixDigitPin = L10n.tr("Localizable", "nighthawk.splash.sixDigitPin", fallback: "6-digit PIN")
+            /// Unlock
+            public static let unlock = L10n.tr("Localizable", "nighthawk.splash.unlock", fallback: "Unlock")
             public enum Initialization {
                 public enum Alert {
                     public enum Failed {
@@ -1281,8 +1637,8 @@ public enum L10n {
                 }
                 /// Connecting…
                 public static let unprepared = L10n.tr("Localizable", "nighthawk.sync.message.unprepared", fallback: "Connecting…")
-                /// Up-To-Date
-                public static let uptodate = L10n.tr("Localizable", "nighthawk.sync.message.uptodate", fallback: "Up-To-Date")
+                /// Up to date
+                public static let uptodate = L10n.tr("Localizable", "nighthawk.sync.message.uptodate", fallback: "Up to date")
             }
         }
         public enum Transaction {
@@ -1338,8 +1694,6 @@ public enum L10n {
             public static let unconfirmed = L10n.tr("Localizable", "nighthawk.transactionDetails.unconfirmed", fallback: "Unconfirmed")
             /// View on Block Explorer
             public static let viewOnBlockExplorer = L10n.tr("Localizable", "nighthawk.transactionDetails.viewOnBlockExplorer", fallback: "View on Block Explorer")
-            /// View on explorer
-            public static let viewOnExplorer = L10n.tr("Localizable", "nighthawk.transactionDetails.viewOnExplorer", fallback: "View on explorer")
             /// View TX details
             public static let viewTxDetails = L10n.tr("Localizable", "nighthawk.transactionDetails.viewTxDetails", fallback: "View TX details")
             public enum Fiat {
@@ -1364,10 +1718,6 @@ public enum L10n {
             public static let sendMoneyDescription = L10n.tr("Localizable", "nighthawk.transferTab.sendMoneyDescription", fallback: "Scan someone's QR code to send them money.")
             /// Send money
             public static let sendMoneyTitle = L10n.tr("Localizable", "nighthawk.transferTab.sendMoneyTitle", fallback: "Send money")
-            /// Securely buy DarkFi through our partners.
-            public static let topUpWalletDescription = L10n.tr("Localizable", "nighthawk.transferTab.topUpWalletDescription", fallback: "Securely buy DarkFi through our partners.")
-            /// Top up your wallet
-            public static let topUpWalletTitle = L10n.tr("Localizable", "nighthawk.transferTab.topUpWalletTitle", fallback: "Top up your wallet")
             public enum AddMemo {
                 /// Add a message to your payment
                 public static let addMessageToPayment = L10n.tr("Localizable", "nighthawk.transferTab.addMemo.addMessageToPayment", fallback: "Add a message to your payment")
@@ -1384,22 +1734,6 @@ public enum L10n {
                 /// Try again
                 public static let tryAgain = L10n.tr("Localizable", "nighthawk.transferTab.failed.tryAgain", fallback: "Try again")
             }
-            public enum Receive {
-                ///
-                public static let copyNonPrivateAddressDescription = L10n.tr("Localizable", "nighthawk.transferTab.receive.copyNonPrivateAddressDescription", fallback: "")
-                ///
-                public static let copyNonPrivateAddressTitle = L10n.tr("Localizable", "nighthawk.transferTab.receive.copyNonPrivateAddressTitle", fallback: "")
-                /// Your wallet address will be copied to the clipboard.
-                public static let copyAddressDescription = L10n.tr("Localizable", "nighthawk.transferTab.receive.copyAddressDescription", fallback: "Your wallet address will be copied to the clipboard.")
-                /// Copy privacy address
-                public static let copyAddressTitle = L10n.tr("Localizable", "nighthawk.transferTab.receive.copyAddressTitle", fallback: "Copy privacy address")
-                ///
-                public static let receiveMoneyPublicly = L10n.tr("Localizable", "nighthawk.transferTab.receive.receiveMoneyPublicly", fallback: "")
-                /// Receive money privately
-                public static let receiveMoneySecurely = L10n.tr("Localizable", "nighthawk.transferTab.receive.receiveMoneySecurely", fallback: "Receive money privately")
-                /// Show QR Code
-                public static let showQrCodeTitle = L10n.tr("Localizable", "nighthawk.transferTab.receive.showQrCodeTitle", fallback: "Show QR Code")
-            }
             public enum Recipient {
                 /// Add address here
                 public static let addAddress = L10n.tr("Localizable", "nighthawk.transferTab.recipient.addAddress", fallback: "Add address here")
@@ -1407,16 +1741,26 @@ public enum L10n {
                 public static let chooseRecipient = L10n.tr("Localizable", "nighthawk.transferTab.recipient.chooseRecipient", fallback: "Choose who to send it to")
                 /// Continue
                 public static let `continue` = L10n.tr("Localizable", "nighthawk.transferTab.recipient.continue", fallback: "Continue")
-                /// Sending to TEX addresses is not supported because they offer lower privacy protections
-                public static let currentlyUnsupported = L10n.tr("Localizable", "nighthawk.transferTab.recipient.currentlyUnsupported", fallback: "Sending to TEX addresses is not supported because they offer lower privacy protections")
                 /// Please enter a valid recipient
                 public static let invalid = L10n.tr("Localizable", "nighthawk.transferTab.recipient.invalid", fallback: "Please enter a valid recipient")
+                /// Label to save
+                public static let labelToSave = L10n.tr("Localizable", "nighthawk.transferTab.recipient.labelToSave", fallback: "Label to save")
                 /// Paste from clipboard
                 public static let pasteFromClipboard = L10n.tr("Localizable", "nighthawk.transferTab.recipient.pasteFromClipboard", fallback: "Paste from clipboard")
+                /// Save address
+                public static let saveAddress = L10n.tr("Localizable", "nighthawk.transferTab.recipient.saveAddress", fallback: "Save address")
+                /// Saved addresses
+                public static let savedAddresses = L10n.tr("Localizable", "nighthawk.transferTab.recipient.savedAddresses", fallback: "Saved addresses")
             }
             public enum Review {
+                /// Not synced
+                public static let notSynced = L10n.tr("Localizable", "nighthawk.transferTab.review.notSynced", fallback: "Not synced")
+                /// Scheduled fee (fixed)
+                public static let scheduledFee = L10n.tr("Localizable", "nighthawk.transferTab.review.scheduledFee", fallback: "Scheduled fee (fixed)")
                 /// Send DarkFi
                 public static let send = L10n.tr("Localizable", "nighthawk.transferTab.review.send", fallback: "Send DarkFi")
+                /// Sync method
+                public static let syncMethod = L10n.tr("Localizable", "nighthawk.transferTab.review.syncMethod", fallback: "Sync method")
                 /// Review and send
                 public static let title = L10n.tr("Localizable", "nighthawk.transferTab.review.title", fallback: "Review and send")
             }
@@ -1435,8 +1779,10 @@ public enum L10n {
                 public static let chooseHowMuch = L10n.tr("Localizable", "nighthawk.transferTab.send.chooseHowMuch", fallback: "Choose how much to send")
                 /// Continue
                 public static let `continue` = L10n.tr("Localizable", "nighthawk.transferTab.send.continue", fallback: "Continue")
-                /// Error
-                public static let error = L10n.tr("Localizable", "nighthawk.transferTab.send.error", fallback: "Error")
+                /// DRK (native)
+                public static let drkNative = L10n.tr("Localizable", "nighthawk.transferTab.send.drkNative", fallback: "DRK (native)")
+                /// Not enough DRK to pay the fee
+                public static let notEnoughDrkForFee = L10n.tr("Localizable", "nighthawk.transferTab.send.notEnoughDrkForFee", fallback: "Not enough DRK to pay the fee")
                 /// %@
                 public static func proposalFailed(_ p1: Any) -> String {
                     return L10n.tr("Localizable", "nighthawk.transferTab.send.proposalFailed", String(describing: p1), fallback: "%@")
@@ -1447,9 +1793,7 @@ public enum L10n {
                 public static func spendableBalance(_ p1: Any, _ p2: Any) -> String {
                     return L10n.tr("Localizable", "nighthawk.transferTab.send.spendableBalance", String(describing: p1), String(describing: p2), fallback: "Spendable balance (incl. tx fee) is %@ %@")
                 }
-                /// Top up wallet
-                public static let topUpWallet = L10n.tr("Localizable", "nighthawk.transferTab.send.topUpWallet", fallback: "Top up wallet")
-                public static let drkNative = L10n.tr("Localizable", "nighthawk.transferTab.send.drkNative", fallback: "DRK (native)")
+                /// Token:
                 public static let tokenLabel = L10n.tr("Localizable", "nighthawk.transferTab.send.tokenLabel", fallback: "Token:")
                 public enum Toast {
                     /// Not enough DRK!
@@ -1468,34 +1812,6 @@ public enum L10n {
                 /// Success
                 public static let title = L10n.tr("Localizable", "nighthawk.transferTab.success.title", fallback: "Success")
             }
-            public enum TopUpWallet {
-                /// Your %@ has been copied to the clipboard.
-                ///
-                /// Choose "Open Browser" below, select '%@' as the receiving coin on the %@ site, and then paste your %@
-                public static func fundWalletAlertMessage(_ p1: Any, _ p2: Any, _ p3: Any, _ p4: Any) -> String {
-                    return L10n.tr("Localizable", "nighthawk.transferTab.topUpWallet.fundWalletAlertMessage", String(describing: p1), String(describing: p2), String(describing: p3), String(describing: p4), fallback: "Your %@ has been copied to the clipboard.\n\nChoose \"Open Browser\" below, select '%@' as the receiving coin on the %@ site, and then paste your %@")
-                }
-                /// Fund wallet with %@?
-                public static func fundWalletAlertTitle(_ p1: Any) -> String {
-                    return L10n.tr("Localizable", "nighthawk.transferTab.topUpWallet.fundWalletAlertTitle", String(describing: p1), fallback: "Fund wallet with %@?")
-                }
-                /// Open Browser
-                public static let openBrowser = L10n.tr("Localizable", "nighthawk.transferTab.topUpWallet.openBrowser", fallback: "Open Browser")
-                /// Swap coins without limits.
-                public static let stealthExIoDescription = L10n.tr("Localizable", "nighthawk.transferTab.topUpWallet.stealthExIoDescription", fallback: "Swap coins without limits.")
-                /// Swap with StealthEx.io
-                public static let stealthExIoTitle = L10n.tr("Localizable", "nighthawk.transferTab.topUpWallet.stealthExIoTitle", fallback: "Swap with StealthEx.io")
-            }
-        }
-        public enum WalletCreated {
-            /// Backup your wallet
-            public static let backup = L10n.tr("Localizable", "nighthawk.walletCreated.backup", fallback: "Backup your wallet")
-            /// For the safety of your funds and to prevent unintended consequences, we STRONGLY recommend that you backup your wallet. Please remember, this is a self-custody wallet, and you are solely responsible for managing your funds.
-            public static let backupImmediately = L10n.tr("Localizable", "nighthawk.walletCreated.backupImmediately", fallback: "For the safety of your funds and to prevent unintended consequences, we STRONGLY recommend that you backup your wallet. Please remember, this is a self-custody wallet, and you are solely responsible for managing your funds.")
-            /// Skip for now
-            public static let skip = L10n.tr("Localizable", "nighthawk.walletCreated.skip", fallback: "Skip for now")
-            /// Wallet created! Congratulations!
-            public static let title = L10n.tr("Localizable", "nighthawk.walletCreated.title", fallback: "Wallet created! Congratulations!")
         }
         public enum WalletCompanion {
             /// Block %@
@@ -1512,7 +1828,7 @@ public enum L10n {
             public static let receive = L10n.tr("Localizable", "nighthawk.walletCompanion.receive", fallback: "Receive")
             /// Send Again
             public static let sendAgain = L10n.tr("Localizable", "nighthawk.walletCompanion.sendAgain", fallback: "Send Again")
-            /// Transfers stay shielded. Trial decryption is the default. Experimental UnifOMR is opt-in in Advanced settings and needs an unifomr lightwalletd.
+            /// Transfers stay shielded. Trial decryption is the default. Experimental UnifOMR is opt-in in Advanced settings and needs a unifomr lightwalletd.
             public static let shieldedNote = L10n.tr("Localizable", "nighthawk.walletCompanion.shieldedNote", fallback: "Transfers stay shielded. Trial decryption is the default. Experimental UnifOMR is opt-in in Advanced settings and needs a unifomr lightwalletd.")
             /// Synced with UnifOMR.
             public static let syncedUnifOmr = L10n.tr("Localizable", "nighthawk.walletCompanion.syncedUnifOmr", fallback: "Synced with UnifOMR.")
@@ -1525,39 +1841,57 @@ public enum L10n {
             /// Waiting for a block height
             public static let waitingForHeight = L10n.tr("Localizable", "nighthawk.walletCompanion.waitingForHeight", fallback: "Waiting for a block height")
         }
+        public enum WalletCreated {
+            /// Backup your wallet
+            public static let backup = L10n.tr("Localizable", "nighthawk.walletCreated.backup", fallback: "Backup your wallet")
+            /// For the safety of your funds and to prevent unintended consequences, we STRONGLY recommend that you backup your wallet. Please remember, this is a self-custody wallet, and you are solely responsible for managing your funds.
+            public static let backupImmediately = L10n.tr("Localizable", "nighthawk.walletCreated.backupImmediately", fallback: "For the safety of your funds and to prevent unintended consequences, we STRONGLY recommend that you backup your wallet. Please remember, this is a self-custody wallet, and you are solely responsible for managing your funds.")
+            /// Wallet created! Congratulations!
+            public static let title = L10n.tr("Localizable", "nighthawk.walletCreated.title", fallback: "Wallet created! Congratulations!")
+        }
         public enum WalletTab {
-            /// DRK
-            public static let drk = L10n.tr("Localizable", "nighthawk.walletTab.drk", fallback: "DRK")
             /// Receive
             public static let actionReceive = L10n.tr("Localizable", "nighthawk.walletTab.actionReceive", fallback: "Receive")
             /// Request
             public static let actionRequest = L10n.tr("Localizable", "nighthawk.walletTab.actionRequest", fallback: "Request")
             /// Send
             public static let actionSend = L10n.tr("Localizable", "nighthawk.walletTab.actionSend", fallback: "Send")
+            /// DRK
+            public static let drk = L10n.tr("Localizable", "nighthawk.walletTab.drk", fallback: "DRK")
             /// Recent activity
             public static let recentActivity = L10n.tr("Localizable", "nighthawk.walletTab.recentActivity", fallback: "Recent activity")
+            /// Chain Reorg Recovery
+            public static let reorgTitle = L10n.tr("Localizable", "nighthawk.walletTab.reorgTitle", fallback: "Chain Reorg Recovery")
             /// Swipe left to show your balance
             public static let swipeToShowBalances = L10n.tr("Localizable", "nighthawk.walletTab.swipeToShowBalances", fallback: "Swipe left to show your balance")
-            /// Total balance
-            public static let totalBalance = L10n.tr("Localizable", "nighthawk.walletTab.totalBalance", fallback: "Total balance")
-            /// View transaction history
-            public static let viewTransactionHistory = L10n.tr("Localizable", "nighthawk.walletTab.viewTransactionHistory", fallback: "View transaction history")
+            /// Sync Error
+            public static let syncError = L10n.tr("Localizable", "nighthawk.walletTab.syncError", fallback: "Sync Error")
+            /// Lightwalletd stale or unreachable
             public static let syncStale = L10n.tr("Localizable", "nighthawk.walletTab.syncStale", fallback: "Lightwalletd stale or unreachable")
+            /// Sync Stopped
+            public static let syncStopped = L10n.tr("Localizable", "nighthawk.walletTab.syncStopped", fallback: "Sync Stopped")
+            /// Synced · Block %@
             public static func syncedBlock(_ p1: Any) -> String {
                 return L10n.tr("Localizable", "nighthawk.walletTab.syncedBlock", String(describing: p1), fallback: "Synced · Block %@")
             }
+            /// Syncing %@%% · Block %@
             public static func syncingBlock(_ p1: Any, _ p2: Any) -> String {
                 return L10n.tr("Localizable", "nighthawk.walletTab.syncingBlock", String(describing: p1), String(describing: p2), fallback: "Syncing %@%% · Block %@")
             }
+            /// Syncing %@%%
             public static func syncingPercent(_ p1: Any) -> String {
                 return L10n.tr("Localizable", "nighthawk.walletTab.syncingPercent", String(describing: p1), fallback: "Syncing %@%%")
             }
-            public static let syncError = L10n.tr("Localizable", "nighthawk.walletTab.syncError", fallback: "Sync Error")
-            public static let syncStopped = L10n.tr("Localizable", "nighthawk.walletTab.syncStopped", fallback: "Sync Stopped")
-            public static let unreachableBanner = L10n.tr("Localizable", "nighthawk.walletTab.unreachableBanner", fallback: "Lightwalletd unreachable — check Change Server or Network privacy.")
-            public static let reorgTitle = L10n.tr("Localizable", "nighthawk.walletTab.reorgTitle", fallback: "Chain Reorg Recovery")
-            public static let tokens = L10n.tr("Localizable", "nighthawk.walletTab.tokens", fallback: "Tokens")
+            /// Tap to send
             public static let tapToSend = L10n.tr("Localizable", "nighthawk.walletTab.tapToSend", fallback: "Tap to send")
+            /// Tokens
+            public static let tokens = L10n.tr("Localizable", "nighthawk.walletTab.tokens", fallback: "Tokens")
+            /// Total balance
+            public static let totalBalance = L10n.tr("Localizable", "nighthawk.walletTab.totalBalance", fallback: "Total balance")
+            /// Lightwalletd unreachable — check Change Server or Network privacy.
+            public static let unreachableBanner = L10n.tr("Localizable", "nighthawk.walletTab.unreachableBanner", fallback: "Lightwalletd unreachable — check Change Server or Network privacy.")
+            /// View transaction history
+            public static let viewTransactionHistory = L10n.tr("Localizable", "nighthawk.walletTab.viewTransactionHistory", fallback: "View transaction history")
             public enum Addresses {
                 /// Copied to clipboard!
                 public static let copiedToClipboard = L10n.tr("Localizable", "nighthawk.walletTab.addresses.copiedToClipboard", fallback: "Copied to clipboard!")
@@ -1567,23 +1901,13 @@ public enum L10n {
                 public static let loading = L10n.tr("Localizable", "nighthawk.walletTab.addresses.loading", fallback: "Loading…")
                 /// Privacy address
                 public static let receiveAddress = L10n.tr("Localizable", "nighthawk.walletTab.addresses.receiveAddress", fallback: "Privacy address")
-                /// See more
-                public static let seeMore = L10n.tr("Localizable", "nighthawk.walletTab.addresses.seeMore", fallback: "See more")
-                /// Top up your wallet
-                public static let topUpYourWallet = L10n.tr("Localizable", "nighthawk.walletTab.addresses.topUpYourWallet", fallback: "Top up your wallet")
-                /// Buy or trade DarkFi through our specially selected partners.
-                public static let topUpYourWalletDescription = L10n.tr("Localizable", "nighthawk.walletTab.addresses.topUpYourWalletDescription", fallback: "Buy or trade DarkFi through our specially selected partners.")
             }
         }
         public enum Welcome {
-            /// If it’s your first time using Nighthawk, you’ll need to create a wallet. If you are returning to Nighthawk, you can restore your previous wallet.
-            public static let body = L10n.tr("Localizable", "nighthawk.welcome.body", fallback: "If it’s your first time using Nighthawk, you’ll need to create a wallet. If you are returning to Nighthawk, you can restore your previous wallet.")
             /// Create Wallet
             public static let create = L10n.tr("Localizable", "nighthawk.welcome.create", fallback: "Create Wallet")
             /// Restore From Backup
             public static let restore = L10n.tr("Localizable", "nighthawk.welcome.restore", fallback: "Restore From Backup")
-            /// Get started
-            public static let subtitle = L10n.tr("Localizable", "nighthawk.welcome.subtitle", fallback: "Get started")
             /// This app is free software. Use is covered only by its license.
             public static let terms1 = L10n.tr("Localizable", "nighthawk.welcome.terms1", fallback: "This app is free software. Use is covered only by its license.")
             public enum Carousel {

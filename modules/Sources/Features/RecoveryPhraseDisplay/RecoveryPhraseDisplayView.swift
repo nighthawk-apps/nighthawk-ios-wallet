@@ -86,9 +86,9 @@ public struct RecoveryPhraseDisplayView: View {
                     VStack(spacing: 14) {
                         ProgressView()
                             .tint(Asset.Colors.Nighthawk.peach.color)
-                        Text("Opening wallet…")
+                        Text(L10n.Nighthawk.RecoveryPhraseDisplay.openingWallet)
                             .caption(color: Asset.Colors.Nighthawk.textHeader.color)
-                        Text("The first launch can take a few minutes while the network starts.")
+                        Text(L10n.Nighthawk.RecoveryPhraseDisplay.firstLaunchSlow)
                             .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
@@ -193,7 +193,7 @@ private extension RecoveryPhraseDisplayView {
     @ViewBuilder
     var backupContinueHint: some View {
         if !store.isConfirmSeedPhraseWrittenChecked {
-            Text("Check the box to confirm you saved the seed phrase.")
+            Text(L10n.Nighthawk.RecoveryPhraseDisplay.confirmSavedHint)
                 .caption(color: Asset.Colors.Nighthawk.peach.color)
                 .multilineTextAlignment(.center)
         } else if !store.verificationWords.isEmpty && !store.isQuizPassed {

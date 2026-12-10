@@ -5,6 +5,7 @@
 
 import ComposableArchitecture
 import DerivationTool
+import Generated
 import Models
 import SDKSynchronizer
 import URIParser
@@ -33,7 +34,7 @@ extension SendFlow {
 
                 if !state.customTokenFeeIsCovered(proposal) {
                     await send(.proposeSendTransactionFailure(
-                        DarkfiError(message: "Not enough DRK to pay the fee")
+                        DarkfiError(message: L10n.Nighthawk.TransferTab.Send.notEnoughDrkForFee)
                     ))
                     return
                 }

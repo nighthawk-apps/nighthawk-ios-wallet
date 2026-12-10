@@ -119,7 +119,7 @@ public struct ChatSettingsView: View {
                 // Cached Nighthawk Identity (nhid1...)
                 if let nhid = store.myNhid, !nhid.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Nighthawk ID")
+                        Text(L10n.Nighthawk.ContactCard.nighthawkId)
                             .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
                             .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
 
@@ -135,7 +135,7 @@ public struct ChatSettingsView: View {
                                     .font(.system(size: 14))
                                     .foregroundColor(Asset.Colors.Nighthawk.peach.color)
                             }
-                            .accessibilityLabel("Copy Nighthawk ID")
+                            .accessibilityLabel(L10n.Nighthawk.ContactCard.copyNighthawkId)
                         }
                     }
                 }

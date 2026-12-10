@@ -246,13 +246,13 @@ private extension HomeView {
         let statusLabel: String = {
             switch phase {
             case .incoming:
-                return store.chat.callVideo ? "Incoming video call" : "Incoming audio call"
+                return store.chat.callVideo ? L10n.Nighthawk.Calls.incomingVideo : L10n.Nighthawk.Calls.incomingAudio
             case .outgoing:
-                return store.chat.callPeerRinging ? "Ringing…" : "Calling…"
+                return store.chat.callPeerRinging ? L10n.Nighthawk.Calls.ringing : L10n.Nighthawk.Calls.calling
             case .active:
-                return "In call"
+                return L10n.Nighthawk.Calls.inCall
             case .ended:
-                return "Call ended"
+                return L10n.Nighthawk.Calls.ended
             }
         }()
         HStack(spacing: 10) {
@@ -272,7 +272,7 @@ private extension HomeView {
             Spacer(minLength: 4)
             switch phase {
             case .incoming:
-                Button("Answer") {
+                Button(L10n.Nighthawk.Calls.answer) {
                     store.send(.tabSelected(.chat))
                     store.send(.chat(.openCallThreadTapped))
                     store.send(.chat(.answerCallTapped))
@@ -283,7 +283,7 @@ private extension HomeView {
                 .background(Capsule().fill(StealthTheme.Colors.primary))
                 .foregroundColor(StealthTheme.Colors.onPrimary)
 
-                Button("Decline") {
+                Button(L10n.Nighthawk.Calls.decline) {
                     store.send(.chat(.declineCallTapped))
                     store.send(.chat(.dismissCallBannerTapped))
                 }
@@ -294,7 +294,7 @@ private extension HomeView {
                 .foregroundColor(StealthTheme.Colors.statusDanger)
 
             case .outgoing, .active:
-                Button("End") {
+                Button(L10n.Nighthawk.Calls.end) {
                     store.send(.chat(.endCallTapped))
                     store.send(.chat(.dismissCallBannerTapped))
                 }
@@ -305,7 +305,7 @@ private extension HomeView {
                 .foregroundColor(StealthTheme.Colors.onDanger)
 
             case .ended:
-                Button("Dismiss") {
+                Button(L10n.Nighthawk.Calls.dismiss) {
                     store.send(.chat(.dismissCallBannerTapped))
                 }
                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))

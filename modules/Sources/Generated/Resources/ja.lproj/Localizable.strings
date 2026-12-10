@@ -5,19 +5,12 @@
 "general.back" = "戻る";
 "general.done" = "完了";
 "general.skip" = "スキップ";
-"general.next" = "次へ";
 "general.send" = "送る";
-"general.clear" = "クリア";
 "general.close" = "閉じる";
-"general.max" = "最大";
 "general.ok" = "OK";
-"general.yes" = "はい";
-"general.no" = "いいえ";
 "general.cancel" = "キャンセル";
-"general.success" = "成功";
 "general.unknown" = "不明";
 "balance" = "%@ %@";
-"balance.available" = "%@ %@ 利用可能";
 "qrCodeFor" = "%@ のQRコード";
 "general.dateNotAvailable" = "日付なし";
 
@@ -34,11 +27,8 @@
 "nighthawk.about.title" = "概要";
 "nighthawk.about.message" = "Nighthawk は、プライベートな送金、暗号化チャット、DAO のための、プライバシーを軸にしたウォレットです。\n\n鍵はあなたが持ちます。ウォレットを作るときに、リカバリーフレーズをバックアップしてください。\n\nプライベートな送金とトークン、暗号化されたチャンネルとダイレクトメッセージ、そして DAO の道具。同期とチャットは既定で Nym を通り、Tor は設定から使えます。アプリはテレメトリを集めません。";
 "nighthawk.about.viewSource" = "ソースを見る";
-"nighthawk.about.nighthawkFriends" = "Nighthawk の仲間";
-"nighthawk.about.viewLicenses" = "ライセンスを見る";
 
 // MARK: - Licenses Screen
-"nighthawk.licenses.title" = "OSS ライセンス";
 
 // MARK: - App
 "nighthawk.app.launch.alert.sdkInitFailed.title" = "SDK を初期化できませんでした";
@@ -47,23 +37,13 @@
 
 
 // MARK: - Splash Screen
-"nighthawk.splash.title" = "Nighthawk";
 "nighthawk.splash.retry" = "再試行";
-"nighthawk.splash.subtitle" = "ポケットの中の、プライベートなお金。";
 "nighthawk.splash.initialization.alert.failed.title" = "ウォレットを初期化できませんでした。";
 "nighthawk.splash.initialization.alert.walletStateFailed.message" = "アプリの初期化状態: %@。";
 
 // MARK: - Migrate Screen
-"nighthawk.migrateScreen.title" = "古いバージョンから移行しています";
-"nighthawk.migrateScreen.explanation" = "データを端末内に保存する、より安全な方法になりました。ウォレットを戻すため、シードワードを移す必要があります。自動で移さない場合は、シードワードを手で入力して復元してください。\n\n自動で進めますか？";
-"nighthawk.migrateScreen.continue" = "続ける";
-"nighthawk.migrateScreen.restoreManually" = "手動で復元";
-"nighthawk.migrateScreen.migrationFailed.title" = "移行に失敗しました";
-"nighthawk.migrateScreen.migrationFailed.description" = "エラーが起き、ウォレットを自動では移せませんでした。続けるをタップして、手動で読み込んでください。";
 
 // MARK: - Welcome
-"nighthawk.welcome.subtitle" = "はじめる";
-"nighthawk.welcome.body" = "Nighthawk を初めて使うときは、ウォレットを作成します。戻ってきたときは、以前のウォレットを復元できます。";
 "nighthawk.welcome.terms1" = "このアプリはフリーソフトウェアです。利用はそのライセンスだけが対象です。";
 "nighthawk.welcome.create" = "ウォレットを作成";
 "nighthawk.welcome.restore" = "バックアップから復元";
@@ -80,17 +60,14 @@
 "nighthawk.walletCreated.title" = "ウォレットを作成しました。おめでとうございます！";
 "nighthawk.walletCreated.backupImmediately" = "資金を守り、意図しない結果を避けるため、バックアップを強くおすすめします。これは自分で管理するウォレットであり、資金の責任はあなただけにあります。";
 "nighthawk.walletCreated.backup" = "ウォレットをバックアップ";
-"nighthawk.walletCreated.skip" = "今はスキップ";
 
 // MARK: - Recovery Phrase Display
 "nighthawk.recoveryPhraseDisplay.title" = "バックアップシードを書き留める";
 "nighthawk.recoveryPhraseDisplay.instructions1" = "スマホや Nighthawk のウォレットを失うと、この22語とウォレットバースデーコードがなければ DarkFi は戻せません。";
 "nighthawk.recoveryPhraseDisplay.instructions2" = "紙に書いて、安全な場所に保管してください。";
-"nighthawk.recoveryPhraseDisplay.birthday" = "ウォレットバースデー:";
 "nighthawk.recoveryPhraseDisplay.confirmPhraseWrittenDownCheckBox" = "シードフレーズを保存したことを確認します。";
 "nighthawk.recoveryPhraseDisplay.continue" = "続ける";
 "nighthawk.recoveryPhraseDisplay.exportAsPdf" = "PDFで書き出す";
-"nighthawk.recoveryPhraseDisplay.exportAppName" = "Nighthawk Wallet";
 "nighthawk.recoveryPhraseDisplay.pdfHeader" = "Nighthawk Wallet で DarkFi を戻すためのシードワードです:";
 "nighthawk.recoveryPhraseDisplay.pdfTimestamp" = "バックアップ PDF の作成日時 %@";
 
@@ -130,7 +107,6 @@
 // MARK: - Home Screen
 "nighthawk.homeScreen.chat" = "チャット";
 "nighthawk.homeScreen.wallet" = "ウォレット";
-"nighthawk.homeScreen.transfer" = "送金";
 "nighthawk.homeScreen.dex" = "DEX";
 "nighthawk.homeScreen.settings" = "設定";
 "nighthawk.homeScreen.expectingFunds" = "%@ %@ の入金待ち";
@@ -147,10 +123,7 @@
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "プライバシーアドレス";
-"nighthawk.walletTab.addresses.topUpYourWallet" = "ウォレットに入金";
-"nighthawk.walletTab.addresses.topUpYourWalletDescription" = "選んだパートナー経由で、DarkFi を購入または取引します。";
 "nighthawk.walletTab.addresses.copy" = "コピー";
-"nighthawk.walletTab.addresses.seeMore" = "もっと見る";
 "nighthawk.walletTab.addresses.copiedToClipboard" = "クリップボードにコピーしました！";
 "nighthawk.walletTab.addresses.loading" = "読み込み中…";
 
@@ -175,34 +148,18 @@
 "nighthawk.walletTab.actionSend" = "送る";
 "nighthawk.walletTab.actionReceive" = "受け取る";
 "nighthawk.walletTab.actionRequest" = "請求";
-"nighthawk.transferTab.topUpWalletTitle" = "ウォレットに入金";
-"nighthawk.transferTab.topUpWalletDescription" = "パートナー経由で、安全に DarkFi を購入します。";
 
 // MARK: - Home Screen - Transfer - Receive
-"nighthawk.transferTab.receive.receiveMoneySecurely" = "プライベートに受け取る";
-"nighthawk.transferTab.receive.showQrCodeTitle" = "QRコードを表示";
-"nighthawk.transferTab.receive.copyAddressTitle" = "プライバシーアドレスをコピー";
-"nighthawk.transferTab.receive.copyAddressDescription" = "ウォレットアドレスをクリップボードにコピーします。";
-"nighthawk.transferTab.receive.receiveMoneyPublicly" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressTitle" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressDescription" = "";
 
 // MARK: - Home Screen - Transfer - Top up wallet
-"nighthawk.transferTab.topUpWallet.stealthExIoTitle" = "StealthEx.io でスワップ";
-"nighthawk.transferTab.topUpWallet.stealthExIoDescription" = "上限なくコインをスワップ。";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertTitle" = "%@ でウォレットに入金しますか？";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertMessage" = "%@ をクリップボードにコピーしました。\n\n下の「ブラウザを開く」を選び、受取コインとして「%@」を、%@ のサイトで選んでから、%@ を貼り付けてください";
-"nighthawk.transferTab.topUpWallet.openBrowser" = "ブラウザを開く";
 
 // MARK: - Home Screen - Transfer - Send
 "nighthawk.transferTab.send.chooseHowMuch" = "送る金額を選ぶ";
 "nighthawk.transferTab.send.spendableBalance" = "使える残高（手数料込み）は %@ %@ です";
 "nighthawk.transferTab.send.continue" = "続ける";
-"nighthawk.transferTab.send.topUpWallet" = "ウォレットに入金";
 "nighthawk.transferTab.send.scanCode" = "支払いコードをスキャン";
 "nighthawk.transferTab.send.toast.notEnoughDrk" = "DRK が足りません！";
 "nighthawk.transferTab.send.around" = "約 %@ %@";
-"nighthawk.transferTab.send.error" = "エラー";
 "nighthawk.transferTab.send.proposalFailed" = "%@";
 
 // MARK: - Home Screen - Transfer - Scan
@@ -218,7 +175,6 @@
 "nighthawk.transferTab.recipient.chooseRecipient" = "送り先を選ぶ";
 "nighthawk.transferTab.recipient.addAddress" = "ここにアドレスを入力";
 "nighthawk.transferTab.recipient.invalid" = "有効な受取人を入力してください";
-"nighthawk.transferTab.recipient.currentlyUnsupported" = "TEX アドレスへの送金には対応していません。プライバシー保護が弱いためです";
 "nighthawk.transferTab.recipient.pasteFromClipboard" = "クリップボードから貼り付け";
 "nighthawk.transferTab.recipient.continue" = "続ける";
 
@@ -244,9 +200,7 @@
 "nighthawk.settingsTab.notificationsTitle" = "同期の通知";
 "nighthawk.settingsTab.notificationsSubtitle" = "ウォレットを最新に保つよう知らせます";
 "nighthawk.settingsTab.fiatTitle" = "法定通貨";
-"nighthawk.settingsTab.fiatSubtitle" = "現地の通貨を選ぶ";
 "nighthawk.settingsTab.securityTitle" = "セキュリティ";
-"nighthawk.settingsTab.securitySubtitle" = "%@ を有効／無効にする";
 "nighthawk.settingsTab.backupTitle" = "ウォレットをバックアップ";
 "nighthawk.settingsTab.backupSubtitle" = "スマホを失ってもウォレットを守る";
 "nighthawk.settingsTab.rescanTitle" = "ウォレットを再スキャン";
@@ -258,22 +212,17 @@
 "nighthawk.settingsTab.alert.rescan.failed.message" = "エラー: %@（コード: %@）";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "巻き戻しのあと、同期を始められません";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.message" = "エラー: %@（コード: %@）";
-"nighthawk.settingsTab.changeServerTitle" = "サーバーを変更";
-"nighthawk.settingsTab.changeServerSubtitle" = "同期サーバーを変更";
 "nighthawk.settingsTab.chatSettingsTitle" = "チャット設定";
 "nighthawk.settingsTab.chatSettingsSubtitle" = "E2E 暗号化、DAG 同期、組み込み darkirc";
 "nighthawk.settingsTab.networkPrivacyTitle" = "ネットワークのプライバシー";
 "nighthawk.settingsTab.networkPrivacySubtitle" = "ウォレットは Nym、Tor、または直接。チャットは Tor 経由";
 "nighthawk.settingsTab.selectSettingPrompt" = "左の設定を選ぶと開きます。";
-"nighthawk.settingsTab.externalServicesTitle" = "外部サービス";
-"nighthawk.settingsTab.externalServicesSubtitle" = "パートナーのサービスを、自分で選んで使う";
 "nighthawk.settingsTab.advancedTitle" = "詳細設定";
 "nighthawk.settingsTab.advancedSubtitle" = "あまり使わない設定";
 "nighthawk.settingsTab.aboutTitle" = "概要";
 "nighthawk.settingsTab.aboutSubtitle" = "Nighthawk v%@ とライセンス";
 
 // MARK: - Home Screen - Settings tab - Sync notifications
-"nighthawk.settingsTab.syncNotifications.title" = "同期の通知";
 "nighthawk.settingsTab.syncNotifications.description" = "Nighthawk のウォレットを長く閉じていると、使いたいときの起動が遅くなります。";
 "nighthawk.settingsTab.syncNotifications.weeklyDescription" = "同期の通知を許可し、毎週ウォレットを開くよう知らせます。";
 "nighthawk.settingsTab.syncNotifications.monthlyDescription" = "同期の通知を許可し、毎月ウォレットを開くよう知らせます。";
@@ -289,7 +238,6 @@
 "nighthawk.settingsTab.syncNotifications.scheduleNotificationFailedAlert.details" = "いまは、同期の通知を予約できませんでした。";
 
 // MARK: - Home Screen - Settings tab - Fiat currency
-"nighthawk.settingsTab.fiatCurrency.title" = "法定通貨";
 "nighthawk.settingsTab.fiatCurrency.description" = "現地の通貨を選ぶと、%@ がおおよそいくらかを表示できます。\n\nアプリを初めて開いたとき、CoinGecko API v3 からレートを取り、金額を計算します。保有額は、どのサーバーにも渡りません。";
 "nighthawk.settingsTab.fiatCurrency.usd" = "米ドル";
 "nighthawk.settingsTab.fiatCurrency.eur" = "ユーロ";
@@ -313,7 +261,6 @@
 "nighthawk.settingsTab.security.enableValidationReason" = "%@ を有効にするには認証してください";
 
 // MARK: - Home Screen - Settings tab - Change server
-"nighthawk.settingsTab.changeServer.title" = "サーバーを変更";
 "nighthawk.settingsTab.changeServer.default" = "デフォルト（%@）";
 "nighthawk.settingsTab.changeServer.custom" = "カスタム";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "エラー ⸱ 有効なサーバーアドレスではないようです";
@@ -329,7 +276,6 @@
 
 
 // MARK: - Home Screen - Settings tab - Advanced
-"nighthawk.settingsTab.advanced.title" = "詳細設定";
 "nighthawk.settingsTab.advanced.screenMode.title" = "画面を点灯したまま";
 "nighthawk.settingsTab.advanced.screenMode.subtitle" = "しばらくウォレットを開いていないと、同期に時間がかかることがあります。画面を「点灯したまま」にすると、同期中にスリープしません。";
 "nighthawk.settingsTab.advanced.screenMode.keepOn" = "点灯したまま";
@@ -337,7 +283,6 @@
 "nighthawk.settingsTab.advanced.appIcon.title" = "アプリアイコン";
 "nighthawk.settingsTab.advanced.appIcon.default" = "デフォルト";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "レトロ";
-"nighthawk.settingsTab.advanced.appIcon.toast.updated" = "アプリアイコンを更新しました！";
 "nighthawk.settingsTab.display.theme.title" = "テーマ";
 "nighthawk.settingsTab.display.theme.default" = "システム";
 "nighthawk.settingsTab.display.theme.light" = "ライト";
@@ -385,8 +330,6 @@
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.failed.title" = "ローカルデータベースを削除できませんでした";
 
 // MARK: - Home Screen - Settings tab - External services
-"nighthawk.settingsTab.externalServices.title" = "外部サービス";
-"nighthawk.settingsTab.externalServices.unstoppableDomainsToggle" = "Unstoppable Domain サービスを有効にする";
 
 // MARK: - Transaction details
 "nighthawk.transactionDetails.title" = "取引の詳細";
@@ -403,7 +346,6 @@
 "nighthawk.transactionDetails.address" = "アドレス";
 "nighthawk.transactionDetails.networkFee" = "ネットワーク手数料";
 "nighthawk.transactionDetails.totalAmount" = "合計金額";
-"nighthawk.transactionDetails.viewOnExplorer" = "エクスプローラーで見る";
 "nighthawk.transactionDetails.leavingWallet" = "Nighthawk Wallet を離れます";
 "nighthawk.transactionDetails.leavingWarning" = "通常は許容できるリスクですが、%@ を開くと、このトランザクション ID への関心が見える可能性があります";
 "nighthawk.transactionDetails.viewTxDetails" = "TX の詳細を見る";
@@ -665,13 +607,8 @@
 "nighthawk.chat.newDm.contactLabelSection" = "連絡先のラベル";
 "nighthawk.chat.newDm.contactLabelPlaceholder" = "例: alice";
 "nighthawk.chat.newDm.peerPubkeySection" = "相手の公開鍵";
-"nighthawk.chat.newDm.peerPubkeyPlaceholder" = "Base58 の公開鍵";
 "nighthawk.chat.newDm.pasteClipboard" = "クリップボードから貼り付け";
-"nighthawk.chat.newDm.myKeypairSection" = "自分の鍵ペア";
 "nighthawk.chat.newDm.generateKeys" = "自分の鍵を生成";
-"nighthawk.chat.newDm.myPublicKeyLabel" = "自分の公開鍵:";
-"nighthawk.chat.newDm.copyToShare" = "共有用にコピー";
-"nighthawk.chat.newDm.shareKeyHint" = "この鍵を相手に渡すと、相手からメッセージを受け取れます。";
 "nighthawk.chat.newDm.startDm" = "DM を始める";
 "nighthawk.chat.newDm.pasteAlertTitle" = "公開鍵を貼り付け";
 "nighthawk.chat.newDm.pasteAction" = "貼り付け";

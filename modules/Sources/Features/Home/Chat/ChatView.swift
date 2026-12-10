@@ -96,11 +96,11 @@ struct ChatView: View {
         } message: {
             Text(L10n.Nighthawk.Chat.sharePubkeyMessage)
         }
-        .alert("Permission Required", isPresented: Binding(
+        .alert(L10n.Nighthawk.Calls.permissionRequired, isPresented: Binding(
             get: { permissionAlertMessage != nil },
             set: { if !$0 { permissionAlertMessage = nil } }
         )) {
-            Button("OK", role: .cancel) { permissionAlertMessage = nil }
+            Button(L10n.General.ok, role: .cancel) { permissionAlertMessage = nil }
         } message: {
             Text(permissionAlertMessage ?? "")
         }

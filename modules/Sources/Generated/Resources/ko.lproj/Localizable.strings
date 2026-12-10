@@ -5,19 +5,12 @@
 "general.back" = "뒤로";
 "general.done" = "완료";
 "general.skip" = "건너뛰기";
-"general.next" = "다음";
 "general.send" = "보내기";
-"general.clear" = "지우기";
 "general.close" = "닫기";
-"general.max" = "최대";
 "general.ok" = "확인";
-"general.yes" = "예";
-"general.no" = "아니요";
 "general.cancel" = "취소";
-"general.success" = "성공";
 "general.unknown" = "알 수 없음";
 "balance" = "%@ %@";
-"balance.available" = "%@ %@ 사용 가능";
 "qrCodeFor" = "%@ QR 코드";
 "general.dateNotAvailable" = "날짜 없음";
 
@@ -34,11 +27,8 @@
 "nighthawk.about.title" = "정보";
 "nighthawk.about.message" = "Nighthawk는 비공개 전송, 암호화된 채팅, DAO를 위한 프라이버시 중심 지갑입니다.\n\n열쇠는 당신이 갖습니다. 지갑을 만들 때 복구 문구를 백업하세요.\n\n비공개 전송과 토큰, 암호화된 채널과 쪽지, 그리고 DAO 도구. 동기화와 채팅은 기본적으로 Nym을 지나며, Tor는 설정에서 켤 수 있습니다. 앱은 텔레메트리를 수집하지 않습니다.";
 "nighthawk.about.viewSource" = "소스 보기";
-"nighthawk.about.nighthawkFriends" = "Nighthawk 친구";
-"nighthawk.about.viewLicenses" = "라이선스 보기";
 
 // MARK: - Licenses Screen
-"nighthawk.licenses.title" = "OSS 라이선스";
 
 // MARK: - App
 "nighthawk.app.launch.alert.sdkInitFailed.title" = "SDK를 초기화하지 못했습니다";
@@ -47,23 +37,13 @@
 
 
 // MARK: - Splash Screen
-"nighthawk.splash.title" = "Nighthawk";
 "nighthawk.splash.retry" = "다시 시도";
-"nighthawk.splash.subtitle" = "주머니 속의 비공개 화폐.";
 "nighthawk.splash.initialization.alert.failed.title" = "지갑 초기화에 실패했습니다.";
 "nighthawk.splash.initialization.alert.walletStateFailed.message" = "앱 초기화 상태: %@.";
 
 // MARK: - Migrate Screen
-"nighthawk.migrateScreen.title" = "이전 앱 버전에서 이전하는 중";
-"nighthawk.migrateScreen.explanation" = "데이터를 기기에 더 안전하게 저장하는 방식이 새로 생겼습니다. 지갑을 복원하려면 시드 단어를 옮겨야 합니다. 자동으로 옮기지 않으면 시드 단어를 직접 입력해 지갑을 복원해야 합니다.\n\n자동으로 진행할까요?";
-"nighthawk.migrateScreen.continue" = "계속";
-"nighthawk.migrateScreen.restoreManually" = "직접 복원";
-"nighthawk.migrateScreen.migrationFailed.title" = "이전 실패";
-"nighthawk.migrateScreen.migrationFailed.description" = "오류가 발생해 지갑을 자동으로 옮기지 못했습니다. 계속을 눌러 지갑을 직접 가져오세요.";
 
 // MARK: - Welcome
-"nighthawk.welcome.subtitle" = "시작하기";
-"nighthawk.welcome.body" = "Nighthawk를 처음 쓰신다면 지갑을 만들어야 합니다. 다시 오셨다면 이전 지갑을 복원할 수 있습니다.";
 "nighthawk.welcome.terms1" = "이 앱은 자유 소프트웨어입니다. 이용에는 해당 라이선스만 적용됩니다.";
 "nighthawk.welcome.create" = "지갑 만들기";
 "nighthawk.welcome.restore" = "백업에서 복원";
@@ -80,17 +60,14 @@
 "nighthawk.walletCreated.title" = "지갑을 만들었습니다! 축하합니다!";
 "nighthawk.walletCreated.backupImmediately" = "자금의 안전과 뜻하지 않은 결과를 막기 위해 지갑 백업을 강력히 권합니다. 이것은 직접 보관 지갑이며, 자금을 관리하는 책임은 전적으로 여러분에게 있습니다.";
 "nighthawk.walletCreated.backup" = "지갑 백업";
-"nighthawk.walletCreated.skip" = "지금은 건너뛰기";
 
 // MARK: - Recovery Phrase Display
 "nighthawk.recoveryPhraseDisplay.title" = "백업 시드를 적어두세요";
 "nighthawk.recoveryPhraseDisplay.instructions1" = "휴대폰이나 Nighthawk 지갑을 쓸 수 없게 되면, 이 22단어 문구와 지갑 생일 코드가 있어야만 DarkFi에 다시 접근할 수 있습니다.";
 "nighthawk.recoveryPhraseDisplay.instructions2" = "종이에 적어 안전한 곳에 보관하세요.";
-"nighthawk.recoveryPhraseDisplay.birthday" = "지갑 생일:";
 "nighthawk.recoveryPhraseDisplay.confirmPhraseWrittenDownCheckBox" = "시드 문구를 저장했음을 확인합니다.";
 "nighthawk.recoveryPhraseDisplay.continue" = "계속";
 "nighthawk.recoveryPhraseDisplay.exportAsPdf" = "PDF로 내보내기";
-"nighthawk.recoveryPhraseDisplay.exportAppName" = "Nighthawk Wallet";
 "nighthawk.recoveryPhraseDisplay.pdfHeader" = "Nighthawk Wallet에서 DarkFi를 복원하는 시드 단어입니다:";
 "nighthawk.recoveryPhraseDisplay.pdfTimestamp" = "백업 PDF 생성 시각: %@";
 
@@ -130,7 +107,6 @@
 // MARK: - Home Screen
 "nighthawk.homeScreen.chat" = "채팅";
 "nighthawk.homeScreen.wallet" = "지갑";
-"nighthawk.homeScreen.transfer" = "전송";
 "nighthawk.homeScreen.dex" = "DEX";
 "nighthawk.homeScreen.settings" = "설정";
 "nighthawk.homeScreen.expectingFunds" = "%@ %@ 예정";
@@ -147,10 +123,7 @@
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "프라이버시 주소";
-"nighthawk.walletTab.addresses.topUpYourWallet" = "지갑 충전";
-"nighthawk.walletTab.addresses.topUpYourWalletDescription" = "엄선한 파트너를 통해 DarkFi를 사거나 거래하세요.";
 "nighthawk.walletTab.addresses.copy" = "복사";
-"nighthawk.walletTab.addresses.seeMore" = "더 보기";
 "nighthawk.walletTab.addresses.copiedToClipboard" = "클립보드에 복사했습니다!";
 "nighthawk.walletTab.addresses.loading" = "불러오는 중…";
 
@@ -175,34 +148,18 @@
 "nighthawk.walletTab.actionSend" = "보내기";
 "nighthawk.walletTab.actionReceive" = "받기";
 "nighthawk.walletTab.actionRequest" = "요청";
-"nighthawk.transferTab.topUpWalletTitle" = "지갑 충전";
-"nighthawk.transferTab.topUpWalletDescription" = "파트너를 통해 DarkFi를 안전하게 구매하세요.";
 
 // MARK: - Home Screen - Transfer - Receive
-"nighthawk.transferTab.receive.receiveMoneySecurely" = "비공개로 돈 받기";
-"nighthawk.transferTab.receive.showQrCodeTitle" = "QR 코드 표시";
-"nighthawk.transferTab.receive.copyAddressTitle" = "프라이버시 주소 복사";
-"nighthawk.transferTab.receive.copyAddressDescription" = "지갑 주소가 클립보드에 복사됩니다.";
-"nighthawk.transferTab.receive.receiveMoneyPublicly" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressTitle" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressDescription" = "";
 
 // MARK: - Home Screen - Transfer - Top up wallet
-"nighthawk.transferTab.topUpWallet.stealthExIoTitle" = "StealthEx.io에서 스왑";
-"nighthawk.transferTab.topUpWallet.stealthExIoDescription" = "한도 없이 코인을 스왑하세요.";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertTitle" = "%@(으)로 지갑에 자금을 넣을까요?";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertMessage" = "내 %@이(가) 클립보드에 복사되었습니다.\n\n아래에서 「브라우저 열기」를 고른 뒤, 수신 코인으로 '%@'을(를) %@ 사이트에서 선택하고 내 %@을(를) 붙여넣으세요.";
-"nighthawk.transferTab.topUpWallet.openBrowser" = "브라우저 열기";
 
 // MARK: - Home Screen - Transfer - Send
 "nighthawk.transferTab.send.chooseHowMuch" = "보낼 금액을 고르세요";
 "nighthawk.transferTab.send.spendableBalance" = "사용 가능 잔액(거래 수수료 포함)은 %@ %@입니다";
 "nighthawk.transferTab.send.continue" = "계속";
-"nighthawk.transferTab.send.topUpWallet" = "지갑 충전";
 "nighthawk.transferTab.send.scanCode" = "결제 코드 스캔";
 "nighthawk.transferTab.send.toast.notEnoughDrk" = "DRK가 부족합니다!";
 "nighthawk.transferTab.send.around" = "약 %@ %@";
-"nighthawk.transferTab.send.error" = "오류";
 "nighthawk.transferTab.send.proposalFailed" = "%@";
 
 // MARK: - Home Screen - Transfer - Scan
@@ -218,7 +175,6 @@
 "nighthawk.transferTab.recipient.chooseRecipient" = "받는 사람을 고르세요";
 "nighthawk.transferTab.recipient.addAddress" = "여기에 주소 입력";
 "nighthawk.transferTab.recipient.invalid" = "올바른 받는 사람을 입력하세요";
-"nighthawk.transferTab.recipient.currentlyUnsupported" = "프라이버시 보호가 약해 TEX 주소로는 보낼 수 없습니다";
 "nighthawk.transferTab.recipient.pasteFromClipboard" = "클립보드에서 붙여넣기";
 "nighthawk.transferTab.recipient.continue" = "계속";
 
@@ -244,9 +200,7 @@
 "nighthawk.settingsTab.notificationsTitle" = "동기화 알림";
 "nighthawk.settingsTab.notificationsSubtitle" = "지갑을 최신으로 유지하도록 알려 드립니다";
 "nighthawk.settingsTab.fiatTitle" = "법정화폐";
-"nighthawk.settingsTab.fiatSubtitle" = "현지 통화를 고르세요";
 "nighthawk.settingsTab.securityTitle" = "보안";
-"nighthawk.settingsTab.securitySubtitle" = "%@ 켜기/끄기";
 "nighthawk.settingsTab.backupTitle" = "지갑 백업";
 "nighthawk.settingsTab.backupSubtitle" = "휴대폰을 잃어버려도 지갑을 지키세요";
 "nighthawk.settingsTab.rescanTitle" = "지갑 다시 스캔";
@@ -258,22 +212,17 @@
 "nighthawk.settingsTab.alert.rescan.failed.message" = "오류: %@ (코드: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "되감기 뒤에 동기화를 시작하지 못했습니다";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.message" = "오류: %@ (코드: %@)";
-"nighthawk.settingsTab.changeServerTitle" = "서버 변경";
-"nighthawk.settingsTab.changeServerSubtitle" = "백엔드 서버 변경";
 "nighthawk.settingsTab.chatSettingsTitle" = "채팅 설정";
 "nighthawk.settingsTab.chatSettingsSubtitle" = "E2E 암호화, DAG 동기화, 내장 darkirc";
 "nighthawk.settingsTab.networkPrivacyTitle" = "네트워크 프라이버시";
 "nighthawk.settingsTab.networkPrivacySubtitle" = "지갑은 Nym, Tor 또는 직접 연결. 채팅은 Tor";
 "nighthawk.settingsTab.selectSettingPrompt" = "왼쪽에서 설정을 고르면 열립니다.";
-"nighthawk.settingsTab.externalServicesTitle" = "외부 서비스";
-"nighthawk.settingsTab.externalServicesSubtitle" = "파트너 서비스에 선택적으로 참여";
 "nighthawk.settingsTab.advancedTitle" = "고급";
 "nighthawk.settingsTab.advancedSubtitle" = "자주 쓰지 않는 설정";
 "nighthawk.settingsTab.aboutTitle" = "정보";
 "nighthawk.settingsTab.aboutSubtitle" = "Nighthawk v%@ 및 라이선스";
 
 // MARK: - Home Screen - Settings tab - Sync notifications
-"nighthawk.settingsTab.syncNotifications.title" = "동기화 알림";
 "nighthawk.settingsTab.syncNotifications.description" = "Nighthawk 지갑을 오래 닫아 두면, 다시 쓸 때 시작이 더 오래 걸립니다.";
 "nighthawk.settingsTab.syncNotifications.weeklyDescription" = "매주 지갑을 열도록 동기화 알림을 허용하세요.";
 "nighthawk.settingsTab.syncNotifications.monthlyDescription" = "매월 지갑을 열도록 동기화 알림을 허용하세요.";
@@ -289,7 +238,6 @@
 "nighthawk.settingsTab.syncNotifications.scheduleNotificationFailedAlert.details" = "지금은 동기화 알림을 예약할 수 없습니다.";
 
 // MARK: - Home Screen - Settings tab - Fiat currency
-"nighthawk.settingsTab.fiatCurrency.title" = "법정화폐";
 "nighthawk.settingsTab.fiatCurrency.description" = "현지 통화를 고르면 %@ 가치의 대략적인 금액을 보여 드립니다.\n\n앱을 처음 열 때 CoinGecko API v3에서 시세를 가져와 계산합니다. 자금 수량은 어떤 서버에도 전달되지 않습니다.";
 "nighthawk.settingsTab.fiatCurrency.usd" = "미국 달러";
 "nighthawk.settingsTab.fiatCurrency.eur" = "유로";
@@ -313,7 +261,6 @@
 "nighthawk.settingsTab.security.enableValidationReason" = "%@을(를) 켜려면 인증하세요";
 
 // MARK: - Home Screen - Settings tab - Change server
-"nighthawk.settingsTab.changeServer.title" = "서버 변경";
 "nighthawk.settingsTab.changeServer.default" = "기본(%@)";
 "nighthawk.settingsTab.changeServer.custom" = "사용자 지정";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "오류 ⸱ 올바른 서버 주소로 보이지 않습니다";
@@ -329,7 +276,6 @@
 
 
 // MARK: - Home Screen - Settings tab - Advanced
-"nighthawk.settingsTab.advanced.title" = "고급 설정";
 "nighthawk.settingsTab.advanced.screenMode.title" = "화면 켜 두기";
 "nighthawk.settingsTab.advanced.screenMode.subtitle" = "지갑을 한동안 열지 않았다면 동기화에 시간이 걸릴 수 있습니다. 화면 모드를 '켜짐 유지'로 두면 동기화 중에 휴대폰이 잠들지 않습니다.";
 "nighthawk.settingsTab.advanced.screenMode.keepOn" = "켜짐 유지";
@@ -337,7 +283,6 @@
 "nighthawk.settingsTab.advanced.appIcon.title" = "앱 아이콘";
 "nighthawk.settingsTab.advanced.appIcon.default" = "기본";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "레트로";
-"nighthawk.settingsTab.advanced.appIcon.toast.updated" = "앱 아이콘을 바꿨습니다!";
 "nighthawk.settingsTab.display.theme.title" = "테마";
 "nighthawk.settingsTab.display.theme.default" = "시스템";
 "nighthawk.settingsTab.display.theme.light" = "라이트";
@@ -385,8 +330,6 @@
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.failed.title" = "로컬 데이터베이스를 지우지 못했습니다";
 
 // MARK: - Home Screen - Settings tab - External services
-"nighthawk.settingsTab.externalServices.title" = "외부 서비스";
-"nighthawk.settingsTab.externalServices.unstoppableDomainsToggle" = "Unstoppable Domain 서비스 사용";
 
 // MARK: - Transaction details
 "nighthawk.transactionDetails.title" = "거래 세부 정보";
@@ -403,7 +346,6 @@
 "nighthawk.transactionDetails.address" = "주소";
 "nighthawk.transactionDetails.networkFee" = "네트워크 수수료";
 "nighthawk.transactionDetails.totalAmount" = "총액";
-"nighthawk.transactionDetails.viewOnExplorer" = "탐색기에서 보기";
 "nighthawk.transactionDetails.leavingWallet" = "Nighthawk Wallet 나가는 중";
 "nighthawk.transactionDetails.leavingWarning" = "보통은 감수할 만한 위험이지만, %@을(를) 방문하면 이 거래 ID에 관심이 있다는 점이 드러날 수 있습니다";
 "nighthawk.transactionDetails.viewTxDetails" = "TX 세부 정보";
@@ -659,13 +601,8 @@
 "nighthawk.chat.newDm.contactLabelSection" = "연락처 라벨";
 "nighthawk.chat.newDm.contactLabelPlaceholder" = "예: alice";
 "nighthawk.chat.newDm.peerPubkeySection" = "상대 공개 키";
-"nighthawk.chat.newDm.peerPubkeyPlaceholder" = "Base58 공개 키";
 "nighthawk.chat.newDm.pasteClipboard" = "클립보드에서 붙여넣기";
-"nighthawk.chat.newDm.myKeypairSection" = "내 키 쌍";
 "nighthawk.chat.newDm.generateKeys" = "내 키 만들기";
-"nighthawk.chat.newDm.myPublicKeyLabel" = "내 공개 키:";
-"nighthawk.chat.newDm.copyToShare" = "복사하여 공유";
-"nighthawk.chat.newDm.shareKeyHint" = "상대가 메시지를 보낼 수 있도록 이 키를 공유하세요.";
 "nighthawk.chat.newDm.startDm" = "DM 시작";
 "nighthawk.chat.newDm.pasteAlertTitle" = "공개 키 붙여넣기";
 "nighthawk.chat.newDm.pasteAction" = "붙여넣기";

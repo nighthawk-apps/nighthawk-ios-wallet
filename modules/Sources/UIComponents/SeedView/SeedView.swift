@@ -103,7 +103,7 @@ struct SeedBirthdayView: View {
     var body: some View {
         HStack(alignment: .lastTextBaseline) {
             Group {
-                Text("Wallet Height")
+                Text(L10n.Nighthawk.Seed.walletHeight)
                     .paragraphMedium(
                         color: forPdf
                             ? .black

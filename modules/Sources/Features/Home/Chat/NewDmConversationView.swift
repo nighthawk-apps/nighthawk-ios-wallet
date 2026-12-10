@@ -234,7 +234,7 @@ public struct NewDmConversation {
                 }
                 let label = state.contactLabel.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !label.isEmpty, !label.hasPrefix("#") else {
-                    state.errorMessage = "Enter a valid contact nickname."
+                    state.errorMessage = L10n.Nighthawk.Chat.Errors.invalidNickname
                     return .none
                 }
                 state.isBusy = true
@@ -329,7 +329,7 @@ struct NewDmConversationView: View {
                             .foregroundColor(StealthTheme.Colors.textMuted)
                             .tracking(1.5)
 
-                        TextField("nighthawk://card?... or DM public key", text: $store.theirPublicKey, axis: .vertical)
+                        TextField(L10n.Nighthawk.ContactCard.pastePlaceholder, text: $store.theirPublicKey, axis: .vertical)
                             .font(.system(size: 13, design: .monospaced))
                             .foregroundColor(StealthTheme.Colors.textHeader)
                             .textInputAutocapitalization(.never)
@@ -355,7 +355,7 @@ struct NewDmConversationView: View {
                             .foregroundColor(StealthTheme.Colors.primary)
 
                             if !store.theirPublicKey.isEmpty {
-                                Button("Clear") {
+                                Button(L10n.Nighthawk.ContactCard.clear) {
                                     store.send(.clearPeerInputTapped)
                                 }
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
@@ -386,15 +386,15 @@ struct NewDmConversationView: View {
                                     )
                                 }
                                 if let peerNhid = store.theirNhId, !peerNhid.isEmpty {
-                                    Text("Nighthawk ID: \(NighthawkIdentityBridge.shortNhid(peerNhid))")
+                                    Text(L10n.Nighthawk.ContactCard.peerNighthawkId(NighthawkIdentityBridge.shortNhid(peerNhid)))
                                         .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
                                         .foregroundColor(StealthTheme.Colors.textBody)
                                 }
-                                Text("DM key: \(store.resolvedPeerKey.prefix(10))…\(store.resolvedPeerKey.suffix(6))")
+                                Text(L10n.Nighthawk.ContactCard.dmKey("\(store.resolvedPeerKey.prefix(10))…\(store.resolvedPeerKey.suffix(6))"))
                                     .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
                                     .foregroundColor(StealthTheme.Colors.textMuted)
                                 if !store.theirCapabilities.isEmpty {
-                                    Text("Capabilities: \(store.theirCapabilities.joined(separator: " · "))")
+                                    Text(L10n.Nighthawk.ContactCard.capabilitiesList(store.theirCapabilities.joined(separator: " · ")))
                                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
                                         .foregroundColor(StealthTheme.Colors.textMuted)
                                 }
@@ -471,13 +471,13 @@ struct NewDmConversationView: View {
 
                     // My Nighthawk Card (always ready to copy/share)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("MY NIGHTHAWK CARD")
+                        Text(L10n.Nighthawk.ContactCard.myCard.uppercased())
                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11))
                             .foregroundColor(StealthTheme.Colors.textMuted)
                             .tracking(1.5)
 
                         if let myNhid = store.myNhid, !myNhid.isEmpty {
-                            Text("Your Nighthawk ID: \(NighthawkIdentityBridge.shortNhid(myNhid))")
+                            Text(L10n.Nighthawk.ContactCard.yourNighthawkId(NighthawkIdentityBridge.shortNhid(myNhid)))
                                 .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
                                 .foregroundColor(StealthTheme.Colors.primary)
                         }
@@ -504,7 +504,7 @@ struct NewDmConversationView: View {
                                     HStack(spacing: 6) {
                                         Image(systemName: store.copiedNotice ? "checkmark" : "doc.on.doc")
                                             .font(.system(size: 13))
-                                        Text(store.copiedNotice ? "Copied" : "Copy card")
+                                        Text(store.copiedNotice ? L10n.Nighthawk.ContactCard.copied : L10n.Nighthawk.ContactCard.copyCard)
                                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
                                     }
                                     .foregroundColor(StealthTheme.Colors.primary)
@@ -520,7 +520,7 @@ struct NewDmConversationView: View {
                                     HStack(spacing: 6) {
                                         Image(systemName: "square.and.arrow.up")
                                             .font(.system(size: 13))
-                                        Text("Share")
+                                        Text(L10n.Nighthawk.ContactCard.share)
                                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
                                     }
                                     .foregroundColor(StealthTheme.Colors.primary)

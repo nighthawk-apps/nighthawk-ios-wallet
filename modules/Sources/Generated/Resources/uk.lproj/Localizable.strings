@@ -5,19 +5,12 @@
 "general.back" = "Назад";
 "general.done" = "Готово";
 "general.skip" = "Пропустити";
-"general.next" = "Далі";
 "general.send" = "Надіслати";
-"general.clear" = "Очистити";
 "general.close" = "Закрити";
-"general.max" = "Макс.";
 "general.ok" = "ОК";
-"general.yes" = "Так";
-"general.no" = "Ні";
 "general.cancel" = "Скасувати";
-"general.success" = "Успішно";
 "general.unknown" = "Невідомо";
 "balance" = "%@ %@";
-"balance.available" = "%@ %@ доступно";
 "qrCodeFor" = "QR-код для %@";
 "general.dateNotAvailable" = "дата недоступна";
 
@@ -34,11 +27,8 @@
 "nighthawk.about.title" = "Про програму";
 "nighthawk.about.message" = "Nighthawk — гаманець із приватністю в основі: приватні перекази, зашифрований чат і DAO.\n\nКлючі залишаються у вас. Збережіть фразу відновлення, коли створюєте гаманець.\n\nПриватні перекази й токени, зашифровані канали й особисті повідомлення, і інструменти DAO. Синхронізація й чат типово йдуть через Nym, Tor доступний у Налаштуваннях. Застосунок не збирає телеметрію.";
 "nighthawk.about.viewSource" = "Переглянути вихідний код";
-"nighthawk.about.nighthawkFriends" = "Друзі Nighthawk";
-"nighthawk.about.viewLicenses" = "Переглянути ліцензії";
 
 // MARK: - Licenses Screen
-"nighthawk.licenses.title" = "Ліцензії OSS";
 
 // MARK: - App
 "nighthawk.app.launch.alert.sdkInitFailed.title" = "Не вдалося ініціалізувати SDK";
@@ -47,23 +37,13 @@
 
 
 // MARK: - Splash Screen
-"nighthawk.splash.title" = "Nighthawk";
 "nighthawk.splash.retry" = "Повторити";
-"nighthawk.splash.subtitle" = "Приватні гроші в кишені.";
 "nighthawk.splash.initialization.alert.failed.title" = "Не вдалося ініціалізувати гаманець.";
 "nighthawk.splash.initialization.alert.walletStateFailed.message" = "Стан ініціалізації програми: %@.";
 
 // MARK: - Migrate Screen
-"nighthawk.migrateScreen.title" = "Перенесення зі старої версії програми";
-"nighthawk.migrateScreen.explanation" = "Дані тепер зберігаються локально безпечніше, тож потрібно перенести сід-слова, щоб відновити гаманець. Якщо не переносити автоматично, гаманець доведеться відновити, ввівши сід-слова вручну.\n\nПродовжити автоматично?";
-"nighthawk.migrateScreen.continue" = "Продовжити";
-"nighthawk.migrateScreen.restoreManually" = "Відновити вручну";
-"nighthawk.migrateScreen.migrationFailed.title" = "Не вдалося перенести";
-"nighthawk.migrateScreen.migrationFailed.description" = "Сталася помилка, і ми не змогли перенести гаманець автоматично. Торкніться «Продовжити», щоб імпортувати гаманець вручну.";
 
 // MARK: - Welcome
-"nighthawk.welcome.subtitle" = "Почати";
-"nighthawk.welcome.body" = "Якщо ви вперше користуєтеся Nighthawk, потрібно створити гаманець. Якщо ви повертаєтеся, можна відновити попередній гаманець.";
 "nighthawk.welcome.terms1" = "Ця програма — вільне програмне забезпечення. Її використання регулюється лише ліцензією.";
 "nighthawk.welcome.create" = "Створити гаманець";
 "nighthawk.welcome.restore" = "Відновити з резервної копії";
@@ -80,17 +60,14 @@
 "nighthawk.walletCreated.title" = "Гаманець створено! Вітаємо!";
 "nighthawk.walletCreated.backupImmediately" = "Заради безпеки коштів і щоб уникнути небажаних наслідків ми НАПОЛЕГЛИВО радимо зробити резервну копію гаманця. Пам’ятайте: це гаманець із самостійним зберіганням, і лише ви відповідаєте за свої кошти.";
 "nighthawk.walletCreated.backup" = "Зберегти резервну копію";
-"nighthawk.walletCreated.skip" = "Поки пропустити";
 
 // MARK: - Recovery Phrase Display
 "nighthawk.recoveryPhraseDisplay.title" = "Запишіть резервний сід";
 "nighthawk.recoveryPhraseDisplay.instructions1" = "Якщо ви втратите доступ до телефону або гаманця Nighthawk, повернути DarkFi можна лише за допомогою цієї фрази з 22 слів і коду дня народження гаманця.";
 "nighthawk.recoveryPhraseDisplay.instructions2" = "Запишіть її на папері й зберігайте в надійному місці.";
-"nighthawk.recoveryPhraseDisplay.birthday" = "День народження гаманця:";
 "nighthawk.recoveryPhraseDisplay.confirmPhraseWrittenDownCheckBox" = "Підтверджую, що сід-фразу збережено.";
 "nighthawk.recoveryPhraseDisplay.continue" = "Продовжити";
 "nighthawk.recoveryPhraseDisplay.exportAsPdf" = "Експорт у PDF";
-"nighthawk.recoveryPhraseDisplay.exportAppName" = "Nighthawk Wallet";
 "nighthawk.recoveryPhraseDisplay.pdfHeader" = "Ці сід-слова відновлюють ваші DarkFi у Nighthawk Wallet:";
 "nighthawk.recoveryPhraseDisplay.pdfTimestamp" = "Резервний PDF створено %@";
 
@@ -130,7 +107,6 @@
 // MARK: - Home Screen
 "nighthawk.homeScreen.chat" = "Чат";
 "nighthawk.homeScreen.wallet" = "Гаманець";
-"nighthawk.homeScreen.transfer" = "Переказ";
 "nighthawk.homeScreen.dex" = "DEX";
 "nighthawk.homeScreen.settings" = "Параметри";
 "nighthawk.homeScreen.expectingFunds" = "Очікується %@ %@";
@@ -147,10 +123,7 @@
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "Адреса приватності";
-"nighthawk.walletTab.addresses.topUpYourWallet" = "Поповнити гаманець";
-"nighthawk.walletTab.addresses.topUpYourWalletDescription" = "Купуйте або обмінюйте DarkFi в наших добірних партнерів.";
 "nighthawk.walletTab.addresses.copy" = "Копіювати";
-"nighthawk.walletTab.addresses.seeMore" = "Ще";
 "nighthawk.walletTab.addresses.copiedToClipboard" = "Скопійовано в буфер обміну!";
 "nighthawk.walletTab.addresses.loading" = "Завантаження…";
 
@@ -175,34 +148,18 @@
 "nighthawk.walletTab.actionSend" = "Надіслати";
 "nighthawk.walletTab.actionReceive" = "Отримати";
 "nighthawk.walletTab.actionRequest" = "Запитати";
-"nighthawk.transferTab.topUpWalletTitle" = "Поповнити гаманець";
-"nighthawk.transferTab.topUpWalletDescription" = "Купуйте DarkFi безпечно через наших партнерів.";
 
 // MARK: - Home Screen - Transfer - Receive
-"nighthawk.transferTab.receive.receiveMoneySecurely" = "Отримувати гроші приватно";
-"nighthawk.transferTab.receive.showQrCodeTitle" = "Показати QR-код";
-"nighthawk.transferTab.receive.copyAddressTitle" = "Скопіювати адресу приватності";
-"nighthawk.transferTab.receive.copyAddressDescription" = "Адресу гаманця буде скопійовано в буфер обміну.";
-"nighthawk.transferTab.receive.receiveMoneyPublicly" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressTitle" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressDescription" = "";
 
 // MARK: - Home Screen - Transfer - Top up wallet
-"nighthawk.transferTab.topUpWallet.stealthExIoTitle" = "Обмін через StealthEx.io";
-"nighthawk.transferTab.topUpWallet.stealthExIoDescription" = "Міняйте монети без лімітів.";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertTitle" = "Поповнити гаманець через %@?";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertMessage" = "%@ скопійовано в буфер обміну.\n\nНатисніть «Відкрити браузер» нижче, виберіть '%@' як отримувану монету на сайті %@ і вставте %@";
-"nighthawk.transferTab.topUpWallet.openBrowser" = "Відкрити браузер";
 
 // MARK: - Home Screen - Transfer - Send
 "nighthawk.transferTab.send.chooseHowMuch" = "Скільки надіслати";
 "nighthawk.transferTab.send.spendableBalance" = "Доступний баланс (включно з комісією tx) — %@ %@";
 "nighthawk.transferTab.send.continue" = "Продовжити";
-"nighthawk.transferTab.send.topUpWallet" = "Поповнити гаманець";
 "nighthawk.transferTab.send.scanCode" = "Сканувати код оплати";
 "nighthawk.transferTab.send.toast.notEnoughDrk" = "Недостатньо DRK!";
 "nighthawk.transferTab.send.around" = "приблизно %@ %@";
-"nighthawk.transferTab.send.error" = "Помилка";
 "nighthawk.transferTab.send.proposalFailed" = "%@";
 
 // MARK: - Home Screen - Transfer - Scan
@@ -218,7 +175,6 @@
 "nighthawk.transferTab.recipient.chooseRecipient" = "Кому надіслати";
 "nighthawk.transferTab.recipient.addAddress" = "Додайте адресу";
 "nighthawk.transferTab.recipient.invalid" = "Введіть дійсного отримувача";
-"nighthawk.transferTab.recipient.currentlyUnsupported" = "Надсилання на адреси TEX не підтримується: вони слабше захищають приватність";
 "nighthawk.transferTab.recipient.pasteFromClipboard" = "Вставити з буфера обміну";
 "nighthawk.transferTab.recipient.continue" = "Продовжити";
 
@@ -244,9 +200,7 @@
 "nighthawk.settingsTab.notificationsTitle" = "Сповіщення про синхронізацію";
 "nighthawk.settingsTab.notificationsSubtitle" = "Нагадують тримати гаманець актуальним";
 "nighthawk.settingsTab.fiatTitle" = "Фіатна валюта";
-"nighthawk.settingsTab.fiatSubtitle" = "Виберіть місцеву валюту";
 "nighthawk.settingsTab.securityTitle" = "Безпека";
-"nighthawk.settingsTab.securitySubtitle" = "Увімкнути або вимкнути %@";
 "nighthawk.settingsTab.backupTitle" = "Резервна копія гаманця";
 "nighthawk.settingsTab.backupSubtitle" = "Збереже гаманець, якщо ви загубите телефон";
 "nighthawk.settingsTab.rescanTitle" = "Пересканувати гаманець";
@@ -258,22 +212,17 @@
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Помилка: %@ (код: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Не вдається запустити синхронізацію після відкоту";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.message" = "Помилка: %@ (код: %@)";
-"nighthawk.settingsTab.changeServerTitle" = "Змінити сервер";
-"nighthawk.settingsTab.changeServerSubtitle" = "Змінити сервер бекенду";
 "nighthawk.settingsTab.chatSettingsTitle" = "Параметри чату";
 "nighthawk.settingsTab.chatSettingsSubtitle" = "Шифрування E2E, синхронізація DAG, вбудований darkirc";
 "nighthawk.settingsTab.networkPrivacyTitle" = "Приватність мережі";
 "nighthawk.settingsTab.networkPrivacySubtitle" = "Гаманець через Nym, Tor або напряму; чат через Tor";
 "nighthawk.settingsTab.selectSettingPrompt" = "Виберіть параметр ліворуч, щоб відкрити його.";
-"nighthawk.settingsTab.externalServicesTitle" = "Зовнішні сервіси";
-"nighthawk.settingsTab.externalServicesSubtitle" = "Підключити сервіси партнерів";
 "nighthawk.settingsTab.advancedTitle" = "Додатково";
 "nighthawk.settingsTab.advancedSubtitle" = "Менш поширені параметри";
 "nighthawk.settingsTab.aboutTitle" = "Про програму";
 "nighthawk.settingsTab.aboutSubtitle" = "Nighthawk v%@ і ліцензії";
 
 // MARK: - Home Screen - Settings tab - Sync notifications
-"nighthawk.settingsTab.syncNotifications.title" = "Сповіщення про синхронізацію";
 "nighthawk.settingsTab.syncNotifications.description" = "Якщо гаманець Nighthawk довго закритий, запуск триватиме довше, коли ви захочете ним скористатися.";
 "nighthawk.settingsTab.syncNotifications.weeklyDescription" = "Дозвольте сповіщення про синхронізацію, які нагадують відкривати гаманець щотижня.";
 "nighthawk.settingsTab.syncNotifications.monthlyDescription" = "Дозвольте сповіщення про синхронізацію, які нагадують відкривати гаманець щомісяця.";
@@ -289,7 +238,6 @@
 "nighthawk.settingsTab.syncNotifications.scheduleNotificationFailedAlert.details" = "Зараз не вдалося запланувати сповіщення про синхронізацію.";
 
 // MARK: - Home Screen - Settings tab - Fiat currency
-"nighthawk.settingsTab.fiatCurrency.title" = "Фіатна валюта";
 "nighthawk.settingsTab.fiatCurrency.description" = "Виберіть місцеву валюту, щоб ми могли показати, скільки приблизно коштують ваші %@.\n\nПід час першого запуску курс береться з CoinGecko API v3 і використовується для розрахунку. Суми ваших коштів ніколи не передаються жодному серверу.";
 "nighthawk.settingsTab.fiatCurrency.usd" = "Долар США";
 "nighthawk.settingsTab.fiatCurrency.eur" = "Євро";
@@ -313,7 +261,6 @@
 "nighthawk.settingsTab.security.enableValidationReason" = "Підтвердьте особу, щоб увімкнути %@";
 
 // MARK: - Home Screen - Settings tab - Change server
-"nighthawk.settingsTab.changeServer.title" = "Змінити сервер";
 "nighthawk.settingsTab.changeServer.default" = "За замовчуванням (%@)";
 "nighthawk.settingsTab.changeServer.custom" = "Власний";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Помилка ⸱ Схоже, це недійсна адреса сервера";
@@ -329,7 +276,6 @@
 
 
 // MARK: - Home Screen - Settings tab - Advanced
-"nighthawk.settingsTab.advanced.title" = "Додаткові параметри";
 "nighthawk.settingsTab.advanced.screenMode.title" = "Не вимикати екран";
 "nighthawk.settingsTab.advanced.screenMode.subtitle" = "Якщо ви давно не відкривали гаманець, синхронізація може тривати. Режим «Не вимикати» не дасть телефону заснути під час синхронізації.";
 "nighthawk.settingsTab.advanced.screenMode.keepOn" = "Не вимикати";
@@ -337,7 +283,6 @@
 "nighthawk.settingsTab.advanced.appIcon.title" = "Іконка програми";
 "nighthawk.settingsTab.advanced.appIcon.default" = "За замовчуванням";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "Ретро";
-"nighthawk.settingsTab.advanced.appIcon.toast.updated" = "Іконку програми оновлено!";
 "nighthawk.settingsTab.display.theme.title" = "Тема";
 "nighthawk.settingsTab.display.theme.default" = "Система";
 "nighthawk.settingsTab.display.theme.light" = "Світла";
@@ -385,8 +330,6 @@
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.failed.title" = "Не вдалося видалити локальні бази";
 
 // MARK: - Home Screen - Settings tab - External services
-"nighthawk.settingsTab.externalServices.title" = "Зовнішні сервіси";
-"nighthawk.settingsTab.externalServices.unstoppableDomainsToggle" = "Увімкнути Unstoppable Domain Service";
 
 // MARK: - Transaction details
 "nighthawk.transactionDetails.title" = "Подробиці транзакції";
@@ -403,7 +346,6 @@
 "nighthawk.transactionDetails.address" = "Адреса";
 "nighthawk.transactionDetails.networkFee" = "Комісія мережі";
 "nighthawk.transactionDetails.totalAmount" = "Разом";
-"nighthawk.transactionDetails.viewOnExplorer" = "Відкрити в оглядачі";
 "nighthawk.transactionDetails.leavingWallet" = "Вихід із Nighthawk Wallet";
 "nighthawk.transactionDetails.leavingWarning" = "Зазвичай це прийнятний ризик, але перехід на %@ може розкрити ваш інтерес до цього ID транзакції";
 "nighthawk.transactionDetails.viewTxDetails" = "Подробиці TX";
@@ -665,13 +607,8 @@
 "nighthawk.chat.newDm.contactLabelSection" = "МІТКА КОНТАКТУ";
 "nighthawk.chat.newDm.contactLabelPlaceholder" = "наприклад, alice";
 "nighthawk.chat.newDm.peerPubkeySection" = "ВІДКРИТИЙ КЛЮЧ ПІРА";
-"nighthawk.chat.newDm.peerPubkeyPlaceholder" = "Відкритий ключ Base58";
 "nighthawk.chat.newDm.pasteClipboard" = "Вставити з буфера обміну";
-"nighthawk.chat.newDm.myKeypairSection" = "МОЯ ПАРА КЛЮЧІВ";
 "nighthawk.chat.newDm.generateKeys" = "Згенерувати мої ключі";
-"nighthawk.chat.newDm.myPublicKeyLabel" = "Мій відкритий ключ:";
-"nighthawk.chat.newDm.copyToShare" = "Копіювати, щоб поділитися";
-"nighthawk.chat.newDm.shareKeyHint" = "Передайте цей ключ піру, щоб вам могли писати.";
 "nighthawk.chat.newDm.startDm" = "Почати особисте";
 "nighthawk.chat.newDm.pasteAlertTitle" = "Вставити відкритий ключ";
 "nighthawk.chat.newDm.pasteAction" = "Вставити";

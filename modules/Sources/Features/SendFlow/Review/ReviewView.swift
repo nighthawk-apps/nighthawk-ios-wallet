@@ -107,16 +107,16 @@ private extension StoreOf<Review> {
         let totalDisplay = tokenName == "DRK"
             ? "\(self.total.decimalString()) DRK"
             : "\(self.drkAmount.decimalString()) \(tokenName) + \(self.fee.decimalString()) DRK"
-        let syncDisplay = self.syncMethod == .unknown ? "Not synced" : self.syncMethod.displayName
+        let syncDisplay = self.syncMethod == .unknown ? L10n.Nighthawk.TransferTab.Review.notSynced : self.syncMethod.displayName
 
         result.append(
             contentsOf: [
                 TransactionLineItem(
-                    name: "Scheduled fee (fixed)",
+                    name: L10n.Nighthawk.TransferTab.Review.scheduledFee,
                     value: "\(self.fee.decimalString()) DRK"
                 ),
                 TransactionLineItem(
-                    name: "Sync method",
+                    name: L10n.Nighthawk.TransferTab.Review.syncMethod,
                     value: syncDisplay
                 ),
                 TransactionLineItem(

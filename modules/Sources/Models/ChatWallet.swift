@@ -1,6 +1,7 @@
 import CryptoKit
 import DarkfiCore
 import Foundation
+import Generated
 
 /// Delivery of an outgoing chat line.
 public enum ChatDeliveryState: String, Equatable {
@@ -367,7 +368,7 @@ public enum ChatReceiptBook {
 }
 
 public enum ChatNotificationPolicy {
-    public static let lockscreenText = "New private message"
+    public static let lockscreenText = L10n.Nighthawk.Notifications.newPrivateMessage
     public static let freshSeconds: TimeInterval = 90
 
     public static func shouldAlert(

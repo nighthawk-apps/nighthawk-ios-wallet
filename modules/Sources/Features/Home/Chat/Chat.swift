@@ -82,10 +82,10 @@ public struct Chat {
                 case .starting: return "Starting…"
                 case .running: return "Running"
                 case .waitingForPeers: return "Finding peers…"
-                case .syncingDag: return "Syncing messages…"
-                case .ready: return "Ready"
-                case .missingBinary: return "Missing binary"
-                case .failed: return "Failed"
+                case .syncingDag: return L10n.Nighthawk.Chat.Status.syncingMessages
+                case .ready: return L10n.Nighthawk.Chat.Status.ready
+                case .missingBinary: return L10n.Nighthawk.Chat.Status.missingBinary
+                case .failed: return L10n.Nighthawk.Chat.Status.failedShort
                 }
             }
         }
@@ -798,7 +798,7 @@ private extension Chat {
     func handleWalletRequest(amount: String, memo: String, state: inout State) -> Effect<Action> {
         let address = state.receiveAddress.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !address.isEmpty else {
-            state.diagnosticDetail = "Wallet address is not ready yet."
+            state.diagnosticDetail = L10n.Nighthawk.Chat.Errors.walletAddressNotReady
             return .none
         }
         let amountText = amount.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -820,7 +820,7 @@ private extension Chat {
     ) -> Effect<Action> {
         let trimmedAddress = address.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedAddress.isEmpty else {
-            state.diagnosticDetail = "Enter a wallet address to pay."
+            state.diagnosticDetail = L10n.Nighthawk.Chat.Errors.enterPayAddress
             return .none
         }
         let amountText = amount.trimmingCharacters(in: .whitespacesAndNewlines)

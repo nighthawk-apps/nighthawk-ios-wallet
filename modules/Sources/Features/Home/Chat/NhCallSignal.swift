@@ -1,6 +1,7 @@
 import CryptoKit
 import Darwin
 import Foundation
+import Generated
 import Models
 
 /// Compact `NHCALL1:` frames. Wire format matches `blackhawk-rtc` `signaling.rs`
@@ -174,7 +175,7 @@ public struct NhCallIceConfig: Equatable, Sendable {
     public static let relayedSummary = "Relayed · IP hidden"
     public static let relayPreferredSummary = "Relay preferred · direct allowed"
     /// Relay-only is on but no relay server is set, so media cannot connect.
-    public static let relayMissingSummary = "Calls need a relay server. Add one in Chat settings."
+    public static let relayMissingSummary = L10n.Nighthawk.Calls.relayMissing
     /// Opt-in direct media: the contact can see this phone's IP.
     public static let directSummary = "Direct · contact can see your IP"
 

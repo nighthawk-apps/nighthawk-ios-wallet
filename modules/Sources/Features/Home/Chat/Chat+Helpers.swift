@@ -8,6 +8,7 @@
 import ComposableArchitecture
 import DarkfiCore
 import Foundation
+import Generated
 import Models
 
 func restoreChatHistoryIfEmpty(_ state: inout Chat.State) {
@@ -165,7 +166,7 @@ func sendDirectMessage(
                 } catch {}
             }
             _ = await ChatOutboxStore.shared.enqueue(id: optimisticId, channel: label, text: text)
-            await send(.ircBridgeError("Message not sent yet. It will send when chat reconnects."))
+            await send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageQueued))
             await send(.markOutgoingFailed(id: optimisticId, channel: label))
         }
     }
@@ -206,7 +207,7 @@ private func handleDirectSlash(
         }
         return sendDirectMessage(state: &state, text: "* \(state.nickname) \(arg)")
     default:
-        local("Command \(cmd) stays on public channels. This DM is encrypted to \(contact.contactLabel).")
+        local(L10n.Nighthawk.Chat.Errors.commandStaysPublic(cmd, contact.contactLabel))
         return .none
     }
 }

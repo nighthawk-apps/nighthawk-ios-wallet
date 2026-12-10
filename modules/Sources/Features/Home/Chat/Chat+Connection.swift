@@ -8,6 +8,7 @@
 import ComposableArchitecture
 import DarkfiCore
 import Foundation
+import Generated
 import Models
 import SubsonicClient
 import SwiftUI
@@ -107,7 +108,7 @@ extension Chat {
         config: DaemonConnectionConfig
     ) async {
         await send(.embeddedNodeStatusChanged(.starting))
-        await send(.dagSyncStatusUpdate("Starting chat…"))
+        await send(.dagSyncStatusUpdate(L10n.Nighthawk.Chat.Status.starting))
 
         var network = config.network
         #if targetEnvironment(simulator)
@@ -117,7 +118,7 @@ extension Chat {
         if network == .nym, config.directAllowed {
             network = .direct
             await send(.privacyNetworkChanged(.direct))
-            await send(.dagSyncStatusUpdate("Connecting directly on the simulator…"))
+            await send(.dagSyncStatusUpdate(L10n.Nighthawk.Chat.Status.simulatorDirect))
         }
         #endif
         let first = ChatEventRelay.makeStream(myNickname: config.nickname)
@@ -152,7 +153,7 @@ extension Chat {
             // preference is unchanged.
             network = .direct
             await send(.privacyNetworkChanged(.direct))
-            await send(.dagSyncStatusUpdate("Nym could not reach chat peers. Connecting directly for this session…"))
+            await send(.dagSyncStatusUpdate(L10n.Nighthawk.Chat.Status.nymFallbackDirect))
             let retry = ChatEventRelay.makeStream(myNickname: config.nickname)
             stream = retry.0
             relay = retry.1
@@ -220,7 +221,7 @@ extension Chat {
             return false
         }
         await send(.connectionStateChanged(.waitingForDagSync))
-        await send(.dagSyncStatusUpdate("Looking for peers…"))
+        await send(.dagSyncStatusUpdate(L10n.Nighthawk.Chat.Status.lookingForPeers))
         return await awaitDagConnected(
             send: send,
             relay: relay,
@@ -237,23 +238,23 @@ extension Chat {
         reportFailure: Bool
     ) async -> Bool {
         if network == .nym {
-            await send(.dagSyncStatusUpdate("Waiting for Nym…"))
+            await send(.dagSyncStatusUpdate(L10n.Nighthawk.Chat.Status.waitingForNym))
             let ready = await waitForNymTunnel()
             if !ready {
                 if reportFailure {
                     relay.finish()
-                    await send(.ircBridgeError("Nym is not connected. Check Nym in Settings, then tap Retry."))
+                    await send(.ircBridgeError(L10n.Nighthawk.Chat.Status.nymNotConnected))
                     await send(.connectionStateChanged(.error))
                     await send(.embeddedNodeStatusChanged(.failed))
                 }
                 return false
             }
         } else if network == .tor, config.useEmbeddedTor {
-            await send(.dagSyncStatusUpdate("Waiting for Tor…"))
+            await send(.dagSyncStatusUpdate(L10n.Nighthawk.Chat.Status.waitingForTor))
             let ready = await waitForArtiTunnel(port: config.torPort)
             if !ready {
                 relay.finish()
-                await send(.ircBridgeError("Tor is not reachable. Check Tor in Settings, then tap Retry."))
+                await send(.ircBridgeError(L10n.Nighthawk.Chat.Status.torUnreachable))
                 await send(.connectionStateChanged(.error))
                 await send(.embeddedNodeStatusChanged(.failed))
                 return false
@@ -294,7 +295,7 @@ extension Chat {
             case "failed":
                 if reportFailure {
                     relay.finish()
-                    await send(.ircBridgeError("Chat could not connect. Check your network, then tap Retry."))
+                    await send(.ircBridgeError(L10n.Nighthawk.Chat.Status.failed))
                     await send(.connectionStateChanged(.error))
                     await send(.embeddedNodeStatusChanged(.failed))
                 }
@@ -361,7 +362,7 @@ extension Chat {
         if case .error = newState {
             let existing = state.diagnosticDetail?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if existing.isEmpty {
-                state.diagnosticDetail = "Chat could not connect. Check your network, then tap Retry."
+                state.diagnosticDetail = L10n.Nighthawk.Chat.Status.failed
             }
         } else {
             state.diagnosticDetail = nil
@@ -457,13 +458,13 @@ extension Chat {
                     _ = try FudOfferInbox.queue(uri: uri)
                     state.fudNotice = "Queued \(uri.displayName). The offer is saved on this phone; the file is not downloaded yet."
                 } catch {
-                    state.fudNotice = "Could not queue the file offer."
+                    state.fudNotice = L10n.Nighthawk.Chat.Errors.fudQueueFailed
                 }
             }
         case .disabled:
-            state.fudNotice = "File offers are off. Turn them on in Chat settings."
+            state.fudNotice = L10n.Nighthawk.Chat.Errors.fudOff
         case .needsPrivateTransport:
-            state.fudNotice = "File offers need Nym, Tor, or nearby mesh. Clearnet is rejected."
+            state.fudNotice = L10n.Nighthawk.Chat.Errors.fudNeedsTransport
         case .invalid:
             state.fudNotice = "That file offer is not a valid fud:// link."
         }

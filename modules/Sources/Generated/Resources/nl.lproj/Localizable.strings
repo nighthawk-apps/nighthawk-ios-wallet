@@ -5,19 +5,12 @@
 "general.back" = "Terug";
 "general.done" = "Gereed";
 "general.skip" = "Overslaan";
-"general.next" = "Volgende";
 "general.send" = "Verstuur";
-"general.clear" = "Wissen";
 "general.close" = "Sluit";
-"general.max" = "Max";
 "general.ok" = "OK";
-"general.yes" = "Ja";
-"general.no" = "Nee";
 "general.cancel" = "Annuleer";
-"general.success" = "Gelukt";
 "general.unknown" = "Onbekend";
 "balance" = "%@ %@";
-"balance.available" = "%@ %@ beschikbaar";
 "qrCodeFor" = "QR-code voor %@";
 "general.dateNotAvailable" = "datum niet beschikbaar";
 
@@ -34,11 +27,8 @@
 "nighthawk.about.title" = "Over";
 "nighthawk.about.message" = "Nighthawk is een op privacy gerichte wallet voor privéoverboekingen, versleutelde chat en DAO's.\n\nJij houdt de sleutels. Maak een back-up van je herstelzin wanneer je een wallet aanmaakt.\n\nPrivéoverboekingen en tokens, versleutelde kanalen en directe berichten, en DAO-hulpmiddelen. Synchronisatie en chat gaan standaard via Nym, met Tor beschikbaar in Instellingen. De app verzamelt geen telemetrie.";
 "nighthawk.about.viewSource" = "Broncode bekijken";
-"nighthawk.about.nighthawkFriends" = "Nighthawk-vrienden";
-"nighthawk.about.viewLicenses" = "Licenties bekijken";
 
 // MARK: - Licenses Screen
-"nighthawk.licenses.title" = "OSS-licenties";
 
 // MARK: - App
 "nighthawk.app.launch.alert.sdkInitFailed.title" = "SDK initialiseren mislukt";
@@ -47,23 +37,13 @@
 
 
 // MARK: - Splash Screen
-"nighthawk.splash.title" = "Nighthawk";
 "nighthawk.splash.retry" = "Opnieuw";
-"nighthawk.splash.subtitle" = "Privégeld in je zak.";
 "nighthawk.splash.initialization.alert.failed.title" = "Wallet initialiseren mislukt.";
 "nighthawk.splash.initialization.alert.walletStateFailed.message" = "Initialisatiestatus van de app: %@.";
 
 // MARK: - Migrate Screen
-"nighthawk.migrateScreen.title" = "Migreren vanuit een oude app-versie";
-"nighthawk.migrateScreen.explanation" = "We bewaren gegevens nu op een nieuwe, veiligere manier lokaal en moeten je seedwoorden migreren om je wallet te herstellen. Als je niet automatisch wilt migreren, moet je je wallet herstellen door de seedwoorden zelf in te voeren.\n\nWil je automatisch doorgaan?";
-"nighthawk.migrateScreen.continue" = "Doorgaan";
-"nighthawk.migrateScreen.restoreManually" = "Handmatig herstellen";
-"nighthawk.migrateScreen.migrationFailed.title" = "Migratie mislukt";
-"nighthawk.migrateScreen.migrationFailed.description" = "Er is een fout opgetreden en we konden je wallet niet automatisch migreren. Tik op Doorgaan om je wallet handmatig te importeren.";
 
 // MARK: - Welcome
-"nighthawk.welcome.subtitle" = "Aan de slag";
-"nighthawk.welcome.body" = "Als je Nighthawk voor het eerst gebruikt, moet je een wallet aanmaken. Als je terugkomt, kun je je vorige wallet herstellen.";
 "nighthawk.welcome.terms1" = "Deze app is vrije software. Het gebruik valt alleen onder de licentie.";
 "nighthawk.welcome.create" = "Wallet aanmaken";
 "nighthawk.welcome.restore" = "Herstellen uit back-up";
@@ -80,17 +60,14 @@
 "nighthawk.walletCreated.title" = "Wallet aangemaakt! Gefeliciteerd!";
 "nighthawk.walletCreated.backupImmediately" = "Voor de veiligheid van je tegoeden en om onbedoelde gevolgen te voorkomen, raden we je DRINGEND aan een back-up van je wallet te maken. Onthoud: dit is een wallet voor zelfbeheer en jij bent als enige verantwoordelijk voor je tegoeden.";
 "nighthawk.walletCreated.backup" = "Wallet back-uppen";
-"nighthawk.walletCreated.skip" = "Nu overslaan";
 
 // MARK: - Recovery Phrase Display
 "nighthawk.recoveryPhraseDisplay.title" = "Schrijf je back-upseed op";
 "nighthawk.recoveryPhraseDisplay.instructions1" = "Als je geen toegang meer hebt tot je telefoon of je Nighthawk-wallet, kun je je DarkFi alleen terugkrijgen met deze zin van 22 woorden en de verjaardagscode van de wallet.";
 "nighthawk.recoveryPhraseDisplay.instructions2" = "Zet hem op papier en bewaar hem op een veilige plek.";
-"nighthawk.recoveryPhraseDisplay.birthday" = "Walletverjaardag:";
 "nighthawk.recoveryPhraseDisplay.confirmPhraseWrittenDownCheckBox" = "Ik bevestig dat ik mijn seedzin heb opgeslagen.";
 "nighthawk.recoveryPhraseDisplay.continue" = "Doorgaan";
 "nighthawk.recoveryPhraseDisplay.exportAsPdf" = "Exporteer als PDF";
-"nighthawk.recoveryPhraseDisplay.exportAppName" = "Nighthawk Wallet";
 "nighthawk.recoveryPhraseDisplay.pdfHeader" = "Met deze seedwoorden herstel je je DarkFi in Nighthawk Wallet:";
 "nighthawk.recoveryPhraseDisplay.pdfTimestamp" = "Back-up-PDF gemaakt op %@";
 
@@ -130,7 +107,6 @@
 // MARK: - Home Screen
 "nighthawk.homeScreen.chat" = "Chat";
 "nighthawk.homeScreen.wallet" = "Wallet";
-"nighthawk.homeScreen.transfer" = "Overboeking";
 "nighthawk.homeScreen.dex" = "DEX";
 "nighthawk.homeScreen.settings" = "Instellingen";
 "nighthawk.homeScreen.expectingFunds" = "Verwacht: %@ %@";
@@ -147,10 +123,7 @@
 
 // MARK: - Home Screen - Wallet tab - Addresses
 "nighthawk.walletTab.addresses.receiveAddress" = "Privacyadres";
-"nighthawk.walletTab.addresses.topUpYourWallet" = "Wallet opwaarderen";
-"nighthawk.walletTab.addresses.topUpYourWalletDescription" = "Koop of ruil DarkFi via onze geselecteerde partners.";
 "nighthawk.walletTab.addresses.copy" = "Kopieer";
-"nighthawk.walletTab.addresses.seeMore" = "Meer bekijken";
 "nighthawk.walletTab.addresses.copiedToClipboard" = "Gekopieerd naar het klembord!";
 "nighthawk.walletTab.addresses.loading" = "Laden…";
 
@@ -175,34 +148,18 @@
 "nighthawk.walletTab.actionSend" = "Verstuur";
 "nighthawk.walletTab.actionReceive" = "Ontvang";
 "nighthawk.walletTab.actionRequest" = "Aanvragen";
-"nighthawk.transferTab.topUpWalletTitle" = "Wallet opwaarderen";
-"nighthawk.transferTab.topUpWalletDescription" = "Koop DarkFi veilig via onze partners.";
 
 // MARK: - Home Screen - Transfer - Receive
-"nighthawk.transferTab.receive.receiveMoneySecurely" = "Ontvang geld privé";
-"nighthawk.transferTab.receive.showQrCodeTitle" = "QR-code tonen";
-"nighthawk.transferTab.receive.copyAddressTitle" = "Privacyadres kopiëren";
-"nighthawk.transferTab.receive.copyAddressDescription" = "Je walletadres wordt naar het klembord gekopieerd.";
-"nighthawk.transferTab.receive.receiveMoneyPublicly" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressTitle" = "";
-"nighthawk.transferTab.receive.copyNonPrivateAddressDescription" = "";
 
 // MARK: - Home Screen - Transfer - Top up wallet
-"nighthawk.transferTab.topUpWallet.stealthExIoTitle" = "Ruilen met StealthEx.io";
-"nighthawk.transferTab.topUpWallet.stealthExIoDescription" = "Ruil coins zonder limiet.";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertTitle" = "Wallet opwaarderen met %@?";
-"nighthawk.transferTab.topUpWallet.fundWalletAlertMessage" = "%@ is naar het klembord gekopieerd.\n\nKies hieronder «Browser openen», selecteer '%@' als ontvangende munt op de site %@ en plak daarna %@";
-"nighthawk.transferTab.topUpWallet.openBrowser" = "Browser openen";
 
 // MARK: - Home Screen - Transfer - Send
 "nighthawk.transferTab.send.chooseHowMuch" = "Kies hoeveel je verstuurt";
 "nighthawk.transferTab.send.spendableBalance" = "Besteedbaar saldo (incl. tx-kosten) is %@ %@";
 "nighthawk.transferTab.send.continue" = "Doorgaan";
-"nighthawk.transferTab.send.topUpWallet" = "Wallet opwaarderen";
 "nighthawk.transferTab.send.scanCode" = "Betaalcode scannen";
 "nighthawk.transferTab.send.toast.notEnoughDrk" = "Niet genoeg DRK!";
 "nighthawk.transferTab.send.around" = "ongeveer %@ %@";
-"nighthawk.transferTab.send.error" = "Fout";
 "nighthawk.transferTab.send.proposalFailed" = "%@";
 
 // MARK: - Home Screen - Transfer - Scan
@@ -218,7 +175,6 @@
 "nighthawk.transferTab.recipient.chooseRecipient" = "Kies de ontvanger";
 "nighthawk.transferTab.recipient.addAddress" = "Adres hier toevoegen";
 "nighthawk.transferTab.recipient.invalid" = "Voer een geldige ontvanger in";
-"nighthawk.transferTab.recipient.currentlyUnsupported" = "Versturen naar TEX-adressen wordt niet ondersteund, omdat ze minder privacybescherming bieden";
 "nighthawk.transferTab.recipient.pasteFromClipboard" = "Plakken vanaf klembord";
 "nighthawk.transferTab.recipient.continue" = "Doorgaan";
 
@@ -244,9 +200,7 @@
 "nighthawk.settingsTab.notificationsTitle" = "Syncmeldingen";
 "nighthawk.settingsTab.notificationsSubtitle" = "Herinnert je eraan de wallet bij te werken";
 "nighthawk.settingsTab.fiatTitle" = "Fiatvaluta";
-"nighthawk.settingsTab.fiatSubtitle" = "Kies je lokale valuta";
 "nighthawk.settingsTab.securityTitle" = "Beveiliging";
-"nighthawk.settingsTab.securitySubtitle" = "%@ in- of uitschakelen";
 "nighthawk.settingsTab.backupTitle" = "Wallet back-uppen";
 "nighthawk.settingsTab.backupSubtitle" = "Houd je wallet veilig als je je telefoon kwijtraakt";
 "nighthawk.settingsTab.rescanTitle" = "Wallet opnieuw scannen";
@@ -258,22 +212,17 @@
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Fout: %@ (code: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Synchronisatie kan na het terugspoelen niet starten";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.message" = "Fout: %@ (code: %@)";
-"nighthawk.settingsTab.changeServerTitle" = "Server wijzigen";
-"nighthawk.settingsTab.changeServerSubtitle" = "Backendserver wijzigen";
 "nighthawk.settingsTab.chatSettingsTitle" = "Chatinstellingen";
 "nighthawk.settingsTab.chatSettingsSubtitle" = "E2E-versleuteling, DAG-sync, ingebouwde darkirc";
 "nighthawk.settingsTab.networkPrivacyTitle" = "Netwerkprivacy";
 "nighthawk.settingsTab.networkPrivacySubtitle" = "Wallet via Nym, Tor of direct; chat via Tor";
 "nighthawk.settingsTab.selectSettingPrompt" = "Kies links een instelling om die te openen.";
-"nighthawk.settingsTab.externalServicesTitle" = "Externe diensten";
-"nighthawk.settingsTab.externalServicesSubtitle" = "Partnerdiensten optioneel inschakelen";
 "nighthawk.settingsTab.advancedTitle" = "Geavanceerd";
 "nighthawk.settingsTab.advancedSubtitle" = "Minder gebruikelijke instellingen";
 "nighthawk.settingsTab.aboutTitle" = "Over";
 "nighthawk.settingsTab.aboutSubtitle" = "Nighthawk v%@ en licenties";
 
 // MARK: - Home Screen - Settings tab - Sync notifications
-"nighthawk.settingsTab.syncNotifications.title" = "Syncmeldingen";
 "nighthawk.settingsTab.syncNotifications.description" = "Als de Nighthawk-wallet lang gesloten is geweest, duurt het opstarten langer wanneer je hem weer wilt gebruiken.";
 "nighthawk.settingsTab.syncNotifications.weeklyDescription" = "Sta syncmeldingen toe die je er elke week aan herinneren de wallet te openen.";
 "nighthawk.settingsTab.syncNotifications.monthlyDescription" = "Sta syncmeldingen toe die je er elke maand aan herinneren de wallet te openen.";
@@ -289,7 +238,6 @@
 "nighthawk.settingsTab.syncNotifications.scheduleNotificationFailedAlert.details" = "Je syncmelding kon nu niet worden gepland.";
 
 // MARK: - Home Screen - Settings tab - Fiat currency
-"nighthawk.settingsTab.fiatCurrency.title" = "Fiatvaluta";
 "nighthawk.settingsTab.fiatCurrency.description" = "Kies je lokale valuta zodat we kunnen laten zien hoeveel je %@ ongeveer waard is.\n\nBij de eerste keer openen haalt de app de wisselkoers op via CoinGecko API v3 en gebruikt die voor de berekening. Je tegoeden worden nooit aan een server doorgegeven.";
 "nighthawk.settingsTab.fiatCurrency.usd" = "Amerikaanse dollar";
 "nighthawk.settingsTab.fiatCurrency.eur" = "Euro";
@@ -313,7 +261,6 @@
 "nighthawk.settingsTab.security.enableValidationReason" = "Authenticeer om %@ in te schakelen";
 
 // MARK: - Home Screen - Settings tab - Change server
-"nighthawk.settingsTab.changeServer.title" = "Server wijzigen";
 "nighthawk.settingsTab.changeServer.default" = "Standaard (%@)";
 "nighthawk.settingsTab.changeServer.custom" = "Aangepast";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Fout ⸱ Dit lijkt geen geldig serveradres";
@@ -329,7 +276,6 @@
 
 
 // MARK: - Home Screen - Settings tab - Advanced
-"nighthawk.settingsTab.advanced.title" = "Geavanceerde instellingen";
 "nighthawk.settingsTab.advanced.screenMode.title" = "Scherm aan laten";
 "nighthawk.settingsTab.advanced.screenMode.subtitle" = "Als je je wallet een tijd niet hebt geopend, kan synchroniseren even duren. Met de schermmodus «Aan laten» gaat je telefoon tijdens het synchroniseren niet in slaapstand.";
 "nighthawk.settingsTab.advanced.screenMode.keepOn" = "Aan laten";
@@ -337,7 +283,6 @@
 "nighthawk.settingsTab.advanced.appIcon.title" = "App-symbool";
 "nighthawk.settingsTab.advanced.appIcon.default" = "Standaard";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "Retro";
-"nighthawk.settingsTab.advanced.appIcon.toast.updated" = "App-symbool bijgewerkt!";
 "nighthawk.settingsTab.display.theme.title" = "Thema";
 "nighthawk.settingsTab.display.theme.default" = "Systeem";
 "nighthawk.settingsTab.display.theme.light" = "Licht";
@@ -385,8 +330,6 @@
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.failed.title" = "Lokale databases konden niet worden verwijderd";
 
 // MARK: - Home Screen - Settings tab - External services
-"nighthawk.settingsTab.externalServices.title" = "Externe diensten";
-"nighthawk.settingsTab.externalServices.unstoppableDomainsToggle" = "Unstoppable Domain Service inschakelen";
 
 // MARK: - Transaction details
 "nighthawk.transactionDetails.title" = "Transactiedetails";
@@ -403,7 +346,6 @@
 "nighthawk.transactionDetails.address" = "Adres";
 "nighthawk.transactionDetails.networkFee" = "Netwerkkosten";
 "nighthawk.transactionDetails.totalAmount" = "Totaalbedrag";
-"nighthawk.transactionDetails.viewOnExplorer" = "In de verkenner bekijken";
 "nighthawk.transactionDetails.leavingWallet" = "Nighthawk Wallet verlaten";
 "nighthawk.transactionDetails.leavingWarning" = "Dit is meestal een aanvaardbaar risico. Door %@ te bezoeken kun je wel laten zien dat je in dit transactie-id geïnteresseerd bent";
 "nighthawk.transactionDetails.viewTxDetails" = "TX-details bekijken";
@@ -665,13 +607,8 @@
 "nighthawk.chat.newDm.contactLabelSection" = "CONTACTLABEL";
 "nighthawk.chat.newDm.contactLabelPlaceholder" = "bijv. alice";
 "nighthawk.chat.newDm.peerPubkeySection" = "PUBLIEKE SLEUTEL VAN PEER";
-"nighthawk.chat.newDm.peerPubkeyPlaceholder" = "Publieke Base58-sleutel";
 "nighthawk.chat.newDm.pasteClipboard" = "Plakken vanaf klembord";
-"nighthawk.chat.newDm.myKeypairSection" = "MIJN SLEUTELPAAR";
 "nighthawk.chat.newDm.generateKeys" = "Mijn sleutels genereren";
-"nighthawk.chat.newDm.myPublicKeyLabel" = "Mijn publieke sleutel:";
-"nighthawk.chat.newDm.copyToShare" = "Kopiëren om te delen";
-"nighthawk.chat.newDm.shareKeyHint" = "Deel deze sleutel met je peer, zodat die je een bericht kan sturen.";
 "nighthawk.chat.newDm.startDm" = "DM starten";
 "nighthawk.chat.newDm.pasteAlertTitle" = "Publieke sleutel plakken";
 "nighthawk.chat.newDm.pasteAction" = "Plakken";

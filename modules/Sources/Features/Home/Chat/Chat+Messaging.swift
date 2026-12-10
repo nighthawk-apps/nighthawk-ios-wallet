@@ -6,6 +6,7 @@
 //
 
 import ComposableArchitecture
+import Generated
 import Security
 import DarkfiCore
 import Foundation
@@ -57,7 +58,7 @@ extension Chat {
                 _ = try sendChatMessage(channel: channelTarget, nick: nick, message: text)
             } catch {
                 _ = await ChatOutboxStore.shared.enqueue(id: optimisticId, channel: channelTarget, text: text)
-                await send(.ircBridgeError("Message not sent yet. It will send when chat reconnects."))
+                await send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageQueued))
                 await send(.markOutgoingFailed(id: optimisticId, channel: channelTarget))
             }
         }
@@ -131,7 +132,7 @@ extension Chat {
         let sanitized = DarkfiChatDefaults.sanitizeNickname(arg)
         state.nickname = sanitized
         DarkfiChatDefaults.setNickname(sanitized)
-        appendSystemMessage("Your nickname is now: \(sanitized)", to: channelName, state: &state)
+        appendSystemMessage(L10n.Nighthawk.Chat.Errors.nicknameChanged(sanitized), to: channelName, state: &state)
         return .none
     }
 
@@ -150,7 +151,7 @@ extension Chat {
             state.messages = IdentifiedArrayOf(uniqueElements: state.channelMessages[joined.name] ?? [])
         }
         state.moveComposer(from: previous)
-        appendSystemMessage("Joined channel: \(targetChan)", to: targetChan, state: &state)
+        appendSystemMessage(L10n.Nighthawk.Chat.Errors.joinedChannel(targetChan), to: targetChan, state: &state)
         return .none
     }
 
@@ -192,7 +193,7 @@ extension Chat {
             do {
                 _ = try sendChatMessage(channel: channelName, nick: nick, message: actionText)
             } catch {
-                await send(.ircBridgeError("Message not sent. Check your connection, then send it again."))
+                await send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageNotSent))
                 await send(.removeOptimisticMessage(id: optimisticId, channel: channelName))
             }
         }
@@ -211,7 +212,7 @@ extension Chat {
             do {
                 _ = try sendChatMessage(channel: target, nick: nick, message: msgContent)
             } catch {
-                await send(.ircBridgeError("Message not sent. Check your connection, then send it again."))
+                await send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageNotSent))
             }
         }
     }
@@ -335,7 +336,7 @@ extension Chat {
                 if runtime.status() != "running" || runtime.connectionPhase() != "connected" {
                     await send(.queueCallSignal(peer: peer, wire: wire))
                 } else {
-                    await send(.ircBridgeError("Could not reach your contact. Check your connection and call again."))
+                    await send(.ircBridgeError(L10n.Nighthawk.Calls.unreachable))
                 }
             }
         }
@@ -420,7 +421,7 @@ extension Chat {
         guard let contact = state.selectedDmContact else { return .none }
         let peer = contact.contactLabel
         guard state.connectionState.isConnected else {
-            state.diagnosticDetail = "Chat is offline. Wait for it to connect, then call."
+            state.diagnosticDetail = L10n.Nighthawk.Calls.chatOffline
             return .none
         }
         var bytes = [UInt8](repeating: 0, count: 8)
@@ -467,7 +468,7 @@ extension Chat {
         state.callIcePolicySummary = iceConfig.policySummary()
         state.callMediaLinked = false
         appendDmSystemMessage(
-            video ? "Outgoing video call" : "Outgoing audio call",
+            video ? L10n.Nighthawk.Calls.outgoingVideo : L10n.Nighthawk.Calls.outgoingAudio,
             contactId: contact.id,
             peerLabel: peer,
             state: &state
@@ -521,7 +522,7 @@ extension Chat {
             $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
         }
         appendDmSystemMessage(
-            acceptedVideo ? "Accepted video call" : "Accepted audio call",
+            acceptedVideo ? L10n.Nighthawk.Calls.acceptedVideo : L10n.Nighthawk.Calls.acceptedAudio,
             contactId: contact?.id,
             peerLabel: peer,
             state: &state
@@ -707,7 +708,7 @@ extension Chat {
                 state.callIcePolicySummary = iceConfig.policySummary()
                 state.callMediaLinked = false
                 appendDmSystemMessage(
-                    frame.video ? "Incoming video call" : "Incoming audio call",
+                    frame.video ? L10n.Nighthawk.Calls.incomingVideo : L10n.Nighthawk.Calls.incomingAudio,
                     contactId: contactId,
                     peerLabel: peer,
                     state: &state
@@ -789,7 +790,7 @@ extension Chat {
                     fpA: state.callLocalDtlsFpHex,
                     fpB: frame.dtlsFpHex
                 )
-                appendDmSystemMessage("Call answered", contactId: contactId, peerLabel: peer, state: &state)
+                appendDmSystemMessage(L10n.Nighthawk.Calls.answered, contactId: contactId, peerLabel: peer, state: &state)
                 let outgoing = NhRtcMediaController.shared.applyRemoteSignal(
                     wire: message.content,
                     isAnswer: true,
@@ -819,7 +820,7 @@ extension Chat {
                 state.callPhase = .ended
                 state.callPeerRinging = false
                 state.callMediaLinked = false
-                appendDmSystemMessage("Call ended", contactId: contactId, peerLabel: peer, state: &state)
+                appendDmSystemMessage(L10n.Nighthawk.Calls.ended, contactId: contactId, peerLabel: peer, state: &state)
                 return (true, .cancel(id: CancelID.callMedia))
             }
         case .reject:
@@ -830,7 +831,7 @@ extension Chat {
                 state.callPhase = .ended
                 state.callPeerRinging = false
                 state.callMediaLinked = false
-                appendDmSystemMessage("Call declined", contactId: contactId, peerLabel: peer, state: &state)
+                appendDmSystemMessage(L10n.Nighthawk.Calls.declined, contactId: contactId, peerLabel: peer, state: &state)
                 return (true, .cancel(id: CancelID.callMedia))
             }
         }
