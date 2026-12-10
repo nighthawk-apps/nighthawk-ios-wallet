@@ -154,7 +154,7 @@ Canonical list of **iOS** capabilities for the DarkFi wallet app. Use this docum
 | Balances & assets | Single private DRK balance + custom DarkFi tokens |
 | Receive address | `drk` deposit address |
 | Payment memo | Up to **255 UTF-8 bytes**. Default send leaves the on-chain note memo empty |
-| Lightwalletd | `darkfi-lightwalletd` gRPC **:9067** (proto `2.2.0`). Default sync is trial decryption; opt-in UnifOMR requires the `unifomr` server feature |
+| Lightwalletd | `darkfi-lightwalletd` gRPC **:9067** (proto `3.0.0`). Default sync is trial decryption; opt-in UnifOMR requires the `unifomr` server feature |
 | Privacy transport | In-process Nym mixnet by default, or embedded Arti (Tor) |
 | Payment URI | `drk:address?amount=&memo=` with memo as standard base64 |
 | Private transfers | Money contract `TransferV1` (Halo2 zero-knowledge proofs) |

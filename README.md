@@ -4,7 +4,7 @@
 
 Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO toolkit for iOS by [Nighthawk Apps](https://nighthawkapps.com), built with **SwiftUI + TCA** on top of [`blackhawk`](https://github.com/nighthawk-apps/blackhawk) via UniFFI.
 
-**3.2.10** (`CURRENT_PROJECT_VERSION=30200810`) · `blackhawk` `0.4.5` (proto `2.2.0`) · DarkFi pin `ad255f5f8` · Arti `0.48` · Minimum iOS `17.0`.
+**3.2.10** (`CURRENT_PROJECT_VERSION=30200810`) · `blackhawk` `0.4.5` (proto `3.0.0`) · DarkFi pin `8d2a24c48` · Arti `0.49` · Minimum iOS `17.0`.
 
 ## Highlights
 
