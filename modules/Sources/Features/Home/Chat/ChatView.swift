@@ -128,8 +128,8 @@ struct ChatView: View {
                 store.send(.dismissCallBannerTapped)
             }
         }
-        // Clears the wallpaper NIGHTHAWK wordmark under the status bar.
-        .padding(.top, NighthawkLayout.wallpaperWordmarkClearance)
+        // Chat starts right under the status bar, over the wallpaper wordmark, to leave the
+        // most room for messages. Wallet, DEX, DAO and Settings keep the clearance.
         .onAppear { store.send(.onAppear) }
         // Published on mesh link up/down; the current value arrives on subscribe.
         .onReceive(mesh.$peerCount) { store.send(.meshPeerCountChanged($0)) }
