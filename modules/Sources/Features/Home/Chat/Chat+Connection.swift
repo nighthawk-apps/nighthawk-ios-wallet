@@ -366,7 +366,8 @@ extension Chat {
         } else {
             state.diagnosticDetail = nil
         }
-        guard newState.isConnected else { return .none }
+        // The resend loop only runs while connected; it starts again on the next connect.
+        guard newState.isConnected else { return .cancel(id: CancelID.outboxResend) }
         let nick = state.nickname
         var flushWires: [(peer: String, contact: DmContact?, wire: String)] = []
         if !wasConnected {
