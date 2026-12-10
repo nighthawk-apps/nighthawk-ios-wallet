@@ -38,7 +38,8 @@ struct FlowGrid: Equatable {
 /// position instead of rates, so the grid is never blank yet never fakes work.
 final class FlowStreamTracker {
     static let dots = 8
-    static let window = 30
+    /// Seconds of history: one timeline column per second.
+    static let window = 60
     static let peakHold = 3
     static let estimatedCompactBlockBytes = 768.0
     static let pedersenHashesPerBlock = 8.0
@@ -78,6 +79,31 @@ final class FlowStreamTracker {
 
     func snapshot(flight: Int? = nil) -> FlowGrid {
         Self.grid(from: history, flight: flight)
+    }
+
+    /// Raw rates (bytes, outputs and hashes per second) averaged over the last
+    /// `peakHold` seconds.
+    func recentRates() -> FlowStreamPoint {
+        let recent = history.suffix(Self.peakHold)
+        let n = Double(max(1, recent.count))
+        return FlowStreamPoint(
+            network: recent.map(\.network).reduce(0, +) / n,
+            decrypt: recent.map(\.decrypt).reduce(0, +) / n,
+            tree: recent.map(\.tree).reduce(0, +) / n,
+            omr: recent.map(\.omr).reduce(0, +) / n
+        )
+    }
+
+    /// One `(network, work)` pair per second of history, oldest first, each scaled
+    /// 0...1 against its own peak over the window. Work is decryption, Merkle
+    /// hashing and UnifOMR combined.
+    func columns() -> [(network: Double, work: Double)] {
+        let work = history.map { $0.decrypt + $0.tree + $0.omr }
+        let netPeak = max(history.map(\.network).max() ?? 0, 1e-9)
+        let workPeak = max(work.max() ?? 0, 1e-9)
+        return zip(history, work).map { point, w in
+            (network: min(1, point.network / netPeak), work: min(1, w / workPeak))
+        }
     }
 
     func ingest(
