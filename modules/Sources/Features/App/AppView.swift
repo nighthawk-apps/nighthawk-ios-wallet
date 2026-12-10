@@ -131,12 +131,6 @@ private extension AppView {
                             self.popVisible()
                         }
 
-                case let .changeServer(store):
-                    ChangeServerView(store: store)
-                        .nighthawkChrome(showBack: showBackButton, title: L10n.Nighthawk.SettingsTab.changeServerTitle) {
-                            self.popVisible()
-                        }
-
                 case let .chatSettings(store):
                     ChatSettingsView(store: store)
                         .nighthawkChrome(showBack: showBackButton, title: L10n.Nighthawk.SettingsTab.chatSettingsTitle) {
@@ -161,9 +155,9 @@ private extension AppView {
                             }
                         }
 
-                case let .fiat(store):
-                    FiatView(store: store)
-                        .nighthawkChrome(showBack: showBackButton, title: L10n.Nighthawk.SettingsTab.fiatTitle) {
+                case let .display(store):
+                    DisplayView(store: store)
+                        .nighthawkChrome(showBack: showBackButton, title: L10n.Nighthawk.SettingsTab.displayTitle) {
                             self.popVisible()
                         }
 

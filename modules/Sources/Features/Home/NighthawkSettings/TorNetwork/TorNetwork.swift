@@ -2,7 +2,7 @@
 //  TorNetwork.swift
 //  stealth
 //
-//  Network privacy settings reducer.
+//  Settings → Network reducer: the sync server, then the privacy network.
 //  TorNetworkSettingsScreen. The wallet network (Nym by default, Tor, or Direct) carries
 //  lightwalletd traffic; the in-process Arti SOCKS proxy also serves DarkIRC chat P2P.
 //
@@ -21,6 +21,9 @@ import WalletStorage
 public struct TorNetwork {
     @ObservableState
     public struct State: Equatable {
+        // ── Sync server (top of the screen) ─────────────────────────────
+        public var server = ChangeServer.State()
+
         // ── Wallet network and chat routing ─────────────────────────────
         public var privacyNetwork: NighthawkSetting.PrivacyNetwork = .default
         public var disableDirectConnection: Bool = false
@@ -79,6 +82,7 @@ public struct TorNetwork {
     public enum Action: BindableAction, Equatable {
         case binding(BindingAction<State>)
         case onAppear
+        case server(ChangeServer.Action)
 
         // Wallet network and chat routing
         case privacyNetworkSelected(NighthawkSetting.PrivacyNetwork)
@@ -119,9 +123,13 @@ public struct TorNetwork {
     public var body: some ReducerOf<Self> {
         BindingReducer()
 
+        Scope(state: \.server, action: \.server) {
+            ChangeServer()
+        }
+
         Reduce { state, action in
             switch action {
-            case .binding:
+            case .binding, .server:
                 return .none
 
             case .onAppear:

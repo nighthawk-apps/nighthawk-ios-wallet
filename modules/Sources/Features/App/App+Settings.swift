@@ -15,7 +15,7 @@ extension AppReducer {
     @ReducerBuilder<State, Action>
     func settingsReducer() -> some ReducerOf<Self> {
         nighthawkSettingsDelegateReducer()
-        fiatDelegateReducer()
+        displayDelegateReducer()
         advancedSettingsDelegateReducer()
         aboutDelegateReducer()
         torNetworkDelegateReducer()
@@ -51,10 +51,10 @@ extension AppReducer {
         }
     }
 
-    private func fiatDelegateReducer() -> Reduce<AppReducer.State, AppReducer.Action> {
+    private func displayDelegateReducer() -> Reduce<AppReducer.State, AppReducer.Action> {
         Reduce { state, action in
             switch action {
-            case let .path(.element(id: _, action: .fiat(.delegate(delegateAction)))):
+            case let .path(.element(id: _, action: .display(.delegate(delegateAction)))):
                 switch delegateAction {
                 case .fetchLatestFiatCurrency:
                     for id in state.path.ids {
@@ -80,7 +80,7 @@ extension AppReducer {
     }
 
     private func advancedSettingsDelegateReducer() -> Reduce<AppReducer.State, AppReducer.Action> {
-        Reduce { _, action in
+        Reduce { state, action in
             switch action {
             case let .path(.element(id: _, action: .advanced(.delegate(delegateAction)))):
                 switch delegateAction {
@@ -88,6 +88,15 @@ extension AppReducer {
                     return deleteWallet()
                 case .nukeLocalDatabases:
                     return nukeLocalDatabases()
+                case .rescan:
+                    // Home runs the rewind; it owns the synchronizer subscription and the result.
+                    if let id = state.path.ids.first(where: { id in
+                        if case .home = state.path[id: id] { return true }
+                        return false
+                    }) {
+                        return .send(.path(.element(id: id, action: .home(.settings(.delegate(.rescan))))))
+                    }
+                    return .none
                 }
             case .alert, .createWalletFailed, .createWalletSucceeded, .initializeSDKFailed, .initializeSDKSuccess,
                 .deleteWalletFailed, .deleteWalletSuccess, .nukeLocalDatabasesFailed, .nukeLocalDatabasesSuccess,
@@ -142,19 +151,14 @@ extension AppReducer {
         case .backup:
             state.path.append(.backup(.init(flow: .settings)))
             return .none
-        case .changeServer:
-            state.path.append(.changeServer(.init()))
-            return .none
         case .chatSettings:
             state.path.append(.chatSettings(.init()))
             return .none
-        case .fiat:
-            state.path.append(.fiat(.init()))
+        case .display:
+            state.path.append(.display(.init()))
             return .none
         case .notifications:
             state.path.append(.notifications(.init()))
-            return .none
-        case .rescan:
             return .none
         case .security:
             state.path.append(.security(.init()))

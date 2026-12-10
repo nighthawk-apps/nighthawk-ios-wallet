@@ -59,10 +59,17 @@ struct NighthawkSettingsView: View {
                 )
 
                 settingRow(
-                    title: L10n.Nighthawk.SettingsTab.fiatTitle,
-                    subtitle: L10n.Nighthawk.SettingsTab.fiatSubtitle,
-                    icon: Asset.Assets.Icons.Nighthawk.fiat.image,
-                    action: { open(.fiat) }
+                    title: L10n.Nighthawk.SettingsTab.displayTitle,
+                    subtitle: L10n.Nighthawk.SettingsTab.displaySubtitle,
+                    icon: Image(systemName: "paintpalette"),
+                    action: { open(.display) }
+                )
+
+                settingRow(
+                    title: L10n.Nighthawk.SettingsTab.chatSettingsTitle,
+                    subtitle: L10n.Nighthawk.SettingsTab.chatSettingsSubtitle,
+                    icon: Image(systemName: "bubble.left.and.bubble.right"),
+                    action: { open(.chatSettings) }
                 )
 
                 settingRow(
@@ -77,27 +84,6 @@ struct NighthawkSettingsView: View {
                     subtitle: L10n.Nighthawk.SettingsTab.backupSubtitle,
                     icon: Asset.Assets.Icons.Nighthawk.backup.image,
                     action: { store.send(.rowTapped(.backup)) }
-                )
-
-                settingRow(
-                    title: L10n.Nighthawk.SettingsTab.rescanTitle,
-                    subtitle: L10n.Nighthawk.SettingsTab.rescanSubtitle,
-                    icon: Asset.Assets.Icons.Nighthawk.rescan.image,
-                    action: { store.send(.rescanTapped) }
-                )
-
-                settingRow(
-                    title: L10n.Nighthawk.SettingsTab.changeServerTitle,
-                    subtitle: L10n.Nighthawk.SettingsTab.changeServerSubtitle,
-                    icon: Asset.Assets.Icons.Nighthawk.server.image,
-                    action: { open(.changeServer) }
-                )
-
-                settingRow(
-                    title: L10n.Nighthawk.SettingsTab.chatSettingsTitle,
-                    subtitle: L10n.Nighthawk.SettingsTab.chatSettingsSubtitle,
-                    icon: Image(systemName: "bubble.left.and.bubble.right"),
-                    action: { open(.chatSettings) }
                 )
 
                 settingRow(
@@ -159,12 +145,10 @@ struct NighthawkSettingsView: View {
             AboutView(store: store)
         } else if let store = store.scope(state: \.foldDetail?.advanced, action: \.foldDetail.advanced) {
             AdvancedView(store: store)
-        } else if let store = store.scope(state: \.foldDetail?.changeServer, action: \.foldDetail.changeServer) {
-            ChangeServerView(store: store)
         } else if let store = store.scope(state: \.foldDetail?.chatSettings, action: \.foldDetail.chatSettings) {
             ChatSettingsView(store: store)
-        } else if let store = store.scope(state: \.foldDetail?.fiat, action: \.foldDetail.fiat) {
-            FiatView(store: store)
+        } else if let store = store.scope(state: \.foldDetail?.display, action: \.foldDetail.display) {
+            DisplayView(store: store)
         } else if let store = store.scope(state: \.foldDetail?.notifications, action: \.foldDetail.notifications) {
             NotificationsView(store: store)
         } else if let store = store.scope(state: \.foldDetail?.security, action: \.foldDetail.security) {

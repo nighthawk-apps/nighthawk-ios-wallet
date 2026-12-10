@@ -93,9 +93,20 @@ public struct AdvancedView: View {
 
                 disableDirectConnectionSection
 
-                themeSection
-
                 banditSettings
+
+                Text(L10n.Nighthawk.SettingsTab.rescanTitle)
+                    .subtitleMedium(color: Asset.Colors.Nighthawk.parmaviolet.color)
+
+                Text(L10n.Nighthawk.SettingsTab.rescanSubtitle)
+                    .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
+                    .multilineTextAlignment(.leading)
+                    .lineSpacing(6)
+
+                Button(L10n.Nighthawk.SettingsTab.rescanTitle) {
+                    store.send(.rescanTapped)
+                }
+                .buttonStyle(.nighthawkPrimary())
 
                 Text(L10n.Nighthawk.SettingsTab.Advanced.NukeLocalDatabases.title)
                     .subtitleMedium(color: Asset.Colors.Nighthawk.parmaviolet.color)
@@ -186,59 +197,6 @@ private extension AdvancedView {
         Text("Permanently block Direct (clearnet) fallback and \"Continue without Nym\" across wallet and chat.")
             .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
             .padding(.bottom, 8)
-    }
-
-    @ViewBuilder
-    var themeSection: some View {
-        Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.title)
-            .subtitleMedium(color: Asset.Colors.Nighthawk.parmaviolet.color)
-
-        RadioSelectionList(
-            options: NighthawkSetting.Theme.allCases,
-            selection: $store.theme
-        ) { option in
-            HStack {
-                switch option {
-                case .`default`:
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.default)
-                            .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
-                        Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.defaultDetail)
-                            .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                    }
-                case .cyberpunk:
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.cyberpunk)
-                            .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
-                        Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.cyberpunkDetail)
-                            .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                    }
-                case .dark:
-                    Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.dark)
-                        .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
-                case .light:
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.light)
-                            .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
-                        Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.lightDetail)
-                            .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                    }
-                case .paper:
-                    Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.paper)
-                        .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
-                case .midnight:
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.midnight)
-                            .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
-                        Text(L10n.Nighthawk.SettingsTab.Advanced.Theme.midnightDetail)
-                            .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                    }
-                }
-
-                Spacer()
-            }
-            .padding(.vertical, 12)
-        }
     }
 
     @ViewBuilder

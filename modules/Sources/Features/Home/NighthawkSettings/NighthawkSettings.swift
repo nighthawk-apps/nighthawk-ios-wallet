@@ -31,11 +31,9 @@ public struct NighthawkSettings {
             case about
             case advanced
             case backup
-            case changeServer
             case chatSettings
-            case fiat
+            case display
             case notifications
-            case rescan
             case security
             case torNetwork
         }
@@ -50,12 +48,10 @@ public struct NighthawkSettings {
         case foldDetail(PresentationAction<NighthawkSettingsFoldDetail.Action>)
         case foldRowTapped(NighthawkSettings.State.Screen)
         case onAppear
-        case rescanTapped
         case rowTapped(NighthawkSettings.State.Screen)
 
         public enum Alert: Equatable {
             case viewSeed
-            case wipe
         }
 
         public enum Delegate: Equatable {
@@ -98,8 +94,6 @@ public struct NighthawkSettings {
                         // Authentication failed or canceled - do not show seed
                     }
                 }
-            case .alert(.presented(.wipe)):
-                return .send(.delegate(.rescan))
             case .onAppear:
                 state.appVersion = appVersion.appVersion()
                 let context = localAuthenticationContext()
@@ -107,9 +101,6 @@ public struct NighthawkSettings {
                 // So call it before trying to fetch the biometryType.
                 _ = try? context.canEvaluatePolicy(.deviceOwnerAuthentication)
                 state.biometryType = context.biometryType()
-                return .none
-            case .rescanTapped:
-                state.alert = .confirmRescan()
                 return .none
             case .foldClosed:
                 state.foldDetail = nil
@@ -121,7 +112,9 @@ public struct NighthawkSettings {
                 return .send(.delegate(.deleteWallet))
             case .foldDetail(.presented(.advanced(.delegate(.nukeLocalDatabases)))):
                 return .send(.delegate(.nukeLocalDatabases))
-            case .foldDetail(.presented(.fiat(.delegate(.fetchLatestFiatCurrency)))):
+            case .foldDetail(.presented(.advanced(.delegate(.rescan)))):
+                return .send(.delegate(.rescan))
+            case .foldDetail(.presented(.display(.delegate(.fetchLatestFiatCurrency)))):
                 return .send(.delegate(.fetchLatestFiatCurrency))
             case .foldDetail(.presented(.torNetwork(.delegate(.dismiss)))):
                 state.foldDetail = nil
@@ -152,16 +145,12 @@ public struct NighthawkSettings {
             state.foldDetail = .advanced(Advanced.State())
         case .backup:
             return .send(.delegate(.goTo(.backup)))
-        case .changeServer:
-            state.foldDetail = .changeServer(ChangeServer.State())
         case .chatSettings:
             state.foldDetail = .chatSettings(ChatSettings.State())
-        case .fiat:
-            state.foldDetail = .fiat(Fiat.State())
+        case .display:
+            state.foldDetail = .display(Display.State())
         case .notifications:
             state.foldDetail = .notifications(Notifications.State())
-        case .rescan:
-            state.alert = .confirmRescan()
         case .security:
             state.foldDetail = .security(Security.State())
         case .torNetwork:
@@ -177,9 +166,8 @@ public struct NighthawkSettings {
 public enum NighthawkSettingsFoldDetail {
     case about(About)
     case advanced(Advanced)
-    case changeServer(ChangeServer)
     case chatSettings(ChatSettings)
-    case fiat(Fiat)
+    case display(Display)
     case notifications(Notifications)
     case security(Security)
     case torNetwork(TorNetwork)
@@ -203,22 +191,6 @@ extension AlertState where Action == NighthawkSettings.Action.Alert {
             }
         } message: {
             TextState(L10n.Nighthawk.SettingsTab.Backup.viewSeedWarningAlertMessage)
-        }
-    }
-
-    public static func confirmRescan() -> AlertState {
-        AlertState {
-            TextState(L10n.Nighthawk.SettingsTab.Alert.Rescan.title)
-        } actions: {
-            ButtonState(role: .cancel) {
-                TextState(L10n.General.cancel)
-            }
-
-            ButtonState(role: .destructive, action: .wipe) {
-                TextState(L10n.Nighthawk.SettingsTab.Alert.Rescan.wipe)
-            }
-        } message: {
-            TextState(L10n.Nighthawk.SettingsTab.Alert.Rescan.message)
         }
     }
 }

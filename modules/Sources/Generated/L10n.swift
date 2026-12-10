@@ -789,9 +789,9 @@ public enum L10n {
             /// Chat Settings
             public static let chatSettingsTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettingsTitle", fallback: "Chat Settings")
             /// Wallet over Nym, Tor or direct; chat over Tor
-            public static let networkPrivacySubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.networkPrivacySubtitle", fallback: "Wallet over Nym, Tor or direct; chat over Tor")
+            public static let networkPrivacySubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.networkPrivacySubtitle", fallback: "Sync server, call relay, and the Nym or Tor network. Nym by default.")
             /// Network privacy
-            public static let networkPrivacyTitle = L10n.tr("Localizable", "nighthawk.settingsTab.networkPrivacyTitle", fallback: "Network privacy")
+            public static let networkPrivacyTitle = L10n.tr("Localizable", "nighthawk.settingsTab.networkPrivacyTitle", fallback: "Network")
             /// Select a setting on the left to open it.
             public static let selectSettingPrompt = L10n.tr("Localizable", "nighthawk.settingsTab.selectSettingPrompt", fallback: "Select a setting on the left to open it.")
             /// Opt-in to our partner services
@@ -802,6 +802,10 @@ public enum L10n {
             public static let fiatSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.fiatSubtitle", fallback: "Choose your local currency")
             /// Fiat Currency
             public static let fiatTitle = L10n.tr("Localizable", "nighthawk.settingsTab.fiatTitle", fallback: "Fiat Currency")
+            /// Display
+            public static let displayTitle = L10n.tr("Localizable", "nighthawk.settingsTab.displayTitle", fallback: "Display")
+            /// Theme and fiat currency
+            public static let displaySubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.displaySubtitle", fallback: "Theme and fiat currency")
             /// Reminding you to keep the wallet up-to-date
             public static let notificationsSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.notificationsSubtitle", fallback: "Reminding you to keep the wallet up-to-date")
             /// Sync notifications
@@ -909,30 +913,6 @@ public enum L10n {
                     /// Keep screen on
                     public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.screenMode.title", fallback: "Keep screen on")
                 }
-                public enum Theme {
-                    /// Cyberpunk
-                    public static let cyberpunk = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.cyberpunk", fallback: "Cyberpunk")
-                    /// enter nighthawk with style
-                    public static let cyberpunkDetail = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.cyberpunkDetail", fallback: "enter nighthawk with style")
-                    /// Dark
-                    public static let dark = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.dark", fallback: "Dark")
-                    /// System
-                    public static let `default` = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.default", fallback: "System")
-                    /// Cyberpunk in dark mode, Paper in light mode.
-                    public static let defaultDetail = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.defaultDetail", fallback: "Cyberpunk in dark mode, Paper in light mode.")
-                    /// Light
-                    public static let light = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.light", fallback: "Light")
-                    /// Mist neutrals with a graphite accent.
-                    public static let lightDetail = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.lightDetail", fallback: "Mist neutrals with a graphite accent.")
-                    /// Midnight
-                    public static let midnight = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.midnight", fallback: "Midnight")
-                    /// Deeper base with a violet accent.
-                    public static let midnightDetail = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.midnightDetail", fallback: "Deeper base with a violet accent.")
-                    /// Paper
-                    public static let paper = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.paper", fallback: "Paper")
-                    /// Theme
-                    public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.theme.title", fallback: "Theme")
-                }
             }
             public enum Alert {
                 public enum Rescan {
@@ -1016,18 +996,6 @@ public enum L10n {
                 public static let dagHistorySubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.dagHistorySubtitle", fallback: "Each DAG is about one hour of channel history. Default is 8 (upstream darkirc).")
                 public static let fastSyncTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.fastSyncTitle", fallback: "Fast sync (header-only)")
                 public static let fastSyncSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.fastSyncSubtitle", fallback: "Matches upstream fast_mod: quicker DAG sync with less history fetch.")
-                public static let callRelaySection = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.callRelaySection", fallback: "CALL RELAY (TURN)")
-                public static let callRelayBody = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.callRelayBody", fallback: "Optional. Calls send audio and video through this server, so your contact never sees your IP. One server per line, with the username and password in the address.")
-                public static let callRelayPlaceholder = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.callRelayPlaceholder", fallback: "turns:user:password@turn.example.com:443?transport=tcp")
-                public static let callRelayInvalid = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.callRelayInvalid", fallback: "Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed.")
-                public static let callRelayNone = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.callRelayNone", fallback: "No relay set. Calls cannot connect until you add one.")
-                public static let callRelayStunOnly = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.callRelayStunOnly", fallback: "STUN servers cannot relay calls. Add a turn: or turns: server.")
-                public static let callRelayDirectOnly = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.callRelayDirectOnly", fallback: "Used when calls go direct. To route calls through Nym or Tor, also add a turns: server.")
-                public static let callRelayNetworkOnly = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.callRelayNetworkOnly", fallback: "Used when \"Route call relay\" is on in Network settings. For direct calls, also add a turn: server.")
-                public static let callRelayBoth = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.callRelayBoth", fallback: "Ready for calls, direct or through Nym or Tor.")
-                public static let callRelaySave = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.callRelaySave", fallback: "Save relay server")
-                public static let callRelaySaved = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.callRelaySaved", fallback: "Relay server saved. It applies to your next call.")
-                public static let callRelayCleared = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.callRelayCleared", fallback: "Relay server removed.")
                 public static let channelPrivacySection = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.channelPrivacySection", fallback: "CHANNEL PRIVACY")
                 public static let channelPrivacyBody = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.channelPrivacyBody", fallback: "Public #channels are plaintext on DarkIRC. Only 1:1 DMs use ChaChaBox end-to-end encryption. Group/channel E2E is not available yet.")
                 public static let encryptedContactsSection = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.encryptedContactsSection", fallback: "ENCRYPTED CONTACTS (DM)")
@@ -1062,6 +1030,32 @@ public enum L10n {
                 public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.externalServices.title", fallback: "External services")
                 /// Enable Unstoppable Domain Service
                 public static let unstoppableDomainsToggle = L10n.tr("Localizable", "nighthawk.settingsTab.externalServices.unstoppableDomainsToggle", fallback: "Enable Unstoppable Domain Service")
+            }
+            public enum Display {
+                public enum Theme {
+                    /// Cyberpunk
+                    public static let cyberpunk = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.cyberpunk", fallback: "Cyberpunk")
+                    /// enter nighthawk with style
+                    public static let cyberpunkDetail = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.cyberpunkDetail", fallback: "enter nighthawk with style")
+                    /// Dark
+                    public static let dark = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.dark", fallback: "Dark")
+                    /// System
+                    public static let `default` = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.default", fallback: "System")
+                    /// Cyberpunk in dark mode, Paper in light mode.
+                    public static let defaultDetail = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.defaultDetail", fallback: "Cyberpunk in dark mode, Paper in light mode.")
+                    /// Light
+                    public static let light = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.light", fallback: "Light")
+                    /// Mist neutrals with a graphite accent.
+                    public static let lightDetail = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.lightDetail", fallback: "Mist neutrals with a graphite accent.")
+                    /// Midnight
+                    public static let midnight = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.midnight", fallback: "Midnight")
+                    /// Deeper base with a violet accent.
+                    public static let midnightDetail = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.midnightDetail", fallback: "Deeper base with a violet accent.")
+                    /// Paper
+                    public static let paper = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.paper", fallback: "Paper")
+                    /// Theme
+                    public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.title", fallback: "Theme")
+                }
             }
             public enum FiatCurrency {
                 /// Australian Dollar
@@ -1152,6 +1146,20 @@ public enum L10n {
                 public static let pinStatusVerified = L10n.tr("Localizable", "nighthawk.settingsTab.security.pinStatusVerified", fallback: "PIN verified.")
             }
             public enum TorNetwork {
+                public static let callRelaySection = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelaySection", fallback: "Call relay (TURN)")
+                public static let callRelayBody = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayBody", fallback: "Optional. Calls send audio and video through this server, so your contact never sees your IP. One server per line, with the username and password in the address.")
+                public static let callRelayPlaceholder = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayPlaceholder", fallback: "turns:user:password@turn.example.com:443?transport=tcp")
+                public static let callRelayInvalid = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayInvalid", fallback: "Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed.")
+                public static let callRelayNone = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayNone", fallback: "No relay set. Calls cannot connect until you add one.")
+                public static let callRelayStunOnly = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayStunOnly", fallback: "STUN servers cannot relay calls. Add a turn: or turns: server.")
+                public static let callRelayDirectOnly = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayDirectOnly", fallback: "Used when calls go direct. To route calls through Nym or Tor, also add a turns: server.")
+                public static let callRelayNetworkOnly = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayNetworkOnly", fallback: "Used when \"Route call relay through Nym/Tor\" is on below. For direct calls, also add a turn: server.")
+                public static let callRelayBoth = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayBoth", fallback: "Ready for calls, direct or through Nym or Tor.")
+                public static let callRelaySave = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelaySave", fallback: "Save relay server")
+                public static let callRelaySaved = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelaySaved", fallback: "Relay server saved. It applies to your next call.")
+                public static let callRelayCleared = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayCleared", fallback: "Relay server removed.")
+                public static let serverTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.serverTitle", fallback: "Server")
+                public static let serverSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.serverSubtitle", fallback: "The lightwalletd server the wallet syncs from.")
                 public static let intro = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.intro", fallback: "Wallet, chat, and node traffic go over the Nym mixnet by default, which hides your IP address from servers. Chat reaches the public DarkIRC seeds through that same tunnel. Onion-only peers need Tor. The first connection usually takes a few seconds and can take up to a minute.")
                 public static let walletNetworkTitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.walletNetworkTitle", fallback: "Wallet network")
                 public static let walletNetworkSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle", fallback: "Used for lightwalletd sync and transaction broadcast. Changing it reconnects the wallet.")
@@ -1159,7 +1167,7 @@ public enum L10n {
                     return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayViaNetwork", String(describing: p1), fallback: "Route call relay through %@")
                 }
                 public static func callRelayViaNetworkDesc(_ p1: Any) -> String {
-                    return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc", String(describing: p1), fallback: "Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in call settings.")
+                    return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc", String(describing: p1), fallback: "Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in Call relay above.")
                 }
                 public static func nymStatus(_ p1: Any) -> String {
                     return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.nymStatus", String(describing: p1), fallback: "Nym: %@")

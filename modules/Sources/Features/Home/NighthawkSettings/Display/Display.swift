@@ -1,8 +1,8 @@
 //
-//  Fiat.swift
+//  Display.swift
 //  stealth
 //
-//  Created by Matthew Watt on 5/15/23.
+//  Settings → Display: app theme and the fiat currency shown next to balances.
 //
 
 import ComposableArchitecture
@@ -10,12 +10,13 @@ import Models
 import UserPreferencesStorage
 
 @Reducer
-public struct Fiat {
+public struct Display {
     @ObservableState
     public struct State: Equatable {
+        public var theme: NighthawkSetting.Theme = .default
         public var selectedFiatCurrency: NighthawkSetting.FiatCurrency = .off
         public var tokenName: String {
-            return "DRK"
+            "DRK"
         }
 
         public init() {}
@@ -38,6 +39,9 @@ public struct Fiat {
 
         Reduce { state, action in
             switch action {
+            case .binding(\.theme):
+                userStoredPreferences.setTheme(state.theme)
+                return .none
             case .binding(\.selectedFiatCurrency):
                 userStoredPreferences.setFiatCurrency(state.selectedFiatCurrency)
                 return .send(.delegate(.fetchLatestFiatCurrency))
@@ -46,6 +50,7 @@ public struct Fiat {
             case .delegate:
                 return .none
             case .onAppear:
+                state.theme = userStoredPreferences.theme()
                 state.selectedFiatCurrency = userStoredPreferences.fiatCurrency()
                 return .none
             }

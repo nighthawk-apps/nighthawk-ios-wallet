@@ -22,7 +22,6 @@ public struct Advanced {
         @Presents public var alert: AlertState<Action.Alert>?
         public var selectedScreenMode: NighthawkSetting.ScreenMode = .off
         public var selectedAppIcon: NighthawkSetting.AppIcon = .default
-        public var theme: NighthawkSetting.Theme = .default
         public var disableDirectConnection = false
         public var showBanditSettings = false
 
@@ -42,6 +41,7 @@ public struct Advanced {
         case disableDirectConnectionToggled(Bool)
         case onAppear
         case nukeLocalDatabasesTapped
+        case rescanTapped
 
         @CasePathable
         public enum Alert: Equatable {
@@ -49,11 +49,13 @@ public struct Advanced {
             case disableDirectConnectionConfirmed
             case notifyAppRelaunchNeeded
             case nukeLocalDatabasesConfirmed
+            case rescanConfirmed
         }
 
         public enum Delegate: Equatable {
             case deleteWallet
             case nukeLocalDatabases
+            case rescan
         }
     }
 
@@ -115,6 +117,11 @@ public struct Advanced {
                 return .none
             case .alert(.presented(.nukeLocalDatabasesConfirmed)):
                 return .send(.delegate(.nukeLocalDatabases))
+            case .alert(.presented(.rescanConfirmed)):
+                return .send(.delegate(.rescan))
+            case .rescanTapped:
+                state.alert = AlertState.confirmRescan
+                return .none
             case .appIconResponse(success: true):
                 userStoredPreferences.setAppIcon(state.selectedAppIcon)
                 return .none
@@ -126,7 +133,6 @@ public struct Advanced {
             case .onAppear:
                 state.selectedScreenMode = userStoredPreferences.screenMode()
                 state.selectedAppIcon = userStoredPreferences.appIcon()
-                state.theme = userStoredPreferences.theme()
                 state.disableDirectConnection = userStoredPreferences.disableDirectConnection()
                 state.showBanditSettings = userStoredPreferences.isBandit()
                 return .none
@@ -155,9 +161,6 @@ public struct Advanced {
                 userStoredPreferences.setScreenMode(state.selectedScreenMode)
                 UIApplication.shared.isIdleTimerDisabled = state.selectedScreenMode == .keepOn
                 return .none
-            case .binding(\.theme):
-                userStoredPreferences.setTheme(state.theme)
-                return .none
             case .alert, .binding:
                 return .none
             }
@@ -170,6 +173,22 @@ public struct Advanced {
 
 // MARK: Alerts
 extension AlertState where Action == Advanced.Action.Alert {
+    public static var confirmRescan: AlertState {
+        AlertState {
+            TextState(L10n.Nighthawk.SettingsTab.Alert.Rescan.title)
+        } actions: {
+            ButtonState(role: .cancel) {
+                TextState(L10n.General.cancel)
+            }
+
+            ButtonState(role: .destructive, action: .rescanConfirmed) {
+                TextState(L10n.Nighthawk.SettingsTab.Alert.Rescan.wipe)
+            }
+        } message: {
+            TextState(L10n.Nighthawk.SettingsTab.Alert.Rescan.message)
+        }
+    }
+
     public static var warnBeforeDeletingWallet: AlertState {
         AlertState {
             TextState(L10n.Nighthawk.SettingsTab.Advanced.DeleteWallet.Alert.LastWarning.title)

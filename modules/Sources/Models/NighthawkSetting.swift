@@ -144,17 +144,17 @@ public enum NighthawkSetting {
         public var label: String {
             switch self {
             case .`default`:
-                L10n.Nighthawk.SettingsTab.Advanced.Theme.default
+                L10n.Nighthawk.SettingsTab.Display.Theme.default
             case .cyberpunk:
-                L10n.Nighthawk.SettingsTab.Advanced.Theme.cyberpunk
+                L10n.Nighthawk.SettingsTab.Display.Theme.cyberpunk
             case .dark:
-                L10n.Nighthawk.SettingsTab.Advanced.Theme.dark
+                L10n.Nighthawk.SettingsTab.Display.Theme.dark
             case .light:
-                L10n.Nighthawk.SettingsTab.Advanced.Theme.light
+                L10n.Nighthawk.SettingsTab.Display.Theme.light
             case .paper:
-                L10n.Nighthawk.SettingsTab.Advanced.Theme.paper
+                L10n.Nighthawk.SettingsTab.Display.Theme.paper
             case .midnight:
-                L10n.Nighthawk.SettingsTab.Advanced.Theme.midnight
+                L10n.Nighthawk.SettingsTab.Display.Theme.midnight
             }
         }
 

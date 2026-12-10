@@ -101,14 +101,6 @@ public struct ChatSettingsView: View {
                     .overlay(Asset.Colors.Nighthawk.steelBorder.color)
                     .padding(.vertical, 8)
 
-                sectionHeader(L10n.Nighthawk.SettingsTab.ChatSettings.callRelaySection)
-                CallRelayServerSection()
-
-                Divider()
-                    .frame(height: 1)
-                    .overlay(Asset.Colors.Nighthawk.steelBorder.color)
-                    .padding(.vertical, 8)
-
                 // Channel privacy labelling — public #channels are plaintext on the wire.
                 // Real shared-key / MLS channel E2E is not implemented; do not offer a fake lock.
                 sectionHeader(L10n.Nighthawk.SettingsTab.ChatSettings.channelPrivacySection)

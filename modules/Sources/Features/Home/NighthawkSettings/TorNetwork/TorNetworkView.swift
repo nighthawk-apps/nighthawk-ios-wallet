@@ -2,8 +2,8 @@
 //  TorNetworkView.swift
 //  stealth
 //
-//  Network privacy settings.
-//  Three sections: Routing, Built-in Tor (Arti), SOCKS endpoint.
+//  Settings → Network: the sync server, the call relay (TURN), then the privacy network
+//  (Nym by default, Tor, or Direct) with its Tor options.
 //
 
 import ComposableArchitecture
@@ -22,10 +22,13 @@ public struct TorNetworkView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                // Intro
-                introSection
+                ServerSettingsSection(store: store.scope(state: \.server, action: \.server))
 
-                // Section 0: Wallet network (Nym / Tor / Direct)
+                sectionDivider
+                callRelayServerSection
+                sectionDivider
+
+                // Wallet network (Nym / Tor / Direct)
                 walletNetworkSection
 
                 if store.privacyNetwork != .direct {
@@ -49,18 +52,14 @@ public struct TorNetworkView: View {
     }
 }
 
-// MARK: - Intro
+// MARK: - Call relay (TURN)
 private extension TorNetworkView {
-    var introSection: some View {
+    var callRelayServerSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.Nighthawk.SettingsTab.TorNetwork.intro)
-                .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
-                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                .fixedSize(horizontal: false, vertical: true)
+            sectionHeading(L10n.Nighthawk.SettingsTab.TorNetwork.callRelaySection)
+            CallRelayServerSection()
         }
         .padding(.horizontal, 25)
-        .padding(.top, 8)
-        .padding(.bottom, 16)
     }
 }
 
@@ -69,6 +68,11 @@ private extension TorNetworkView {
     var walletNetworkSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionHeading(L10n.Nighthawk.SettingsTab.TorNetwork.walletNetworkTitle)
+
+            Text(L10n.Nighthawk.SettingsTab.TorNetwork.intro)
+                .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
+                .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+                .fixedSize(horizontal: false, vertical: true)
 
             Text(L10n.Nighthawk.SettingsTab.TorNetwork.walletNetworkSubtitle)
                 .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))

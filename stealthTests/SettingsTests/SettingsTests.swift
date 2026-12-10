@@ -3,7 +3,7 @@
 //  stealthTests
 //
 //  Tests for NighthawkSettings, Security (6-digit PIN store & reducer),
-//  About (dynamic version/build), and Advanced (theme selection).
+//  About (dynamic version/build), Display (theme and fiat), and Advanced (rescan).
 //
 
 import AppVersion
@@ -277,29 +277,22 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(store.state.versionDisplay, "Version 3.01.19 (30100819)")
     }
 
-    func testAdvancedThemeSelectionPersistsWithoutBanditFlag() async {
+    func testDisplayThemeSelectionPersists() async {
         var savedTheme: NighthawkSetting.Theme?
         var prefs = UserPreferencesStorageClient.liveValue
-        prefs.screenMode = { .keepOn }
-        prefs.appIcon = { .default }
         prefs.theme = { .default }
-        prefs.isBandit = { false }
+        prefs.fiatCurrency = { .off }
         prefs.setTheme = { savedTheme = $0 }
 
         let store = TestStore(
-            initialState: Advanced.State(),
-            reducer: Advanced.init
+            initialState: Display.State(),
+            reducer: Display.init
         ) {
             $0.userStoredPreferences = prefs
         }
 
-        await store.send(.onAppear) {
-            $0.selectedScreenMode = .keepOn
-            $0.selectedAppIcon = .default
-            // No stored choice shows as System, which follows the system appearance.
-            $0.theme = .default
-            $0.showBanditSettings = false
-        }
+        // No stored choice shows as System, which follows the system appearance.
+        await store.send(.onAppear)
 
         await store.send(.binding(.set(\.theme, .midnight))) {
             $0.theme = .midnight
@@ -310,5 +303,45 @@ final class SettingsTests: XCTestCase {
             $0.theme = .default
         }
         XCTAssertEqual(savedTheme, .default)
+    }
+
+    func testDisplayFiatSelectionPersistsAndRefreshesPrice() async {
+        var savedFiat: NighthawkSetting.FiatCurrency?
+        var prefs = UserPreferencesStorageClient.liveValue
+        prefs.theme = { .cyberpunk }
+        prefs.fiatCurrency = { .off }
+        prefs.setFiatCurrency = { savedFiat = $0 }
+
+        let store = TestStore(
+            initialState: Display.State(),
+            reducer: Display.init
+        ) {
+            $0.userStoredPreferences = prefs
+        }
+
+        await store.send(.onAppear) {
+            $0.theme = .cyberpunk
+        }
+
+        await store.send(.binding(.set(\.selectedFiatCurrency, .eur))) {
+            $0.selectedFiatCurrency = .eur
+        }
+        await store.receive(.delegate(.fetchLatestFiatCurrency))
+        XCTAssertEqual(savedFiat, .eur)
+    }
+
+    func testAdvancedRescanAsksBeforeDelegating() async {
+        let store = TestStore(
+            initialState: Advanced.State(),
+            reducer: Advanced.init
+        )
+
+        await store.send(.rescanTapped) {
+            $0.alert = .confirmRescan
+        }
+        await store.send(.alert(.presented(.rescanConfirmed))) {
+            $0.alert = nil
+        }
+        await store.receive(.delegate(.rescan))
     }
 }
