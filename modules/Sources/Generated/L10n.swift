@@ -931,8 +931,8 @@ public enum L10n {
       public static let newPrivateMessage = L10n.tr("Localizable", "nighthawk.notifications.newPrivateMessage", fallback: "New private message")
     }
     public enum Receive {
-      /// Copy private address
-      public static let copyAddress = L10n.tr("Localizable", "nighthawk.receive.copyAddress", fallback: "Copy private address")
+      /// Copy DarkFi address
+      public static let copyAddress = L10n.tr("Localizable", "nighthawk.receive.copyAddress", fallback: "Copy DarkFi address")
       /// Your wallet address will be copied to the clipboard.
       public static let copyAddressDetail = L10n.tr("Localizable", "nighthawk.receive.copyAddressDetail", fallback: "Your wallet address will be copied to the clipboard.")
       /// Failed to generate address
@@ -1899,8 +1899,8 @@ public enum L10n {
         public static let copy = L10n.tr("Localizable", "nighthawk.walletTab.addresses.copy", fallback: "Copy")
         /// Loading…
         public static let loading = L10n.tr("Localizable", "nighthawk.walletTab.addresses.loading", fallback: "Loading…")
-        /// Privacy address
-        public static let receiveAddress = L10n.tr("Localizable", "nighthawk.walletTab.addresses.receiveAddress", fallback: "Privacy address")
+        /// DarkFi address to receive funds
+        public static let receiveAddress = L10n.tr("Localizable", "nighthawk.walletTab.addresses.receiveAddress", fallback: "DarkFi address to receive funds")
       }
     }
     public enum Welcome {

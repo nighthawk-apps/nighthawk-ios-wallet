@@ -122,7 +122,7 @@
 "nighthawk.walletTab.viewTransactionHistory" = "View transaction history";
 
 // MARK: - Home Screen - Wallet tab - Addresses
-"nighthawk.walletTab.addresses.receiveAddress" = "Privacy address";
+"nighthawk.walletTab.addresses.receiveAddress" = "DarkFi address to receive funds";
 "nighthawk.walletTab.addresses.copy" = "Copy";
 "nighthawk.walletTab.addresses.copiedToClipboard" = "Copied to clipboard!";
 "nighthawk.walletTab.addresses.loading" = "Loading…";
@@ -313,7 +313,7 @@
 "nighthawk.receive.receivePrivately" = "Receive money privately";
 "nighthawk.receive.showQr" = "Show QR Code";
 "nighthawk.receive.showQrDetail" = "Let someone scan to send you money.";
-"nighthawk.receive.copyAddress" = "Copy private address";
+"nighthawk.receive.copyAddress" = "Copy DarkFi address";
 "nighthawk.receive.copyAddressDetail" = "Your wallet address will be copied to the clipboard.";
 "nighthawk.settingsTab.display.theme.dark" = "Dark";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "CAUTION: Completely nukes this wallet — seed words, SQLCipher pass, and on-device databases. You cannot recover funds without your seed. Close and relaunch the app before creating or restoring a wallet.";
