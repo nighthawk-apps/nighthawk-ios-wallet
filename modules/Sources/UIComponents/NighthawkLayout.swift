@@ -26,6 +26,15 @@ public enum NighthawkLayout {
     /// 88pt keeps the top sync bar and chat chips below the title, not through it.
     public static let wallpaperWordmarkClearance: CGFloat = 88
 
+    /// Top padding that puts the chat header just under the wallpaper wordmark.
+    /// The wallpaper (1920x896) covers the window from the top-left, so the
+    /// wordmark (bottom edge ~92 image px) scales with the window.
+    public static func chatWordmarkClearance(windowSize: CGSize, safeAreaTop: CGFloat) -> CGFloat {
+        guard windowSize.width > 0, windowSize.height > 0 else { return 8 }
+        let scale = max(windowSize.width / 1920, windowSize.height / 896)
+        return max(8, 92 * scale - safeAreaTop)
+    }
+
     /// Leading rail width.
     public static let navigationRailWidth: CGFloat = 80
 

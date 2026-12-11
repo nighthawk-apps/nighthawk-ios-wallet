@@ -19,9 +19,8 @@ public struct SplashView: View {
 
     public var body: some View {
         VStack {
-            // Keep the connecting bar under the wallpaper NIGHTHAWK title.
-            Color.clear.frame(height: NighthawkLayout.wallpaperWordmarkClearance)
-            Spacer()
+            // Equal minimum spacers keep the content centered and below the NIGHTHAWK title.
+            Spacer(minLength: NighthawkLayout.wallpaperWordmarkClearance)
 
             if store.requiresPinEntry {
                 pinUnlockCard
@@ -47,7 +46,7 @@ public struct SplashView: View {
                 .padding(.horizontal, 24)
             }
 
-            Spacer()
+            Spacer(minLength: NighthawkLayout.wallpaperWordmarkClearance)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onChange(of: scenePhase) {

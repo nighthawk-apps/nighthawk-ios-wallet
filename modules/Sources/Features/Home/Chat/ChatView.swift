@@ -34,6 +34,7 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             inboxBar
+                .padding(.top, chatWordmarkClearance)
             callStatusBanner
             if store.callPhase == .active && store.callVideo {
                 callVideoStrip
@@ -525,5 +526,23 @@ extension ChatView {
 
             Spacer()
         }
+    }
+}
+
+extension ChatView {
+    /// Keeps Channels / Direct below the wallpaper NIGHTHAWK wordmark.
+    var chatWordmarkClearance: CGFloat {
+#if canImport(UIKit)
+        let window = UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+            .first
+        guard let window else { return 8 }
+        return NighthawkLayout.chatWordmarkClearance(
+            windowSize: window.bounds.size,
+            safeAreaTop: window.safeAreaInsets.top
+        )
+#else
+        return 8
+#endif
     }
 }
