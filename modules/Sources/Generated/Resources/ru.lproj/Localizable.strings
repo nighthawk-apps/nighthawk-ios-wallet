@@ -302,7 +302,6 @@
 "nighthawk.chat.newDm" = "Новый ЛС";
 "nighthawk.chat.request" = "Запрос";
 "nighthawk.chat.settings" = "Настройки";
-"nighthawk.chat.shareKey" = "Поделиться ключом";
 "nighthawk.chat.noMessages" = "Пока нет сообщений";
 "nighthawk.chat.ircStatus" = "IRC: %@";
 "nighthawk.chat.nodeStatus" = "Узел: %@";

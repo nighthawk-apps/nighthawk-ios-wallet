@@ -196,6 +196,8 @@ public enum L10n {
       public static let lightwalletdHeightUnavailable = L10n.tr("Localizable", "nighthawk.chat.lightwalletdHeightUnavailable", fallback: "Lightwalletd height unavailable")
       /// Link
       public static let link = L10n.tr("Localizable", "nighthawk.chat.link", fallback: "Link")
+      /// Public Key
+      public static let menuPublicKey = L10n.tr("Localizable", "nighthawk.chat.menuPublicKey", fallback: "Public Key")
       /// Message
       public static let messagePlaceholder = L10n.tr("Localizable", "nighthawk.chat.messagePlaceholder", fallback: "Message")
       /// MY PUBLIC KEY (copied)
@@ -254,8 +256,6 @@ public enum L10n {
       public static let sendOrRequestDrk = L10n.tr("Localizable", "nighthawk.chat.sendOrRequestDrk", fallback: "Send or request DRK")
       /// Settings
       public static let settings = L10n.tr("Localizable", "nighthawk.chat.settings", fallback: "Settings")
-      /// Share Key
-      public static let shareKey = L10n.tr("Localizable", "nighthawk.chat.shareKey", fallback: "Share Key")
       /// Copy public key
       public static let sharePubkeyCopy = L10n.tr("Localizable", "nighthawk.chat.sharePubkeyCopy", fallback: "Copy public key")
       /// Copies your DM public key. A keypair is created only the first time. Share it over a channel you trust. Anyone with this key can send you encrypted DMs.

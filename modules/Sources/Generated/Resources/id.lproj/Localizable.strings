@@ -302,7 +302,6 @@
 "nighthawk.chat.newDm" = "DM baru";
 "nighthawk.chat.request" = "Minta";
 "nighthawk.chat.settings" = "Pengaturan";
-"nighthawk.chat.shareKey" = "Bagikan Kunci";
 "nighthawk.chat.noMessages" = "Belum ada pesan";
 "nighthawk.chat.ircStatus" = "IRC: %@";
 "nighthawk.chat.nodeStatus" = "Node: %@";

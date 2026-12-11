@@ -302,7 +302,6 @@
 "nighthawk.chat.newDm" = "नया DM";
 "nighthawk.chat.request" = "अनुरोध";
 "nighthawk.chat.settings" = "सेटिंग्स";
-"nighthawk.chat.shareKey" = "कुंजी साझा करें";
 "nighthawk.chat.noMessages" = "अभी कोई संदेश नहीं";
 "nighthawk.chat.ircStatus" = "IRC: %@";
 "nighthawk.chat.nodeStatus" = "नोड: %@";

@@ -302,7 +302,6 @@
 "nighthawk.chat.newDm" = "新私信";
 "nighthawk.chat.request" = "请求";
 "nighthawk.chat.settings" = "设置";
-"nighthawk.chat.shareKey" = "分享密钥";
 "nighthawk.chat.noMessages" = "还没有消息";
 "nighthawk.chat.ircStatus" = "IRC：%@";
 "nighthawk.chat.nodeStatus" = "节点：%@";

@@ -302,7 +302,6 @@
 "nighthawk.chat.newDm" = "رسالة مباشرة جديدة";
 "nighthawk.chat.request" = "طلب";
 "nighthawk.chat.settings" = "الإعدادات";
-"nighthawk.chat.shareKey" = "مشاركة المفتاح";
 "nighthawk.chat.noMessages" = "لا رسائل بعد";
 "nighthawk.chat.ircStatus" = "IRC: %@";
 "nighthawk.chat.nodeStatus" = "العقدة: ‎%@";

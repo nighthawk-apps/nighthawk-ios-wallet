@@ -186,12 +186,22 @@ extension ChatView {
             Spacer(minLength: 0)
             // Equal-pitch trailing actions.
             HStack(spacing: 0) {
-                chatChromeIconButton(
-                    systemName: "plus",
-                    label: L10n.Nighthawk.Chat.newDm
-                ) {
-                    store.send(.newDmTapped)
+                // "+" opens a small menu: share your public key, or start a DM.
+                Menu {
+                    Button(action: { store.send(.sharePubkeyTapped) }) {
+                        Label(L10n.Nighthawk.Chat.menuPublicKey, systemImage: "key.fill")
+                    }
+                    Button(action: { store.send(.newDmTapped) }) {
+                        Label(L10n.Nighthawk.Chat.newDm, systemImage: "plus.bubble")
+                    }
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundColor(chatSelectionPinkBright)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityLabel(L10n.Nighthawk.Chat.newDm)
                 chatChromeIconButton(
                     systemName: "doc.text",
                     label: L10n.Nighthawk.Chat.request

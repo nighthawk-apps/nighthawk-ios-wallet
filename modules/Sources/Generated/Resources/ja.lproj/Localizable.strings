@@ -302,7 +302,6 @@
 "nighthawk.chat.newDm" = "新しい DM";
 "nighthawk.chat.request" = "請求";
 "nighthawk.chat.settings" = "設定";
-"nighthawk.chat.shareKey" = "鍵を共有";
 "nighthawk.chat.noMessages" = "メッセージはまだありません";
 "nighthawk.chat.ircStatus" = "IRC: %@";
 "nighthawk.chat.nodeStatus" = "ノード: %@";

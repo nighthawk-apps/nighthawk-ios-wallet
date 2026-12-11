@@ -172,21 +172,6 @@ extension ChatView {
                     )
                 }
 
-                Button(action: { store.send(.sharePubkeyTapped) }) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "key.fill")
-                            .font(.system(size: 12))
-                        Text(L10n.Nighthawk.Chat.shareKey)
-                            .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
-                    }
-                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(
-                        Capsule().stroke(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.3))
-                    )
-                }
-
                 Spacer()
             }
             .padding(.horizontal, 16)

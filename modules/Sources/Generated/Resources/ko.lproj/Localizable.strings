@@ -302,7 +302,6 @@
 "nighthawk.chat.newDm" = "새 DM";
 "nighthawk.chat.request" = "요청";
 "nighthawk.chat.settings" = "설정";
-"nighthawk.chat.shareKey" = "키 공유";
 "nighthawk.chat.noMessages" = "아직 메시지가 없습니다";
 "nighthawk.chat.ircStatus" = "IRC: %@";
 "nighthawk.chat.nodeStatus" = "노드: %@";
