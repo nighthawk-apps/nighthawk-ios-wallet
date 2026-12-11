@@ -38,8 +38,14 @@ struct FlowGrid: Equatable {
 /// position instead of rates, so the grid is never blank yet never fakes work.
 final class FlowStreamTracker {
     static let dots = 8
-    /// Seconds of history: one timeline column per second.
+    /// Columns of history, oldest on the left.
     static let window = 60
+    /// Milliseconds per column: the wave samples this often and keeps flowing while work moves.
+    static let columnMs = 100.0
+    /// How long the last measured rate keeps the wave flowing after an update; then it pauses.
+    static let activeHoldMs = 1500.0
+    /// Seconds the window spans, for the left-hand label.
+    static let windowSeconds = Int(Double(window) * columnMs / 1000)
     static let peakHold = 3
     static let estimatedCompactBlockBytes = 768.0
     static let pedersenHashesPerBlock = 8.0
@@ -52,6 +58,12 @@ final class FlowStreamTracker {
     private var pendingDecrypts = 0.0
     private var sawProgress = false
     private var flightStep = 0
+    private var lastColumnMs: Double?
+    private var lastActiveMs: Double?
+    private var heldNetwork = 0.0
+
+    /// Counts columns added; unchanged after an idle sample, so the view knows to hold still.
+    private(set) var advances = 0
 
     /// True while the grid shows the startup scan instead of measured rates.
     var inStartupFlight: Bool { !sawProgress }
@@ -68,6 +80,9 @@ final class FlowStreamTracker {
         pendingDecrypts = 0
         sawProgress = false
         flightStep = 0
+        lastColumnMs = nil
+        lastActiveMs = nil
+        heldNetwork = 0
     }
 
     /// Re-anchor the height baseline without touching the scan or history, e.g. when the
@@ -113,20 +128,36 @@ final class FlowStreamTracker {
         nowMs: Double,
         startupFlight: Bool = false
     ) -> FlowGrid {
-        defer {
+        guard let previousHeight = lastHeight, let previousMs = lastMs else {
             lastHeight = scannedHeight
             lastMs = nowMs
-        }
-        guard let lastHeight, let lastMs else {
             return startupFlight ? nextFlight() : snapshot()
         }
-        let dt = max(0.05, (nowMs - lastMs) / 1000)
-        let blocks = Double(max(0, scannedHeight - lastHeight))
+        let blocks = Double(max(0, scannedHeight - previousHeight))
         if blocks > 0 { sawProgress = true }
-        if startupFlight && !sawProgress { return nextFlight() }
+        if startupFlight && !sawProgress {
+            lastHeight = scannedHeight
+            lastMs = nowMs
+            return nextFlight()
+        }
+        // Height moved: measure the rate over the time since the last move. Within
+        // `activeHoldMs` of that, keep flowing at the measured rate (sample and hold, as the
+        // sync reports in bursts); after it, drain any work backlog, then pause.
+        let holding = lastActiveMs.map { nowMs - $0 <= Self.activeHoldMs } ?? false
+        let draining = pendingHashes >= 1 || pendingDecrypts >= 1
+        if blocks == 0 && !holding && !draining { return snapshot() }
+        if blocks > 0 {
+            heldNetwork = blocks * Self.estimatedCompactBlockBytes / max(0.05, (nowMs - previousMs) / 1000)
+            lastHeight = scannedHeight
+            lastMs = nowMs
+            lastActiveMs = nowMs
+            pendingHashes += blocks * Self.pedersenHashesPerBlock
+            pendingDecrypts += blocks * Self.outputsPerBlock
+        }
+        let network = blocks > 0 || holding ? heldNetwork : 0
+        let dt = max(0.05, (nowMs - (lastColumnMs ?? previousMs)) / 1000)
+        lastColumnMs = nowMs
 
-        pendingHashes += blocks * Self.pedersenHashesPerBlock
-        pendingDecrypts += blocks * Self.outputsPerBlock
         let hashes = pendingHashes * min(0.45, dt / 0.9)
         let decrypts = pendingDecrypts * min(0.6, dt / 0.7)
         pendingHashes -= hashes
@@ -135,13 +166,14 @@ final class FlowStreamTracker {
         history.removeFirst()
         history.append(
             FlowStreamPoint(
-                network: blocks * Self.estimatedCompactBlockBytes / dt,
+                network: network,
                 // UnifOMR only trial-decrypts the heights its clues match.
                 decrypt: decrypts / dt * (1 - weight * 0.6),
                 tree: hashes / dt,
                 omr: hashes / dt * weight
             )
         )
+        advances += 1
         return snapshot()
     }
 

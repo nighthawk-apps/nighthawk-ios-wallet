@@ -244,8 +244,11 @@ final class HomeTests: XCTestCase {
         XCTAssertFalse(tracker.inStartupFlight)
         XCTAssertGreaterThan(burst.row(.network).level, 0.9)
 
-        // A quiet second drops the network level but holds its peak as a tint.
-        let quiet = step(510, 6000)
+        // Inside the hold the wave keeps flowing at the measured rate.
+        XCTAssertGreaterThan(step(510, 6000).row(.network).level, 0.9)
+
+        // Past the hold, the network level drops but its peak stays as a tint.
+        let quiet = step(510, 7000)
         XCTAssertLessThan(quiet.row(.network).level, 0.05)
         XCTAssertGreaterThan(quiet.row(.network).peak, 0.9)
     }
@@ -260,7 +263,7 @@ final class HomeTests: XCTestCase {
         XCTAssertEqual(burst.row(.omr).level, 0, accuracy: 0.001)
 
         // Decryption and hashing drain a backlog, so they keep going after the download stops.
-        let trailing = tracker.ingest(scannedHeight: 10, unifomr: false, statusMessage: "trial", nowMs: 2000)
+        let trailing = tracker.ingest(scannedHeight: 10, unifomr: false, statusMessage: "trial", nowMs: 3000)
         XCTAssertLessThan(trailing.row(.network).level, 0.05)
         XCTAssertGreaterThan(trailing.row(.decrypt).level, 0)
         XCTAssertGreaterThan(trailing.row(.tree).level, 0)
@@ -284,6 +287,40 @@ final class HomeTests: XCTestCase {
             FlowStreamTracker.omrWeight(unifomr: true, statusMessage: "UnifOMR 2/2 digest"),
             FlowStreamTracker.omrWeight(unifomr: true, statusMessage: "scanning")
         )
+    }
+
+    func testFlowStreamFlowsDuringTheHoldThenPauses() {
+        let tracker = FlowStreamTracker()
+        func step(_ height: Int64, _ nowMs: Double) {
+            _ = tracker.ingest(scannedHeight: height, unifomr: false, statusMessage: "", nowMs: nowMs)
+        }
+        step(0, 0)
+        step(4, 1000)
+        var t = 1000.0
+        for _ in 0..<5 {
+            t += FlowStreamTracker.columnMs
+            let before = tracker.advances
+            step(4, t)
+            XCTAssertEqual(tracker.advances, before + 1, "every column in the hold flows")
+        }
+        XCTAssertEqual(tracker.recentRates().network, 4 * 768, accuracy: 1)
+        while true {
+            t += FlowStreamTracker.columnMs
+            let before = tracker.advances
+            step(4, t)
+            if tracker.advances == before { break }
+        }
+        let paused = tracker.advances
+        for _ in 0..<10 {
+            t += FlowStreamTracker.columnMs
+            step(4, t)
+        }
+        XCTAssertEqual(tracker.advances, paused, "idle samples add no columns")
+        t += FlowStreamTracker.columnMs
+        step(8, t)
+        XCTAssertEqual(tracker.advances, paused + 1)
+        let expected = 4 * 768 / ((t - 1000) / 1000)
+        XCTAssertEqual(tracker.recentRates().network, expected / Double(FlowStreamTracker.peakHold), accuracy: 1)
     }
 
     func testDeriveSyncStatusMapsRustStatesCorrectly() {

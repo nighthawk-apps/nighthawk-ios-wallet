@@ -4,7 +4,7 @@ import SwiftUI
 import UIComponents
 
 /// Sync activity as a scrolling timeline in the active Nighthawk theme, styled after
-/// the `flow` network monitor: one dot column per second, oldest (-60s) on the left
+/// the `flow` network monitor: one dot column per 100 ms, oldest on the left
 /// and now on the right. Network download grows up from a dashed midline; sync work
 /// (trial decryption, Merkle hashing and UnifOMR) grows down from it. Each half is
 /// scaled to its own peak over the window. Columns glide left between samples and
@@ -26,7 +26,7 @@ struct FlowSyncWaveView: View {
 
     @State private var tracker = FlowStreamTracker()
     @State private var grid = FlowStreamTracker().snapshot()
-    @State private var lastIngestSecond: Int = -1
+    @State private var lastIngestStep: Int = -1
     @State private var lastSampleTime: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -55,17 +55,17 @@ struct FlowSyncWaveView: View {
                 }
                 .font(.system(size: 11, weight: .semibold, design: .monospaced))
             }
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !isActive || reduceMotion)) { timeline in
+            TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: !isActive || reduceMotion)) { timeline in
                 Canvas { ctx, size in
                     drawTimeline(in: ctx, size: size, now: timeline.date)
                 }
                 .onChange(of: timeline.date) { _, date in
-                    ingestIfNewSecond(date)
+                    ingestIfNewStep(date)
                 }
             }
             .frame(height: Self.graphHeight)
             HStack {
-                Text("-\(FlowStreamTracker.window)s")
+                Text("-\(FlowStreamTracker.windowSeconds)s")
                 Spacer()
                 Text(L10n.Nighthawk.FlowSync.now)
             }
@@ -75,11 +75,11 @@ struct FlowSyncWaveView: View {
         .padding(.horizontal, Self.sidePadding)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L10n.Nighthawk.FlowSync.description)
-        .onAppear { ingestIfNewSecond(Date()) }
+        .onAppear { ingestIfNewStep(Date()) }
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { date in
             // Reduced motion pauses the timeline; still read the height once a second.
             guard reduceMotion else { return }
-            ingestIfNewSecond(date)
+            ingestIfNewStep(date)
         }
         .onChange(of: isActive) { _, active in
             if !active {
@@ -89,13 +89,17 @@ struct FlowSyncWaveView: View {
         }
     }
 
-    private func ingestIfNewSecond(_ date: Date) {
+    private func ingestIfNewStep(_ date: Date) {
         guard isActive else { return }
         let now = date.timeIntervalSince1970
-        let second = Int(now)
-        guard second != lastIngestSecond else { return }
-        lastIngestSecond = second
-        lastSampleTime = now
+        let step = Int(now * 1000 / FlowStreamTracker.columnMs)
+        guard step != lastIngestStep else { return }
+        lastIngestStep = step
+        let advancesBefore = tracker.advances
+        defer {
+            // Glide only when a column was added; an idle sample leaves the timeline still.
+            if tracker.advances != advancesBefore { lastSampleTime = now }
+        }
         grid = tracker.ingest(
             scannedHeight: scannedHeight,
             unifomr: unifomr,
@@ -128,8 +132,9 @@ struct FlowSyncWaveView: View {
         let midY = height / 2
         let count = min(all.count, max(1, Int(width / pitch)))
         let shown = Array(all.suffix(count))
-        // Glide left between once-a-second samples.
-        let sinceSample = reduceMotion ? 0 : CGFloat(min(1, max(0, seconds - lastSampleTime)))
+        // Glide one column left after each active sample, then hold until the next one.
+        let step = FlowStreamTracker.columnMs / 1000
+        let sinceSample = reduceMotion ? 0 : CGFloat(min(1, max(0, (seconds - lastSampleTime) / step)))
         let rightX = width - pitch / 2
         let flight = grid.flight
         let scanHead: Int? = flight.map { step in
