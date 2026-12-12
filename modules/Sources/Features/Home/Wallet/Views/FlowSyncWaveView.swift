@@ -97,7 +97,7 @@ struct FlowSyncWaveView: View {
         lastIngestStep = step
         let advancesBefore = tracker.advances
         defer {
-            // Glide only when a column was added; an idle sample leaves the timeline still.
+            // Glide only when a column was added; an idle reading leaves the timeline still.
             if tracker.advances != advancesBefore { lastSampleTime = now }
         }
         grid = tracker.ingest(
@@ -132,7 +132,7 @@ struct FlowSyncWaveView: View {
         let midY = height / 2
         let count = min(all.count, max(1, Int(width / pitch)))
         let shown = Array(all.suffix(count))
-        // Glide one column left after each active sample, then hold until the next one.
+        // Glide one column left after each active reading, then hold until the next one.
         let step = FlowStreamTracker.columnMs / 1000
         let sinceSample = reduceMotion ? 0 : CGFloat(min(1, max(0, (seconds - lastSampleTime) / step)))
         let rightX = width - pitch / 2

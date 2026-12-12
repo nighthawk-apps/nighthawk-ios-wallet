@@ -62,7 +62,7 @@ final class FlowStreamTracker {
     private var lastActiveMs: Double?
     private var heldNetwork = 0.0
 
-    /// Counts columns added; unchanged after an idle sample, so the view knows to hold still.
+    /// Counts columns added; unchanged after an idle reading, so the view knows to hold still.
     private(set) var advances = 0
 
     /// True while the grid shows the startup scan instead of measured rates.
@@ -141,7 +141,7 @@ final class FlowStreamTracker {
             return nextFlight()
         }
         // Height moved: measure the rate over the time since the last move. Within
-        // `activeHoldMs` of that, keep flowing at the measured rate (sample and hold, as the
+        // `activeHoldMs` of that, keep flowing at the measured rate (hold the last reading, as the
         // sync reports in bursts); after it, drain any work backlog, then pause.
         let holding = lastActiveMs.map { nowMs - $0 <= Self.activeHoldMs } ?? false
         let draining = pendingHashes >= 1 || pendingDecrypts >= 1
