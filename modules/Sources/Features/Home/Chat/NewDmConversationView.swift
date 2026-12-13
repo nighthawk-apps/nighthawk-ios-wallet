@@ -102,6 +102,58 @@ public struct NewDmConversation {
                 errorMessage = NighthawkIdentityBridge.diagnoseCardError(trimmed)
             }
         }
+
+        /// The peer fields "Start DM" saves.
+        struct PeerSave: Equatable {
+            var dmPublicKeyB58: String
+            var nhId: String?
+            var dmEpoch: UInt64?
+            var capabilities: [String]
+            var pqPublicB64: String?
+            var signatureVerified: Bool
+        }
+
+        /// Re-parses the current input so a verified card's NHID, epoch, ML-KEM key, and capabilities
+        /// are only ever saved with the DM key that card signed.
+        func peerForSave() -> PeerSave? {
+            let trimmed = theirPublicKey.trimmingCharacters(in: .whitespacesAndNewlines)
+            let parsed = NighthawkIdentityBridge.parseContactCard(trimmed)
+                .flatMap { $0.dmPublicKeyB58.isEmpty ? nil : $0 }
+            // A signed card in the field: save exactly what it verified, nothing left over on the sheet.
+            if let parsed, parsed.signatureVerified {
+                return PeerSave(
+                    dmPublicKeyB58: parsed.dmPublicKeyB58,
+                    nhId: parsed.nhid,
+                    dmEpoch: parsed.dmEpoch,
+                    capabilities: parsed.capabilities,
+                    pqPublicB64: parsed.pqPublicB64,
+                    signatureVerified: true
+                )
+            }
+            guard let key = parsed?.dmPublicKeyB58 ?? (resolvedPeerKey.isEmpty ? nil : resolvedPeerKey) else {
+                return nil
+            }
+            // Scan / deep link: the field holds only the DM key extracted from the card this sheet verified.
+            if theirSignatureVerified, !resolvedPeerKey.isEmpty, trimmed == resolvedPeerKey, key == resolvedPeerKey {
+                return PeerSave(
+                    dmPublicKeyB58: key,
+                    nhId: theirNhId,
+                    dmEpoch: theirDmEpoch,
+                    capabilities: theirCapabilities,
+                    pqPublicB64: theirPqPublicB64,
+                    signatureVerified: true
+                )
+            }
+            // Anything else (an edited key, an unsigned link, a bare key) imports the DM key only.
+            return PeerSave(
+                dmPublicKeyB58: key,
+                nhId: nil,
+                dmEpoch: nil,
+                capabilities: ["dm"],
+                pqPublicB64: nil,
+                signatureVerified: false
+            )
+        }
     }
 
     public enum Action: BindableAction, Equatable {
@@ -122,6 +174,9 @@ public struct NewDmConversation {
     }
 
     @Dependency(\.userStoredPreferences) var userStoredPreferences
+
+    /// Where "Start DM" saves the contact; tests pass a store on a throwaway Keychain item.
+    let cryptoStore: DarkircCryptoStore
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -225,9 +280,7 @@ public struct NewDmConversation {
                 return .none
 
             case .startDmTapped:
-                let parsedCard = NighthawkIdentityBridge.parseContactCard(state.theirPublicKey)
-                guard let theirPub = parsedCard.flatMap({ $0.dmPublicKeyB58.isEmpty ? nil : $0.dmPublicKeyB58 })
-                    ?? (state.resolvedPeerKey.isEmpty ? nil : state.resolvedPeerKey) else {
+                guard let peer = state.peerForSave() else {
                     state.errorMessage = NighthawkIdentityBridge.diagnoseCardError(state.theirPublicKey)
                         ?? L10n.Nighthawk.Chat.NewDm.errorInvalidClipboard
                     return .none
@@ -238,14 +291,9 @@ public struct NewDmConversation {
                     return .none
                 }
                 state.isBusy = true
-                let theirPqPublicB64 = parsedCard.map(\.pqPublicB64) ?? state.theirPqPublicB64
-                let theirNhId = parsedCard?.nhid ?? state.theirNhId
-                let theirDmEpoch = parsedCard?.dmEpoch ?? state.theirDmEpoch
-                let theirCapabilities = (parsedCard?.capabilities.isEmpty == false)
-                    ? (parsedCard?.capabilities ?? [])
-                    : state.theirCapabilities
                 let existingSecret = state.mySecretKey
                 let existingPublic = state.myPublicKey
+                let cryptoStore = cryptoStore
 
                 return .run { send in
                     let resolvedSecret: String
@@ -253,24 +301,25 @@ public struct NewDmConversation {
                     if !existingSecret.isEmpty && !existingPublic.isEmpty {
                         resolvedSecret = existingSecret
                         resolvedPublic = existingPublic
-                    } else if let kp = DarkircContactManager.generateKeypair() {
-                        resolvedSecret = kp.secretB58
-                        resolvedPublic = kp.publicB58
-                        await send(.keysGenerated(secretB58: kp.secretB58, publicB58: kp.publicB58))
+                    } else if let keypair = DarkircContactManager.generateKeypair() {
+                        resolvedSecret = keypair.secretB58
+                        resolvedPublic = keypair.publicB58
+                        await send(.keysGenerated(secretB58: keypair.secretB58, publicB58: keypair.publicB58))
                     } else {
                         await send(.saveFailed(L10n.Nighthawk.Chat.NewDm.errorKeygen))
                         return
                     }
                     do {
-                        let contact = try await DarkircCryptoStore.shared.addContact(
+                        let contact = try await cryptoStore.addContact(
                             contactLabel: label,
-                            theirPublicB58: theirPub,
+                            theirPublicB58: peer.dmPublicKeyB58,
                             mySecretB58: resolvedSecret,
                             myPublicB58: resolvedPublic,
-                            pqPublicB64: theirPqPublicB64,
-                            nhId: theirNhId,
-                            dmEpoch: theirDmEpoch,
-                            capabilities: theirCapabilities
+                            pqPublicB64: peer.pqPublicB64,
+                            nhId: peer.nhId,
+                            dmEpoch: peer.dmEpoch,
+                            capabilities: peer.capabilities,
+                            signatureVerified: peer.signatureVerified
                         )
                         await send(.contactSaved(contact))
                     } catch {
@@ -293,7 +342,9 @@ public struct NewDmConversation {
         }
     }
 
-    public init() {}
+    public init(cryptoStore: DarkircCryptoStore = .shared) {
+        self.cryptoStore = cryptoStore
+    }
 }
 
 // MARK: - View
@@ -375,8 +426,8 @@ struct NewDmConversationView: View {
                                         )
                                     Text(
                                         store.theirSignatureVerified
-                                            ? "Signature verified (Ed25519)"
-                                            : "Unsigned / legacy key import"
+                                            ? L10n.Nighthawk.Chat.NewDm.signatureVerified
+                                            : L10n.Nighthawk.Chat.NewDm.unsignedImport
                                     )
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                     .foregroundColor(

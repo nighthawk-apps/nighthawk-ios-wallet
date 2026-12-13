@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - nighthawk-dark
+      - release/*
+  push:
+    branches:
+      - main
+      - nighthawk-dark
+      - release/*
+
+jobs:
+  macos:
+    name: Lint, privacy checks, and unit tests
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install SwiftLint
+        run: brew install swiftlint
+
+      - name: SwiftLint
+        run: DYLD_FRAMEWORK_PATH=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib swiftlint lint
+
+      - name: Privacy and log checks
+        run: bash scripts/pre_publish_checks.sh
+
+      - name: Lint localizations
+        run: find modules/Sources/Generated/Resources -name 'Localizable.strings' -print0 | xargs -0 -n1 plutil -lint
+
+      - name: Unit tests
+        run: |
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ { print $2; exit }')
+          test -n "$UDID"
+          xcodebuild test \
+            -project stealth.xcodeproj \
+            -scheme stealth-testnet \
+            -destination "platform=iOS Simulator,id=${UDID}" \
+            -only-testing:stealthTests

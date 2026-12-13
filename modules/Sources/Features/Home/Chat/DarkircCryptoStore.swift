@@ -27,6 +27,9 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
     public let nhId: String?
     public let dmEpoch: UInt64?
     public let capabilities: [String]
+    /// True only when the contact came from a signed card blackhawk verified. Only then does the
+    /// NHID mean anything: the safety number and post-quantum badge require it.
+    public let signatureVerified: Bool
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -39,6 +42,7 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
         case nhId
         case dmEpoch
         case capabilities
+        case signatureVerified
     }
 
     public init(
@@ -51,7 +55,8 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
         pqPublicB64: String? = nil,
         nhId: String? = nil,
         dmEpoch: UInt64? = nil,
-        capabilities: [String] = []
+        capabilities: [String] = [],
+        signatureVerified: Bool = false
     ) {
         self.id = id
         self.contactLabel = contactLabel
@@ -59,10 +64,12 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
         self.mySecretB58 = mySecretB58
         self.myPublicB58 = myPublicB58
         self.createdAt = createdAt
-        self.pqPublicB64 = pqPublicB64
-        self.nhId = nhId
-        self.dmEpoch = dmEpoch
-        self.capabilities = capabilities
+        // Unverified contacts keep the DM key only: no NHID, epoch, PQ key, or extra capabilities.
+        self.signatureVerified = signatureVerified
+        self.pqPublicB64 = signatureVerified ? pqPublicB64 : nil
+        self.nhId = signatureVerified ? nhId : nil
+        self.dmEpoch = signatureVerified ? dmEpoch : nil
+        self.capabilities = signatureVerified ? capabilities : capabilities.filter { $0 == "dm" }
     }
 
     public init(from decoder: Decoder) throws {
@@ -73,14 +80,29 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
         mySecretB58 = try container.decode(String.self, forKey: .mySecretB58)
         myPublicB58 = try container.decode(String.self, forKey: .myPublicB58)
         createdAt = try container.decode(Date.self, forKey: .createdAt)
-        pqPublicB64 = try container.decodeIfPresent(String.self, forKey: .pqPublicB64)
-        nhId = try container.decodeIfPresent(String.self, forKey: .nhId)
-        dmEpoch = try container.decodeIfPresent(UInt64.self, forKey: .dmEpoch)
-        capabilities = try container.decodeIfPresent([String].self, forKey: .capabilities) ?? []
+        let storedPq = try container.decodeIfPresent(String.self, forKey: .pqPublicB64)
+        let storedNhId = try container.decodeIfPresent(String.self, forKey: .nhId)
+        // Records written before this flag existed: only signed cards ever carried an ML-KEM key.
+        let verified = try container.decodeIfPresent(Bool.self, forKey: .signatureVerified)
+            ?? (storedPq != nil && storedNhId != nil)
+        signatureVerified = verified
+        pqPublicB64 = verified ? storedPq : nil
+        nhId = verified ? storedNhId : nil
+        dmEpoch = verified ? try container.decodeIfPresent(UInt64.self, forKey: .dmEpoch) : nil
+        let storedCaps = try container.decodeIfPresent([String].self, forKey: .capabilities) ?? []
+        capabilities = verified ? storedCaps : storedCaps.filter { $0 == "dm" }
     }
 
     /// Only a signed card's ML-KEM key puts a contact on the post-quantum Double Ratchet.
-    public var ratchetCapable: Bool { pqPublicB64 != nil }
+    public var ratchetCapable: Bool { signatureVerified && pqPublicB64 != nil }
+
+    /// The peer NHID, only when a verified signed card vouched for it.
+    public var verifiedNhId: String? {
+        guard signatureVerified,
+              let nhId = nhId?.trimmingCharacters(in: .whitespacesAndNewlines),
+              NighthawkIdentityBridge.decodeNhidEd25519PublicKey(nhId) != nil else { return nil }
+        return nhId
+    }
 }
 
 // MARK: - DmConversation metadata
@@ -168,13 +190,11 @@ public actor DarkircCryptoStore {
             unregisterDmContact(nick: oldLabel)
             registeredRustLabels.remove(oldLabel)
         }
-        for contact in contacts {
-            if registerInRust(contact) {
-                registeredRustLabels = registeredRustLabels.filter {
-                    $0 == contact.contactLabel || $0.caseInsensitiveCompare(contact.contactLabel) != .orderedSame
-                }
-                registeredRustLabels.insert(contact.contactLabel)
+        for contact in contacts where registerInRust(contact) {
+            registeredRustLabels = registeredRustLabels.filter {
+                $0 == contact.contactLabel || $0.caseInsensitiveCompare(contact.contactLabel) != .orderedSame
             }
+            registeredRustLabels.insert(contact.contactLabel)
         }
     }
 
@@ -189,7 +209,8 @@ public actor DarkircCryptoStore {
         pqPublicB64: String? = nil,
         nhId: String? = nil,
         dmEpoch: UInt64? = nil,
-        capabilities: [String] = []
+        capabilities: [String] = [],
+        signatureVerified: Bool = false
     ) throws -> DmContact {
         ensureLoaded()
         guard loaded else {
@@ -209,7 +230,8 @@ public actor DarkircCryptoStore {
             pqPublicB64: pqPublicB64,
             nhId: resolvedNhId,
             dmEpoch: dmEpoch,
-            capabilities: capabilities
+            capabilities: capabilities,
+            signatureVerified: signatureVerified
         )
         let previousContacts = contacts
         let previousConversations = conversations
@@ -259,6 +281,7 @@ public actor DarkircCryptoStore {
             throw KeychainWriteError.status(status)
         }
         saveConversationsToDisk()
+        // The store only carries an existing NHID over when the DM key is unchanged.
         let existing = NighthawkContactStore.findByNick(contact.contactLabel)
         NighthawkContactStore.upsert(
             NighthawkContact(
@@ -267,9 +290,9 @@ public actor DarkircCryptoStore {
                 dmPublicKey: theirPublicB58,
                 walletAddress: existing?.walletAddress,
                 ratchetCapable: contact.ratchetCapable,
-                nhId: contact.nhId ?? existing?.nhId,
-                dmEpoch: contact.dmEpoch ?? existing?.dmEpoch,
-                capabilities: contact.capabilities.isEmpty ? (existing?.capabilities ?? []) : contact.capabilities
+                nhId: contact.verifiedNhId,
+                dmEpoch: contact.dmEpoch,
+                capabilities: contact.capabilities
             )
         )
         return contact

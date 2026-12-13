@@ -32,6 +32,7 @@ public struct ChatSecureStorage {
         static let nhidDisplay = "darkfi_chat_nhid_display"
         static let dmEpoch = "darkfi_chat_dm_epoch"
         static let nhidWalletBacked = "darkfi_chat_nhid_wallet_backed"
+        static let rtcIceServers = "nighthawk_rtc_ice_servers"
     }
 
     private let keychain: KeychainSwift
@@ -187,6 +188,24 @@ public struct ChatSecureStorage {
         )
     }
 
+    // MARK: - Call relay servers
+
+    public var rtcIceServers: String? {
+        keychain.get(Keys.rtcIceServers)
+    }
+
+    public func setRtcIceServers(_ value: String?) {
+        if let value {
+            keychain.set(
+                value,
+                forKey: Keys.rtcIceServers,
+                withAccess: .accessibleWhenUnlockedThisDeviceOnly
+            )
+        } else {
+            keychain.delete(Keys.rtcIceServers)
+        }
+    }
+
     // MARK: - Wipe
 
     /// Removes all chat secrets from the Keychain.
@@ -199,5 +218,6 @@ public struct ChatSecureStorage {
         keychain.delete(Keys.nhidDisplay)
         keychain.delete(Keys.dmEpoch)
         keychain.delete(Keys.nhidWalletBacked)
+        keychain.delete(Keys.rtcIceServers)
     }
 }

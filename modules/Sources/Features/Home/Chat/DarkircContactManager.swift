@@ -19,19 +19,36 @@
 
 import DarkfiCore
 import Foundation
+import WalletStorage
+
+/// The DM keypair this device advertises, derived from the keychain NHID root at `dmEpoch`.
+public struct DmIdentityKeys: Equatable, Sendable {
+    public let nhid: String
+    public let dmEpoch: UInt64
+    public let publicB58: String
+}
 
 /// Manages DM contact crypto operations.
 public enum DarkircContactManager {
-    /// Generate a new DM keypair using the Rust FFI.
+    /// Rotates the advertised DM keypair to the next DM epoch of the NHID root and stores it, so the
+    /// signed `nighthawk://card` still matches the key it advertises. Returns nil without an NHID
+    /// root: a random keypair would leave this device sharing a key no card can sign.
+    public static func rotateDmKeys(storage: ChatSecureStorage = ChatSecureStorage()) -> DmIdentityKeys? {
+        guard let root = storage.nhidRoot, !root.isEmpty else { return nil }
+        let nextEpoch = storage.dmEpoch &+ 1
+        guard let derived = NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root, personaIndex: 0, dmEpoch: nextEpoch),
+              !derived.dmPublicKeyB58.isEmpty,
+              !derived.dmSecretKeyB58.isEmpty else {
+            return nil
+        }
+        storage.setDmEpoch(derived.dmEpoch)
+        storage.setNhidDisplay(derived.nhid)
+        storage.setDerivedDmKeypair(publicKey: derived.dmPublicKeyB58, secretKey: derived.dmSecretKeyB58)
+        return DmIdentityKeys(nhid: derived.nhid, dmEpoch: derived.dmEpoch, publicB58: derived.dmPublicKeyB58)
+    }
+
+    /// Generate a stock DarkIRC DM keypair using the Rust FFI, for a device without an NHID root.
     /// Returns (secretB58, publicB58) or nil if FFI unavailable.
-    ///
-    /// NOTE: generateDmKeypair is defined in the UDL but the current generated
-    /// Swift bindings don't include it. This uses a stub that generates random bytes
-    /// until the bindings are regenerated. When available, use:
-    /// ```
-    /// let kp = generateDmKeypair()
-    /// return (kp.secretB58, kp.publicB58)
-    /// ```
     public static func generateKeypair() -> (secretB58: String, publicB58: String)? {
         // Real ChaCha20 keypair from the UniFFI crate. A random secret/public
         // pair generated independently does not form a valid crypto_box key.

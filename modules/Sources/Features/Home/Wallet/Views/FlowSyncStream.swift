@@ -100,12 +100,12 @@ final class FlowStreamTracker {
     /// `peakHold` seconds.
     func recentRates() -> FlowStreamPoint {
         let recent = history.suffix(Self.peakHold)
-        let n = Double(max(1, recent.count))
+        let sampleCount = Double(max(1, recent.count))
         return FlowStreamPoint(
-            network: recent.map(\.network).reduce(0, +) / n,
-            decrypt: recent.map(\.decrypt).reduce(0, +) / n,
-            tree: recent.map(\.tree).reduce(0, +) / n,
-            omr: recent.map(\.omr).reduce(0, +) / n
+            network: recent.map(\.network).reduce(0, +) / sampleCount,
+            decrypt: recent.map(\.decrypt).reduce(0, +) / sampleCount,
+            tree: recent.map(\.tree).reduce(0, +) / sampleCount,
+            omr: recent.map(\.omr).reduce(0, +) / sampleCount
         )
     }
 
@@ -116,8 +116,8 @@ final class FlowStreamTracker {
         let work = history.map { $0.decrypt + $0.tree + $0.omr }
         let netPeak = max(history.map(\.network).max() ?? 0, 1e-9)
         let workPeak = max(work.max() ?? 0, 1e-9)
-        return zip(history, work).map { point, w in
-            (network: min(1, point.network / netPeak), work: min(1, w / workPeak))
+        return zip(history, work).map { point, workRate in
+            (network: min(1, point.network / netPeak), work: min(1, workRate / workPeak))
         }
     }
 
@@ -155,11 +155,11 @@ final class FlowStreamTracker {
             pendingDecrypts += blocks * Self.outputsPerBlock
         }
         let network = blocks > 0 || holding ? heldNetwork : 0
-        let dt = max(0.05, (nowMs - (lastColumnMs ?? previousMs)) / 1000)
+        let elapsed = max(0.05, (nowMs - (lastColumnMs ?? previousMs)) / 1000)
         lastColumnMs = nowMs
 
-        let hashes = pendingHashes * min(0.45, dt / 0.9)
-        let decrypts = pendingDecrypts * min(0.6, dt / 0.7)
+        let hashes = pendingHashes * min(0.45, elapsed / 0.9)
+        let decrypts = pendingDecrypts * min(0.6, elapsed / 0.7)
         pendingHashes -= hashes
         pendingDecrypts -= decrypts
         let weight = Self.omrWeight(unifomr: unifomr, statusMessage: statusMessage)
@@ -168,9 +168,9 @@ final class FlowStreamTracker {
             FlowStreamPoint(
                 network: network,
                 // UnifOMR only trial-decrypts the heights its clues match.
-                decrypt: decrypts / dt * (1 - weight * 0.6),
-                tree: hashes / dt,
-                omr: hashes / dt * weight
+                decrypt: decrypts / elapsed * (1 - weight * 0.6),
+                tree: hashes / elapsed,
+                omr: hashes / elapsed * weight
             )
         )
         advances += 1

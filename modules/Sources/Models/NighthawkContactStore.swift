@@ -56,9 +56,15 @@ public enum NighthawkContactStore {
         let cleanNhId = (nhId?.isEmpty == false) ? nhId : nil
         guard !dmKey.isEmpty || cleanAddr != nil || cleanNhId != nil else { return load() }
 
-        let existingByAddr = cleanAddr.flatMap { findByWalletAddress($0) }
-        let existingByNhId = cleanNhId.flatMap { findByNhId($0) }
-        let existingByNick = nick.isEmpty ? nil : findByNick(nick)
+        // Identity fields (NHID, epoch, capabilities, ratchet) carry over only from a record with
+        // the same DM key. A new key under an existing nickname must not inherit a verified NHID,
+        // or the old safety number would vouch for a key it never signed.
+        let sameKey: (NighthawkContact?) -> NighthawkContact? = { existing in
+            existing.flatMap { dmKey.isEmpty || $0.dmPublicKey == dmKey ? $0 : nil }
+        }
+        let existingByAddr = sameKey(cleanAddr.flatMap { findByWalletAddress($0) })
+        let existingByNhId = sameKey(cleanNhId.flatMap { findByNhId($0) })
+        let existingByNick = sameKey(nick.isEmpty ? nil : findByNick(nick))
         let resolvedNick = !nick.isEmpty
             ? nick
             : (existingByNhId?.nickname ?? existingByAddr?.nickname ?? cleanAddr ?? cleanNhId ?? "")

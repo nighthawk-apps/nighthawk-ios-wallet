@@ -40,16 +40,16 @@ final class PaymentRequestUriFindTests: XCTestCase {
                 nickname: "Alice"
             )
         )
-        // Nothing to sign without an NHID root: an unsigned legacy contact, never an unsigned card.
-        XCTAssertTrue(uri.hasPrefix("nighthawk://contact?"))
+        // Nothing to sign without an NHID root: the bare DM key, with no nickname or address.
+        XCTAssertEqual(uri, sampleB58Key)
+        XCTAssertFalse(uri.contains("nighthawk://contact"))
         XCTAssertFalse(uri.contains("drk:"))
-        XCTAssertFalse(uri.contains("drk1"))
-        XCTAssertFalse(uri.contains("addr="))
 
         let parsed = try XCTUnwrap(NighthawkContacts.parseInvite(uri))
         XCTAssertEqual(parsed.dmPublicKey, sampleB58Key)
-        XCTAssertEqual(parsed.nickname, "Alice")
+        XCTAssertEqual(parsed.nickname, "")
         XCTAssertFalse(parsed.ratchetCapable)
+        XCTAssertNil(parsed.nhId)
         XCTAssertNil(parsed.walletAddress)
     }
 
@@ -62,14 +62,21 @@ final class PaymentRequestUriFindTests: XCTestCase {
     }
 
     func testParseContactCardAllFormats() throws {
-        let legacy = try XCTUnwrap(
+        XCTAssertNil(
             NighthawkIdentityBridge.parseContactCard("nighthawk://contact?nick=Ada&k=dmPk123&addr=drk1xyz&dr=1")
         )
-        XCTAssertEqual(legacy.nickname, "Ada")
-        XCTAssertEqual(legacy.dmPublicKeyB58, "dmPk123")
-        XCTAssertEqual(legacy.walletAddress, "drk1xyz")
-        // `dr=1` alone does not enable the ratchet: only a signed card's ML-KEM key does.
-        XCTAssertFalse(legacy.ratchetCapable)
+        let spoofed = try XCTUnwrap(
+            NighthawkIdentityBridge.parseContactCard(
+                "nighthawk://contact?nick=Ada&id=nhid1spoof&ep=9&k=\(sampleB58Key)&addr=drk1xyz"
+            )
+        )
+        XCTAssertFalse(spoofed.signatureVerified)
+        XCTAssertEqual(spoofed.dmPublicKeyB58, sampleB58Key)
+        XCTAssertNil(spoofed.nickname)
+        XCTAssertNil(spoofed.nhid)
+        XCTAssertNil(spoofed.walletAddress)
+        XCTAssertEqual(spoofed.capabilities, ["dm"])
+        XCTAssertFalse(spoofed.ratchetCapable)
 
         let pubkeyMarker = try XCTUnwrap(
             NighthawkIdentityBridge.parseContactCard("add me !darkfi-dm-pubkey:\(sampleB58Key) please")

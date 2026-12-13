@@ -148,7 +148,14 @@ extension SendFlow {
     ) -> Effect<SendFlow.Action> {
         if result.address.isEmpty, result.contactInvite != nil {
             _ = state.path.popLast()
-            return .none
+            guard let cardUri = result.contactCardUri else { return .none }
+            // A contact card is not a payment: close Send and let the user confirm the contact in
+            // the New DM sheet. The pause lets this sheet finish closing before that one opens.
+            return .run { _ in
+                await dismiss()
+                try? await Task.sleep(for: .milliseconds(600))
+                await MainActor.run { ContactCardHandoff.offer(cardUri) }
+            }
         }
         state.recipient = result.address
         state.amountToSendInput = result.amount ?? state.amountToSendInput

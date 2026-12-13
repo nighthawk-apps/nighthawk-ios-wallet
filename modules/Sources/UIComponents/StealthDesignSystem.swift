@@ -93,18 +93,33 @@ public enum StealthTheme {
 
         // Sync flow grid rows (network, decrypt, Merkle tree, UnifOMR): distinct and readable in
         // every theme. Same sets as desktop's --color-flow-* and Android's ExtendedColors.
-        public static var flowNetwork: Color { flowPalette.0 }
-        public static var flowDecrypt: Color { flowPalette.1 }
-        public static var flowTree: Color { flowPalette.2 }
-        public static var flowOmr: Color { flowPalette.3 }
+        public static var flowNetwork: Color { flowPalette.network }
+        public static var flowDecrypt: Color { flowPalette.decrypt }
+        public static var flowTree: Color { flowPalette.tree }
+        public static var flowOmr: Color { flowPalette.omr }
 
-        private static var flowPalette: (Color, Color, Color, Color) {
+        /// Hex colors for the four sync flow rows.
+        private struct FlowPalette {
+            let network: Color
+            let decrypt: Color
+            let tree: Color
+            let omr: Color
+
+            init(_ network: UInt32, _ decrypt: UInt32, _ tree: UInt32, _ omr: UInt32) {
+                self.network = StealthTheme.Colors.rgb(network)
+                self.decrypt = StealthTheme.Colors.rgb(decrypt)
+                self.tree = StealthTheme.Colors.rgb(tree)
+                self.omr = StealthTheme.Colors.rgb(omr)
+            }
+        }
+
+        private static var flowPalette: FlowPalette {
             switch activeTheme {
-            case .dark: return (rgb(0x5E9BAF), rgb(0xB48EAD), rgb(0x7FC4A0), rgb(0xE6C07B))
-            case .light: return (rgb(0x1F6F8B), rgb(0x8E3B8C), rgb(0x2F7D4F), rgb(0xA86A00))
-            case .paper: return (rgb(0x2C5F7A), rgb(0x7A3E65), rgb(0x4F6B2C), rgb(0x9A5B12))
-            case .midnight: return (rgb(0x9B87F5), rgb(0xF58AC7), rgb(0x6FD3C1), rgb(0xFFD37A))
-            case .cyberpunk, .default: return (rgb(0x5CE1FF), rgb(0xC94BB8), rgb(0x39FF88), rgb(0xFFD6F6))
+            case .dark: return FlowPalette(0x5E9BAF, 0xB48EAD, 0x7FC4A0, 0xE6C07B)
+            case .light: return FlowPalette(0x1F6F8B, 0x8E3B8C, 0x2F7D4F, 0xA86A00)
+            case .paper: return FlowPalette(0x2C5F7A, 0x7A3E65, 0x4F6B2C, 0x9A5B12)
+            case .midnight: return FlowPalette(0x9B87F5, 0xF58AC7, 0x6FD3C1, 0xFFD37A)
+            case .cyberpunk, .default: return FlowPalette(0x5CE1FF, 0xC94BB8, 0x39FF88, 0xFFD6F6)
             }
         }
 

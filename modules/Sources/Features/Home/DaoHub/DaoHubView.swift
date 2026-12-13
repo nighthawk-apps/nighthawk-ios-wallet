@@ -451,28 +451,32 @@ private extension DaoHubView {
         }
     }
 
+    func proposalHeading(_ detail: ProposalFull, payment: DaoPayment?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(payment?.title(tokens: store.tokenNames) ?? L10n.Nighthawk.DaoHub.onePayment)
+                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 28))
+                .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+            if let payment {
+                Text(L10n.Nighthawk.DaoHub.toRecipient(payment.recipientShort))
+                    .font(.custom(FontFamily.IbmPlexMono.regular.name, size: 13))
+                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+            }
+            if !detail.hasPlaintextData {
+                Text(L10n.Nighthawk.DaoHub.noPaymentDetails)
+                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+            }
+            Text(detail.brief.daoName)
+                .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+        }
+    }
+
     func proposalBody(_ detail: ProposalFull) -> some View {
         let proposal = detail.brief
         let payment = DaoPayment(summaryLine: proposal.summaryLine)
         let phase = store.state.phase(of: proposal)
         let dao = store.selectedDao
         return VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(payment?.title(tokens: store.tokenNames) ?? L10n.Nighthawk.DaoHub.onePayment)
-                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 28))
-                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
-                if let payment {
-                    Text(L10n.Nighthawk.DaoHub.toRecipient(payment.recipientShort))
-                        .font(.custom(FontFamily.IbmPlexMono.regular.name, size: 13))
-                        .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                }
-                if !detail.hasPlaintextData {
-                    Text(L10n.Nighthawk.DaoHub.noPaymentDetails)
-                        .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                }
-                Text(proposal.daoName)
-                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-            }
+            proposalHeading(detail, payment: payment)
 
             card {
                 VStack(alignment: .leading, spacing: 6) {

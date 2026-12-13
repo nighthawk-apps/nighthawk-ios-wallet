@@ -586,7 +586,8 @@ class ChatTests: XCTestCase {
             pqPublicB64: "pqKeyB64",
             nhId: "nhid1bob",
             dmEpoch: 5,
-            capabilities: ["dm", "dr", "rtc-audio"]
+            capabilities: ["dm", "dr", "rtc-audio"],
+            signatureVerified: true
         )
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
@@ -657,7 +658,8 @@ class ChatTests: XCTestCase {
         // Without the root there is nothing to sign: the bare DM key, still without the address.
         state.myContactCard = ChatSettings.signedContactCard(nhidRoot: nil, state: state)
         let bare = try XCTUnwrap(state.myContactInviteUri)
-        XCTAssertTrue(bare.hasPrefix("nighthawk://contact?"))
+        XCTAssertEqual(bare, identity.dmPublicKeyB58)
+        XCTAssertFalse(bare.contains("nighthawk://contact"))
         XCTAssertFalse(bare.contains("drk1secretwalletaddress"))
     }
 

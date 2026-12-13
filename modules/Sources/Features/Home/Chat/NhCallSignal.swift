@@ -3,6 +3,7 @@ import Darwin
 import Foundation
 import Generated
 import Models
+import WalletStorage
 
 /// Compact `NHCALL1:` frames. Wire format matches `blackhawk-rtc` `signaling.rs`
 /// and Android `NhCallSignal.kt`.
@@ -118,7 +119,7 @@ public struct NhCallIceConfig: Equatable, Sendable {
         iceServers.contains { raw in
             let lower = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             let usable = relaySocksPort != nil ? Self.isStreamTurn(lower) : Self.isPlainUdpTurn(lower)
-            return usable && !Self.isProhibitedGoogleHost(Self.extractHost(lower))
+            return usable && !Self.isProhibitedUri(lower)
         }
     }
 
@@ -127,11 +128,20 @@ public struct NhCallIceConfig: Equatable, Sendable {
         uriLower.hasPrefix("turns:") || (uriLower.hasPrefix("turn:") && !isPlainUdpTurn(uriLower))
     }
 
-    /// `turn:` without `transport=tcp`: the only relay form blackhawk-rtc dials.
+    /// `turn:` without `transport=tcp` or `transport=tls`. The `#fragment` is dropped before the query is read.
     static func isPlainUdpTurn(_ uriLower: String) -> Bool {
         guard uriLower.hasPrefix("turn:") else { return false }
-        guard let query = uriLower.firstIndex(of: "?") else { return true }
-        return !uriLower[uriLower.index(after: query)...].split(separator: "&").contains("transport=tcp")
+        let beforeFragment = String(uriLower.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+        let query: String
+        if let queryIdx = beforeFragment.firstIndex(of: "?") {
+            query = String(beforeFragment[beforeFragment.index(after: queryIdx)...])
+        } else {
+            query = ""
+        }
+        let blocked: Set<String> = ["transport=tcp", "transport=tls"]
+        return !query.split(separator: "&").contains { token in
+            blocked.contains(token.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
     }
 
     public var prefersTurnRelay: Bool {
@@ -144,7 +154,7 @@ public struct NhCallIceConfig: Equatable, Sendable {
             let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return nil }
             let lower = trimmed.lowercased()
-            guard !Self.isProhibitedGoogleHost(Self.extractHost(lower)) else { return nil }
+            guard !Self.isProhibitedUri(lower) else { return nil }
             let prio: Int
             if lower.hasPrefix("turns:") {
                 prio = 0
@@ -172,12 +182,12 @@ public struct NhCallIceConfig: Equatable, Sendable {
     }
 
     /// Media goes through the relay; the contact never sees this phone's IP.
-    public static let relayedSummary = "Relayed · IP hidden"
-    public static let relayPreferredSummary = "Relay preferred · direct allowed"
+    public static let relayedSummary = L10n.Nighthawk.Calls.policyRelayed
+    public static let relayPreferredSummary = L10n.Nighthawk.Calls.policyRelayPreferred
     /// Relay-only is on but no relay server is set, so media cannot connect.
     public static let relayMissingSummary = L10n.Nighthawk.Calls.relayMissing
     /// Opt-in direct media: the contact can see this phone's IP.
-    public static let directSummary = "Direct · contact can see your IP"
+    public static let directSummary = L10n.Nighthawk.Calls.policyDirect
 
     public func policySummary() -> String {
         if hasTurnServer && requiresTurnRelay {
@@ -210,11 +220,8 @@ public struct NhCallIceConfig: Equatable, Sendable {
     }
 
     public static func storedServers() -> [String] {
-        let raw = UserDefaults.standard.string(forKey: serversDefaultsKey) ?? ""
-        return raw
-            .split { $0 == "\n" || $0 == "," }
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
+        migrateLegacyIceServersIfNeeded()
+        return parseServerList(ChatSecureStorage().rtcIceServers ?? "")
     }
 
     public static func setStoredServers(_ servers: [String]) {
@@ -222,7 +229,28 @@ public struct NhCallIceConfig: Equatable, Sendable {
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
             .joined(separator: "\n")
-        UserDefaults.standard.set(joined, forKey: serversDefaultsKey)
+        let storage = ChatSecureStorage()
+        storage.setRtcIceServers(joined.isEmpty ? nil : joined)
+        UserDefaults.standard.removeObject(forKey: serversDefaultsKey)
+    }
+
+    /// One-time move out of plaintext UserDefaults. The plaintext key is always deleted.
+    public static func migrateLegacyIceServersIfNeeded() {
+        guard let legacy = UserDefaults.standard.string(forKey: serversDefaultsKey) else { return }
+        let storage = ChatSecureStorage()
+        if (storage.rtcIceServers ?? "").isEmpty, !legacy.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            storage.setRtcIceServers(legacy)
+        }
+        UserDefaults.standard.removeObject(forKey: serversDefaultsKey)
+    }
+
+    /// Relay list, direct-media opt-in, and privacy-network relay flag. Wallet deletion calls this.
+    public static func wipePersistedCallConfig() {
+        ChatSecureStorage().setRtcIceServers(nil)
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: serversDefaultsKey)
+        defaults.removeObject(forKey: allowDirectDefaultsKey)
+        defaults.removeObject(forKey: relayOverNetworkDefaultsKey)
     }
 
     public static func current(disableDirectConnection: Bool, relaySocksPort: UInt16? = nil) -> NhCallIceConfig {
@@ -245,7 +273,45 @@ public struct NhCallIceConfig: Equatable, Sendable {
     }
 
     static func extractHost(_ uriLower: String) -> String {
-        let authority = extractAuthority(uriLower)
+        hostOf(authorityOf(uriLower))
+    }
+
+    /// True when either host reading is Google's: after the credentials, and as if there were
+    /// none (up to the first `/`, `?`, `#`, or `@`). An `@` in the query or path cannot hide
+    /// `stun.l.google.com`.
+    static func isProhibitedUri(_ uriLower: String) -> Bool {
+        let rest = afterScheme(uriLower)
+        let noUserinfo = rest.prefix { char in
+            char != "/" && char != "?" && char != "#" && char != "@"
+        }
+        return isProhibitedGoogleHost(extractHost(uriLower)) || isProhibitedGoogleHost(hostOf(String(noUserinfo)))
+    }
+
+    private static func afterScheme(_ uriLower: String) -> String {
+        let withoutScheme: String
+        if let colon = uriLower.firstIndex(of: ":") {
+            withoutScheme = String(uriLower[uriLower.index(after: colon)...])
+        } else {
+            withoutScheme = uriLower
+        }
+        return withoutScheme.hasPrefix("//") ? String(withoutScheme.dropFirst(2)) : withoutScheme
+    }
+
+    /// `host[:port]` after credentials. Query and fragment are removed before `@`, and `/`
+    /// ends the authority only after the last `@`, so a slash inside a TURN password stays.
+    private static func authorityOf(_ uriLower: String) -> String {
+        let beforeQuery = String(afterScheme(uriLower).split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+        let beforeFragment = String(beforeQuery.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+        let afterCredentials: String
+        if let at = beforeFragment.lastIndex(of: "@") {
+            afterCredentials = String(beforeFragment[beforeFragment.index(after: at)...])
+        } else {
+            afterCredentials = beforeFragment
+        }
+        return String(afterCredentials.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+    }
+
+    private static func hostOf(_ authority: String) -> String {
         if authority.hasPrefix("[") {
             return String(authority.dropFirst().split(separator: "]").first ?? "")
         }
@@ -254,22 +320,7 @@ public struct NhCallIceConfig: Equatable, Sendable {
 
     /// `host[:port]` with the scheme, `//`, credentials, path and query removed.
     private static func extractAuthority(_ uriLower: String) -> String {
-        let withoutScheme: String
-        if let colon = uriLower.firstIndex(of: ":") {
-            withoutScheme = String(uriLower[uriLower.index(after: colon)...])
-        } else {
-            withoutScheme = uriLower
-        }
-        let withoutSlashes = withoutScheme.hasPrefix("//")
-            ? String(withoutScheme.dropFirst(2))
-            : withoutScheme
-        let withoutUserinfo: String
-        if let at = withoutSlashes.lastIndex(of: "@") {
-            withoutUserinfo = String(withoutSlashes[withoutSlashes.index(after: at)...])
-        } else {
-            withoutUserinfo = withoutSlashes
-        }
-        return String(withoutUserinfo.split(whereSeparator: { $0 == "/" || $0 == "?" || $0 == "#" }).first ?? "")
+        authorityOf(uriLower)
     }
 
     /// The port text after the host, or nil when the URI has none.
@@ -323,7 +374,7 @@ public struct NhCallIceConfig: Equatable, Sendable {
         let lower = trimmed.lowercased()
         guard serverSchemes.contains(where: { lower.hasPrefix($0) }) else { return false }
         let host = extractHost(lower)
-        guard !host.isEmpty, !isProhibitedGoogleHost(host) else { return false }
+        guard !host.isEmpty, !isProhibitedUri(lower) else { return false }
         guard let port = extractPort(lower) else { return true }
         guard let value = Int(port) else { return false }
         return (1...65535).contains(value)
@@ -366,57 +417,72 @@ public enum NhCallSignal {
         }
         let video = frame.video ? "1" : "0"
         let ufrag = frame.iceUfrag.isEmpty ? "-" : frame.iceUfrag
-        let fp = frame.dtlsFpHex.isEmpty ? "-" : frame.dtlsFpHex
-        return "\(prefix)\(letter)|\(frame.callId)|\(frame.unixS)|\(video)|\(ufrag)|\(fp)"
+        let fingerprint = frame.dtlsFpHex.isEmpty ? "-" : frame.dtlsFpHex
+        return "\(prefix)\(letter)|\(frame.callId)|\(frame.unixS)|\(video)|\(ufrag)|\(fingerprint)"
     }
 
+    private static let kindByLetter: [String: NhCallKind] = [
+        "O": .offer,
+        "A": .answer,
+        "R": .ringing,
+        "H": .hangup,
+        "X": .reject
+    ]
+
     public static func decode(_ raw: String, nowUnixS: UInt64) -> NhCallFrame? {
+        guard let parts = splitSignal(raw), parts.count == 6 else { return nil }
+        guard let kind = kindByLetter[parts[0]], validCallId(parts[1]), let unixS = UInt64(parts[2]) else {
+            return nil
+        }
+        guard let video = videoFlag(parts[3]),
+              let ufrag = dashToken(parts[4], validUfrag),
+              let fingerprint = dashToken(parts[5], validFp),
+              timestampFresh(unixS, now: nowUnixS, ttl: callTTL(kind)) else {
+            return nil
+        }
+        return NhCallFrame(
+            kind: kind,
+            callId: parts[1],
+            unixS: unixS,
+            video: video,
+            iceUfrag: ufrag,
+            dtlsFpHex: fingerprint
+        )
+    }
+
+    private static func splitSignal(_ raw: String) -> [String]? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.hasPrefix(prefix) else { return nil }
         let rest = String(trimmed.dropFirst(prefix.count))
-        let parts = rest.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
-        guard parts.count == 6, parts[0].count == 1 else { return nil }
-        let kind: NhCallKind
-        switch parts[0] {
-        case "O": kind = .offer
-        case "A": kind = .answer
-        case "R": kind = .ringing
-        case "H": kind = .hangup
-        case "X": kind = .reject
+        return rest.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+    }
+
+    private static func videoFlag(_ token: String) -> Bool? {
+        switch token {
+        case "0": return false
+        case "1": return true
         default: return nil
         }
-        guard validCallId(parts[1]), let unixS = UInt64(parts[2]) else { return nil }
-        let video: Bool
-        switch parts[3] {
-        case "0": video = false
-        case "1": video = true
-        default: return nil
-        }
-        let ufrag: String
-        if parts[4] == "-" {
-            ufrag = ""
-        } else if validUfrag(parts[4]) {
-            ufrag = parts[4]
-        } else {
-            return nil
-        }
-        let fp: String
-        if parts[5] == "-" {
-            fp = ""
-        } else if validFp(parts[5]) {
-            fp = parts[5]
-        } else {
-            return nil
-        }
-        let ttl: UInt64
+    }
+
+    private static func dashToken(_ token: String, _ valid: (String) -> Bool) -> String? {
+        if token == "-" { return "" }
+        if valid(token) { return token }
+        return nil
+    }
+
+    private static func callTTL(_ kind: NhCallKind) -> UInt64 {
         switch kind {
-        case .offer: ttl = 45
-        case .answer: ttl = 30
-        default: ttl = 120
+        case .offer: return 45
+        case .answer: return 30
+        default: return 120
         }
-        if unixS > nowUnixS &+ 10 { return nil }
-        if nowUnixS >= unixS && nowUnixS - unixS > ttl { return nil }
-        return NhCallFrame(kind: kind, callId: parts[1], unixS: unixS, video: video, iceUfrag: ufrag, dtlsFpHex: fp)
+    }
+
+    private static func timestampFresh(_ unixS: UInt64, now: UInt64, ttl: UInt64) -> Bool {
+        if unixS > now &+ 10 { return false }
+        if now >= unixS && now - unixS > ttl { return false }
+        return true
     }
 
     public static func encodeCandidate(_ candidate: NhCallIceCandidate) -> String? {
@@ -429,7 +495,21 @@ public enum NhCallSignal {
         if !candidate.icePwd.isEmpty && !validIcePwd(candidate.icePwd) { return nil }
         let ufrag = candidate.iceUfrag.isEmpty ? "-" : candidate.iceUfrag
         let pwd = candidate.icePwd.isEmpty ? "-" : candidate.icePwd
-        let wire = "\(prefix)C|\(candidate.callId)|\(candidate.unixS)|\(candidate.candidateType.rawValue)|\(candidate.transport.rawValue)|\(candidate.address.trimmingCharacters(in: .whitespacesAndNewlines))|\(candidate.port)|\(ufrag)|\(pwd)"
+        let address = candidate.address.trimmingCharacters(in: .whitespacesAndNewlines)
+        let kind = candidate.candidateType.rawValue
+        let transport = candidate.transport.rawValue
+        let fields = [
+            "\(prefix)C",
+            candidate.callId,
+            "\(candidate.unixS)",
+            "\(kind)",
+            "\(transport)",
+            address,
+            "\(candidate.port)",
+            ufrag,
+            pwd
+        ]
+        let wire = fields.joined(separator: "|")
         guard wire.utf8.count <= maxWireBytes else { return nil }
         return wire
     }
@@ -486,7 +566,7 @@ public enum NhCallSignal {
     /// Symmetric 6-digit Short Authentication String (`"123 456"`) matching `blackhawk-rtc::derive_call_sas`.
     public static func deriveSas(callId: String, fpA: String, fpB: String) -> String? {
         guard validCallId(callId), validFp(fpA), validFp(fpB) else { return nil }
-        if fpA.allSatisfy({ $0 == "0" }) || fpB.allSatisfy({ $0 == "0" }) { return nil }
+        if !hasUsableDtlsHex(fpA) || !hasUsableDtlsHex(fpB) { return nil }
         let (first, second) = fpA <= fpB ? (fpA, fpB) : (fpB, fpA)
         let digest = Array(SHA256.hash(data: Data("nh-call-sas-v1|\(callId)|\(first)|\(second)".utf8)))
         let rawVal = (UInt32(digest[0]) << 24)
@@ -497,20 +577,26 @@ public enum NhCallSignal {
         return String(format: "%03u %03u", code / 1_000, code % 1_000)
     }
 
+    /// 64 lowercase hex digits with at least one non-zero. All-zero is not a DTLS fingerprint.
+    public static func hasUsableDtlsHex(_ hex: String) -> Bool {
+        guard validFp(hex) else { return false }
+        return hex.contains { $0 != "0" }
+    }
+
     private static func validCallId(_ id: String) -> Bool {
         id.count == 16 && id.allSatisfy { $0.isHexDigit && !$0.isUppercase }
     }
 
-    private static func validUfrag(_ s: String) -> Bool {
-        (4...16).contains(s.count) && s.allSatisfy(\.isAsciiAlnum)
+    private static func validUfrag(_ token: String) -> Bool {
+        (4...16).contains(token.count) && token.allSatisfy(\.isAsciiAlnum)
     }
 
-    private static func validFp(_ s: String) -> Bool {
-        s.count == 64 && s.allSatisfy { $0.isHexDigit && !$0.isUppercase }
+    private static func validFp(_ token: String) -> Bool {
+        token.count == 64 && token.allSatisfy { $0.isHexDigit && !$0.isUppercase }
     }
 
-    private static func validIcePwd(_ s: String) -> Bool {
-        (16...64).contains(s.count) && s.allSatisfy { $0.isAsciiAlnum || $0 == "+" || $0 == "/" }
+    private static func validIcePwd(_ token: String) -> Bool {
+        (16...64).contains(token.count) && token.allSatisfy { $0.isAsciiAlnum || $0 == "+" || $0 == "/" }
     }
 
     private static func isValidIpLiteral(_ raw: String) -> Bool {

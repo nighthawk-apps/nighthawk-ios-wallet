@@ -202,13 +202,18 @@ final class HomeTests: XCTestCase {
         XCTAssertEqual(replaced.count, 2)
         XCTAssertEqual(replaced.first?.label, "AdaNew")
 
-        let uri = NighthawkContacts.contactInviteUri(
-            NighthawkContact(id: "ada", nickname: "Ada", dmPublicKey: "dmPk123", walletAddress: "drk1xyz")
+        let key = "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
+        let uri = NighthawkContacts.contactCardUri(
+            nhId: "nhid1spoof",
+            dmPublicKey: key,
+            nickname: "Ada"
         )
+        XCTAssertEqual(uri, key)
         let parsed = NighthawkContacts.parseInvite(uri ?? "")
-        XCTAssertEqual(parsed?.nickname, "Ada")
-        XCTAssertEqual(parsed?.dmPublicKey, "dmPk123")
-        XCTAssertEqual(parsed?.walletAddress, "drk1xyz")
+        XCTAssertEqual(parsed?.dmPublicKey, key)
+        XCTAssertEqual(parsed?.nickname, "")
+        XCTAssertNil(parsed?.nhId)
+        XCTAssertNil(parsed?.walletAddress)
     }
 
     func testSyncStatusWaveHiddenWhenDisconnectedOrIdle() {

@@ -87,12 +87,15 @@ public struct Scan {
 
                 let network = DarkfiNetwork.activeLabel
                 var parseResult = uriParser.parseAddressOrPaymentUri(code.data, network)
-                if let invite = NighthawkContacts.parseInvite(code.data),
+                let trimmedCode = code.data.trimmingCharacters(in: .whitespacesAndNewlines)
+                if let invite = NighthawkContacts.parseInvite(trimmedCode),
                    ["nighthawk://contact", "nighthawk://card"].contains(where: {
-                       code.data.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix($0)
+                       trimmedCode.lowercased().hasPrefix($0)
                    }) {
-                    _ = NighthawkContactStore.upsert(invite)
+                    // Never saved here: the card goes to the New DM sheet, where the user confirms
+                    // it. `parseInvite` already dropped every identity field an unsigned card claims.
                     parseResult.contactInvite = invite
+                    parseResult.contactCardUri = trimmedCode
                     if let addr = invite.walletAddress, derivationTool.isDarkFiAddress(addr, network) {
                         parseResult.address = addr
                     }

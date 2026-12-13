@@ -5,11 +5,10 @@
 //  FFI-ready bridge for Nighthawk Identity (nhid1...), contact cards (nighthawk://card),
 //  Ed25519 signature verification over canonical Rust card bytes, and symmetric NHID safety numbers.
 //
-//  NOTE: UniFFI bindings in blackhawk.swift / DarkfiCore.xcframework are not
-//  regenerated in this sprint. `nhidRootFromWalletMnemonic` and `deriveNhIdentity`
-//  intentionally return `nil` until `./scripts/build-darkfi-mobile-ffi-ios.sh`
-//  exposes the Rust NHID derivation functions. Signed `nighthawk://card?...` and
-//  JSON cards still verify Ed25519 signatures directly via Bech32m + CryptoKit.
+//  NHID derivation, card signing, card verification, and safety numbers all run in
+//  blackhawk (`DarkfiCore.xcframework`). Only a card blackhawk verified carries an
+//  NHID, DM epoch, capabilities, or ML-KEM-768 key; unsigned inputs import a bare
+//  32-byte DarkFi/DarkIRC DM key and nothing else.
 //
 
 import Foundation
@@ -121,9 +120,10 @@ public enum NighthawkIdentityBridge {
         )
     }
 
-    /// Formats a signed `nighthawk://card?...` contact card (blackhawk signs it, including the ML-KEM
-    /// key) when `nhidRoot` is present and matches the DM key; otherwise an unsigned legacy
-    /// `nighthawk://contact?...`. Never embeds a `drk:` address.
+    /// Formats the signed `nighthawk://card?...` contact card (blackhawk signs it, including the
+    /// ML-KEM key) when `nhidRoot` is present and derives the DM key. Without a root there is nothing
+    /// to sign, so this returns the bare 32-byte Base58 DM key that stock DarkFi/DarkIRC clients
+    /// import. Never emits an unsigned `nighthawk://contact?` URI and never embeds a `drk:` address.
     public static func formatContactCard(
         nhidRoot: Data? = nil,
         nhid: String? = nil,
@@ -138,7 +138,7 @@ public enum NighthawkIdentityBridge {
         if let root = nhidRoot,
            !root.isEmpty,
            let derived,
-           (trimmedDm.isEmpty || trimmedDm == derived.dmPublicKeyB58),
+           trimmedDm.isEmpty || trimmedDm == derived.dmPublicKeyB58,
            let signed = try? DarkfiCore.formatContactCard(
                nhidRoot: [UInt8](root),
                personaIndex: 0,
@@ -150,19 +150,8 @@ public enum NighthawkIdentityBridge {
            !signed.uri.isEmpty {
             return signed.uri
         }
-        // Without an NHID root there is nothing to sign: share the legacy unsigned contact URI,
-        // which blackhawk parses as a plain (stock DarkIRC style) contact.
         let effectiveDm = !trimmedDm.isEmpty ? trimmedDm : (derived?.dmPublicKeyB58 ?? "")
-        guard !effectiveDm.isEmpty else { return "" }
-        var components = URLComponents()
-        components.scheme = "nighthawk"
-        components.host = "contact"
-        var items = [URLQueryItem(name: "k", value: effectiveDm)]
-        if let nick = nickname?.trimmingCharacters(in: .whitespacesAndNewlines), !nick.isEmpty {
-            items.append(URLQueryItem(name: "n", value: nick))
-        }
-        components.queryItems = items
-        return components.string ?? ""
+        return isDmPublicKey(effectiveDm) ? effectiveDm : ""
     }
 
     /// Explains why a pasted contact card was rejected, or returns `nil` if valid for DM setup.
@@ -182,6 +171,9 @@ public enum NighthawkIdentityBridge {
         if lower.hasPrefix("nighthawk://card") {
             return "Incomplete Nighthawk contact card URI."
         }
+        if lower.contains("nighthawk://contact") {
+            return "Unsigned contact links carry no verified identity. Ask your contact for a signed card or their DM key."
+        }
         if trimmed.hasPrefix("{") && trimmed.hasSuffix("}") {
             if trimmed.contains("\"sig\"") {
                 return "Contact card JSON signature verification failed."
@@ -191,82 +183,49 @@ public enum NighthawkIdentityBridge {
         return "Paste a valid Nighthawk contact card (nighthawk://card?...) or 32-byte base58 DM public key."
     }
 
-    /// Parses `nighthawk://card?...` (including embedded in text), JSON contact cards (`{"id":...}`),
-    /// legacy `nighthawk://contact?...`, `!darkfi-dm-pubkey:<bs58>`, `drk:`/`darkfi:` URIs, and raw 32-byte Base58 DM keys.
+    /// Parses a contact. Every input goes through blackhawk's `parseContactCard`:
     ///
-    /// Signed `nighthawk://card?...` and JSON cards are verified by blackhawk and fail closed (`nil`).
+    /// - Signed `nighthawk://card?...` URIs (also embedded in text) and JSON cards are verified by
+    ///   blackhawk and fail closed (`nil`). Only these carry an NHID, DM epoch, capabilities, and
+    ///   the ML-KEM-768 key, so only these can show a safety number or use the post-quantum ratchet.
+    /// - Unsigned inputs (`nighthawk://contact?k=...`, `!darkfi-dm-pubkey:<bs58>`, a raw Base58 key)
+    ///   import nothing but a validated 32-byte DarkFi/DarkIRC DM public key: no NHID, epoch, PQ key,
+    ///   nickname, or capabilities beyond `dm`, whatever the link claims.
+    /// - `drk:` / `darkfi:` invoices give a wallet address only, never a DM identity.
     public static func parseContactCard(_ raw: String) -> NhidParsedCard? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
-
         let lower = trimmed.lowercased()
-        // Signed cards (URI or JSON) are verified only by blackhawk, which also checks the
-        // ML-KEM-768 key they sign. Its verdict is final.
-        if lower.contains("nighthawk://card") || (trimmed.hasPrefix("{") && trimmed.hasSuffix("}")) {
-            guard let card = try? DarkfiCore.parseContactCard(raw: trimmed),
-                  card.signatureVerified else {
-                return nil
-            }
-            return NhidParsedCard(
-                nhid: card.nhid,
-                dmPublicKeyB58: card.dmPublicB58 ?? "",
-                dmEpoch: card.dmEpoch,
-                nickname: card.nick,
-                walletAddress: card.walletAddress,
-                capabilities: card.capabilities,
-                pqPublicB64: card.pqPublicB64,
-                timestampUnix: card.timestampUnix,
-                signatureVerified: true,
-                sourceKind: card.sourceKind
-            )
+        let looksSigned = lower.contains("nighthawk://card") || (trimmed.hasPrefix("{") && trimmed.hasSuffix("}"))
+        guard let card = try? DarkfiCore.parseContactCard(raw: trimmed) else { return nil }
+        if card.signatureVerified {
+            return verifiedCard(card)
         }
-
-        if let uri = extractUri(in: trimmed, prefixLower: "nighthawk://contact?"),
-           let components = URLComponents(string: uri) {
-            return parseLegacyContactComponents(components)
-        }
-
-        if let markerRange = trimmed.range(of: "!darkfi-dm-pubkey:") {
-            let afterPrefix = trimmed[markerRange.upperBound...]
-            let key = String(afterPrefix.prefix(while: { $0.isLetter || $0.isNumber }))
-            if let decoded = decodeBase58(key), decoded.count == 32 {
-                return NhidParsedCard(
-                    dmPublicKeyB58: key,
-                    capabilities: ["dm"],
-                    sourceKind: "share_line"
-                )
-            }
-        }
-
-        if lower.hasPrefix("drk:") || lower.hasPrefix("darkfi:") {
-            return parseDrkAddressUri(trimmed)
-        }
-
-        if !trimmed.contains(where: \.isWhitespace),
-           let decoded = decodeBase58(trimmed),
-           decoded.count == 32 {
-            return NhidParsedCard(
-                dmPublicKeyB58: trimmed,
-                capabilities: ["dm"],
-                sourceKind: "raw_dm_key"
-            )
-        }
-
-        return nil
+        // A card blackhawk could not verify is rejected, never downgraded to an unsigned import.
+        guard !looksSigned, card.sourceKind != "card_uri", card.sourceKind != "card_json" else { return nil }
+        return unsignedImport(card, trimmedInput: trimmed)
     }
 
     /// Symmetric 10x5-digit safety number, computed by blackhawk so every platform shows the
     /// same number for the same pair. Empty when either ID is malformed.
     public static func safetyNumberForNhids(localNhid: String, peerNhid: String) -> String {
-        let a = localNhid.trimmingCharacters(in: .whitespacesAndNewlines)
-        let b = peerNhid.trimmingCharacters(in: .whitespacesAndNewlines)
-        return (try? DarkfiCore.safetyNumberForNhids(localNhid: a, peerNhid: b)) ?? ""
+        let local = localNhid.trimmingCharacters(in: .whitespacesAndNewlines)
+        let peer = peerNhid.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard decodeNhidEd25519PublicKey(local) != nil, decodeNhidEd25519PublicKey(peer) != nil else { return "" }
+        return (try? DarkfiCore.safetyNumberForNhids(localNhid: local, peerNhid: peer)) ?? ""
     }
 
     /// The ML-KEM-768 card key as the bytes `registerDmContact` expects; nil for stock contacts.
     public static func pqKeyBytes(_ pqPublicB64: String?) -> [UInt8]? {
         guard let pqPublicB64, let data = decodeBase64UrlNoPad(pqPublicB64) else { return nil }
         return [UInt8](data)
+    }
+
+    /// True for a 32-byte Base58 DarkFi/DarkIRC DM public key.
+    public static func isDmPublicKey(_ raw: String) -> Bool {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, (32...44).contains(trimmed.count) else { return false }
+        return decodeBase58(trimmed)?.count == 32
     }
 
     /// Abbreviated `nhid1…` representation for list rows and headers.
@@ -292,8 +251,8 @@ public enum NighthawkIdentityBridge {
 
         var values: [UInt8] = []
         values.reserveCapacity(dataPart.count)
-        for ch in dataPart {
-            guard let idx = bech32Charset.firstIndex(of: ch) else { return nil }
+        for char in dataPart {
+            guard let idx = bech32Charset.firstIndex(of: char) else { return nil }
             values.append(UInt8(idx))
         }
         guard bech32Polymod(hrpExpand(hrp), values) == bech32mConst else { return nil }
@@ -320,77 +279,64 @@ private extension NighthawkIdentityBridge {
         return rawToken.trimmingCharacters(in: trailingPunct)
     }
 
-    static func queryValue(_ items: [URLQueryItem], names: String...) -> String? {
-        for name in names {
-            if let value = items.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame })?.value?
-                .trimmingCharacters(in: .whitespacesAndNewlines),
-               !value.isEmpty {
-                return value
-            }
-        }
-        return nil
-    }
-
-    static func parseCapabilities(_ raw: String?) -> [String] {
-        guard let raw else { return [] }
-        var seen = Set<String>()
-        return raw
-            .split(separator: ",")
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
-            .filter { !$0.isEmpty && seen.insert($0).inserted }
-    }
-
     static func decodeBase64UrlNoPad(_ raw: String) -> Data? {
-        var s = raw
+        var padded = raw
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "-", with: "+")
             .replacingOccurrences(of: "_", with: "/")
-        let rem = s.count % 4
+        let rem = padded.count % 4
         if rem == 2 {
-            s.append("==")
+            padded.append("==")
         } else if rem == 3 {
-            s.append("=")
+            padded.append("=")
         } else if rem == 1 {
             return nil
         }
-        return Data(base64Encoded: s)
+        return Data(base64Encoded: padded)
     }
 
-    static func parseLegacyContactComponents(_ components: URLComponents) -> NhidParsedCard? {
-        let items = components.queryItems ?? []
-        let nhid = queryValue(items, names: "id", "nhid", "nh_id")
-        let nick = queryValue(items, names: "n", "nick", "nickname", "name", "label")
-        let dm = queryValue(items, names: "k", "dm", "pubkey", "key", "dm_pubkey", "dmPublicKey") ?? ""
-        let addr = queryValue(items, names: "addr", "address", "wallet", "walletAddress")
-        let ep = queryValue(items, names: "e", "ep", "epoch", "dm_epoch", "dmEpoch").flatMap { UInt64($0) }
-        let caps = parseCapabilities(queryValue(items, names: "cap", "caps", "capabilities"))
-        guard !dm.isEmpty || addr != nil else { return nil }
+    /// A signed card blackhawk verified: it must name a well-formed NHID and a 32-byte DM key.
+    static func verifiedCard(_ card: ParsedContactCard) -> NhidParsedCard? {
+        let nhid = card.nhid?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let dmKey = card.dmPublicB58?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard decodeNhidEd25519PublicKey(nhid) != nil, isDmPublicKey(dmKey) else { return nil }
+        let pqKey = card.pqPublicB64.flatMap { decodeBase64UrlNoPad($0) == nil ? nil : $0 }
         return NhidParsedCard(
             nhid: nhid,
-            dmPublicKeyB58: dm,
-            dmEpoch: ep,
-            nickname: nick,
-            walletAddress: addr,
-            capabilities: caps,
-            sourceKind: "legacy_contact_uri"
+            dmPublicKeyB58: dmKey,
+            dmEpoch: card.dmEpoch,
+            nickname: card.nick,
+            walletAddress: card.walletAddress,
+            capabilities: card.capabilities,
+            pqPublicB64: pqKey,
+            timestampUnix: card.timestampUnix,
+            signatureVerified: true,
+            sourceKind: card.sourceKind
         )
     }
 
-    static func parseDrkAddressUri(_ raw: String) -> NhidParsedCard? {
-        let lower = raw.lowercased()
-        let withoutScheme: String
-        if lower.hasPrefix("drk:") {
-            withoutScheme = String(raw.dropFirst(4))
-        } else if lower.hasPrefix("darkfi:") {
-            withoutScheme = String(raw.dropFirst(7))
-        } else {
+    /// Anything unsigned yields a bare DM key (or a `drk:` wallet address), stripped of every
+    /// identity claim the input made.
+    static func unsignedImport(_ card: ParsedContactCard, trimmedInput: String) -> NhidParsedCard? {
+        let dmKey = card.dmPublicB58?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !dmKey.isEmpty {
+            guard isDmPublicKey(dmKey) else { return nil }
+            // blackhawk finds a key anywhere in free text; only a whole-input key counts here.
+            if card.sourceKind == "raw_dm_key" && trimmedInput != dmKey { return nil }
+            return NhidParsedCard(
+                dmPublicKeyB58: dmKey,
+                capabilities: ["dm"],
+                signatureVerified: false,
+                sourceKind: card.sourceKind
+            )
+        }
+        let lower = trimmedInput.lowercased()
+        guard lower.hasPrefix("drk:") || lower.hasPrefix("darkfi:"),
+              let address = card.walletAddress?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !address.isEmpty else {
             return nil
         }
-        let clean = withoutScheme.hasPrefix("//") ? String(withoutScheme.dropFirst(2)) : withoutScheme
-        let address = String(clean.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !address.isEmpty else { return nil }
-        return NhidParsedCard(dmPublicKeyB58: "", walletAddress: address, sourceKind: "wallet_invoice")
+        return NhidParsedCard(dmPublicKeyB58: "", walletAddress: address, signatureVerified: false, sourceKind: card.sourceKind)
     }
 
     static func hrpExpand(_ hrp: String) -> [UInt8] {

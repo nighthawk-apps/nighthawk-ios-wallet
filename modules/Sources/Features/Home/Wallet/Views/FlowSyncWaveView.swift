@@ -162,14 +162,24 @@ struct FlowSyncWaveView: View {
                 }
             }
             for row in 0..<Self.dotRows {
-                let dy = Self.midlineGap / 2 + rowPitch * (CGFloat(row) + 0.5)
-                let halves: [(Color, Bool, CGFloat)] = [
-                    (networkColor, row < upDots && flight == nil, midY - dy),
-                    (decryptColor, row < downDots && flight == nil, midY + dy),
+                let offsetY = Self.midlineGap / 2 + rowPitch * (CGFloat(row) + 0.5)
+                let halves = [
+                    FlowDotHalf(color: networkColor, filled: row < upDots && flight == nil, y: midY - offsetY),
+                    FlowDotHalf(color: decryptColor, filled: row < downDots && flight == nil, y: midY + offsetY)
                 ]
-                for (color, filled, y) in halves {
-                    let r = filled && newest ? radius * 1.15 : radius
-                    let dot = Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+                for half in halves {
+                    let color = half.color
+                    let filled = half.filled
+                    let y = half.y
+                    let dotRadius = filled && newest ? radius * 1.15 : radius
+                    let dot = Path(
+                        ellipseIn: CGRect(
+                            x: x - dotRadius,
+                            y: y - dotRadius,
+                            width: dotRadius * 2,
+                            height: dotRadius * 2
+                        )
+                    )
                     if filled {
                         ctx.fill(dot, with: .color(color.opacity(newest ? 1 : Self.oldAlpha)))
                     } else if row == 0, scanned > 0 {
@@ -222,3 +232,10 @@ public struct FlowSyncStreamPreview: View {
     }
 }
 #endif
+
+/// One half (above or below the midline) of a dot column cell.
+private struct FlowDotHalf {
+    let color: Color
+    let filled: Bool
+    let y: CGFloat
+}

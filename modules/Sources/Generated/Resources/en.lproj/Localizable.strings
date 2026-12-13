@@ -736,9 +736,9 @@
 "nighthawk.settingsTab.chatSettings.remove" = "Remove";
 "nighthawk.settingsTab.chatSettings.addContact" = "Add encrypted contact";
 "nighthawk.settingsTab.chatSettings.applyReconnect" = "Apply & reconnect";
-"nighthawk.settingsTab.chatSettings.inviteQrTitle" = "Contact Invite QR (nighthawk://contact)";
+"nighthawk.settingsTab.chatSettings.inviteQrTitle" = "Contact card QR";
 "nighthawk.settingsTab.chatSettings.copyInviteUri" = "Copy contact invite URI";
-"nighthawk.settingsTab.chatSettings.pasteInvitePlaceholder" = "Paste nighthawk://contact?... invite";
+"nighthawk.settingsTab.chatSettings.pasteInvitePlaceholder" = "Paste a nighthawk://card link or DM public key";
 "nighthawk.settingsTab.chatSettings.fill" = "Fill";
 "nighthawk.settingsTab.chatSettings.nickname" = "Nickname";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "Peer DM public key (Base58)";
@@ -748,10 +748,11 @@
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi wallet address (optional)";
 "nighthawk.settingsTab.chatSettings.addContactButton" = "Add contact";
 "nighthawk.settingsTab.chatSettings.addContactSheetTitle" = "Add Encrypted Contact";
-"nighthawk.settingsTab.chatSettings.errorInvalidInvite" = "Unrecognized invite URI. Expected nighthawk://contact?... or drk:...";
+"nighthawk.settingsTab.chatSettings.errorInvalidInvite" = "Unrecognized contact. Paste a signed nighthawk://card link or a 32-byte Base58 DM public key.";
 "nighthawk.settingsTab.chatSettings.errorInvalidNick" = "Enter a valid contact nickname (cannot start with #).";
 "nighthawk.settingsTab.chatSettings.errorInvalidDmKeys" = "Provide valid 32-byte Base58 DM keys.";
 "nighthawk.settingsTab.chatSettings.errorMissingContactData" = "Enter DM keys or a DarkFi wallet address.";
+"nighthawk.settingsTab.chatSettings.errorKeyRotation" = "Could not rotate your DM keys. This device has no Nighthawk ID to derive them from.";
 
 // Chat & New DM
 "nighthawk.chat.clearnetAlertTitle" = "Open clearnet link?";
@@ -802,6 +803,8 @@
 "nighthawk.chat.newDm.errorKeygen" = "Failed to generate DM keypair";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Clipboard does not contain a valid base58 public key.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Could not save this contact to the Keychain.";
+"nighthawk.chat.newDm.signatureVerified" = "Signature verified (Ed25519)";
+"nighthawk.chat.newDm.unsignedImport" = "Unsigned DM key: no verified identity";
 
 // MARK: - Strings moved out of Swift code
 "nighthawk.calls.incomingVideo" = "Incoming video call";
@@ -835,6 +838,12 @@
 "nighthawk.calls.acceptedAudio" = "Accepted audio call";
 "nighthawk.calls.answered" = "Call answered";
 "nighthawk.calls.declined" = "Call declined";
+"nighthawk.calls.missed" = "Missed call";
+"nighthawk.calls.reconnecting" = "Reconnecting… the call continues when chat is back.";
+"nighthawk.calls.secureSetupFailed" = "Could not set up an encrypted call. The call was ended.";
+"nighthawk.calls.policyRelayed" = "Relayed · IP hidden";
+"nighthawk.calls.policyRelayPreferred" = "Relay preferred · direct allowed";
+"nighthawk.calls.policyDirect" = "Direct · contact can see your IP";
 "nighthawk.calls.relayMissing" = "Calls need a relay server. Add one in Chat settings.";
 "nighthawk.calls.unreachable" = "Could not reach your contact. Check your connection and call again.";
 "nighthawk.calls.permissionRequired" = "Permission required";
@@ -869,6 +878,21 @@
 "nighthawk.chat.errors.nicknameChanged" = "Your nickname is now: %@";
 "nighthawk.chat.errors.joinedChannel" = "Joined channel: %@";
 "nighthawk.chat.errors.invalidNickname" = "Enter a valid contact nickname.";
+"nighthawk.chat.errors.offlineWillSend" = "Offline. The message will send when chat reconnects.";
+"nighthawk.chat.slash.helpHeader" = "Available DarkIRC commands:";
+"nighthawk.chat.slash.helpNick" = "  /nick <name> — Change nickname (1–24 characters)";
+"nighthawk.chat.slash.helpJoin" = "  /join <#channel> — Join or switch to channel";
+"nighthawk.chat.slash.helpPart" = "  /part — Leave current channel";
+"nighthawk.chat.slash.helpClear" = "  /clear — Clear messages in current view";
+"nighthawk.chat.slash.helpMe" = "  /me <action> — Send action message (* nick action)";
+"nighthawk.chat.slash.helpMsg" = "  /msg <target> <text> — Send message to channel or nick";
+"nighthawk.chat.slash.helpHelp" = "  /help — Show this help message";
+"nighthawk.chat.slash.unknownCommand" = "Unknown command '%@'. Type /help for DarkIRC commands.";
+"nighthawk.chat.slash.invalidNick" = "Invalid nickname. Usage: /nick <name> (1–24 alphanumeric/underscore characters)";
+"nighthawk.chat.slash.usageJoin" = "Usage: /join <#channel>";
+"nighthawk.chat.slash.usageMe" = "Usage: /me <action>";
+"nighthawk.chat.slash.usageMsg" = "Usage: /msg <target> <message>";
+"nighthawk.chat.slash.dmHelp" = "DM commands: /me <action>, /clear, /help. Messages are encrypted to %@.";
 "nighthawk.contactCard.nighthawkId" = "Nighthawk ID";
 "nighthawk.contactCard.peerNighthawkId" = "Nighthawk ID: %@";
 "nighthawk.contactCard.yourNighthawkId" = "Your Nighthawk ID: %@";
@@ -886,7 +910,10 @@
 "nighthawk.contactCard.deleteThread" = "Delete thread";
 "nighthawk.contactCard.contactInfo" = "Contact info";
 "nighthawk.contactCard.copyNighthawkId" = "Copy Nighthawk ID";
+"nighthawk.contactCard.unverified" = "Not verified. Only a signed Nighthawk card shows a safety number.";
+"nighthawk.contactCard.pqVerified" = "Post-quantum, verified card";
 "nighthawk.notifications.newPrivateMessage" = "New private message";
+"nighthawk.notifications.title" = "Nighthawk";
 "nighthawk.settingsTab.advanced.disableDirect.title" = "Disable direct connections";
 "nighthawk.settingsTab.advanced.disableDirect.confirm" = "Disable Direct";
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Permanently block Direct (clearnet) fallback and \"Continue without Nym\" across wallet and chat. All traffic will require Nym or Tor.";

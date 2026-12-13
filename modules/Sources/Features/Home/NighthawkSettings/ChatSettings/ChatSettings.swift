@@ -51,25 +51,18 @@ public struct ChatSettings {
         public var myNickname: String = ""
         public var myWalletAddress: String?
         public var isGeneratingKeys: Bool = false
+        public var keyRotationError: String?
         /// Signed `nighthawk://card` with the NHID and ML-KEM keys. The reducer builds it from the
         /// keychain NHID root, so the root itself never enters state.
         public var myContactCard: String?
 
         public var myContactInviteUri: String? {
             if let card = myContactCard, !card.isEmpty { return card }
-            // No NHID root (or a DM key that is not derived from it): share the bare DM key as
-            // an unsigned contact URI.
+            // No NHID root (or a DM key that is not derived from it): share the bare 32-byte DM
+            // key, which stock DarkFi/DarkIRC clients import. Never an unsigned contact URI.
             let dmKey = myDmPublicKey?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let cleanNhid = myNhid?.trimmingCharacters(in: .whitespacesAndNewlines)
-            let effectiveNhid = (cleanNhid?.isEmpty == false) ? cleanNhid : nil
-            guard !dmKey.isEmpty || effectiveNhid != nil else { return nil }
-            let nick = myNickname.trimmingCharacters(in: .whitespacesAndNewlines)
-            return NighthawkContacts.contactCardUri(
-                nhId: effectiveNhid,
-                dmPublicKey: dmKey,
-                dmEpoch: dmEpoch,
-                nickname: nick.isEmpty ? nil : nick
-            )
+            guard !dmKey.isEmpty else { return nil }
+            return NighthawkContacts.contactCardUri(dmPublicKey: dmKey)
         }
 
         // Alerts
@@ -102,7 +95,8 @@ public struct ChatSettings {
 
         // DM keys & Contact Invite QR
         case generateDmKeysTapped
-        case dmKeysGenerated(secret: String, publicKey: String)
+        case dmKeysRotated(DmIdentityKeys)
+        case dmKeyRotationFailed
         case copyPublicKeyTapped
         case copyNhidTapped
         case copyContactInviteTapped
@@ -215,18 +209,27 @@ public struct ChatSettings {
             case .addContactDialog:
                 return .none
             case .generateDmKeysTapped:
+                // Rotate to the next DM epoch of the NHID root so the signed card still covers the
+                // advertised key. A raw random keypair would silently downgrade the card to unsigned.
                 state.isGeneratingKeys = true
+                state.keyRotationError = nil
                 return .run { send in
-                    let keypair = generateDmKeypair()
-                    await send(.dmKeysGenerated(secret: keypair.secretB58, publicKey: keypair.publicB58))
+                    if let keys = DarkircContactManager.rotateDmKeys() {
+                        await send(.dmKeysRotated(keys))
+                    } else {
+                        await send(.dmKeyRotationFailed)
+                    }
                 }
-            case let .dmKeysGenerated(secret, publicKey):
+            case let .dmKeysRotated(keys):
                 state.isGeneratingKeys = false
-                guard !publicKey.isEmpty else { return .none }
-                state.myDmPublicKey = publicKey
-                userStoredPreferences.setDmPublicKey(publicKey)
-                userStoredPreferences.setDmSecretKey(secret)
+                state.myDmPublicKey = keys.publicB58
+                state.myNhid = keys.nhid
+                state.dmEpoch = keys.dmEpoch
                 state.myContactCard = Self.signedContactCard(nhidRoot: ChatSecureStorage().nhidRoot, state: state)
+                return .none
+            case .dmKeyRotationFailed:
+                state.isGeneratingKeys = false
+                state.keyRotationError = L10n.Nighthawk.SettingsTab.ChatSettings.errorKeyRotation
                 return .none
             case .copyPublicKeyTapped:
                 if let publicKey = state.myDmPublicKey {
@@ -313,8 +316,20 @@ public extension ChatSettings {
             public var theirNhId: String?
             public var theirDmEpoch: UInt64?
             public var theirCapabilities: [String] = []
+            /// True only while the fields above come from a signed card blackhawk verified for
+            /// `theirPublicKey`. Editing the key clears all of them.
+            public var theirSignatureVerified: Bool = false
             public var errorMessage: String?
             public init() {}
+
+            /// Drops card metadata so it cannot bind to a different, hand-edited key.
+            mutating func clearVerifiedCardMetadata() {
+                theirPqPublicB64 = nil
+                theirNhId = nil
+                theirDmEpoch = nil
+                theirCapabilities = []
+                theirSignatureVerified = false
+            }
         }
 
         public enum Action: BindableAction, Equatable {
@@ -330,6 +345,10 @@ public extension ChatSettings {
             BindingReducer()
             Reduce { state, action in
                 switch action {
+                case .binding(\.theirPublicKey):
+                    state.clearVerifiedCardMetadata()
+                    state.errorMessage = nil
+                    return .none
                 case .binding:
                     state.errorMessage = nil
                     return .none
@@ -339,6 +358,7 @@ public extension ChatSettings {
                         state.errorMessage = L10n.Nighthawk.SettingsTab.ChatSettings.errorInvalidInvite
                         return .none
                     }
+                    state.clearVerifiedCardMetadata()
                     if let nick = card.nickname, !nick.isEmpty {
                         state.contactNick = nick
                     }
@@ -348,10 +368,13 @@ public extension ChatSettings {
                     if let addr = card.walletAddress, !addr.isEmpty {
                         state.walletAddress = addr
                     }
-                    state.theirNhId = card.nhid
-                    state.theirDmEpoch = card.dmEpoch
-                    state.theirCapabilities = card.capabilities
-                    state.theirPqPublicB64 = card.pqPublicB64
+                    if card.signatureVerified {
+                        state.theirNhId = card.nhid
+                        state.theirDmEpoch = card.dmEpoch
+                        state.theirCapabilities = card.capabilities
+                        state.theirPqPublicB64 = card.pqPublicB64
+                        state.theirSignatureVerified = true
+                    }
                     state.errorMessage = nil
                     return .none
                 case .generateKeysTapped:
@@ -401,6 +424,10 @@ private extension ChatSettings {
         let myPublic = dialog.myPublicKey.trimmingCharacters(in: .whitespacesAndNewlines)
         let theirPublic = dialog.theirPublicKey.trimmingCharacters(in: .whitespacesAndNewlines)
         let walletAddr = dialog.walletAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !dialog.theirSignatureVerified {
+            dialog.clearVerifiedCardMetadata()
+        }
+        let verified = dialog.theirSignatureVerified
 
         guard !nick.isEmpty, !nick.hasPrefix("#") else {
             dialog.errorMessage = L10n.Nighthawk.SettingsTab.ChatSettings.errorInvalidNick
@@ -438,7 +465,8 @@ private extension ChatSettings {
                         pqPublicB64: dialog.theirPqPublicB64,
                         nhId: dialog.theirNhId,
                         dmEpoch: dialog.theirDmEpoch,
-                        capabilities: dialog.theirCapabilities
+                        capabilities: dialog.theirCapabilities,
+                        signatureVerified: verified
                     )
                 } catch {
                     return

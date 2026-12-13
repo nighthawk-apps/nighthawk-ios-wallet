@@ -43,12 +43,13 @@ extension AppReducer {
         let mnemonic = mnemonic
         let walletStorage = walletStorage
         let userStoredPreferences = userStoredPreferences
+        let sdkSynchronizer = sdkSynchronizer
         return .run { send in
             do {
                 // Tip is read before the phrase is stored. Birthday 0 is only
                 // valid when the chain is still below 1,000. A failed tip read
                 // must not save a wallet that would later scan from genesis.
-                let tip = try WalletHandleManager.lightwalletChainTip()
+                let tip = try await sdkSynchronizer.lightwalletChainTip()
                 let birthday = WalletHandleManager.checkpointBirthday(tip)
                 let newRandomPhrase = try mnemonic.randomMnemonic()
                 walletStorage.deleteWallet()

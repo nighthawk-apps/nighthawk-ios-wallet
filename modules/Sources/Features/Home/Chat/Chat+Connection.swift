@@ -83,8 +83,7 @@ extension Chat {
             torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050,
             useEmbeddedTor: userStoredPreferences.useEmbeddedTor(),
             dagsCount: UInt32(max(1, userStoredPreferences.darkircDagsCount())),
-            fastMode: userStoredPreferences.darkircFastMode(),
-            directAllowed: !userStoredPreferences.disableDirectConnection()
+            fastMode: userStoredPreferences.darkircFastMode()
         )
 
         return .run { send in
@@ -100,7 +99,6 @@ extension Chat {
         let useEmbeddedTor: Bool
         let dagsCount: UInt32
         let fastMode: Bool
-        let directAllowed: Bool
     }
 
     private func runDaemonConnection(
@@ -110,28 +108,18 @@ extension Chat {
         await send(.embeddedNodeStatusChanged(.starting))
         await send(.dagSyncStatusUpdate(L10n.Nighthawk.Chat.Status.starting))
 
-        var network = config.network
-        #if targetEnvironment(simulator)
-        // The in-process Nym proxy listens on Duo, then closes the seed
-        // dials. The lilith seeds answer on clearnet, so the simulator DAG
-        // uses direct for this session. The stored privacy setting stays Nym.
-        if network == .nym, config.directAllowed {
-            network = .direct
-            await send(.privacyNetworkChanged(.direct))
-            await send(.dagSyncStatusUpdate(L10n.Nighthawk.Chat.Status.simulatorDirect))
-        }
-        #endif
+        let network = config.network
         let first = ChatEventRelay.makeStream(myNickname: config.nickname)
-        var stream = first.0
-        var relay = first.1
+        let stream = first.0
+        let relay = first.1
 
-        let canFallBack = network == .nym && config.directAllowed
+        // Nym stays Nym. Direct is only the user's "Continue without Nym" choice
+        // or a Tor/Nym switch in Settings — never a silent timeout downgrade.
         let tunnelReady = await ensurePrivacyTunnel(
             send: send,
             relay: relay,
             config: config,
-            network: network,
-            reportFailure: !canFallBack
+            network: network
         )
         var synced = false
         if tunnelReady {
@@ -140,34 +128,12 @@ extension Chat {
                 relay: relay,
                 config: config,
                 network: network,
-                reportFailure: !canFallBack,
-                peerWaitSeconds: canFallBack ? 25 : 90
+                peerWaitSeconds: 90
             )
         }
         if !synced {
             relay.finish()
-            guard network == .nym, config.directAllowed else { return }
-            // Nym's SOCKS proxy can be up while mixnet DNS never reaches the
-            // lilith seeds, so `is_connected()` stays false. Direct TCP to
-            // those seeds still works. This session only — the stored privacy
-            // preference is unchanged.
-            network = .direct
-            await send(.privacyNetworkChanged(.direct))
-            await send(.dagSyncStatusUpdate(L10n.Nighthawk.Chat.Status.nymFallbackDirect))
-            let retry = ChatEventRelay.makeStream(myNickname: config.nickname)
-            stream = retry.0
-            relay = retry.1
-            if !(await startDagSync(
-                send: send,
-                relay: relay,
-                config: config,
-                network: network,
-                reportFailure: true,
-                peerWaitSeconds: 90
-            )) {
-                relay.finish()
-                return
-            }
+            return
         }
 
         await send(.embeddedNodeStatusChanged(.ready))
@@ -197,7 +163,6 @@ extension Chat {
         relay: ChatEventRelay,
         config: DaemonConnectionConfig,
         network: NighthawkSetting.PrivacyNetwork,
-        reportFailure: Bool,
         peerWaitSeconds: Int
     ) async -> Bool {
         let daemon = DarkircDaemonManager.shared
@@ -213,11 +178,7 @@ extension Chat {
             configureDarkirc(dagsCount: config.dagsCount, fastMode: config.fastMode)
             try await daemon.restartForChat(callback: relay, transport: transport, socksPort: socksPort)
         } catch {
-            if reportFailure {
-                await send(.ircBridgeError(error.localizedDescription))
-                await send(.connectionStateChanged(.error))
-                await send(.embeddedNodeStatusChanged(.failed))
-            }
+            await reportDagFailure(send: send, relay: relay, message: error.localizedDescription)
             return false
         }
         await send(.connectionStateChanged(.waitingForDagSync))
@@ -225,7 +186,6 @@ extension Chat {
         return await awaitDagConnected(
             send: send,
             relay: relay,
-            reportFailure: reportFailure,
             peerWaitSeconds: peerWaitSeconds
         )
     }
@@ -234,19 +194,13 @@ extension Chat {
         send: Send<Action>,
         relay: ChatEventRelay,
         config: DaemonConnectionConfig,
-        network: NighthawkSetting.PrivacyNetwork,
-        reportFailure: Bool
+        network: NighthawkSetting.PrivacyNetwork
     ) async -> Bool {
         if network == .nym {
             await send(.dagSyncStatusUpdate(L10n.Nighthawk.Chat.Status.waitingForNym))
             let ready = await waitForNymTunnel()
             if !ready {
-                if reportFailure {
-                    relay.finish()
-                    await send(.ircBridgeError(L10n.Nighthawk.Chat.Status.nymNotConnected))
-                    await send(.connectionStateChanged(.error))
-                    await send(.embeddedNodeStatusChanged(.failed))
-                }
+                await reportDagFailure(send: send, relay: relay, message: L10n.Nighthawk.Chat.Status.nymNotConnected)
                 return false
             }
         } else if network == .tor, config.useEmbeddedTor {
@@ -263,182 +217,18 @@ extension Chat {
         return true
     }
 
-    private func awaitDagConnected(
-        send: Send<Action>,
-        relay: ChatEventRelay,
-        reportFailure: Bool,
-        peerWaitSeconds: Int
-    ) async -> Bool {
-        var pollCount = 0
-        var peerWait = 0
-        let maxPolls = 180
-        while pollCount < maxPolls {
-            guard !Task.isCancelled else {
-                relay.finish()
-                return false
-            }
-            do {
-                try await Task.sleep(for: .seconds(1))
-            } catch {
-                relay.finish()
-                return false
-            }
-            guard !Task.isCancelled else {
-                relay.finish()
-                return false
-            }
-            pollCount += 1
-            let ffiStatus = darkircStatus()
-            let ffiPhase = darkircConnectionPhase()
-
-            switch ffiStatus {
-            case "failed":
-                if reportFailure {
-                    relay.finish()
-                    await send(.ircBridgeError(L10n.Nighthawk.Chat.Status.failed))
-                    await send(.connectionStateChanged(.error))
-                    await send(.embeddedNodeStatusChanged(.failed))
-                }
-                return false
-            case "running":
-                if ffiPhase == "connected" {
-                    await send(.embeddedNodeStatusChanged(.ready))
-                    return true
-                } else if ffiPhase == "waiting_for_peers" {
-                    peerWait += 1
-                    if peerWait % 25 == 0 {
-                        darkircNudgePeers()
-                    }
-                    await send(.embeddedNodeStatusChanged(.waitingForPeers))
-                    await send(.dagSyncStatusUpdate(DarkircPhaseLabels.pollStatus(phase: ffiPhase, elapsedSeconds: pollCount)))
-                    if peerWait >= peerWaitSeconds {
-                        if reportFailure {
-                            relay.finish()
-                            let diag = "darkirc did not finish DAG sync (status: \(ffiStatus), phase: \(ffiPhase))"
-                            await send(.ircBridgeError(diag))
-                            await send(.connectionStateChanged(.error))
-                            await send(.embeddedNodeStatusChanged(.failed))
-                        }
-                        return false
-                    }
-                } else {
-                    peerWait = 0
-                    await send(.embeddedNodeStatusChanged(.syncingDag))
-                    await send(.dagSyncStatusUpdate(DarkircPhaseLabels.pollStatus(phase: ffiPhase, elapsedSeconds: pollCount)))
-                }
-            case "starting":
-                await send(.embeddedNodeStatusChanged(.starting))
-                await send(.dagSyncStatusUpdate(DarkircPhaseLabels.pollStatus(phase: ffiPhase, elapsedSeconds: pollCount)))
-            default:
-                break
-            }
-        }
-
-        if reportFailure {
-            relay.finish()
-            let diag = "darkirc did not finish DAG sync (status: \(darkircStatus()), phase: \(darkircConnectionPhase()))"
-            await send(.ircBridgeError(diag))
-            await send(.connectionStateChanged(.error))
-            await send(.embeddedNodeStatusChanged(.failed))
-        }
-        return false
+    func reportDagFailure(send: Send<Action>, relay: ChatEventRelay, message: String) async {
+        relay.finish()
+        await send(.ircBridgeError(message))
+        await send(.connectionStateChanged(.error))
+        await send(.embeddedNodeStatusChanged(.failed))
     }
 
     func handleConnectionStateChanged(_ newState: State.ConnectionState, state: inout State) -> Effect<Action> {
         let wasConnected = state.connectionState.isConnected
-        state.connectionState = newState
-        if newState.isConnected && !wasConnected {
-            NighthawkSounds.play(.connected)
-        }
-        if newState.isConnected, state.selectedChannel == nil,
-           let first = state.channels.first {
-            let previous = state.composerKey
-            state.selectedChannel = first
-            state.messages = IdentifiedArrayOf(
-                uniqueElements: state.channelMessages[first.name] ?? []
-            )
-            state.moveComposer(from: previous)
-        }
-        if case .error = newState {
-            let existing = state.diagnosticDetail?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            if existing.isEmpty {
-                state.diagnosticDetail = L10n.Nighthawk.Chat.Status.failed
-            }
-        } else {
-            state.diagnosticDetail = nil
-        }
-        // The resend loop only runs while connected; it starts again on the next connect.
+        recordConnectionChange(newState, wasConnected: wasConnected, state: &state)
         guard newState.isConnected else { return .cancel(id: CancelID.outboxResend) }
-        let nick = state.nickname
-        var flushWires: [(peer: String, contact: DmContact?, wire: String)] = []
-        if !wasConnected {
-            let nowUnixS = UInt64(Date().timeIntervalSince1970)
-            let queued = state.pendingCallSignals
-            state.pendingCallSignals.removeAll()
-            for item in queued {
-                let isFresh =
-                    NhCallSignal.decode(item.wire, nowUnixS: nowUnixS) != nil ||
-                    NhCallSignal.decodeCandidate(item.wire, nowUnixS: nowUnixS) != nil
-                guard isFresh else { continue }
-                let matchesActive =
-                    item.isTerminal ||
-                    item.callId.isEmpty ||
-                    state.callId.isEmpty ||
-                    item.callId == state.callId
-                guard matchesActive else { continue }
-                let contact = state.dmContacts.first {
-                    $0.contactLabel.caseInsensitiveCompare(item.peer) == .orderedSame
-                }
-                flushWires.append((peer: item.peer, contact: contact, wire: item.wire))
-            }
-            if let peer = state.callPeer,
-               state.callPhase == .active || state.callPhase == .outgoing || state.callPhase == .incoming {
-                let contact = state.dmContacts.first {
-                    $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
-                }
-                for wire in NhRtcMediaController.shared.regatherIce() {
-                    if !flushWires.contains(where: { $0.peer == peer && $0.wire == wire }) {
-                        flushWires.append((peer: peer, contact: contact, wire: wire))
-                    }
-                }
-            }
-        }
-        let outboxFx: Effect<Action> = .merge(
-            .run { send in
-                await DarkircCryptoStore.shared.registerAllWithRust()
-                await Self.flushOutbox(nick: nick, send: send)
-            },
-            .run { send in
-                // While connected, resend unacknowledged DMs as they fall due.
-                while !Task.isCancelled {
-                    try await Task.sleep(nanoseconds: Self.resendTickNanos)
-                    await Self.flushOutbox(nick: nick, send: send)
-                }
-            }
-            .cancellable(id: CancelID.outboxResend, cancelInFlight: true)
-        )
-        guard !flushWires.isEmpty else { return outboxFx }
-        var byPeer: [String: (contact: DmContact?, wires: [String])] = [:]
-        var peerOrder: [String] = []
-        for entry in flushWires {
-            if byPeer[entry.peer] == nil {
-                peerOrder.append(entry.peer)
-                byPeer[entry.peer] = (contact: entry.contact, wires: [entry.wire])
-            } else {
-                byPeer[entry.peer]?.wires.append(entry.wire)
-            }
-        }
-        let callFx = peerOrder.compactMap { peer -> Effect<Action>? in
-            guard let group = byPeer[peer] else { return nil }
-            return sendCallSignalBatchEffect(
-                peer: peer,
-                contact: group.contact,
-                nick: nick,
-                wires: group.wires,
-                isConnected: true
-            )
-        }
-        return .merge([outboxFx] + callFx)
+        return connectedResendEffect(wasConnected: wasConnected, nick: state.nickname, state: &state)
     }
 
     func handleFudOffer(raw: String, meshOn: Bool, state: inout State) -> Effect<Action> {

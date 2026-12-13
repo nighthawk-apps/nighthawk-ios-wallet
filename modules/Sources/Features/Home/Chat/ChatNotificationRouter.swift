@@ -40,17 +40,32 @@ public enum ChatNotificationRouter {
         stateLock.unlock()
     }
 
+    /// Answer requires the device to be unlocked, and the app still refuses to pick up
+    /// until the wallet PIN is entered (or no PIN is set).
+    public static func callAnswerOptions() -> UNNotificationActionOptions {
+        [.foreground, .authenticationRequired]
+    }
+
+    /// An Answer tap while the wallet is locked opens the app instead of joining the call.
+    public static func resolvedPendingCallAction(_ requested: PendingCallAction) -> PendingCallAction {
+        if requested == .answer && ChatNotificationPolicy.appLocked() {
+            return .open
+        }
+        return requested
+    }
+
     public static func install() {
+        ChatNotificationPolicy.installSessionLock()
         let center = UNUserNotificationCenter.current()
         center.delegate = delegate
         let answerAction = UNNotificationAction(
             identifier: callAnswerActionId,
-            title: "Answer",
-            options: [.foreground]
+            title: L10n.Nighthawk.Calls.answer,
+            options: callAnswerOptions()
         )
         let declineAction = UNNotificationAction(
             identifier: callDeclineActionId,
-            title: "Decline",
+            title: L10n.Nighthawk.Calls.decline,
             options: [.destructive]
         )
         let callCategory = UNNotificationCategory(
@@ -102,6 +117,17 @@ public enum ChatNotificationRouter {
         }
     }
 
+    /// Drops every pending chat, card, and call handoff. Used when the wallet is deleted.
+    public static func clearPendingKeys() {
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: pendingKey)
+        defaults.removeObject(forKey: pendingCardKey)
+        defaults.removeObject(forKey: pendingCallActionKey)
+        defaults.removeObject(forKey: pendingCallPeerKey)
+        setCallAlertActive(false)
+        ContactCardHandoff.clear()
+    }
+
     struct NotificationEvent {
         let nick: String
         let body: String
@@ -119,11 +145,13 @@ public enum ChatNotificationRouter {
             timestamp: event.timestamp
         ) else { return }
         if UIApplication.shared.applicationState == .active {
-            NighthawkSounds.play(.chat)
+            if !ChatNotificationPolicy.appLocked() {
+                NighthawkSounds.play(.chat)
+            }
             return
         }
         let content = UNMutableNotificationContent()
-        content.title = "Nighthawk"
+        content.title = L10n.Nighthawk.Notifications.title
         content.body = ChatNotificationPolicy.lockscreenText
         content.userInfo = ["nighthawk_chat_thread": event.thread]
         if NighthawkSounds.isEnabled {
@@ -145,7 +173,7 @@ public enum ChatNotificationRouter {
         let cleanPeer = peer?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
         let content = UNMutableNotificationContent()
         // Lock-screen safe like chat alerts: never show the contact name; peer stays in userInfo.
-        content.title = "Nighthawk"
+        content.title = L10n.Nighthawk.Notifications.title
         content.body = video ? L10n.Nighthawk.Calls.incomingVideo : L10n.Nighthawk.Calls.incomingAudio
         content.categoryIdentifier = callCategoryId
         if let cleanPeer {
@@ -179,6 +207,9 @@ public enum ChatNotificationRouter {
             willPresent notification: UNNotification
         ) async -> UNNotificationPresentationOptions {
             if notification.request.identifier == ChatNotificationRouter.callAlertId {
+                if ChatNotificationPolicy.appLocked() {
+                    return []
+                }
                 return [.banner, .list]
             }
             return []
@@ -195,7 +226,8 @@ public enum ChatNotificationRouter {
                 ChatNotificationRouter.setCallAlertActive(false)
                 switch response.actionIdentifier {
                 case ChatNotificationRouter.callAnswerActionId:
-                    ChatNotificationRouter.recordPendingCallAction(.answer, peer: peer)
+                    let action = ChatNotificationRouter.resolvedPendingCallAction(.answer)
+                    ChatNotificationRouter.recordPendingCallAction(action, peer: peer)
                 case ChatNotificationRouter.callDeclineActionId:
                     ChatNotificationRouter.recordPendingCallAction(.decline, peer: peer)
                 case UNNotificationDismissActionIdentifier:
@@ -215,4 +247,17 @@ public enum ChatNotificationRouter {
 
 private extension String {
     var nilIfEmpty: String? { isEmpty ? nil : self }
+}
+
+/// Call and chat secrets removed with the wallet. The reducer and tests share this
+/// so a wipe cannot forget the relay list, delivery book, or a live media engine.
+public enum ChatSessionWipe {
+    public static func eraseCallAndChatSecrets() {
+        NhCallIceConfig.wipePersistedCallConfig()
+        ChatDeliveryStore.clearAll()
+        ChatNotificationRouter.clearPendingKeys()
+        ContactCardHandoff.clear()
+        WalletSessionAuth.setAuthenticated(false)
+        NhRtcMediaController.shared.stop()
+    }
 }

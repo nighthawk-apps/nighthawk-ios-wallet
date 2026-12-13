@@ -98,6 +98,9 @@ public actor ChatOutboxStore {
                 nextAttemptAt: nextAttemptAt
             )
         )
+        if records.count > 200 {
+            records.removeFirst(records.count - 200)
+        }
         persist()
     }
 

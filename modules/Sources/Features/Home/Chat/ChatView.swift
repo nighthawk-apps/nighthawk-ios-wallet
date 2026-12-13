@@ -542,7 +542,7 @@ extension ChatView {
 extension ChatView {
     /// Keeps Channels / Direct below the wallpaper NIGHTHAWK wordmark.
     var chatWordmarkClearance: CGFloat {
-#if canImport(UIKit)
+        #if canImport(UIKit)
         let window = UIApplication.shared.connectedScenes
             .compactMap { ($0 as? UIWindowScene)?.keyWindow }
             .first
@@ -551,8 +551,8 @@ extension ChatView {
             windowSize: window.bounds.size,
             safeAreaTop: window.safeAreaInsets.top
         )
-#else
+        #else
         return 8
-#endif
+        #endif
     }
 }

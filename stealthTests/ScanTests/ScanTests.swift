@@ -85,13 +85,8 @@ final class ScanTests: XCTestCase {
 
         let clock = TestClock()
         let address = "fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm"
-        let contact = NighthawkContact(
-            id: "ada",
-            nickname: "Ada",
-            dmPublicKey: "dmPubKeyB58",
-            walletAddress: address
-        )
-        let inviteUri = NighthawkContacts.contactInviteUri(contact) ?? ""
+        let key = "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
+        let inviteUri = "nighthawk://contact?nick=Ada&id=nhid1spoof&k=\(key)&addr=\(address)"
         XCTAssertTrue(inviteUri.hasPrefix("nighthawk://contact"))
 
         let store = TestStore(
@@ -111,14 +106,13 @@ final class ScanTests: XCTestCase {
 
         await store.receive { action in
             guard case let .delegate(.handleParseResult(result)) = action else { return false }
-            return result.address == address
-                && result.contactInvite?.nickname == "Ada"
-                && result.contactInvite?.dmPublicKey == "dmPubKeyB58"
+            return result.contactCardUri == inviteUri
+                && result.contactInvite?.dmPublicKey == key
+                && result.contactInvite?.nickname.isEmpty == true
+                && result.contactInvite?.nhId == nil
         }
 
-        let stored = NighthawkContactStore.load()
-        XCTAssertEqual(stored.first?.nickname, "Ada")
-        XCTAssertEqual(stored.first?.dmPublicKey, "dmPubKeyB58")
+        XCTAssertTrue(NighthawkContactStore.load().isEmpty)
     }
 
     func testScanFailedSetsFailedStatus() async {

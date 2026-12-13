@@ -67,6 +67,7 @@
 		E77C8D1EF705932F693B086E /* WalletStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EF8135A27ECC25E0075AF48 /* WalletStorageTests.swift */; };
 		86F7B95096967CF756A37ED1 /* DrkAmountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E39112D283F91600073DD9A /* DrkAmountTests.swift */; };
 		540F9D7F1DE2230EFB947A86 /* ChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77D7CECE7D7F442F163F153C /* ChatTests.swift */; };
+		C4A15EC0A11B4D6E8F902002 /* SecurityGapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A15EC0A11B4D6E8F902001 /* SecurityGapTests.swift */; };
 		4A63917600A902D0ECA13B62 /* DaoHubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20741E082CF6AFC5803FAA8C /* DaoHubTests.swift */; };
 		65B839192645CE27E0C9FD58 /* PaymentRequestUriFindTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53121E65BA17253A8799CDC8 /* PaymentRequestUriFindTests.swift */; };
 		F1F8921D22A14B3CBFD29DCA /* DarkfiTransferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A8B8E2B5C89D69F63F3CF5 /* DarkfiTransferTests.swift */; };
@@ -132,6 +133,7 @@
 		B1C2D3E4F5A60007 /* UIView+Accessibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+Accessibility.swift"; sourceTree = "<group>"; };
 		B1C2D3E4F5A60013 /* HomeTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTestSupport.swift; sourceTree = "<group>"; };
 		77D7CECE7D7F442F163F153C /* ChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTests.swift; sourceTree = "<group>"; };
+		C4A15EC0A11B4D6E8F902001 /* SecurityGapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityGapTests.swift; sourceTree = "<group>"; };
 		20741E082CF6AFC5803FAA8C /* DaoHubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaoHubTests.swift; sourceTree = "<group>"; };
 		53121E65BA17253A8799CDC8 /* PaymentRequestUriFindTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentRequestUriFindTests.swift; sourceTree = "<group>"; };
 		D8A8B8E2B5C89D69F63F3CF5 /* DarkfiTransferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DarkfiTransferTests.swift; sourceTree = "<group>"; };
@@ -422,6 +424,7 @@
 			isa = PBXGroup;
 			children = (
 				77D7CECE7D7F442F163F153C /* ChatTests.swift */,
+				C4A15EC0A11B4D6E8F902001 /* SecurityGapTests.swift */,
 			);
 			path = ChatTests;
 			sourceTree = "<group>";
@@ -648,6 +651,7 @@
 				E77C8D1EF705932F693B086E /* WalletStorageTests.swift in Sources */,
 				86F7B95096967CF756A37ED1 /* DrkAmountTests.swift in Sources */,
 				540F9D7F1DE2230EFB947A86 /* ChatTests.swift in Sources */,
+				C4A15EC0A11B4D6E8F902002 /* SecurityGapTests.swift in Sources */,
 				4A63917600A902D0ECA13B62 /* DaoHubTests.swift in Sources */,
 				65B839192645CE27E0C9FD58 /* PaymentRequestUriFindTests.swift in Sources */,
 				F1F8921D22A14B3CBFD29DCA /* DarkfiTransferTests.swift in Sources */,

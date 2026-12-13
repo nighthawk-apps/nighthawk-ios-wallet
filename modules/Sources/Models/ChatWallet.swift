@@ -81,7 +81,7 @@ public enum NighthawkContacts {
         return "drk:\(addr)"
     }
 
-    /// Privacy-preserving `nighthawk://card?...` URI without embedding a static `drk:` address.
+    /// Share string for a DM key without an NHID root: the bare Base58 key (nothing to sign).
     public static func contactCardUri(
         nhId: String? = nil,
         dmPublicKey: String,
@@ -100,72 +100,16 @@ public enum NighthawkContacts {
         return uri.isEmpty ? nil : uri
     }
 
-    /// Full Nighthawk contact invite URI carrying nickname, DM public key, and/or wallet address.
-    public static func contactInviteUri(_ contact: NighthawkContact) -> String? {
-        let nick = contact.nickname.trimmingCharacters(in: .whitespacesAndNewlines)
-        let dmKey = contact.dmPublicKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        let addr = contact.walletAddress?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !dmKey.isEmpty || !addr.isEmpty else { return nil }
-        var components = URLComponents()
-        components.scheme = "nighthawk"
-        components.host = "contact"
-        var items: [URLQueryItem] = []
-        if !nick.isEmpty { items.append(URLQueryItem(name: "nick", value: nick)) }
-        if !dmKey.isEmpty { items.append(URLQueryItem(name: "k", value: dmKey)) }
-        if !addr.isEmpty { items.append(URLQueryItem(name: "addr", value: addr)) }
-        if contact.ratchetCapable { items.append(URLQueryItem(name: "dr", value: "1")) }
-        components.queryItems = items
-        return components.string
-    }
-
+    /// Contact from a scanned or pasted invite. Only a signed card blackhawk verified brings an
+    /// NHID, DM epoch, capabilities, or the post-quantum key. An unsigned `nighthawk://contact?`
+    /// link and a raw 32-byte DarkFi/DarkIRC base58 key import that DM key and nothing else.
     public static func parseInvite(_ raw: String) -> NighthawkContact? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let card = dmIdentityCard(trimmed) {
+            return contact(from: card)
+        }
+
         let lower = trimmed.lowercased()
-
-        if lower.hasPrefix("nighthawk://card") || (trimmed.hasPrefix("{") && trimmed.hasSuffix("}")) {
-            guard let card = NighthawkIdentityBridge.parseContactCard(trimmed) else { return nil }
-            let nick = card.nickname ?? ""
-            let dmKey = card.dmPublicKeyB58
-            let addr = card.walletAddress
-            let nhId = card.nhid
-            let id = !nick.isEmpty
-                ? nick.lowercased()
-                : (nhId ?? (!dmKey.isEmpty ? dmKey : (addr ?? "")))
-            guard !id.isEmpty else { return nil }
-            return NighthawkContact(
-                id: id,
-                nickname: nick,
-                dmPublicKey: dmKey,
-                walletAddress: addr,
-                ratchetCapable: card.capabilities.contains("dr") || card.ratchetCapable,
-                nhId: nhId,
-                dmEpoch: card.dmEpoch,
-                capabilities: card.capabilities
-            )
-        }
-
-        if lower.hasPrefix("nighthawk://contact"),
-           let card = NighthawkIdentityBridge.parseContactCard(trimmed) {
-            let nick = card.nickname ?? ""
-            let dmKey = card.dmPublicKeyB58
-            let addr = card.walletAddress
-            let nhId = card.nhid
-            guard !dmKey.isEmpty || !(addr?.isEmpty ?? true) else { return nil }
-            let id = !nick.isEmpty
-                ? nick.lowercased()
-                : (!(addr?.isEmpty ?? true) ? (addr ?? "") : dmKey)
-            return NighthawkContact(
-                id: id,
-                nickname: nick,
-                dmPublicKey: dmKey,
-                walletAddress: addr,
-                ratchetCapable: card.ratchetCapable,
-                nhId: nhId,
-                dmEpoch: card.dmEpoch,
-                capabilities: card.capabilities
-            )
-        }
-
         guard let parsed = PaymentRequestUri.parse(trimmed),
               lower.hasPrefix("drk:") || lower.hasPrefix("darkfi:")
         else { return nil }
@@ -176,6 +120,38 @@ public enum NighthawkContacts {
             dmPublicKey: "",
             walletAddress: parsed.address
         )
+    }
+
+    /// Maps a parsed card to a contact, dropping every identity field an unverified card claims.
+    public static func contact(from card: NhidParsedCard) -> NighthawkContact {
+        let verified = card.signatureVerified
+        let nick = verified ? (card.nickname ?? "") : ""
+        let dmKey = card.dmPublicKeyB58
+        let nhId = verified ? card.nhid : nil
+        let id = !nick.isEmpty ? nick.lowercased() : (nhId ?? dmKey)
+        return NighthawkContact(
+            id: id,
+            nickname: nick,
+            dmPublicKey: dmKey,
+            walletAddress: verified ? card.walletAddress : nil,
+            ratchetCapable: verified && card.ratchetCapable,
+            nhId: nhId,
+            dmEpoch: verified ? card.dmEpoch : nil,
+            capabilities: verified ? card.capabilities : ["dm"]
+        )
+    }
+
+    /// Signed card, unsigned contact link, JSON card, or a whole-input 32-byte DM key.
+    private static func dmIdentityCard(_ trimmed: String) -> NhidParsedCard? {
+        let lower = trimmed.lowercased()
+        let shaped = lower.hasPrefix("nighthawk://card")
+            || lower.hasPrefix("nighthawk://contact")
+            || (trimmed.hasPrefix("{") && trimmed.hasSuffix("}"))
+            || NighthawkIdentityBridge.isDmPublicKey(trimmed)
+        guard shaped,
+              let card = NighthawkIdentityBridge.parseContactCard(trimmed),
+              !card.dmPublicKeyB58.isEmpty else { return nil }
+        return card
     }
 }
 
@@ -371,6 +347,22 @@ public enum ChatNotificationPolicy {
     public static let lockscreenText = L10n.Nighthawk.Notifications.newPrivateMessage
     public static let freshSeconds: TimeInterval = 90
 
+    /// Installed by the app. Fails closed: locked until installed, and locked if the check throws.
+    /// True while a wallet PIN is set and has not been entered this session.
+    public static var isAppLocked: () throws -> Bool = { true }
+
+    /// No PIN, or the PIN has been entered. A throwing check counts as locked.
+    public static func appLocked() -> Bool {
+        (try? isAppLocked()) ?? true
+    }
+
+    /// Wires the lock check to the PIN store and the session flag. Call once at launch.
+    public static func installSessionLock() {
+        isAppLocked = {
+            SecurityPinStore.isPinSet() && !WalletSessionAuth.isAuthenticated
+        }
+    }
+
     public static func shouldAlert(
         isOutgoing: Bool,
         ownNick: String,
@@ -389,9 +381,34 @@ public enum ChatNotificationPolicy {
     }
 }
 
+/// True after the wallet PIN is entered this session, or when the wallet launched with no PIN.
+/// Cleared when the wallet locks. Call answer and foreground call alerts read this.
+public enum WalletSessionAuth {
+    private static let gate = NSLock()
+    private static var authenticated = false
+
+    public static var isAuthenticated: Bool {
+        gate.lock()
+        defer { gate.unlock() }
+        return authenticated
+    }
+
+    public static func setAuthenticated(_ value: Bool) {
+        gate.lock()
+        authenticated = value
+        gate.unlock()
+    }
+}
+
 public enum ChatDeliveryLabel {
     /// Event-id prefix blackhawk gives every copy of an acknowledged DM.
     public static let ackedPrefix = "nhmsg:"
+
+    /// The id the outbox stores when an online send fails, matching the bubble id
+    /// `markOutgoingFailed` writes (`failed-` + the optimistic `local-…` id).
+    public static func failedOutboxId(_ optimisticId: String) -> String {
+        optimisticId.hasPrefix("failed-") ? optimisticId : "failed-\(optimisticId)"
+    }
 
     public static func from(
         eventId: String,
@@ -418,6 +435,10 @@ public enum ChatDeliveryStore {
 
     public static func load() -> Set<String> {
         Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+    }
+
+    public static func clearAll() {
+        UserDefaults.standard.removeObject(forKey: key)
     }
 
     public static func markDelivered(_ deliveryId: String) {

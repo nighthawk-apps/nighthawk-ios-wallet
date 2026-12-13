@@ -165,7 +165,11 @@ func sendDirectMessage(
                     return
                 } catch {}
             }
-            _ = await ChatOutboxStore.shared.enqueue(id: optimisticId, channel: label, text: text)
+            _ = await ChatOutboxStore.shared.enqueue(
+                id: ChatDeliveryLabel.failedOutboxId(optimisticId),
+                channel: label,
+                text: text
+            )
             await send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageQueued))
             await send(.markOutgoingFailed(id: optimisticId, channel: label))
         }
@@ -198,11 +202,11 @@ private func handleDirectSlash(
         state.messages = []
         return .none
     case "/help":
-        local("DM commands: /me <action>, /clear, /help. Messages are encrypted to \(contact.contactLabel).")
+        local(L10n.Nighthawk.Chat.Slash.dmHelp(contact.contactLabel))
         return .none
     case "/me":
         guard !arg.isEmpty else {
-            local("Usage: /me <action>")
+            local(L10n.Nighthawk.Chat.Slash.usageMe)
             return .none
         }
         return sendDirectMessage(state: &state, text: "* \(state.nickname) \(arg)")

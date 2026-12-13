@@ -1,0 +1,245 @@
+//
+//  Chat.swift
+//  stealth
+//
+//  DarkFi IRC chat reducer — connects to embedded darkirc via UniFFI event bridge.
+//
+
+import ComposableArchitecture
+import DarkfiCore
+import Foundation
+import Generated
+import Models
+import SubsonicClient
+import SwiftUI
+import UIKit
+import UserPreferencesStorage
+import Utils
+import WalletStorage
+
+extension Chat {
+    @ObservableState
+    public struct State: Equatable {
+        /// Connection state for the embedded chat daemon.
+        public enum ConnectionState: Equatable {
+            case disconnected
+            case connecting
+            case startingDaemon
+            case waitingForDagSync
+            case connectedDirect
+            case connectedViaTor
+            case connectedViaNym
+            case degraded
+            case error
+
+            public var isConnected: Bool {
+                switch self {
+                case .connectedDirect, .connectedViaTor, .connectedViaNym:
+                    return true
+                default:
+                    return false
+                }
+            }
+
+            public var label: String {
+                switch self {
+                case .disconnected: return "Offline"
+                case .connecting: return "Connecting…"
+                case .startingDaemon: return "Starting chat…"
+                case .waitingForDagSync: return "Syncing messages…"
+                case .connectedDirect: return "Connected (direct)"
+                case .connectedViaTor: return "Connected (Tor)"
+                case .connectedViaNym: return "Connected (Nym)"
+                case .degraded: return "Connection unstable"
+                case .error: return "Not connected · tap Retry"
+                }
+            }
+
+            public var indicatorColor: String {
+                switch self {
+                case .connectedDirect, .connectedViaTor, .connectedViaNym: return "green"
+                case .connecting, .startingDaemon, .waitingForDagSync, .degraded: return "yellow"
+                case .disconnected, .error: return "red"
+                }
+            }
+        }
+
+        /// Status of the embedded DarkIRC node.
+        public enum EmbeddedNodeStatus: Equatable {
+            case notUsed
+            case starting
+            case running
+            case waitingForPeers
+            case syncingDag
+            case ready
+            case missingBinary
+            case failed
+
+            public var label: String {
+                switch self {
+                case .notUsed: return "Not used"
+                case .starting: return "Starting…"
+                case .running: return "Running"
+                case .waitingForPeers: return "Finding peers…"
+                case .syncingDag: return L10n.Nighthawk.Chat.Status.syncingMessages
+                case .ready: return L10n.Nighthawk.Chat.Status.ready
+                case .missingBinary: return L10n.Nighthawk.Chat.Status.missingBinary
+                case .failed: return L10n.Nighthawk.Chat.Status.failedShort
+                }
+            }
+        }
+
+        public struct Message: Equatable, Identifiable {
+            public let id: String
+            public let sender: String
+            public let content: String
+            public let channel: String
+            public let timestamp: Date
+            public let isOutgoing: Bool
+            public let failedToDecrypt: Bool
+
+            public init(
+                id: String = UUID().uuidString,
+                sender: String,
+                content: String,
+                channel: String = "",
+                timestamp: Date = Date(),
+                isOutgoing: Bool = false,
+                failedToDecrypt: Bool = false
+            ) {
+                self.id = id
+                self.sender = sender
+                self.content = content
+                self.channel = channel
+                self.timestamp = timestamp
+                self.isOutgoing = isOutgoing
+                self.failedToDecrypt = failedToDecrypt
+            }
+        }
+
+        public struct Channel: Equatable, Identifiable, Hashable {
+            public let id: String
+            public let name: String
+            public let topic: String
+            public var unreadCount: Int
+
+            public init(
+                id: String? = nil,
+                name: String,
+                topic: String = "",
+                unreadCount: Int = 0
+            ) {
+                self.id = id ?? name
+                self.name = name
+                self.topic = topic
+                self.unreadCount = unreadCount
+            }
+
+            public func hash(into hasher: inout Hasher) {
+                hasher.combine(id)
+            }
+        }
+
+        public enum ChatTab: String, Equatable, CaseIterable {
+            case channels = "Channels"
+            case direct = "Direct"
+        }
+
+        public var channels: IdentifiedArrayOf<Channel> = []
+        public var selectedChannel: Channel?
+        public var messages: IdentifiedArrayOf<Message> = []
+        public var channelMessages: [String: [Message]] = [:]
+        public var composedMessage: String = ""
+        public var composerDrafts: [String: String] = [:]
+
+        public var composerKey: String {
+            selectedTab == .direct
+                ? "dm:\(selectedDmContact?.id ?? "")"
+                : "ch:\(selectedChannel?.id ?? "")"
+        }
+
+        mutating func moveComposer(from previous: String) {
+            let next = composerKey
+            guard previous != next else { return }
+            if composedMessage.isEmpty {
+                composerDrafts.removeValue(forKey: previous)
+            } else {
+                composerDrafts[previous] = composedMessage
+            }
+            composedMessage = composerDrafts[next] ?? ""
+        }
+
+        public var connectionState: ConnectionState = .disconnected
+        public var fudNotice: String?
+        public var embeddedNodeStatus: EmbeddedNodeStatus = .notUsed
+        public var diagnosticDetail: String?
+        public var nickname: String = DarkfiChatDefaults.persistentNickname()
+        public var receiveAddress: String = ""
+        public var chainTip: Int = 0
+        public var lightStatusMessage: String?
+        public var privacyNetwork: NighthawkSetting.PrivacyNetwork = .default
+        public var dagSyncCount: Int = 0
+        public var dagSyncProgress: String?
+        /// Ready BLE mesh links (0 when mesh is off). Feeds the flow-sync wave like Android.
+        public var meshPeerCount: Int = 0
+        public var seenEventIds: Set<String> = []
+        /// Delivery ids contacts acknowledged; outgoing `nhmsg:<id>` bubbles show "delivered".
+        public var deliveredMessageIds: Set<String> = ChatDeliveryStore.load()
+
+        public var selectedTab: ChatTab = .channels
+        public var dmContacts: [DmContact] = []
+        public var dmConversations: [DmConversation] = []
+        public var selectedDmContact: DmContact?
+        public var dmMessages: [String: [Message]] = [:]
+        @Presents public var newDmConversation: NewDmConversation.State?
+        public var showSharePubkeyWarning: Bool = false
+        public var myDmPublicKey: String?
+        public var myNhid: String?
+        public enum CallPhase: String, Equatable, Sendable {
+            case outgoing
+            case incoming
+            case active
+            case ended
+        }
+        public var callPhase: CallPhase?
+        public var callPeer: String?
+        public var callId: String = ""
+        public var callVideo: Bool = false
+        public var callPeerRinging: Bool = false
+        public var callMuted: Bool = false
+        public var callVideoEnabled: Bool = false
+        public var callLocalDtlsFpHex: String = ""
+        public var callRemoteUfrag: String = ""
+        public var callRemoteDtlsFpHex: String = ""
+        public var callRemoteCandidates: [NhCallIceCandidate] = []
+        public var callSasCode: String?
+        public var callIcePolicySummary: String = NhCallIceConfig.relayMissingSummary
+        public var terminatedCallIds: Set<String> = []
+        /// Remote ICE candidates that arrived before their offer (DAG order is not send order).
+        public var earlyCallCandidates = EarlyCallCandidateBuffer()
+        /// Reflects live `BlackhawkRtc.CallEngine` DTLS-SRTP media link state.
+        public var callMediaLinked: Bool = false
+        /// Notification Answer tapped before the offer was absorbed (cold launch / resume);
+        /// applied when the offer arrives, if still fresh.
+        public var pendingNotificationAnswerAt: Date?
+
+        public struct PendingCallSignal: Equatable, Sendable {
+            public let peer: String
+            public let wire: String
+            public let callId: String
+            public let isTerminal: Bool
+        }
+        public var pendingCallSignals: [PendingCallSignal] = []
+
+        public init() {
+            let defaults = DarkfiChatDefaults.defaultPublicChannels.map { name in
+                Channel(
+                    name: name,
+                    topic: DarkfiChatDefaults.defaultChannelTopics[name] ?? ""
+                )
+            }
+            self.channels = IdentifiedArrayOf(uniqueElements: defaults)
+            self.selectedChannel = defaults.first
+        }
+    }
+}

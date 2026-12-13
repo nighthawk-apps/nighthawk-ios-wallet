@@ -180,14 +180,13 @@ final class DeviceAddressBookTests: XCTestCase {
             "fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm"
         )
 
-        let uri = NighthawkContacts.contactInviteUri(
-            NighthawkContact(id: "ada", nickname: "Ada", dmPublicKey: "dmPk123", walletAddress: "drk1xyz")
-        )
-        XCTAssertNotNil(uri)
+        let key = "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
+        let uri = NighthawkContacts.contactCardUri(dmPublicKey: key, nickname: "Ada")
+        XCTAssertEqual(uri, key)
         let parsed = NighthawkContacts.parseInvite(uri ?? "")
-        XCTAssertEqual(parsed?.nickname, "Ada")
-        XCTAssertEqual(parsed?.dmPublicKey, "dmPk123")
-        XCTAssertEqual(parsed?.walletAddress, "drk1xyz")
+        XCTAssertEqual(parsed?.dmPublicKey, key)
+        XCTAssertEqual(parsed?.nickname, "")
+        XCTAssertNil(parsed?.walletAddress)
     }
 }
 

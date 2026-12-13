@@ -188,12 +188,14 @@ private extension Splash {
                 ) ?? false
                 await send(.authenticationResponse(success))
                 if success {
+                    WalletSessionAuth.setAuthenticated(true)
                     await send(.delegate(.initializeSDKAndLaunchWallet))
                 }
             } else if pinSet {
                 await send(.authenticationResponse(false))
             } else {
                 // Device has no passcode/biometry/PIN configured — do not trap the user on Splash.
+                WalletSessionAuth.setAuthenticated(true)
                 await send(.authenticationResponse(true))
                 await send(.delegate(.initializeSDKAndLaunchWallet))
             }
@@ -212,6 +214,7 @@ private extension Splash {
             state.pinError = nil
             state.hasAttemptedAuthentication = true
             state.lastAuthenticatedTime = date()
+            WalletSessionAuth.setAuthenticated(true)
             return .send(.delegate(.initializeSDKAndLaunchWallet))
         case .failure:
             state.pinInput = ""
@@ -335,6 +338,9 @@ private extension Splash {
         case .authenticate:
             return .send(.authenticate)
         case .launchWallet:
+            if !SecurityPinStore.isPinSet() {
+                WalletSessionAuth.setAuthenticated(true)
+            }
             return .send(.delegate(.initializeSDKAndLaunchWallet))
         case .newUser:
             switch Splash.newUserRoute(hasCompletedInitialRoute: state.hasCompletedInitialRoute) {

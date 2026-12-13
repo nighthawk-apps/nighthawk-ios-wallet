@@ -202,6 +202,7 @@ public struct AppReducer {
                 if let eventsCache = URL.latestEventsCache(for: DarkfiNetwork.activeLabel) {
                     try? fileManager.removeItem(eventsCache)
                 }
+                ChatSessionWipe.eraseCallAndChatSecrets()
 
                 state.path = StackState([.welcome(.init())])
                 return .run { _ in
@@ -231,18 +232,7 @@ public struct AppReducer {
                 // Re-open wallet from seed against fresh DBs (same as splash path).
                 return initializeSDK(.existingWallet, shouldResetStack: false)
             case .path:
-                let live = state.hasOngoingCall
-                defer { state.callWasLive = live }
-                // Background during a call stops sync; if the call then ends while we are
-                // already active, no scene change follows to restart it.
-                if state.callWasLive && !live && state.splash.phase == .active
-                    && !state.path.isEmpty && state.synchronizerStopped && !state.isWelcomeScreenShown {
-                    // Cleared up front so a second trigger does not start a parallel prepare;
-                    // initializeSDKFailed sets it again.
-                    state.synchronizerStopped = false
-                    return initializeSDK(.existingWallet, shouldResetStack: false)
-                }
-                return .none
+                return handleForegroundHangup(&state)
             case let .scenePhaseChanged(newPhase):
                 defer { state.splash.phase = newPhase }
                 switch newPhase {
@@ -266,13 +256,7 @@ public struct AppReducer {
                         authLockEnabled: userStoredPreferences.areBiometricsEnabled() || SecurityPinStore.isPinSet(),
                         now: date()
                     ) {
-                        state.splash.lastAuthenticatedTime = nil
-                        state.splash.hasAttemptedAuthentication = false
-                        state.splash.isAuthenticating = false
-                        state.splash.requiresPinEntry = false
-                        state.splash.pinInput = ""
-                        state.splash.pinError = nil
-                        state.path = StackState()
+                        applyWalletLock(&state)
                     } else if !state.path.isEmpty && state.synchronizerStopped && !state.isWelcomeScreenShown {
                         return initializeSDK(.existingWallet, shouldResetStack: false)
                     }
@@ -391,7 +375,7 @@ private extension AppReducer {
 }
 
 /// Biometrics or PIN lock after 10 minutes away. Preferences and the clock are read here, not on `State`.
-private func shouldResetToSplash(
+func shouldResetToSplash(
     _ state: AppReducer.State,
     authLockEnabled: Bool,
     now: Date
@@ -406,4 +390,59 @@ private func shouldResetToSplash(
     }
 
     return true
+}
+
+/// Clears the unlocked session and returns the stack to splash.
+func applyWalletLock(_ state: inout AppReducer.State) {
+    state.splash.lastAuthenticatedTime = nil
+    state.splash.hasAttemptedAuthentication = false
+    state.splash.isAuthenticating = false
+    state.splash.requiresPinEntry = false
+    state.splash.pinInput = ""
+    state.splash.pinError = nil
+    state.path = StackState()
+    WalletSessionAuth.setAuthenticated(false)
+}
+
+extension AppReducer {
+    /// Foreground `.path` tick: a hangup in the foreground must honor the away timer that a
+    /// live call deferred, then restart sync when the wallet stays unlocked.
+    func handleForegroundHangup(_ state: inout State) -> Effect<Action> {
+        let live = state.hasOngoingCall
+        let wasLive = state.callWasLive
+        state.callWasLive = live
+        if Self.lockIfCallEndedPastThreshold(
+            state: &state,
+            wasLive: wasLive,
+            live: live,
+            authLockEnabled: userStoredPreferences.areBiometricsEnabled() || SecurityPinStore.isPinSet(),
+            now: date()
+        ) {
+            state.synchronizerStopped = true
+            sdkSynchronizer.stop()
+            return .none
+        }
+        if wasLive && !live && state.splash.phase == .active
+            && !state.path.isEmpty && state.synchronizerStopped && !state.isWelcomeScreenShown {
+            state.synchronizerStopped = false
+            return initializeSDK(.existingWallet, shouldResetStack: false)
+        }
+        return .none
+    }
+
+    /// Foreground hangup: the away timer is not cleared while a call is live, so apply it
+    /// the moment the call ends. Returns true when the wallet was locked.
+    public static func lockIfCallEndedPastThreshold(
+        state: inout State,
+        wasLive: Bool,
+        live: Bool,
+        authLockEnabled: Bool,
+        now: Date
+    ) -> Bool {
+        guard wasLive, !live else { return false }
+        guard state.splash.phase == .active, !state.path.isEmpty, !state.isWelcomeScreenShown else { return false }
+        guard shouldResetToSplash(state, authLockEnabled: authLockEnabled, now: now) else { return false }
+        applyWalletLock(&state)
+        return true
+    }
 }

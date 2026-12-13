@@ -20,7 +20,7 @@ public enum NighthawkSound: String {
     case ringAudio = "sound_ring_audio"
     case ringVideo = "sound_ring_video"
 
-    public var filename: String { rawValue + ".wav" }
+    public var filename: String { "\(rawValue).wav" }
 }
 
 public enum NighthawkSounds {
