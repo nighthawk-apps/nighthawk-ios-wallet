@@ -278,6 +278,25 @@ public enum NighthawkSetting {
             Asset.Colors.Nighthawk.error.color
         }
     }
+
+    /// Tab selected when the app cold-starts after the process was killed.
+    public enum DefaultHomeTab: String, CaseIterable, Equatable, Identifiable, Hashable, Sendable {
+        case chat
+        case wallet
+
+        public static let `default` = Self.chat
+
+        public var id: String { rawValue }
+
+        public var label: String {
+            switch self {
+            case .chat:
+                L10n.Nighthawk.SettingsTab.Display.DefaultHomeTab.chat
+            case .wallet:
+                L10n.Nighthawk.SettingsTab.Display.DefaultHomeTab.wallet
+            }
+        }
+    }
 }
 
 public extension Notification.Name {

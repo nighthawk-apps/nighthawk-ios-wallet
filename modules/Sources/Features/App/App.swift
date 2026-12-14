@@ -158,7 +158,7 @@ public struct AppReducer {
                 state.splash.hasCompletedInitialRoute = true
                 state.path = StackState([
                     .home(
-                        .init(receiveAddress: nil)
+                        homeState(receiveAddress: nil)
                     )
                 ])
                 return .none
@@ -168,7 +168,7 @@ public struct AppReducer {
                 if shouldResetStack {
                     state.path = StackState([
                         .home(
-                            .init(receiveAddress: state.receiveAddress)
+                            homeState(receiveAddress: state.receiveAddress)
                         )
                     ])
                 }
@@ -376,6 +376,17 @@ private extension AppReducer {
                 return .none
             }
         }
+    }
+}
+
+private extension AppReducer {
+    func homeState(receiveAddress: DarkfiAddress?) -> Home.State {
+        let selectedTab: Home.State.Tab =
+            switch userStoredPreferences.defaultHomeTab() {
+            case .wallet: .wallet
+            case .chat: .chat
+            }
+        return Home.State(receiveAddress: receiveAddress, selectedTab: selectedTab)
     }
 }
 

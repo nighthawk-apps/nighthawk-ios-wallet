@@ -1313,6 +1313,14 @@ public enum L10n {
         public static let yourPublicKey = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.yourPublicKey", fallback: "Your public key (share with contact):")
       }
       public enum Display {
+        public enum DefaultHomeTab {
+          /// Chat
+          public static let chat = L10n.tr("Localizable", "nighthawk.settingsTab.display.defaultHomeTab.chat", fallback: "Chat")
+          /// Start tab
+          public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.display.defaultHomeTab.title", fallback: "Start tab")
+          /// Wallet
+          public static let wallet = L10n.tr("Localizable", "nighthawk.settingsTab.display.defaultHomeTab.wallet", fallback: "Wallet")
+        }
         public enum Theme {
           /// Cyberpunk
           public static let cyberpunk = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.cyberpunk", fallback: "Cyberpunk")

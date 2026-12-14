@@ -286,6 +286,9 @@
 "nighthawk.settingsTab.advanced.appIcon.default" = "Default";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "Retro";
 "nighthawk.settingsTab.display.theme.title" = "Theme";
+"nighthawk.settingsTab.display.defaultHomeTab.title" = "Start tab";
+"nighthawk.settingsTab.display.defaultHomeTab.chat" = "Chat";
+"nighthawk.settingsTab.display.defaultHomeTab.wallet" = "Wallet";
 "nighthawk.settingsTab.display.theme.default" = "System";
 "nighthawk.settingsTab.display.theme.defaultDetail" = "Cyberpunk in dark mode, Paper in light mode.";
 "nighthawk.settingsTab.display.theme.light" = "Light";

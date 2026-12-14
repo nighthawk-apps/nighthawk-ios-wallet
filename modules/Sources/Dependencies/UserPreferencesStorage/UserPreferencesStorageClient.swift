@@ -16,6 +16,9 @@ public struct UserPreferencesStorageClient {
     public var theme: () -> NighthawkSetting.Theme
     public var setTheme: (NighthawkSetting.Theme) -> Void
 
+    public var defaultHomeTab: () -> NighthawkSetting.DefaultHomeTab
+    public var setDefaultHomeTab: (NighthawkSetting.DefaultHomeTab) -> Void
+
     public var fiatCurrency: () -> NighthawkSetting.FiatCurrency
     public var setFiatCurrency: (NighthawkSetting.FiatCurrency) -> Void
 
@@ -82,6 +85,8 @@ extension UserPreferencesStorageClient: DependencyKey {
         setAppIcon: UserPreferencesStorage.live.setAppIcon(_:),
         theme: { UserPreferencesStorage.live.theme },
         setTheme: UserPreferencesStorage.live.setTheme(_:),
+        defaultHomeTab: { UserPreferencesStorage.live.defaultHomeTab },
+        setDefaultHomeTab: UserPreferencesStorage.live.setDefaultHomeTab(_:),
         fiatCurrency: { UserPreferencesStorage.live.fiatCurrency },
         setFiatCurrency: UserPreferencesStorage.live.setFiatCurrency(_:),
         screenMode: { UserPreferencesStorage.live.screenMode },

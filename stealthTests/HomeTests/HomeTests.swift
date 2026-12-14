@@ -32,6 +32,15 @@ final class HomeTests: XCTestCase {
         }
     }
 
+    func testInitialSelectedTab_IsWalletWhenStored() {
+        withDependencies {
+            HomeTestSupport.configureDependencies(&$0)
+        } operation: {
+            let state = Home.State(receiveAddress: nil, selectedTab: .wallet)
+            XCTAssertEqual(state.selectedTab, .wallet)
+        }
+    }
+
     func testTabSelected_UpdatesSelectedTab() async {
         let store = TestStore(
             initialState: HomeTestSupport.makeState(),

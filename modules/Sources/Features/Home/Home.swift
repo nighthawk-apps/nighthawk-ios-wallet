@@ -90,7 +90,8 @@ public struct Home {
         public var daoHub: DaoHub.State = .init()
         public var settings: NighthawkSettings.State = .init()
 
-        public init(receiveAddress: DarkfiAddress?) {
+        public init(receiveAddress: DarkfiAddress?, selectedTab: Tab = .chat) {
+            self.selectedTab = selectedTab
             self._walletInfo = Shared(wrappedValue: WalletInfo(), .walletInfo)
             let events = loadCachedEvents()
             let walletInfo = WalletInfo(receiveAddress: receiveAddress, walletEvents: events)

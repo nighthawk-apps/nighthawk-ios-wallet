@@ -23,6 +23,8 @@ public struct DisplayView: View {
             VStack(alignment: .leading, spacing: 16) {
                 themeSection
 
+                defaultHomeTabSection
+
                 Divider()
                     .frame(height: 1)
                     .overlay(Asset.Colors.Nighthawk.steelBorder.color)
@@ -41,6 +43,24 @@ public struct DisplayView: View {
 
 // MARK: - Sections
 private extension DisplayView {
+    @ViewBuilder
+    var defaultHomeTabSection: some View {
+        Text(L10n.Nighthawk.SettingsTab.Display.DefaultHomeTab.title)
+            .subtitleMedium(color: Asset.Colors.Nighthawk.parmaviolet.color)
+
+        RadioSelectionList(
+            options: NighthawkSetting.DefaultHomeTab.allCases,
+            selection: $store.defaultHomeTab
+        ) { option in
+            HStack {
+                Text(option.label)
+                    .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
+                Spacer()
+            }
+            .padding(.vertical, 12)
+        }
+    }
+
     @ViewBuilder
     var themeSection: some View {
         Text(L10n.Nighthawk.SettingsTab.Display.Theme.title)

@@ -17,6 +17,7 @@ public struct UserPreferencesStorage {
     public enum Constants: String, CaseIterable {
         case darkfiAppIcon
         case darkfiTheme
+        case darkfiDefaultHomeTab
         case darkfiFiatCurrency
         case darkfiScreenMode
         case darkfiSyncNotificationFrequency
@@ -98,6 +99,19 @@ public struct UserPreferencesStorage {
     public func setTheme(_ theme: NighthawkSetting.Theme) {
         setValue(theme.rawValue, forKey: Constants.darkfiTheme.rawValue)
         NotificationCenter.default.post(name: .nighthawkThemeDidChange, object: theme.rawValue)
+    }
+
+    public var defaultHomeTab: NighthawkSetting.DefaultHomeTab {
+        let rawValue =
+            getValue(
+                forKey: Constants.darkfiDefaultHomeTab.rawValue,
+                default: NighthawkSetting.DefaultHomeTab.default.rawValue,
+            )
+        return NighthawkSetting.DefaultHomeTab(rawValue: rawValue) ?? .chat
+    }
+
+    public func setDefaultHomeTab(_ tab: NighthawkSetting.DefaultHomeTab) {
+        setValue(tab.rawValue, forKey: Constants.darkfiDefaultHomeTab.rawValue)
     }
 
     public var fiatCurrency: NighthawkSetting.FiatCurrency {

@@ -14,6 +14,7 @@ public struct Display {
     @ObservableState
     public struct State: Equatable {
         public var theme: NighthawkSetting.Theme = .default
+        public var defaultHomeTab: NighthawkSetting.DefaultHomeTab = .chat
         public var selectedFiatCurrency: NighthawkSetting.FiatCurrency = .off
         public var tokenName: String {
             "DRK"
@@ -42,6 +43,9 @@ public struct Display {
             case .binding(\.theme):
                 userStoredPreferences.setTheme(state.theme)
                 return .none
+            case .binding(\.defaultHomeTab):
+                userStoredPreferences.setDefaultHomeTab(state.defaultHomeTab)
+                return .none
             case .binding(\.selectedFiatCurrency):
                 userStoredPreferences.setFiatCurrency(state.selectedFiatCurrency)
                 return .send(.delegate(.fetchLatestFiatCurrency))
@@ -51,6 +55,7 @@ public struct Display {
                 return .none
             case .onAppear:
                 state.theme = userStoredPreferences.theme()
+                state.defaultHomeTab = userStoredPreferences.defaultHomeTab()
                 state.selectedFiatCurrency = userStoredPreferences.fiatCurrency()
                 return .none
             }
