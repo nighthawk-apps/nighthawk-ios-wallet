@@ -283,6 +283,9 @@
 "nighthawk.settingsTab.advanced.appIcon.default" = "デフォルト";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "レトロ";
 "nighthawk.settingsTab.display.theme.title" = "テーマ";
+"nighthawk.settingsTab.display.defaultHomeTab.title" = "起動タブ";
+"nighthawk.settingsTab.display.defaultHomeTab.chat" = "チャット";
+"nighthawk.settingsTab.display.defaultHomeTab.wallet" = "ウォレット";
 "nighthawk.settingsTab.display.theme.default" = "システム";
 "nighthawk.settingsTab.display.theme.light" = "ライト";
 "nighthawk.settingsTab.display.theme.lightDetail" = "霧のようなニュートラルに、グラファイトのアクセント。";

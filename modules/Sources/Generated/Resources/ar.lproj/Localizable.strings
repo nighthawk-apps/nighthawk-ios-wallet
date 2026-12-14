@@ -283,6 +283,9 @@
 "nighthawk.settingsTab.advanced.appIcon.default" = "الافتراضي";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "ريترو";
 "nighthawk.settingsTab.display.theme.title" = "السمة";
+"nighthawk.settingsTab.display.defaultHomeTab.title" = "تبويب البدء";
+"nighthawk.settingsTab.display.defaultHomeTab.chat" = "دردشة";
+"nighthawk.settingsTab.display.defaultHomeTab.wallet" = "المحفظة";
 "nighthawk.settingsTab.display.theme.default" = "النظام";
 "nighthawk.settingsTab.display.theme.light" = "فاتح";
 "nighthawk.settingsTab.display.theme.lightDetail" = "درجات محايدة ضبابية مع لمسة غرافيت.";

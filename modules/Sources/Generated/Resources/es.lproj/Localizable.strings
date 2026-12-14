@@ -283,6 +283,9 @@
 "nighthawk.settingsTab.advanced.appIcon.default" = "Predeterminado";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "Retro";
 "nighthawk.settingsTab.display.theme.title" = "Tema";
+"nighthawk.settingsTab.display.defaultHomeTab.title" = "Pestaña de inicio";
+"nighthawk.settingsTab.display.defaultHomeTab.chat" = "Chat";
+"nighthawk.settingsTab.display.defaultHomeTab.wallet" = "Cartera";
 "nighthawk.settingsTab.display.theme.default" = "Sistema";
 "nighthawk.settingsTab.display.theme.light" = "Claro";
 "nighthawk.settingsTab.display.theme.lightDetail" = "Neutros de niebla con acento grafito.";

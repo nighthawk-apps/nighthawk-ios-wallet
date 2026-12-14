@@ -283,6 +283,9 @@
 "nighthawk.settingsTab.advanced.appIcon.default" = "預設";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "復古";
 "nighthawk.settingsTab.display.theme.title" = "主題";
+"nighthawk.settingsTab.display.defaultHomeTab.title" = "启动标签页";
+"nighthawk.settingsTab.display.defaultHomeTab.chat" = "聊天";
+"nighthawk.settingsTab.display.defaultHomeTab.wallet" = "錢包";
 "nighthawk.settingsTab.display.theme.default" = "系統";
 "nighthawk.settingsTab.display.theme.light" = "淺色";
 "nighthawk.settingsTab.display.theme.lightDetail" = "霧感中性色，石墨點綴。";

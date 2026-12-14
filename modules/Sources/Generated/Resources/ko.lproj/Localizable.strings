@@ -283,6 +283,9 @@
 "nighthawk.settingsTab.advanced.appIcon.default" = "기본";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "레트로";
 "nighthawk.settingsTab.display.theme.title" = "테마";
+"nighthawk.settingsTab.display.defaultHomeTab.title" = "시작 탭";
+"nighthawk.settingsTab.display.defaultHomeTab.chat" = "채팅";
+"nighthawk.settingsTab.display.defaultHomeTab.wallet" = "지갑";
 "nighthawk.settingsTab.display.theme.default" = "시스템";
 "nighthawk.settingsTab.display.theme.light" = "라이트";
 "nighthawk.settingsTab.display.theme.lightDetail" = "안개색 뉴트럴에 그래파이트 포인트.";

@@ -265,6 +265,9 @@
 "nighthawk.settingsTab.advanced.appIcon.default" = "Default";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "Retro";
 "nighthawk.settingsTab.display.theme.title" = "Theme";
+"nighthawk.settingsTab.display.defaultHomeTab.title" = "แท็บเริ่มต้น";
+"nighthawk.settingsTab.display.defaultHomeTab.chat" = "แชท";
+"nighthawk.settingsTab.display.defaultHomeTab.wallet" = "Wallet";
 "nighthawk.settingsTab.display.theme.default" = "Default";
 "nighthawk.settingsTab.display.theme.dark" = "Dark";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Delete wallet";

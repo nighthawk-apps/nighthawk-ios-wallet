@@ -283,6 +283,9 @@
 "nighthawk.settingsTab.advanced.appIcon.default" = "Bawaan";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "Retro";
 "nighthawk.settingsTab.display.theme.title" = "Tema";
+"nighthawk.settingsTab.display.defaultHomeTab.title" = "Tab awal";
+"nighthawk.settingsTab.display.defaultHomeTab.chat" = "Obrolan";
+"nighthawk.settingsTab.display.defaultHomeTab.wallet" = "Dompet";
 "nighthawk.settingsTab.display.theme.default" = "Sistem";
 "nighthawk.settingsTab.display.theme.light" = "Terang";
 "nighthawk.settingsTab.display.theme.lightDetail" = "Netral kabut dengan aksen grafit.";

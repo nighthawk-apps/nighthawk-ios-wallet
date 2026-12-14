@@ -334,6 +334,9 @@
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Unable to change lightwalletd servers";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Error: %@ (code: %@)";
 "nighthawk.settingsTab.display.theme.title" = "Theme";
+"nighthawk.settingsTab.display.defaultHomeTab.title" = "ਸ਼ੁਰੂਆਤੀ ਟੈਬ";
+"nighthawk.settingsTab.display.defaultHomeTab.chat" = "ਚੈਟ";
+"nighthawk.settingsTab.display.defaultHomeTab.wallet" = "Wallet";
 "nighthawk.settingsTab.display.theme.default" = "Default";
 "nighthawk.settingsTab.display.theme.defaultDetail" = "ਡਾਰਕ ਮੋਡ ਵਿੱਚ ਸਾਈਬਰਪੰਕ, ਲਾਈਟ ਮੋਡ ਵਿੱਚ ਪੇਪਰ।";
 "nighthawk.settingsTab.display.theme.light" = "ਹਲਕਾ";

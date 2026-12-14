@@ -283,6 +283,9 @@
 "nighthawk.settingsTab.advanced.appIcon.default" = "За замовчуванням";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "Ретро";
 "nighthawk.settingsTab.display.theme.title" = "Тема";
+"nighthawk.settingsTab.display.defaultHomeTab.title" = "Початкова вкладка";
+"nighthawk.settingsTab.display.defaultHomeTab.chat" = "Чат";
+"nighthawk.settingsTab.display.defaultHomeTab.wallet" = "Гаманець";
 "nighthawk.settingsTab.display.theme.default" = "Система";
 "nighthawk.settingsTab.display.theme.light" = "Світла";
 "nighthawk.settingsTab.display.theme.lightDetail" = "Туманні нейтральні тони з графітовим акцентом.";
