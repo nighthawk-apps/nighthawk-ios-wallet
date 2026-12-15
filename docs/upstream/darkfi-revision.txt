@@ -1,7 +1,9 @@
-b87318e80968ea071fbd3a56eb1ea17110252753
-# nighthawk24/darkfi origin/nighthawk-testnet (same pin as Android and lightwalletd).
-# git.dark.fi returns HTTP 504 and does not contain this SHA. Do not clone it.
-# Clone https://github.com/nighthawk24/darkfi instead.
-# Tor stays on Arti 0.48. Cargo deps: kvdb-overlay from
-# gitlab.com/nighthawk24/kvdb-overlay, RandomX from codeberg.org/darkrenaissance/RandomX,
-# rust-url from github.com/darkrenaissance/rust-url.
+679d20f5421ec08b11de6dc6014346ed0824423a
+# nighthawk24/darkfi nighthawk-testnet (same pin as blackhawk third_party/darkfi,
+# lightwalletd, Moonshine, and Android third_party/darkfi).
+# It is upstream git.dark.fi master 0cd5c5d66 merged into the previous pin
+# 8d2a24c48 (Arti 0.49), plus zstd-safe 7.4.2 so drk builds against zstd-sys 2.2.
+# Do not pin upstream breaking-darkfid: different genesis, does not sync the
+# live testnet, and lacks the iOS fixes (no jemalloc, no proc_pid_rusage).
+# Cargo deps: kvdb-overlay from gitlab.com/nighthawk24/kvdb-overlay, RandomX from
+# codeberg.org/darkrenaissance/RandomX, rust-url from github.com/darkrenaissance/rust-url.
