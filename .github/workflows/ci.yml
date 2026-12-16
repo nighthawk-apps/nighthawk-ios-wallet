@@ -12,10 +12,16 @@ on:
       - nighthawk-dark
       - release/*
 
+env:
+  # blackhawk commit whose UniFFI bindings this app ships. The xcframework
+  # libraries are not in git, so the unit tests link a simulator build of it.
+  BLACKHAWK_PIN: 7ff2d3a88a8d3ef792e7f69e9c0cc7c0ccc2bb3f
+
 jobs:
   macos:
     name: Lint, privacy checks, and unit tests
     runs-on: macos-latest
+    timeout-minutes: 120
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,6 +38,40 @@ jobs:
       - name: Lint localizations
         run: find modules/Sources/Generated/Resources -name 'Localizable.strings' -print0 | xargs -0 -n1 plutil -lint
 
+      - name: Check out blackhawk
+        uses: actions/checkout@v4
+        with:
+          repository: nighthawk-apps/blackhawk
+          ref: ${{ env.BLACKHAWK_PIN }}
+          path: blackhawk
+          submodules: recursive
+
+      - name: Link blackhawk where the build scripts expect it
+        run: ln -sfn "$GITHUB_WORKSPACE/blackhawk" "$(dirname "$GITHUB_WORKSPACE")/blackhawk"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+
+      - name: Install protoc
+        run: brew install protobuf
+
+      - name: Build blackhawk and blackhawk-rtc for the simulator
+        run: |
+          set -euo pipefail
+          SIM_ONLY=1 ./scripts/build-darkfi-mobile-ffi-ios.sh
+          SIM_ONLY=1 ./scripts/build-blackhawk-rtc-ios.sh
+
+      - name: Committed bindings match the pinned blackhawk
+        run: |
+          git diff --exit-code -- \
+            modules/Sources/DarkfiCore/blackhawk.swift \
+            modules/Sources/DarkfiCore/blackhawkFFI.h \
+            modules/Sources/DarkfiCore/blackhawkFFI.modulemap \
+            modules/Sources/BlackhawkRtc/BlackhawkRtc.swift \
+            modules/Sources/BlackhawkRtc/blackhawk_rtcFFI.h \
+            modules/Sources/BlackhawkRtc/blackhawk_rtcFFI.modulemap
+
       - name: Unit tests
         run: |
           set -euo pipefail
@@ -41,4 +81,6 @@ jobs:
             -project stealth.xcodeproj \
             -scheme stealth-testnet \
             -destination "platform=iOS Simulator,id=${UDID}" \
+            -skipMacroValidation \
+            -skipPackagePluginValidation \
             -only-testing:stealthTests
