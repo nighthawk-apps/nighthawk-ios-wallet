@@ -56,6 +56,15 @@ jobs:
       - name: Install protoc
         run: brew install protobuf
 
+      - name: Compile DarkFi event_graph .zk.bin proofs
+        run: |
+          set -euo pipefail
+          cd blackhawk/third_party/darkfi
+          cargo build --release -p zkas
+          for zk in src/event_graph/proof/*.zk; do
+            ./target/release/zkas "$zk" -o "${zk}.bin"
+          done
+
       - name: Build blackhawk and blackhawk-rtc for the simulator
         run: |
           set -euo pipefail
