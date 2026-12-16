@@ -902,16 +902,20 @@ public struct RtcEngineConfig: Equatable, Hashable {
     public var disableDirectConnection: Bool
     public var turnCredentials: RtcTurnCredentials?
     public var relaySocksPort: UInt16?
+    public var relaySocksUsername: String?
+    public var relaySocksPassword: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(video: Bool, icePolicy: RtcEngineIcePolicy, iceServers: [String], disableDirectConnection: Bool, turnCredentials: RtcTurnCredentials?, relaySocksPort: UInt16?) {
+    public init(video: Bool, icePolicy: RtcEngineIcePolicy, iceServers: [String], disableDirectConnection: Bool, turnCredentials: RtcTurnCredentials?, relaySocksPort: UInt16?, relaySocksUsername: String? = nil, relaySocksPassword: String? = nil) {
         self.video = video
         self.icePolicy = icePolicy
         self.iceServers = iceServers
         self.disableDirectConnection = disableDirectConnection
         self.turnCredentials = turnCredentials
         self.relaySocksPort = relaySocksPort
+        self.relaySocksUsername = relaySocksUsername
+        self.relaySocksPassword = relaySocksPassword
     }
 
     
@@ -935,7 +939,9 @@ public struct FfiConverterTypeRtcEngineConfig: FfiConverterRustBuffer {
                 iceServers: FfiConverterSequenceString.read(from: &buf), 
                 disableDirectConnection: FfiConverterBool.read(from: &buf), 
                 turnCredentials: FfiConverterOptionTypeRtcTurnCredentials.read(from: &buf), 
-                relaySocksPort: FfiConverterOptionUInt16.read(from: &buf)
+                relaySocksPort: FfiConverterOptionUInt16.read(from: &buf), 
+                relaySocksUsername: FfiConverterOptionString.read(from: &buf), 
+                relaySocksPassword: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -946,6 +952,8 @@ public struct FfiConverterTypeRtcEngineConfig: FfiConverterRustBuffer {
         FfiConverterBool.write(value.disableDirectConnection, into: &buf)
         FfiConverterOptionTypeRtcTurnCredentials.write(value.turnCredentials, into: &buf)
         FfiConverterOptionUInt16.write(value.relaySocksPort, into: &buf)
+        FfiConverterOptionString.write(value.relaySocksUsername, into: &buf)
+        FfiConverterOptionString.write(value.relaySocksPassword, into: &buf)
     }
 }
 
@@ -1056,13 +1064,13 @@ public func FfiConverterTypeRtcPollResult_lower(_ value: RtcPollResult) -> RustB
 
 
 public struct RtcTurnCredentials: Equatable, Hashable {
-    public var username: String
-    public var credential: String
+    public var username: SecretString
+    public var credential: SecretString
     public var ttlS: UInt64
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(username: String, credential: String, ttlS: UInt64) {
+    public init(username: SecretString, credential: SecretString, ttlS: UInt64) {
         self.username = username
         self.credential = credential
         self.ttlS = ttlS
@@ -1084,15 +1092,15 @@ public struct FfiConverterTypeRtcTurnCredentials: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RtcTurnCredentials {
         return
             try RtcTurnCredentials(
-                username: FfiConverterString.read(from: &buf), 
-                credential: FfiConverterString.read(from: &buf), 
+                username: FfiConverterTypeSecretString.read(from: &buf), 
+                credential: FfiConverterTypeSecretString.read(from: &buf), 
                 ttlS: FfiConverterUInt64.read(from: &buf)
         )
     }
 
     public static func write(_ value: RtcTurnCredentials, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.username, into: &buf)
-        FfiConverterString.write(value.credential, into: &buf)
+        FfiConverterTypeSecretString.write(value.username, into: &buf)
+        FfiConverterTypeSecretString.write(value.credential, into: &buf)
         FfiConverterUInt64.write(value.ttlS, into: &buf)
     }
 }
@@ -1669,6 +1677,46 @@ fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
         return seq
     }
 }
+
+
+public typealias SecretString = String
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSecretString: FfiConverter {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SecretString {
+        return try FfiConverterString.read(from: &buf)
+    }
+
+    public static func write(_ value: SecretString, into buf: inout [UInt8]) {
+        return FfiConverterString.write(value, into: &buf)
+    }
+
+    public static func lift(_ value: RustBuffer) throws -> SecretString {
+        return try FfiConverterString.lift(value)
+    }
+
+    public static func lower(_ value: SecretString) -> RustBuffer {
+        return FfiConverterString.lower(value)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSecretString_lift(_ value: RustBuffer) throws -> SecretString {
+    return try FfiConverterTypeSecretString.lift(value)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSecretString_lower(_ value: SecretString) -> RustBuffer {
+    return FfiConverterTypeSecretString.lower(value)
+}
+
 public func deriveCallSas(callId: String, fpA: String, fpB: String) -> String?  {
     return try!  FfiConverterOptionString.lift(try! rustCall() {
         uniffiCallStatus in

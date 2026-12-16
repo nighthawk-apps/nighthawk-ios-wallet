@@ -21,13 +21,16 @@ extension NhRtcMediaController {
         let policy: RtcEngineIcePolicy = iceConfig.requiresTurnRelay
             ? .turnRelayOnly
             : .allowDirectWithWarning
+        let proxyAuth = NhRtcProxyAuth.forRelay(port: iceConfig.relaySocksPort)
         let cfg = RtcEngineConfig(
             video: video,
             icePolicy: policy,
             iceServers: iceConfig.preferredIceServers(),
             disableDirectConnection: iceConfig.disableDirectConnection,
             turnCredentials: nil,
-            relaySocksPort: iceConfig.relaySocksPort
+            relaySocksPort: iceConfig.relaySocksPort,
+            relaySocksUsername: proxyAuth?.username,
+            relaySocksPassword: proxyAuth?.password
         )
         return try? CallEngine(config: cfg)
     }

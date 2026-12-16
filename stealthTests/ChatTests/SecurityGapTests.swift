@@ -400,3 +400,37 @@ final class SecurityGapTests: XCTestCase {
         }
     }
 }
+
+/// Relayed calls must hand the in-process proxy's RFC 1929 credentials to the RTC engine.
+final class RelayProxyAuthTests: XCTestCase {
+    private let json = #"{"username":"u-123","password":"p-456"}"#
+
+    func testRelayedCallCarriesTheProxyCredentials() {
+        let auth = NhRtcProxyAuth.forRelay(port: 9050, readJson: { self.json })
+        XCTAssertEqual(auth, NhRtcProxyAuth(username: "u-123", password: "p-456"))
+    }
+
+    func testPlainUdpCallNeverReadsTheCredentials() {
+        var read = false
+        let auth = NhRtcProxyAuth.forRelay(port: nil, readJson: {
+            read = true
+            return self.json
+        })
+        XCTAssertNil(auth)
+        XCTAssertFalse(read)
+    }
+
+    func testMissingOrBlankCredentialsStayMissing() {
+        XCTAssertNil(NhRtcProxyAuth.parse(""))
+        XCTAssertNil(NhRtcProxyAuth.parse(#"{"username":"","password":"p"}"#))
+        XCTAssertNil(NhRtcProxyAuth.parse(#"{"username":"u"}"#))
+    }
+
+    func testDescriptionNeverShowsTheSecret() {
+        let auth = NhRtcProxyAuth(username: "u-123", password: "p-456")
+        for text in [String(describing: auth), String(reflecting: auth), "\(auth)"] {
+            XCTAssertFalse(text.contains("p-456"), text)
+            XCTAssertFalse(text.contains("u-123"), text)
+        }
+    }
+}
