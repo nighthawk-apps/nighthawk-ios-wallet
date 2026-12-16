@@ -125,7 +125,7 @@ extension Chat {
                             nick: targetContact.contactLabel,
                             mySecret: skBytes,
                             theirPublic: pkBytes,
-                            theirPqPublic: NighthawkIdentityBridge.pqKeyBytes(targetContact.pqPublicB64)
+                            theirPqPublic: try NighthawkIdentityBridge.pqKeyBytes(targetContact.pqPublicB64)
                         )
                         _ = try sendChatMessage(channel: targetContact.contactLabel, nick: nick, message: wire)
                         return

@@ -118,7 +118,8 @@ func sendDirectMessage(
     let secret = contact.mySecretB58
     let theirPublic = contact.theirPublicB58
     let label = contact.contactLabel
-    let theirPq = NighthawkIdentityBridge.pqKeyBytes(contact.pqPublicB64)
+    // A damaged stored key fails the re-register below instead of downgrading to saltbox.
+    let theirPq = Result { try NighthawkIdentityBridge.pqKeyBytes(contact.pqPublicB64) }
     let nick = state.nickname
     let contactId = contact.id
     let optimisticId = message.id
@@ -151,7 +152,7 @@ func sendDirectMessage(
                         nick: label,
                         mySecret: skBytes,
                         theirPublic: pkBytes,
-                        theirPqPublic: theirPq
+                        theirPqPublic: try theirPq.get()
                     )
                     let deliveryId = try sendChatMessage(channel: label, nick: nick, message: text)
                     if !deliveryId.isEmpty {

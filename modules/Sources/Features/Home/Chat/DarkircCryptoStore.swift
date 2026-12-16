@@ -414,7 +414,7 @@ private extension DarkircCryptoStore {
                 nick: contact.contactLabel,
                 mySecret: secretBytes,
                 theirPublic: publicBytes,
-                theirPqPublic: NighthawkIdentityBridge.pqKeyBytes(contact.pqPublicB64)
+                theirPqPublic: try NighthawkIdentityBridge.pqKeyBytes(contact.pqPublicB64)
             )
         } catch {
             return false

@@ -215,9 +215,20 @@ public enum NighthawkIdentityBridge {
         return (try? DarkfiCore.safetyNumberForNhids(localNhid: local, peerNhid: peer)) ?? ""
     }
 
-    /// The ML-KEM-768 card key as the bytes `registerDmContact` expects; nil for stock contacts.
-    public static func pqKeyBytes(_ pqPublicB64: String?) -> [UInt8]? {
-        guard let pqPublicB64, let data = decodeBase64UrlNoPad(pqPublicB64) else { return nil }
+    /// Length of an ML-KEM-768 public key.
+    public static let mlKem768PublicKeyLength = 1184
+
+    /// A stored post-quantum key that is not a 1184-byte base64url ML-KEM-768 key.
+    public struct InvalidPqKey: Error {}
+
+    /// The ML-KEM-768 card key as the bytes `registerDmContact` expects; nil for stock contacts
+    /// that never had one. A key that is present but damaged throws: registering it as nil
+    /// would make the contact a stock saltbox contact with no post-quantum protection.
+    public static func pqKeyBytes(_ pqPublicB64: String?) throws -> [UInt8]? {
+        guard let pqPublicB64 else { return nil }
+        guard let data = decodeBase64UrlNoPad(pqPublicB64), data.count == mlKem768PublicKeyLength else {
+            throw InvalidPqKey()
+        }
         return [UInt8](data)
     }
 
@@ -300,7 +311,10 @@ private extension NighthawkIdentityBridge {
         let nhid = card.nhid?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let dmKey = card.dmPublicB58?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard decodeNhidEd25519PublicKey(nhid) != nil, isDmPublicKey(dmKey) else { return nil }
-        let pqKey = card.pqPublicB64.flatMap { decodeBase64UrlNoPad($0) == nil ? nil : $0 }
+        // Blackhawk already refuses a signed card with a bad ML-KEM key. Refuse here too rather
+        // than keep the card and drop its key.
+        let pqKey = card.pqPublicB64
+        do { _ = try pqKeyBytes(pqKey) } catch { return nil }
         return NhidParsedCard(
             nhid: nhid,
             dmPublicKeyB58: dmKey,

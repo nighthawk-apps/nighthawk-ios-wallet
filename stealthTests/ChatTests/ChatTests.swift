@@ -626,7 +626,7 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(state.theirDmEpoch, 2)
         XCTAssertTrue(state.theirSignatureVerified)
         XCTAssertEqual(state.theirCapabilities, NighthawkIdentityBridge.defaultCapabilities)
-        XCTAssertEqual(NighthawkIdentityBridge.pqKeyBytes(state.theirPqPublicB64)?.count, 1184)
+        XCTAssertEqual(try NighthawkIdentityBridge.pqKeyBytes(state.theirPqPublicB64)?.count, 1184)
 
         // A bare DM key (a stock DarkIRC contact) has no ML-KEM key and stays on plain saltbox.
         let plain = NewDmConversation.State(initialPeerPublicKey: identity.dmPublicKeyB58)
@@ -651,7 +651,7 @@ class ChatTests: XCTestCase {
         XCTAssertTrue(uri.hasPrefix("nighthawk://card?"))
         XCTAssertTrue(uri.contains(identity.nhid))
         let parsed = try XCTUnwrap(NewDmConversation.State(initialPeerPublicKey: uri).theirPqPublicB64)
-        XCTAssertEqual(NighthawkIdentityBridge.pqKeyBytes(parsed)?.count, 1184)
+        XCTAssertEqual(try NighthawkIdentityBridge.pqKeyBytes(parsed)?.count, 1184)
         XCTAssertFalse(uri.contains("drk1secretwalletaddress"))
         XCTAssertFalse(uri.contains("drk:"))
 
@@ -661,6 +661,23 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(bare, identity.dmPublicKeyB58)
         XCTAssertFalse(bare.contains("nighthawk://contact"))
         XCTAssertFalse(bare.contains("drk1secretwalletaddress"))
+    }
+
+    func testDamagedStoredPqKeyIsRefusedNotDowngradedToSaltbox() throws {
+        func b64url(_ count: Int) -> String {
+            Data(repeating: 7, count: count).base64EncodedString()
+                .replacingOccurrences(of: "+", with: "-")
+                .replacingOccurrences(of: "/", with: "_")
+                .replacingOccurrences(of: "=", with: "")
+        }
+        // No key at all is a stock contact.
+        XCTAssertNil(try NighthawkIdentityBridge.pqKeyBytes(nil))
+        XCTAssertEqual(try NighthawkIdentityBridge.pqKeyBytes(b64url(1184))?.count, 1184)
+        // A key that is present but damaged must not register as nil.
+        XCTAssertThrowsError(try NighthawkIdentityBridge.pqKeyBytes("not base64url!"))
+        XCTAssertThrowsError(try NighthawkIdentityBridge.pqKeyBytes(""))
+        XCTAssertThrowsError(try NighthawkIdentityBridge.pqKeyBytes(b64url(1183)))
+        XCTAssertThrowsError(try NighthawkIdentityBridge.pqKeyBytes(b64url(1185)))
     }
 
     func testNhCallSignalGoldenOfferMatchesRust() {

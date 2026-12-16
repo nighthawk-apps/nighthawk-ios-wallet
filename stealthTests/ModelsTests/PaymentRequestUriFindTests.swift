@@ -174,7 +174,7 @@ final class PaymentRequestUriFindTests: XCTestCase {
         XCTAssertEqual(parsed.nhid, identity.nhid)
         XCTAssertNotNil(parsed.pqPublicB64)
         XCTAssertTrue(parsed.ratchetCapable)
-        XCTAssertEqual(NighthawkIdentityBridge.pqKeyBytes(parsed.pqPublicB64)?.count, 1184)
+        XCTAssertEqual(try NighthawkIdentityBridge.pqKeyBytes(parsed.pqPublicB64)?.count, 1184)
         XCTAssertTrue(parsed.capabilities.contains("pq"))
         let embedded = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard("Add me (\(card)) thanks"))
         XCTAssertTrue(embedded.signatureVerified)
