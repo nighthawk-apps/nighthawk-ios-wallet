@@ -277,8 +277,18 @@ public struct UserPreferencesStorage {
         setValue(complete, forKey: Constants.darkfiIsUserBackupComplete.rawValue)
     }
 
-    // MARK: - Chat settings
+    /// Use carefully: Deletes all user preferences and chat secrets.
+    public func removeAll() {
+        for key in Constants.allCases {
+            userDefaults.remove(key.rawValue)
+        }
+        chatSecure.removeAll()
+    }
+}
 
+// MARK: - Chat settings
+
+extension UserPreferencesStorage {
     public var runEmbeddedDarkirc: Bool {
         getValue(forKey: Constants.darkfiRunEmbeddedDarkirc.rawValue, default: true)
     }
@@ -335,14 +345,6 @@ public struct UserPreferencesStorage {
 
     public func setEncryptedContactsJSON(_ json: String?) {
         chatSecure.setEncryptedContactsJSON(json)
-    }
-
-    /// Use carefully: Deletes all user preferences and chat secrets.
-    public func removeAll() {
-        for key in Constants.allCases {
-            userDefaults.remove(key.rawValue)
-        }
-        chatSecure.removeAll()
     }
 }
 
