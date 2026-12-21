@@ -18,13 +18,15 @@ struct NhRtcProxyAuth: Equatable, CustomStringConvertible, CustomDebugStringConv
     var description: String { "NhRtcProxyAuth(<redacted>)" }
     var debugDescription: String { description }
 
-    /// Credentials only when TURN goes through a SOCKS port. A plain-UDP call
-    /// never reads them.
+    /// Credentials only when TURN goes through blackhawk's own SOCKS proxy. A plain-UDP
+    /// call never reads them, and an external Tor proxy never receives them: the engine
+    /// then offers no-auth and isolates the call with a random username.
     static func forRelay(
         port: UInt16?,
+        inProcessProxy: Bool = true,
         readJson: () -> String = { transportSocksAuthJson() }
     ) -> NhRtcProxyAuth? {
-        guard port != nil else { return nil }
+        guard port != nil, inProcessProxy else { return nil }
         return parse(readJson())
     }
 

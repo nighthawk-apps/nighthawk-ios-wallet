@@ -25,7 +25,7 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
     private var advertisedIDs: [UUID: Data] = [:]
     private var subscribed: [UUID: CBCentral] = [:]
     private var pending: [String: [Data]] = [:]
-    private var admitted: [String] = []
+    private var peers = NighthawkMeshPeerTable()
     private var dutyTimer: DispatchSourceTimer?
     private var dutyGeneration = 0
 
@@ -72,7 +72,7 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
             self.advertisedIDs.removeAll()
             self.subscribed.removeAll()
             self.pending.removeAll()
-            self.admitted.removeAll()
+            self.peers.clear()
             self.central = nil
             self.peripheral = nil
             self.meshCharacteristic = nil
@@ -126,18 +126,15 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
         "c:\(central.identifier.uuidString)"
     }
 
-    private func admit(_ id: String) -> String? {
-        if admitted.contains(id) { return nil }
-        var evicted: String?
-        if admitted.count >= NighthawkMeshFraming.maxConnections {
-            evicted = admitted.removeFirst()
+    /// Admits a link the remote side opened; a full table gives up its oldest slot.
+    private func admitConnected(_ id: String) {
+        if let evicted = peers.admitConnected(id, now: Date()) {
+            drop(linkID: evicted)
         }
-        admitted.append(id)
-        return evicted
     }
 
     private func forget(_ id: String) {
-        admitted.removeAll { $0 == id }
+        peers.forget(id)
         pending.removeValue(forKey: id)
     }
 
@@ -208,11 +205,19 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
         serviceAdded = true
     }
 
-    private func connect(_ peripheral: CBPeripheral, advertised: Data?) {
+    /// Every discovery dials at once (no coalescing timer), so a newcomer can always
+    /// connect immediately and may preempt a stalled pending connect.
+    private func connect(_ peripheral: CBPeripheral, advertised: Data?, rssi: Int) {
         let id = linkID(peripheral: peripheral)
-        if peripherals[peripheral.identifier] != nil || admitted.contains(id) { return }
-        if let evicted = admit(id) {
-            drop(linkID: evicted)
+        if peripherals[peripheral.identifier] != nil || peers.contains(id) {
+            peers.updateRssi(id, rssi: rssi)
+            return
+        }
+        switch peers.admitWithRssi(id, rssi: rssi, now: Date(), canConnectImmediately: true) {
+        case .rejected:
+            return
+        case let .admitted(evicted):
+            if let evicted { drop(linkID: evicted) }
         }
         if let advertised, advertised.count == NighthawkMeshFraming.senderLength {
             advertisedIDs[peripheral.identifier] = advertised
@@ -278,7 +283,7 @@ extension NighthawkBLELink: CBCentralManagerDelegate {
             scanning = false
             dutyTimer?.cancel()
             dutyTimer = nil
-            let ids = admitted
+            let ids = peers.ids
             for id in ids {
                 drop(linkID: id)
             }
@@ -290,7 +295,7 @@ extension NighthawkBLELink: CBCentralManagerDelegate {
         for peripheral in restored {
             peripheral.delegate = self
             peripherals[peripheral.identifier] = peripheral
-            _ = admit(linkID(peripheral: peripheral))
+            admitConnected(linkID(peripheral: peripheral))
         }
     }
 
@@ -298,14 +303,15 @@ extension NighthawkBLELink: CBCentralManagerDelegate {
         _ central: CBCentralManager,
         didDiscover peripheral: CBPeripheral,
         advertisementData: [String: Any],
-        rssi _: NSNumber
+        rssi: NSNumber
     ) {
         let serviceData = advertisementData[CBAdvertisementDataServiceDataKey] as? [CBUUID: Data]
         let meshID = serviceData?[service]
-        connect(peripheral, advertised: meshID)
+        connect(peripheral, advertised: meshID, rssi: rssi.intValue)
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        peers.markConnected(linkID(peripheral: peripheral))
         peripheral.discoverServices([service])
     }
 
@@ -370,7 +376,7 @@ extension NighthawkBLELink: CBPeripheralManagerDelegate {
         didSubscribeTo characteristic: CBCharacteristic
     ) {
         let id = linkID(central: central)
-        if let evicted = admit(id) { drop(linkID: evicted) }
+        admitConnected(id)
         subscribed[central.identifier] = central
         onReady?(id, nil)
     }
@@ -388,7 +394,7 @@ extension NighthawkBLELink: CBPeripheralManagerDelegate {
             guard request.characteristic.uuid == characteristicUUID else { continue }
             let id = linkID(central: request.central)
             if subscribed[request.central.identifier] == nil {
-                if let evicted = admit(id) { drop(linkID: evicted) }
+                admitConnected(id)
                 subscribed[request.central.identifier] = request.central
                 onReady?(id, nil)
             }

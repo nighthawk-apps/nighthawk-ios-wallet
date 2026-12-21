@@ -282,6 +282,125 @@ final class SecurityGapTests: XCTestCase {
         XCTAssertEqual(kept.count, 200)
         XCTAssertFalse(kept.contains { $0.id == "ack-0" })
         XCTAssertTrue(kept.contains { $0.id == "ack-200" })
+
+        // It was sent, so it must not turn into a failed message that invites a second send.
+        let sent = await store.loadEvicted()
+        XCTAssertTrue(sent.isEmpty)
+
+        // A message already shown as failed makes room before one still in flight.
+        await store.updateDelivery(id: "ack-50", delivery: "failed")
+        await store.enqueue(id: "local-new", channel: "alice", text: "m")
+        let pending = await store.loadAll()
+        XCTAssertFalse(pending.contains { $0.id == "ack-50" })
+        XCTAssertTrue(pending.contains { $0.id == "ack-1" })
+        let quiet = await store.loadEvicted()
+        XCTAssertTrue(quiet.isEmpty)
+    }
+
+    /// A message typed offline and dropped over the cap was never sent. It is reported
+    /// once, also when the app restarts before that.
+    func testDroppedUnsentMessageIsReportedAfterRestart() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("outbox-\(UUID().uuidString).enc")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = ChatOutboxStore(fileURL: url)
+        for index in 0...ChatOutboxStore.maxRecords {
+            await store.enqueue(id: "queued-\(index)", channel: "alice", text: "m")
+        }
+        ChatEncryptedFileStore.diskQueue.sync {}
+
+        let restarted = ChatOutboxStore(fileURL: url)
+        let kept = await restarted.loadAll()
+        XCTAssertEqual(kept.count, ChatOutboxStore.maxRecords)
+        let failed = LockIsolated<[String]>([])
+        let send = Send<Chat.Action> { action in
+            if case let .markOutgoingFailed(id, _) = action { failed.withValue { $0.append(id) } }
+        }
+        for record in kept { await restarted.remove(id: record.id) }
+        await Chat.flushOutbox(nick: "me", send: send, outbox: restarted)
+        await Chat.flushOutbox(nick: "me", send: send, outbox: restarted)
+        XCTAssertEqual(failed.value, ["queued-0"])
+    }
+
+    /// With no chat open to report them, dropped-message stubs stay bounded too.
+    func testEvictedStubsAreCapped() async {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("outbox-\(UUID().uuidString).enc")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = ChatOutboxStore(fileURL: url)
+        for index in 0..<(3 * ChatOutboxStore.maxRecords) {
+            await store.enqueue(id: "queued-\(index)", channel: "alice", text: "m")
+        }
+        let evicted = await store.loadEvicted()
+        XCTAssertEqual(evicted.count, ChatOutboxStore.maxRecords)
+        XCTAssertEqual(evicted.last?.id, "queued-\(2 * ChatOutboxStore.maxRecords - 1)")
+        XCTAssertTrue(evicted.allSatisfy { $0.text.isEmpty })
+    }
+
+    /// One DM that cannot be resent must not hold back the others.
+    func testOneFailedResendDoesNotStopTheOutbox() async {
+        struct Refused: Error {}
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("outbox-\(UUID().uuidString).enc")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let outbox = ChatOutboxStore(fileURL: url)
+        for index in 1...4 {
+            await outbox.trackAwaitingAck(
+                id: "id-\(index)",
+                channel: "alice",
+                text: "m",
+                deliveryId: "d-\(index)",
+                nextAttemptAt: index <= 3 ? .distantPast : .distantFuture
+            )
+        }
+
+        let resent = LockIsolated<[String]>([])
+        await Chat.flushOutbox(nick: "me", send: Send<Chat.Action> { _ in }, outbox: outbox) { _, _, _, deliveryId in
+            if deliveryId == "d-1" { throw Refused() }
+            resent.withValue { $0.append(deliveryId) }
+        }
+        XCTAssertEqual(resent.value, ["d-2", "d-3"])
+    }
+
+    /// A contact that could not be stored must not be listed, and the dialog says why.
+    func testContactThatCannotBeSavedIsNotListed() async {
+        var dialog = ChatSettings.AddContactDialog.State()
+        dialog.contactNick = "Mallory"
+        dialog.mySecretKey = sampleKey
+        dialog.theirPublicKey = sampleKey
+        dialog.theirPqPublicB64 = "not-a-key"
+        dialog.theirSignatureVerified = true
+        var initial = ChatSettings.State()
+        initial.addContactDialog = dialog
+        let saved = LockIsolated(false)
+        let store = TestStore(initialState: initial, reducer: ChatSettings.init) {
+            $0.userStoredPreferences.setEncryptedContactsJSON = { _ in saved.setValue(true) }
+        }
+        await store.send(.addContactDialog(.presented(.addTapped))) {
+            $0.addContactDialog?.isSaving = true
+        }
+        await store.receive(.contactSaveFailed) {
+            $0.addContactDialog?.isSaving = false
+            $0.addContactDialog?.errorMessage = L10n.Nighthawk.Chat.NewDm.errorSaveKeychain
+        }
+        XCTAssertTrue(store.state.encryptedContacts.isEmpty)
+        XCTAssertFalse(saved.value)
+    }
+
+    /// A second Add tap while the first save runs starts no second save.
+    func testAddContactTapWhileSavingStartsNothing() async {
+        var dialog = ChatSettings.AddContactDialog.State()
+        dialog.contactNick = "Alice"
+        dialog.mySecretKey = sampleKey
+        dialog.theirPublicKey = sampleKey
+        dialog.isSaving = true
+        var initial = ChatSettings.State()
+        initial.addContactDialog = dialog
+        let store = TestStore(initialState: initial, reducer: ChatSettings.init) {
+            $0.userStoredPreferences.setEncryptedContactsJSON = { _ in XCTFail("a busy dialog must not save") }
+        }
+        // No state change and no effect: TestStore fails on either.
+        await store.send(.addContactDialog(.presented(.addTapped)))
     }
 
     func testCallAnswerRequiresAuthenticationAndGenericLockscreen() {
@@ -305,12 +424,61 @@ final class SecurityGapTests: XCTestCase {
         ChatNotificationPolicy.isAppLocked = { throw NSError(domain: "security-gap", code: 1) }
         XCTAssertTrue(ChatNotificationPolicy.appLocked())
 
-        ChatNotificationPolicy.installSessionLock()
+        var biometrics = false
+        ChatNotificationPolicy.installSessionLock(biometricsEnabled: { biometrics })
         let pinSet = SecurityPinStore.isPinSet()
         WalletSessionAuth.setAuthenticated(false)
         XCTAssertEqual(ChatNotificationPolicy.appLocked(), pinSet)
+        // Face ID with no PIN is still a lock: Answer must not join before the unlock.
+        biometrics = true
+        XCTAssertTrue(ChatNotificationPolicy.appLocked())
+        XCTAssertEqual(ChatNotificationRouter.resolvedPendingCallAction(.answer), .open)
         WalletSessionAuth.setAuthenticated(true)
         XCTAssertFalse(ChatNotificationPolicy.appLocked())
+        XCTAssertEqual(ChatNotificationRouter.resolvedPendingCallAction(.answer), .answer)
+    }
+
+    func testAnswerAfterLongBackgroundIsBlockedBeforeTheSceneTurnsActive() {
+        let previousLock = ChatNotificationPolicy.isAppLocked
+        let previousAuth = WalletSessionAuth.isAuthenticated
+        defer {
+            WalletSessionAuth.markForegrounded(now: .distantPast)
+            ChatNotificationPolicy.isAppLocked = previousLock
+            WalletSessionAuth.setAuthenticated(previousAuth)
+        }
+        ChatNotificationPolicy.installSessionLock(biometricsEnabled: { true })
+        let now = Date()
+
+        // Unlocked, then away for 11 minutes. The notification delegate runs before the
+        // reducer sees `.active`, so the session flag alone must already read as locked.
+        WalletSessionAuth.markForegrounded(now: now)
+        WalletSessionAuth.setAuthenticated(true)
+        WalletSessionAuth.markBackgrounded(at: now.addingTimeInterval(-(11 * 60)))
+        XCTAssertFalse(WalletSessionAuth.isAuthenticated(now: now))
+        XCTAssertEqual(ChatNotificationRouter.resolvedPendingCallAction(.answer), .open)
+
+        // A later background stamp (a call answered while away) does not restart the timer.
+        WalletSessionAuth.markBackgrounded(at: now)
+        XCTAssertFalse(WalletSessionAuth.isAuthenticated(now: now))
+
+        // Coming back clears the away time but keeps the session dropped until unlock.
+        WalletSessionAuth.markForegrounded(now: now)
+        XCTAssertFalse(WalletSessionAuth.isAuthenticated(now: now))
+
+        // A short trip away keeps the session.
+        WalletSessionAuth.setAuthenticated(true)
+        WalletSessionAuth.markBackgrounded(at: now.addingTimeInterval(-(9 * 60)))
+        XCTAssertTrue(WalletSessionAuth.isAuthenticated(now: now))
+        XCTAssertEqual(ChatNotificationRouter.resolvedPendingCallAction(.answer), .answer)
+        WalletSessionAuth.markForegrounded(now: now)
+        XCTAssertTrue(WalletSessionAuth.isAuthenticated(now: now))
+    }
+
+    func testBiometricsOnlyWalletCountsAsLocked() {
+        XCTAssertTrue(ChatNotificationPolicy.sessionLocked(pinSet: false, biometricsEnabled: true, authenticated: false))
+        XCTAssertTrue(ChatNotificationPolicy.sessionLocked(pinSet: true, biometricsEnabled: false, authenticated: false))
+        XCTAssertFalse(ChatNotificationPolicy.sessionLocked(pinSet: false, biometricsEnabled: false, authenticated: false))
+        XCTAssertFalse(ChatNotificationPolicy.sessionLocked(pinSet: true, biometricsEnabled: true, authenticated: true))
     }
 
     func testWalletWipeClearsCallAndChatSecrets() {
@@ -418,6 +586,34 @@ final class RelayProxyAuthTests: XCTestCase {
         })
         XCTAssertNil(auth)
         XCTAssertFalse(read)
+    }
+
+    /// External Tor (Orbot, `useEmbeddedTor` off) must not receive blackhawk's credentials:
+    /// a no-auth proxy would refuse them, and the static username defeats call isolation.
+    func testExternalTorNeverReceivesTheInProcessCredentials() {
+        XCTAssertFalse(NhCallIceConfig.relayUsesInProcessAuth(network: .tor, useEmbeddedTor: false))
+        XCTAssertTrue(NhCallIceConfig.relayUsesInProcessAuth(network: .tor, useEmbeddedTor: true))
+        XCTAssertTrue(NhCallIceConfig.relayUsesInProcessAuth(network: .nym, useEmbeddedTor: false))
+
+        let cfg = NhCallIceConfig(
+            relaySocksPort: 9150,
+            relaySocksUseInProcessAuth: NhCallIceConfig.relayUsesInProcessAuth(
+                network: .tor,
+                useEmbeddedTor: false
+            )
+        )
+        var read = false
+        let auth = NhRtcProxyAuth.forRelay(
+            port: cfg.relaySocksPort,
+            inProcessProxy: cfg.relaySocksUseInProcessAuth,
+            readJson: {
+                read = true
+                return self.json
+            }
+        )
+        XCTAssertNil(auth)
+        XCTAssertFalse(read)
+        XCTAssertTrue(cfg.requiresTurnRelay)
     }
 
     func testMissingOrBlankCredentialsStayMissing() {

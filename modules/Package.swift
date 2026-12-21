@@ -56,8 +56,8 @@ let package = Package(
         .library(name: "Welcome", targets: ["Welcome"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/pointfreeco/swift-composable-architecture", exact: "1.26.2"),
-        .package(url: "https://github.com/pointfreeco/swift-case-paths", exact: "1.10.0"),
+        .package(url: "https://github.com/pointfreeco/swift-composable-architecture", exact: "1.27.0"),
+        .package(url: "https://github.com/pointfreeco/swift-case-paths", exact: "1.11.0"),
         .package(url: "https://github.com/airbnb/lottie-spm.git", exact: "4.6.1"),
         .package(url: "https://github.com/elai950/AlertToast.git", from: "1.3.9"),
         .package(url: "https://github.com/evgenyneu/keychain-swift.git", from: "24.0.0"),

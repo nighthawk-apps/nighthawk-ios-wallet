@@ -21,7 +21,10 @@ extension NhRtcMediaController {
         let policy: RtcEngineIcePolicy = iceConfig.requiresTurnRelay
             ? .turnRelayOnly
             : .allowDirectWithWarning
-        let proxyAuth = NhRtcProxyAuth.forRelay(port: iceConfig.relaySocksPort)
+        let proxyAuth = NhRtcProxyAuth.forRelay(
+            port: iceConfig.relaySocksPort,
+            inProcessProxy: iceConfig.relaySocksUseInProcessAuth
+        )
         let cfg = RtcEngineConfig(
             video: video,
             icePolicy: policy,

@@ -230,6 +230,10 @@ extension Chat {
             relaySocksPort: NhCallIceConfig.relaySocksPort(
                 network: state.privacyNetwork,
                 torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050
+            ),
+            relaySocksUseInProcessAuth: NhCallIceConfig.relayUsesInProcessAuth(
+                network: state.privacyNetwork,
+                useEmbeddedTor: userStoredPreferences.useEmbeddedTor()
             )
         )
         let started = NhRtcMediaController.shared.startOutgoing(

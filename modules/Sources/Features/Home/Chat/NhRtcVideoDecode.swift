@@ -185,10 +185,19 @@ extension NhRtcMediaController {
         return out
     }
 
+    /// Stops the decode timer, then waits for any decode already on `videoDecodeQueue`
+    /// before the sessions are taken and invalidated. A pump holds its own reference to
+    /// the decompression session, so invalidating first could tear it down mid-decode.
     func stopVideoToolbox() {
         lock.lock()
         let vTimer = videoDecodeTimer
         videoDecodeTimer = nil
+        lock.unlock()
+        vTimer?.cancel()
+        if DispatchQueue.getSpecific(key: Self.videoDecodeQueueToken) == nil {
+            videoDecodeQueue.sync {}
+        }
+        lock.lock()
         let comp = compressionSession
         let decomp = decompressionSession
         compressionSession = nil
@@ -197,7 +206,6 @@ extension NhRtcMediaController {
         cachedSps = nil
         cachedPps = nil
         lock.unlock()
-        vTimer?.cancel()
         if let comp {
             VTCompressionSessionCompleteFrames(comp, untilPresentationTimeStamp: .invalid)
             VTCompressionSessionInvalidate(comp)
@@ -205,9 +213,6 @@ extension NhRtcMediaController {
         if let decomp {
             VTDecompressionSessionWaitForAsynchronousFrames(decomp)
             VTDecompressionSessionInvalidate(decomp)
-        }
-        if DispatchQueue.getSpecific(key: Self.videoDecodeQueueToken) == nil {
-            videoDecodeQueue.sync {}
         }
     }
 }

@@ -241,6 +241,7 @@ public struct AppReducer {
                     // flip to .inactive — keep syncing through those.
                     return .none
                 case .active:
+                    WalletSessionAuth.markForegrounded(now: date())
                     // A call defers the lock but must not clear the away timer, or answering
                     // after >10 min in background would leave the wallet unlocked after hangup.
                     if state.hasOngoingCall {
@@ -267,6 +268,7 @@ public struct AppReducer {
                     if !state.hasOngoingCall || state.splash.lastInactiveTime == nil {
                         state.splash.lastInactiveTime = date()
                     }
+                    WalletSessionAuth.markBackgrounded(at: state.splash.lastInactiveTime ?? date())
                     state.synchronizerStopped = true
                     sdkSynchronizer.stop()
                     return .none

@@ -222,20 +222,27 @@ public actor DarkircCryptoStore {
         }
         let cleanNhId = nhId?.trimmingCharacters(in: .whitespacesAndNewlines)
         let resolvedNhId = (cleanNhId?.isEmpty == false) ? cleanNhId : nil
+        let replaced = contacts.first { $0.contactLabel.caseInsensitiveCompare(cleanLabel) == .orderedSame }
+        // An unsigned save (raw key, `contact?` link, settings) of a verified contact with the same
+        // DM key only renames it. It must not strip the ML-KEM key while the NHID store keeps the
+        // NHID: that would downgrade DMs to plain saltbox under a "verified" safety number.
+        let kept = replaced.flatMap { previous in
+            !signatureVerified && previous.signatureVerified && previous.theirPublicB58 == theirPublicB58
+                ? previous : nil
+        }
         let contact = DmContact(
             contactLabel: cleanLabel,
             theirPublicB58: theirPublicB58,
             mySecretB58: mySecretB58,
             myPublicB58: myPublicB58,
-            pqPublicB64: pqPublicB64,
-            nhId: resolvedNhId,
-            dmEpoch: dmEpoch,
-            capabilities: capabilities,
-            signatureVerified: signatureVerified
+            pqPublicB64: kept?.pqPublicB64 ?? pqPublicB64,
+            nhId: kept?.nhId ?? resolvedNhId,
+            dmEpoch: kept?.dmEpoch ?? dmEpoch,
+            capabilities: kept?.capabilities ?? capabilities,
+            signatureVerified: kept != nil || signatureVerified
         )
         let previousContacts = contacts
         let previousConversations = conversations
-        let replaced = contacts.first { $0.contactLabel.caseInsensitiveCompare(cleanLabel) == .orderedSame }
         let removedIds = Set(
             contacts.filter { $0.contactLabel.caseInsensitiveCompare(cleanLabel) == .orderedSame }.map(\.id)
         )

@@ -94,3 +94,76 @@ final class DarkfiFFIErrorTests: XCTestCase {
         _ = NighthawkMeshController.publishDag(Data())
     }
 }
+
+/// Mesh link admission (RSSI, fringe reservation, pending preemption). Kept beside the
+/// mesh C ABI test so the target needs no new file.
+final class NighthawkMeshPeerTableTests: XCTestCase {
+    private let t0 = Date(timeIntervalSince1970: 1_000)
+
+    private func fullTable(rssi: Int, pending: Bool = false) -> NighthawkMeshPeerTable {
+        var table = NighthawkMeshPeerTable(maxPeers: 3)
+        for idx in 0..<3 {
+            _ = table.admitWithRssi("p:\(idx)", rssi: rssi, now: t0, canConnectImmediately: true, pending: pending)
+        }
+        return table
+    }
+
+    func testRoomyTableAdmitsWeakAndUnknownSignals() {
+        var table = NighthawkMeshPeerTable(maxPeers: 3)
+        XCTAssertEqual(table.admitWithRssi("p:a", rssi: -99, now: t0, canConnectImmediately: true), .admitted(evicted: nil))
+        XCTAssertEqual(
+            table.admitWithRssi("p:b", rssi: NighthawkMeshPeerTable.rssiInvalid, now: t0, canConnectImmediately: true),
+            .admitted(evicted: nil)
+        )
+        XCTAssertEqual(table.count, 2)
+    }
+
+    func testFullTableRejectsBelowFloorAndKeepsConnectedPeers() {
+        var table = fullTable(rssi: -60)
+        XCTAssertEqual(table.admitWithRssi("p:far", rssi: -97, now: t0, canConnectImmediately: true), .rejected)
+        // Not strong enough to beat a connected -60 dBm peer by the hysteresis margin.
+        XCTAssertEqual(table.admitWithRssi("p:near", rssi: -58, now: t0, canConnectImmediately: true), .rejected)
+        XCTAssertEqual(table.ids, ["p:0", "p:1", "p:2"])
+    }
+
+    func testStrongerNewcomerReplacesTheWeakestConnectedPeer() {
+        var table = NighthawkMeshPeerTable(maxPeers: 3)
+        _ = table.admitWithRssi("p:0", rssi: -60, now: t0, canConnectImmediately: true, pending: false)
+        _ = table.admitWithRssi("p:1", rssi: -75, now: t0, canConnectImmediately: true, pending: false)
+        _ = table.admitWithRssi("p:2", rssi: -65, now: t0, canConnectImmediately: true, pending: false)
+        XCTAssertEqual(table.admitWithRssi("p:new", rssi: -50, now: t0, canConnectImmediately: true), .admitted(evicted: "p:1"))
+    }
+
+    func testStalledPendingConnectIsPreemptedOnlyWhenTheNewcomerCanConnectNow() {
+        var table = fullTable(rssi: -60, pending: true)
+        let later = t0.addingTimeInterval(NighthawkMeshPeerTable.pendingConnectTimeout + 1)
+        XCTAssertEqual(table.admitWithRssi("p:new", rssi: -60, now: later, canConnectImmediately: false), .rejected)
+        XCTAssertEqual(table.admitWithRssi("p:new", rssi: -60, now: later, canConnectImmediately: true), .admitted(evicted: "p:0"))
+    }
+
+    func testConnectedSlotIsNotPreemptedAsPending() {
+        var table = fullTable(rssi: -60, pending: true)
+        table.markConnected("p:0")
+        table.markConnected("p:1")
+        table.markConnected("p:2")
+        let later = t0.addingTimeInterval(NighthawkMeshPeerTable.pendingConnectTimeout + 1)
+        XCTAssertEqual(table.admitWithRssi("p:new", rssi: -60, now: later, canConnectImmediately: true), .rejected)
+    }
+
+    func testFringeSlotsAreReservedForDistantPeers() {
+        var table = fullTable(rssi: -60)
+        // A fringe newcomer takes a primary slot while fewer than two fringe slots exist.
+        XCTAssertEqual(table.admitWithRssi("p:edge", rssi: -88, now: t0, canConnectImmediately: true), .admitted(evicted: "p:0"))
+        table.markConnected("p:edge")
+        // A near newcomer cannot push out the protected fringe peer, even though it is weakest.
+        XCTAssertEqual(table.admitWithRssi("p:near", rssi: -40, now: t0, canConnectImmediately: true), .admitted(evicted: "p:1"))
+        XCTAssertTrue(table.contains("p:edge"))
+    }
+
+    func testRemoteOpenedLinkTakesTheOldestSlotWhenFull() {
+        var table = fullTable(rssi: -60)
+        XCTAssertEqual(table.admitConnected("c:in", now: t0), "p:0")
+        XCTAssertNil(table.admitConnected("c:in", now: t0))
+        XCTAssertEqual(table.count, 3)
+    }
+}

@@ -331,51 +331,79 @@ public extension DependencyValues {
 extension Chat {
     static let resendTickNanos: UInt64 = 30 * 1_000_000_000
 
+    /// The chat row of an outbox record: a sent DM is keyed by its delivery id.
+    static func outboxRowId(_ record: ChatOutboxStore.Record) -> String {
+        record.deliveryId.map { ChatDeliveryLabel.ackedPrefix + $0 } ?? record.id
+    }
+
     /// Send queued messages, and resend DMs awaiting acknowledgement once due. A DM to a
     /// Nighthawk contact stays queued under blackhawk's delivery id until `onDelivered`;
     /// after a week without one it is marked failed.
-    static func flushOutbox(nick: String, send: Send<Action>) async {
+    static func flushOutbox(
+        nick: String,
+        send: Send<Action>,
+        outbox: ChatOutboxStore = .shared,
+        resend: (_ channel: String, _ nick: String, _ text: String, _ deliveryId: String) throws -> Void = {
+            try resendChatMessage(channel: $0, nick: $1, message: $2, messageId: $3)
+        }
+    ) async {
         let now = Date()
-        for record in await ChatOutboxStore.shared.loadAll() where record.delivery != "failed" {
+        for record in await outbox.loadEvicted() {
+            await send(.markOutgoingFailed(id: record.id, channel: record.channel))
+            await outbox.remove(id: record.id)
+        }
+        for record in await outbox.loadAll() where record.delivery != "failed" {
             if let deliveryId = record.deliveryId {
                 guard (record.nextAttemptAt ?? .distantPast) <= now else { continue }
                 let attempt = (record.attempts ?? 0) + 1
                 do {
-                    try resendChatMessage(channel: record.channel, nick: nick, message: record.text, messageId: deliveryId)
+                    try resend(record.channel, nick, record.text, deliveryId)
                 } catch {
-                    return // Daemon refused; try again on the next tick.
+                    continue // Try this one again on the next tick; the others still go out.
                 }
                 if let delay = dmRetryDelaySecs(attempt: UInt32(attempt)) {
-                    await ChatOutboxStore.shared.update(id: record.id) {
+                    await outbox.update(id: record.id) {
                         $0.attempts = attempt
                         $0.nextAttemptAt = now.addingTimeInterval(TimeInterval(delay))
                     }
                 } else {
-                    await ChatOutboxStore.shared.updateDelivery(id: record.id, delivery: "failed")
-                    await send(.markOutgoingFailed(id: ChatDeliveryLabel.ackedPrefix + deliveryId, channel: record.channel))
+                    await outbox.updateDelivery(id: record.id, delivery: "failed")
+                    await send(.markOutgoingFailed(id: outboxRowId(record), channel: record.channel))
                 }
                 continue
             }
-            await ChatOutboxStore.shared.updateDelivery(id: record.id, delivery: "sending")
+            await outbox.updateDelivery(id: record.id, delivery: "sending")
             do {
                 let deliveryId = try sendChatMessage(channel: record.channel, nick: nick, message: record.text)
                 if deliveryId.isEmpty {
-                    await ChatOutboxStore.shared.remove(id: record.id)
+                    await outbox.remove(id: record.id)
                 } else {
-                    await trackAwaitingAck(id: record.id, channel: record.channel, text: record.text, deliveryId: deliveryId)
+                    await trackAwaitingAck(
+                        id: record.id,
+                        channel: record.channel,
+                        text: record.text,
+                        deliveryId: deliveryId,
+                        outbox: outbox
+                    )
                 }
                 await send(.markOutgoingSent(id: record.id, channel: record.channel))
             } catch {
-                await ChatOutboxStore.shared.updateDelivery(id: record.id, delivery: "failed")
+                await outbox.updateDelivery(id: record.id, delivery: "failed")
                 await send(.markOutgoingFailed(id: record.id, channel: record.channel))
             }
         }
     }
 
     /// Keep a sent DM until the contact acknowledges it; first resend per blackhawk's schedule.
-    static func trackAwaitingAck(id: String, channel: String, text: String, deliveryId: String) async {
+    static func trackAwaitingAck(
+        id: String,
+        channel: String,
+        text: String,
+        deliveryId: String,
+        outbox: ChatOutboxStore = .shared
+    ) async {
         let delay = TimeInterval(dmRetryDelaySecs(attempt: 0) ?? 30)
-        await ChatOutboxStore.shared.trackAwaitingAck(
+        await outbox.trackAwaitingAck(
             id: id,
             channel: channel,
             text: text,

@@ -4,6 +4,7 @@ import Models
 import SubsonicClient
 import UIKit
 import UserNotifications
+import UserPreferencesStorage
 
 /// Local chat alerts: no self-echo, no DAG replay, lockscreen shows a generic body.
 /// Tap stores the thread; Home consumes it and opens that DM or channel.
@@ -55,7 +56,7 @@ public enum ChatNotificationRouter {
     }
 
     public static func install() {
-        ChatNotificationPolicy.installSessionLock()
+        ChatNotificationPolicy.installSessionLock(biometricsEnabled: { UserPreferencesStorage.live.areBiometricsEnabled })
         let center = UNUserNotificationCenter.current()
         center.delegate = delegate
         let answerAction = UNNotificationAction(

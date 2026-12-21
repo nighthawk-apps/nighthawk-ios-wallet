@@ -284,6 +284,64 @@ class ChatTests: XCTestCase {
 
     // MARK: - DM Keychain storage & FFI registration
 
+    /// Re-saving a verified PQ contact with the same DM key from an unsigned source only renames
+    /// it: the ML-KEM key and NHID stay. A changed key gets nothing from the old card.
+    func testUnsignedSameKeyResaveKeepsTheVerifiedPqKey() async throws {
+        let storageDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("DarkircCryptoStorePq-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: storageDir) }
+        let mine = generateDmKeypair()
+        let root = Data(repeating: 7, count: 32)
+        let bob = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root))
+        let card = NighthawkIdentityBridge.formatContactCard(
+            nhidRoot: root,
+            nhid: bob.nhid,
+            dmPublicKeyB58: bob.dmPublicKeyB58,
+            nickname: "Bob"
+        )
+        let parsed = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard(card))
+        XCTAssertTrue(parsed.signatureVerified)
+        let pq = try XCTUnwrap(parsed.pqPublicB64)
+
+        let store = DarkircCryptoStore(
+            storageDirectory: storageDir,
+            keychainService: "com.nighthawkapps.darkfi.test.\(UUID().uuidString)",
+            keychainAccount: "test_contacts"
+        )
+        _ = try await store.addContact(
+            contactLabel: "Bob",
+            theirPublicB58: parsed.dmPublicKeyB58,
+            mySecretB58: mine.secretB58,
+            myPublicB58: mine.publicB58,
+            pqPublicB64: pq,
+            nhId: parsed.nhid,
+            dmEpoch: parsed.dmEpoch,
+            capabilities: parsed.capabilities,
+            signatureVerified: true
+        )
+        let resaved = try await store.addContact(
+            contactLabel: "bob",
+            theirPublicB58: parsed.dmPublicKeyB58,
+            mySecretB58: mine.secretB58,
+            myPublicB58: mine.publicB58
+        )
+        XCTAssertEqual(resaved.contactLabel, "bob")
+        XCTAssertEqual(resaved.pqPublicB64, pq)
+        XCTAssertEqual(resaved.nhId, parsed.nhid)
+        XCTAssertTrue(resaved.signatureVerified)
+
+        let other = generateDmKeypair()
+        let rekeyed = try await store.addContact(
+            contactLabel: "bob",
+            theirPublicB58: other.publicB58,
+            mySecretB58: mine.secretB58,
+            myPublicB58: mine.publicB58
+        )
+        XCTAssertNil(rekeyed.pqPublicB64)
+        XCTAssertNil(rekeyed.nhId)
+        await store.clearAll()
+    }
+
     func testCryptoStoreKeepsContactsInKeychainAndRegistersWithRust() async throws {
         let storageDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("DarkircCryptoStoreTests-\(UUID().uuidString)", isDirectory: true)

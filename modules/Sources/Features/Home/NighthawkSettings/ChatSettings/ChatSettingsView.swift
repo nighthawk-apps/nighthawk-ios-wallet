@@ -193,6 +193,12 @@ public struct ChatSettingsView: View {
                 }
                 .disabled(store.isGeneratingKeys)
 
+                if let error = store.keyRotationError {
+                    Text(error)
+                        .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
+                        .foregroundColor(StealthTheme.Colors.statusDanger)
+                }
+
                 if store.encryptedContacts.isEmpty {
                     Text(L10n.Nighthawk.SettingsTab.ChatSettings.noContacts)
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
@@ -386,6 +392,7 @@ private extension ChatSettingsView {
                         dialogStore.send(.addTapped)
                     }
                     .buttonStyle(.nighthawkPrimary())
+                    .disabled(dialog.isSaving)
                 }
                 .padding(20)
             }

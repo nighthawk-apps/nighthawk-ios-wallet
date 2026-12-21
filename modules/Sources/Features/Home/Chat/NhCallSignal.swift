@@ -95,17 +95,23 @@ public struct NhCallIceConfig: Equatable, Sendable {
     public var disableDirectConnection: Bool
     /// Local Nym/Tor SOCKS port: TURN goes over TCP/TLS through it. Forces relay-only.
     public var relaySocksPort: UInt16?
+    /// True only for blackhawk's in-process Nym or Arti proxy, which wants the session's
+    /// RFC 1929 credentials. An external Tor proxy (Orbot, `useEmbeddedTor` off) must not
+    /// get them: it may accept no-auth only, and a random username keeps its circuit isolation.
+    public var relaySocksUseInProcessAuth: Bool
 
     public init(
         icePolicy: IcePolicy = .turnRelayOnly,
         iceServers: [String] = [],
         disableDirectConnection: Bool = false,
-        relaySocksPort: UInt16? = nil
+        relaySocksPort: UInt16? = nil,
+        relaySocksUseInProcessAuth: Bool = true
     ) {
         self.icePolicy = icePolicy
         self.iceServers = iceServers
         self.disableDirectConnection = disableDirectConnection
         self.relaySocksPort = relaySocksPort
+        self.relaySocksUseInProcessAuth = relaySocksUseInProcessAuth
     }
 
     public var requiresTurnRelay: Bool {
@@ -207,18 +213,6 @@ public struct NhCallIceConfig: Equatable, Sendable {
     /// Opt-in: reach the call relay over TCP/TLS through Nym or Tor. Off by default.
     public static let relayOverNetworkDefaultsKey = "nighthawk.rtc.relayOverPrivacyNetwork"
 
-    /// Local SOCKS port the call relay goes through, or nil for plain UDP TURN: the setting
-    /// is off, or chat runs Direct. Nym (the default network) and built-in Arti both listen
-    /// on this device.
-    public static func relaySocksPort(network: NighthawkSetting.PrivacyNetwork, torPort: UInt16) -> UInt16? {
-        guard UserDefaults.standard.bool(forKey: relayOverNetworkDefaultsKey) else { return nil }
-        switch network {
-        case .nym: return NighthawkSetting.PrivacyNetwork.nymSocksPort
-        case .tor: return torPort
-        case .direct: return nil
-        }
-    }
-
     public static func storedServers() -> [String] {
         migrateLegacyIceServersIfNeeded()
         return parseServerList(ChatSecureStorage().rtcIceServers ?? "")
@@ -253,13 +247,18 @@ public struct NhCallIceConfig: Equatable, Sendable {
         defaults.removeObject(forKey: relayOverNetworkDefaultsKey)
     }
 
-    public static func current(disableDirectConnection: Bool, relaySocksPort: UInt16? = nil) -> NhCallIceConfig {
+    public static func current(
+        disableDirectConnection: Bool,
+        relaySocksPort: UInt16? = nil,
+        relaySocksUseInProcessAuth: Bool = true
+    ) -> NhCallIceConfig {
         let allowDirect = !disableDirectConnection && UserDefaults.standard.bool(forKey: allowDirectDefaultsKey)
         return NhCallIceConfig(
             icePolicy: allowDirect ? .allowDirectWithWarning : .turnRelayOnly,
             iceServers: storedServers(),
             disableDirectConnection: disableDirectConnection,
-            relaySocksPort: relaySocksPort
+            relaySocksPort: relaySocksPort,
+            relaySocksUseInProcessAuth: relaySocksUseInProcessAuth
         )
     }
 
@@ -392,6 +391,30 @@ public struct NhCallIceConfig: Equatable, Sendable {
         case (false, true): return .privacyNetworkOnly
         case (false, false): return usable.isEmpty ? .noServer : .stunOnly
         }
+    }
+}
+
+/// Which local SOCKS proxy the call relay uses, and whether it is blackhawk's own.
+public extension NhCallIceConfig {
+    /// Local SOCKS port the call relay goes through, or nil for plain UDP TURN: the setting
+    /// is off, or chat runs Direct. Nym (the default network) and built-in Arti both listen
+    /// on this device.
+    static func relaySocksPort(network: NighthawkSetting.PrivacyNetwork, torPort: UInt16) -> UInt16? {
+        guard UserDefaults.standard.bool(forKey: relayOverNetworkDefaultsKey) else { return nil }
+        switch network {
+        case .nym: return NighthawkSetting.PrivacyNetwork.nymSocksPort
+        case .tor: return torPort
+        case .direct: return nil
+        }
+    }
+
+    /// Whether the SOCKS port from `relaySocksPort` is blackhawk's own proxy: Nym always is,
+    /// Tor only when it runs embedded.
+    static func relayUsesInProcessAuth(
+        network: NighthawkSetting.PrivacyNetwork,
+        useEmbeddedTor: Bool
+    ) -> Bool {
+        network != .tor || useEmbeddedTor
     }
 }
 

@@ -348,19 +348,30 @@ public enum ChatNotificationPolicy {
     public static let freshSeconds: TimeInterval = 90
 
     /// Installed by the app. Fails closed: locked until installed, and locked if the check throws.
-    /// True while a wallet PIN is set and has not been entered this session.
+    /// True while a wallet PIN or biometric lock is on and has not been passed this session.
     public static var isAppLocked: () throws -> Bool = { true }
 
-    /// No PIN, or the PIN has been entered. A throwing check counts as locked.
+    /// No lock, or the lock has been passed. A throwing check counts as locked.
     public static func appLocked() -> Bool {
         (try? isAppLocked()) ?? true
     }
 
-    /// Wires the lock check to the PIN store and the session flag. Call once at launch.
-    public static func installSessionLock() {
+    /// Wires the lock check to the PIN store, the biometric setting, and the session flag.
+    /// Call once at launch. `biometricsEnabled` comes from the caller because Models cannot
+    /// depend on the preferences store; a biometrics-only wallet is still a locked wallet.
+    public static func installSessionLock(biometricsEnabled: @escaping () -> Bool) {
         isAppLocked = {
-            SecurityPinStore.isPinSet() && !WalletSessionAuth.isAuthenticated
+            sessionLocked(
+                pinSet: SecurityPinStore.isPinSet(),
+                biometricsEnabled: biometricsEnabled(),
+                authenticated: WalletSessionAuth.isAuthenticated
+            )
         }
+    }
+
+    /// Either lock (PIN or biometrics) blocks until the session has been authenticated.
+    public static func sessionLocked(pinSet: Bool, biometricsEnabled: Bool, authenticated: Bool) -> Bool {
+        (pinSet || biometricsEnabled) && !authenticated
     }
 
     public static func shouldAlert(
@@ -383,20 +394,52 @@ public enum ChatNotificationPolicy {
 
 /// True after the wallet PIN is entered this session, or when the wallet launched with no PIN.
 /// Cleared when the wallet locks. Call answer and foreground call alerts read this.
+///
+/// The app marks when it went to the background. Once that is `awayLockSeconds` old the
+/// session reads as unauthenticated, even before the scene turns `.active` again: a
+/// notification Answer can be delivered before the reducer applies the away lock.
 public enum WalletSessionAuth {
+    /// Matches the splash away timer in `shouldResetToSplash`.
+    public static let awayLockSeconds: TimeInterval = 10 * 60
+
     private static let gate = NSLock()
     private static var authenticated = false
+    private static var awaySince: Date?
 
     public static var isAuthenticated: Bool {
+        isAuthenticated(now: Date())
+    }
+
+    public static func isAuthenticated(now: Date) -> Bool {
         gate.lock()
         defer { gate.unlock() }
-        return authenticated
+        return authenticated && !awayExpired(now: now)
     }
 
     public static func setAuthenticated(_ value: Bool) {
         gate.lock()
         authenticated = value
         gate.unlock()
+    }
+
+    /// Keeps the earliest away time, so a call taken in the background cannot restart it.
+    public static func markBackgrounded(at date: Date) {
+        gate.lock()
+        if awaySince == nil { awaySince = date }
+        gate.unlock()
+    }
+
+    /// Back in the foreground: an expired away time drops the session for good.
+    public static func markForegrounded(now: Date) {
+        gate.lock()
+        if awayExpired(now: now) { authenticated = false }
+        awaySince = nil
+        gate.unlock()
+    }
+
+    private static func awayExpired(now: Date) -> Bool {
+        guard let awaySince else { return false }
+        return now.timeIntervalSince(awaySince) >= awayLockSeconds
     }
 }
 

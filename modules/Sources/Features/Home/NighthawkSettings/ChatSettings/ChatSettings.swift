@@ -92,6 +92,8 @@ public struct ChatSettings {
         case removeContact(String)
         case syncDmContacts([DmContact])
         case addContactDialog(PresentationAction<AddContactDialog.Action>)
+        case contactSaved(State.EncryptedContact)
+        case contactSaveFailed
 
         // DM keys & Contact Invite QR
         case generateDmKeysTapped
@@ -208,6 +210,18 @@ public struct ChatSettings {
                 return .none
             case .addContactDialog:
                 return .none
+            case let .contactSaved(contact):
+                state.encryptedContacts.removeAll {
+                    $0.nick.caseInsensitiveCompare(contact.nick) == .orderedSame
+                }
+                state.encryptedContacts.append(contact)
+                persistContacts(state.encryptedContacts)
+                state.addContactDialog = nil
+                return .none
+            case .contactSaveFailed:
+                state.addContactDialog?.isSaving = false
+                state.addContactDialog?.errorMessage = L10n.Nighthawk.Chat.NewDm.errorSaveKeychain
+                return .none
             case .generateDmKeysTapped:
                 // Rotate to the next DM epoch of the NHID root so the signed card still covers the
                 // advertised key. A raw random keypair would silently downgrade the card to unsigned.
@@ -320,6 +334,8 @@ public extension ChatSettings {
             /// `theirPublicKey`. Editing the key clears all of them.
             public var theirSignatureVerified: Bool = false
             public var errorMessage: String?
+            /// A save is running: a second tap must not start another.
+            public var isSaving: Bool = false
             public init() {}
 
             /// Drops card metadata so it cannot bind to a different, hand-edited key.
@@ -419,6 +435,7 @@ private extension ChatSettings {
             state.addContactDialog = nil
             return .none
         }
+        guard !dialog.isSaving else { return .none }
         let nick = dialog.contactNick.trimmingCharacters(in: .whitespacesAndNewlines)
         let mySecret = dialog.mySecretKey.trimmingCharacters(in: .whitespacesAndNewlines)
         let myPublic = dialog.myPublicKey.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -443,21 +460,14 @@ private extension ChatSettings {
                 state.addContactDialog = dialog
                 return .none
             }
-            let contact = State.EncryptedContact(
-                id: UUID().uuidString,
-                nick: nick,
-                mySecretKey: mySecret,
-                theirPublicKey: theirPublic
-            )
-            state.encryptedContacts.removeAll {
-                $0.nick.caseInsensitiveCompare(nick) == .orderedSame
-            }
-            state.encryptedContacts.append(contact)
-            persistContacts(state.encryptedContacts)
-            state.addContactDialog = nil
-            return .run { _ in
+            // List the contact only once it is stored and registered.
+            dialog.errorMessage = nil
+            dialog.isSaving = true
+            state.addContactDialog = dialog
+            return .run { send in
+                let saved: DmContact
                 do {
-                    _ = try await DarkircCryptoStore.shared.addContact(
+                    saved = try await DarkircCryptoStore.shared.addContact(
                         contactLabel: nick,
                         theirPublicB58: theirPublic,
                         mySecretB58: mySecret,
@@ -469,22 +479,35 @@ private extension ChatSettings {
                         signatureVerified: verified
                     )
                 } catch {
+                    await send(.contactSaveFailed)
                     return
                 }
+                // The store decides what identity the contact keeps (an unsigned re-save of a
+                // verified contact keeps its card), so list and link what it returned.
                 if !walletAddr.isEmpty {
                     _ = NighthawkContactStore.upsert(
                         NighthawkContact(
-                            id: nick.lowercased(),
-                            nickname: nick,
-                            dmPublicKey: theirPublic,
+                            id: saved.contactLabel.lowercased(),
+                            nickname: saved.contactLabel,
+                            dmPublicKey: saved.theirPublicB58,
                             walletAddress: walletAddr,
-                            ratchetCapable: dialog.theirPqPublicB64 != nil,
-                            nhId: dialog.theirNhId,
-                            dmEpoch: dialog.theirDmEpoch,
-                            capabilities: dialog.theirCapabilities
+                            ratchetCapable: saved.ratchetCapable,
+                            nhId: saved.verifiedNhId,
+                            dmEpoch: saved.dmEpoch,
+                            capabilities: saved.capabilities
                         )
                     )
                 }
+                await send(
+                    .contactSaved(
+                        State.EncryptedContact(
+                            id: saved.id,
+                            nick: saved.contactLabel,
+                            mySecretKey: saved.mySecretB58,
+                            theirPublicKey: saved.theirPublicB58
+                        )
+                    )
+                )
             }
         } else if !walletAddr.isEmpty {
             _ = NighthawkContactStore.upsert(
