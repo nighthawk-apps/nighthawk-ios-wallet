@@ -20,6 +20,12 @@ env:
 permissions:
   contents: read
 
+# A newer push to a pull request replaces the run in progress. Every push to a
+# shipping branch gets its own complete run.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   macos:
     name: Lint, privacy checks, and unit tests
@@ -41,7 +47,31 @@ jobs:
       - name: Lint localizations
         run: find modules/Sources/Generated/Resources -name 'Localizable.strings' -print0 | xargs -0 -n1 plutil -lint
 
+      # The simulator libraries take about 40 minutes to build and depend only on
+      # the blackhawk pin. The cache also holds the bindings generated with them:
+      # restoring puts those over the committed copies, so the comparison below
+      # checks the same thing with or without a cache hit.
+      - name: Get the Xcode version for the cache key
+        id: xcode
+        run: echo "version=$(xcodebuild -version | tr -s ' \n' '-')" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the simulator libraries of the pinned blackhawk
+        id: ffi
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: &ffi-paths |
+            modules/Sources/DarkfiCore/DarkfiCore.xcframework
+            modules/Sources/DarkfiCore/blackhawk.swift
+            modules/Sources/DarkfiCore/blackhawkFFI.h
+            modules/Sources/DarkfiCore/blackhawkFFI.modulemap
+            modules/Sources/BlackhawkRtc/BlackhawkRtc.xcframework
+            modules/Sources/BlackhawkRtc/BlackhawkRtc.swift
+            modules/Sources/BlackhawkRtc/blackhawk_rtcFFI.h
+            modules/Sources/BlackhawkRtc/blackhawk_rtcFFI.modulemap
+          key: ios-sim-ffi-${{ env.BLACKHAWK_PIN }}-${{ steps.xcode.outputs.version }}-${{ hashFiles('scripts/build-*-ios.sh') }}
+
       - name: Check out blackhawk
+        if: steps.ffi.outputs.cache-hit != 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: nighthawk-apps/blackhawk
@@ -50,16 +80,20 @@ jobs:
           submodules: recursive
 
       - name: Link blackhawk where the build scripts expect it
+        if: steps.ffi.outputs.cache-hit != 'true'
         run: ln -sfn "$GITHUB_WORKSPACE/blackhawk" "$(dirname "$GITHUB_WORKSPACE")/blackhawk"
 
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        if: steps.ffi.outputs.cache-hit != 'true'
         with:
           targets: aarch64-apple-ios-sim
 
       - name: Install protoc
+        if: steps.ffi.outputs.cache-hit != 'true'
         run: brew install protobuf
 
       - name: Compile DarkFi event_graph .zk.bin proofs
+        if: steps.ffi.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           cd blackhawk/third_party/darkfi
@@ -69,10 +103,19 @@ jobs:
           done
 
       - name: Build blackhawk and blackhawk-rtc for the simulator
+        if: steps.ffi.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           SIM_ONLY=1 ./scripts/build-darkfi-mobile-ffi-ios.sh
           SIM_ONLY=1 ./scripts/build-blackhawk-rtc-ios.sh
+
+      # Saved before the unit tests, so a failing test does not cost the build.
+      - name: Save the simulator libraries
+        if: steps.ffi.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: *ffi-paths
+          key: ${{ steps.ffi.outputs.cache-primary-key }}
 
       - name: Committed bindings match the pinned blackhawk
         run: |
@@ -89,6 +132,8 @@ jobs:
           set -euo pipefail
           UDID=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ { print $2; exit }')
           test -n "$UDID"
+          # A simulator that is still starting up refuses to launch the app.
+          xcrun simctl bootstatus "$UDID" -b
           xcodebuild test \
             -project stealth.xcodeproj \
             -scheme stealth-testnet \
