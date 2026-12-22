@@ -1,23 +1,5 @@
 # Third-party sources
 
-## `darkfi/`
+The app does not build anything from here. The DarkFi code it links comes from Blackhawk's own submodule, at the commit that `BLACKHAWK_PIN` in `.github/workflows/ci.yml` selects.
 
-Vendored [nighthawk24/darkfi](https://github.com/nighthawk24/darkfi) at the commit in
-`docs/upstream/darkfi-revision.txt` (`5d4ee050f`, `nighthawk-testnet`: upstream `master` plus Nighthawk patches).
-
-`git.dark.fi` returns HTTP 504 and does not have that pin. Inside the tree,
-`kvdb-overlay` comes from GitLab, RandomX from Codeberg, and `rust-url` from GitHub.
-
-Fetch or refresh:
-
-```bash
-./scripts/vendor-darkfi.sh
-export DARKFI_SRC="$PWD/third_party/darkfi"
-```
-
-Used by:
-
-- `rust/darkfi-mobile-ffi` — UniFFI wallet (`drk` / DarkFi path dependencies)
-- `scripts/build-darkirc-ios.sh` — optional standalone DarkIRC binary
-
-The full tree is **not** committed; run the vendor script after clone.
+`./scripts/vendor-darkfi.sh` can download DarkFi at the commit in `docs/upstream/darkfi-revision.txt` into `third_party/darkfi/`, to read the source. That folder is not in Git.

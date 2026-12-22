@@ -1,54 +1,43 @@
-# Security threat model — iOS
+# Security model
 
-Nighthawk iOS holds wallet seed material, chat crypto keys, and optional PIN gates. Primary assets:
+What the iOS app protects, how, and what is left. Report problems privately as described in [SECURITY.md](../SECURITY.md).
 
-| Asset | Storage | Threat |
-|-------|---------|--------|
-| Wallet seed | iOS Keychain (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`) | Backup extraction, jailbreak |
-| Wallet PIN | Hashed in Keychain | Brute force |
-| Chat identity / keys | `DarkircCryptoStore` (encrypted app-private) | App-private file access |
-| DM channel secrets | `DarkircCryptoStore` (encrypted) | Key material exposure |
-| In-process darkirc state | App memory + app-support dir | Memory dump, file access |
-| Deep links (`drk:`) | URL scheme → Send prefill | Malicious URIs |
+## What is protected
+
+| Asset | Where it is | Protection |
+|---|---|---|
+| 22-word recovery phrase, wallet password | Keychain | `WhenUnlockedThisDeviceOnly`: readable only while this phone is unlocked, and in no backup |
+| PIN | Keychain | PBKDF2-HMAC-SHA256 with 100,000 rounds and a random salt; the PIN itself is not stored |
+| Contacts, chat keys, relay login | Keychain | the same |
+| Wallet database and block cache | App folder | See [cache-encryption.md](cache-encryption.md) |
+| Messages, unsent messages | App folder | AES-GCM with a Keychain key, plus complete file protection |
 
 ## Trust boundaries
 
-- **Device**: iOS App Sandbox isolates app storage; jailbroken devices are out of scope for strong guarantees.
-- **Network**: Wallet RPC to user-selected `darkfid` endpoints; optional Arti Tor for all network traffic.
-- **P2P**: darkirc connects to upstream P2P seeds; EventGraph messages are public (channels) or E2E encrypted (DMs).
-- **Public chat**: DM **public** keys may be posted to `#channels`; users should be warned before sharing keys.
+- **The phone.** The app sandbox keeps other apps out. A jailbroken or compromised phone is out of scope.
+- **The server.** `darkfi-lightwalletd` sees block ranges and broadcasts, never keys. It is identified by a pinned certificate, and the app refuses plain `http://` except on loopback.
+- **The network.** Nym or Tor hides the IP address.
+- **Chat peers.** Public channels are public. Direct messages are encrypted to the contact; others can see that an encrypted message exists.
+- **Nearby radios.** Bluetooth carries only ciphertext after the handshake.
+- **Call relay.** Sees both IP addresses and the traffic pattern, not the sound or picture. See [calls](readme-extended.md#nighthawk-id-and-calls-privacy).
 
-## Controls
+## Controls in the app
 
-- **PIN**: Numeric PIN, hashed and stored in Keychain.
-- **Keychain**: Wallet seed stored with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` — not available in backups.
-- **App Transport Security**: iOS enforces TLS for HTTP connections by default.
-- **In-process Tor**: Arti runs in the same process; no external SOCKS coordination or cleartext loopback.
-- **DM encryption**: ChaCha20 via Rust (never in Swift/managed memory for crypto operations).
-- **Deep link parsing**: `drk` scheme only, bounded address/memo, no sensitive debug logs.
+- Five wrong PINs lock the app for 30 seconds. Every further lockout doubles the time, up to 15 minutes. The counter is in the Keychain.
+- The app asks for Face ID, Touch ID or the PIN at start and after 10 minutes away.
+- The recovery phrase and DAO keys are covered while the screen is recorded, mirrored or captured. iOS does not let an app block screenshots.
+- Copied secrets leave the clipboard after a minute and stay on this device.
+- Answering a call from a notification needs an unlocked app when a lock is set. The lock screen does not show who is calling.
+- Only `drk:`, `nighthawk://card` and `nighthawk://contact` links are accepted, with limits on every field. An unsigned contact link can add a DM key and nothing else.
+- Fiat prices use a pinned certificate and never go out directly unless Direct is the chosen route.
+- Release builds write nothing to the system log.
 
-## iOS vs Android security model
+The sync engine in Blackhawk adds its own checks: parent hashes of every block, rollback on a reorganisation, the network and chain of the wallet, and padded requests. Android documents them in [its security model](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/nighthawk-dark/docs/security-threat-model.md#controls-in-the-sync-engine-blackhawk).
 
-| Aspect | iOS | Android |
-|--------|-----|---------|
-| Seed storage | Keychain | EncryptedSharedPreferences |
-| Chat keys | Encrypted app-private files | EncryptedSharedPreferences |
-| DM secrets in config | In-memory only (no TOML on disk) | `darkirc_config.toml` (plaintext, app-UID restricted) |
-| Tor | Arti in-process (no loopback proxy) | Guardian tor-android (SOCKS loopback) |
-| Daemon isolation | Shared process | Separate subprocess |
-| Background state | Suspended by iOS | Foreground service persists |
-| Clipboard | iOS auto-clears after paste (14+) | Manual clear on background / 60s timeout |
-| SecureScreen | `UIApplication.isIdleTimerDisabled` for screen lock prevention | `FLAG_SECURE` on sensitive windows |
+## What is left
 
-## Residual risks
-
-- In-process darkirc shares the app's address space — a Rust panic could crash the wallet.
-- iOS does not have per-view `FLAG_SECURE` equivalent; screenshots of sensitive screens are not system-prevented (use app lifecycle hooks).
-- Arti Tor startup adds ~10–15s latency to first connection; users may disable Tor for faster startup.
-- `darkfid` endpoint is user-configurable — pointing at a malicious node could return incorrect balance/history.
-
-## Related docs
-
-- [Android security threat model](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/main/docs/security-threat-model.md)
-- [`darkfi-integration.md`](darkfi-integration.md) — Integration architecture
-- [`darkirc-ios.md`](darkirc-ios.md) — In-process darkirc details
+- A 6-digit PIN protects against a person holding the phone, not against someone who can read the Keychain of a compromised one.
+- A crash in the native library ends the whole app, because everything runs in one process.
+- The price service can change its certificate before an app update ships; prices then disappear.
+- With UnifOMR on, payments from senders that do not use it stay invisible until a rescan with it off.
+- A contact who has your Nighthawk ID can recognise you wherever you use it.

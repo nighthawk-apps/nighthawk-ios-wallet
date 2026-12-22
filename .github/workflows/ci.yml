@@ -44,6 +44,9 @@ jobs:
       - name: Privacy and log checks
         run: bash scripts/pre_publish_checks.sh
 
+      - name: Check documents
+        run: python3 scripts/check-docs.py
+
       - name: Lint localizations
         run: find modules/Sources/Generated/Resources -name 'Localizable.strings' -print0 | xargs -0 -n1 plutil -lint
 

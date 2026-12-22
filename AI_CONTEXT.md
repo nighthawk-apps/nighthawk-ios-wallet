@@ -1,17 +1,12 @@
-# Coding Instructions for AI Agents
+# Rules for AI agents
 
-These rules apply when writing code in the Nighthawk iOS Wallet repository.
+These rules apply to code in this repository. [CONTRIBUTING_AI.md](CONTRIBUTING_AI.md) describes the workflow, and [CODE_STRUCTURE.md](CODE_STRUCTURE.md) the layout.
 
-## General
-- Never add inline comments. Always use a new line.
-- Always check for missing imports before executing changes.
-
-## Rust Code (darkfi-mobile-ffi)
-- Struct field comments should use `///`.
-- Always prefer f-strings where applicable or modern formatting.
-- Import crates first, newline, then `crate::` and `super::`.
-
-## Swift Code (iOS Client)
-- Follow standard Swift iOS UI guidelines for TCA (The Composable Architecture) if applicable, or SwiftUI best practices.
-- Ensure all view states are strictly separated from logic.
-- Keep `import` statements sorted alphabetically.
+- Put comments on their own line, and only where the code does not explain itself.
+- Keep `import` lines sorted, and check that none is missing.
+- Keep state in the reducer and out of the view.
+- Do not edit `blackhawk.swift`, `BlackhawkRtc.swift` or `L10n.swift` by hand. They are generated.
+- Native code lives in [Blackhawk](https://github.com/nighthawk-apps/blackhawk). A change to its interface affects Android, iOS and desktop.
+- Never log a recovery phrase, key, PIN, memo or message.
+- Do not raise a SwiftLint limit to make code pass. Split the function.
+- A new string goes into every `*.lproj/Localizable.strings` with the same format specifiers. `Nighthawk`, `DarkFi`, `UnifOMR v3` and `NHID` stay untranslated.

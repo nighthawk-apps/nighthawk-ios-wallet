@@ -7,9 +7,9 @@ Please read it before you start participating.
 
 * [Asking Questions](#asking-questions)
 * [Reporting Security Issues](#reporting-security-issues)
-* [Reporting Non Security Issues](#reporting-other-issues)
+* [Reporting Non Security Issues](#reporting-non-security-issues)
 * [Commit Messages](#commit-messages)
-* [Developers Certificate of Origin](#developers-certificate-of-origin)
+* [Developer's Certificate of Origin](#developers-certificate-of-origin-11)
 
 ## Asking Questions
 
@@ -57,7 +57,8 @@ associated with an Issue will be closed
 * Names should be descriptive and concise.
 * Although they are not mandatory, PRs that include significant testing will be
 prioritized.
-* All enhancements and bug fixes need to be documented in the CHANGELOG.
+* `swiftlint lint`, `./scripts/pre_publish_checks.sh` and `python3 scripts/check-docs.py` must pass.
+* A change to behaviour, a version or a pin updates the documents in the same pull request.
 * When writing comments, use properly constructed sentences, including
   punctuation.
 * When documenting APIs and/or source code, don't make assumptions or make

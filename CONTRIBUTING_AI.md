@@ -25,23 +25,12 @@ To avoid the tedium of manually approving every small change made by an AI agent
 5. **Fix**: Tell the AI to "fix the issues marked with XXX".
 6. **Commit & Squash**: Once satisfied, commit the changes and use interactive rebase to squash the checkpoint commits before pushing.
 
-## 4. Coding Rules for AI Agents
+## 4. Rules and checks
 
-See [`AI_CONTEXT.md`](AI_CONTEXT.md) for language-specific rules:
-- **Rust** (`darkfi-mobile-ffi`): `///` doc comments, f-strings, crate imports first.
-- **Swift** (iOS client): TCA patterns, sorted imports, strict state/logic separation.
+- [`AI_CONTEXT.md`](AI_CONTEXT.md) has the coding rules.
+- Run `./scripts/pre_publish_checks.sh`, `swiftlint lint` and `python3 scripts/check-docs.py` before you hand over a change, and the unit tests on a Mac.
+- A change to the native interface starts in [Blackhawk](https://github.com/nighthawk-apps/blackhawk) and reaches Android and desktop too.
 
-## 5. Cross-Platform Considerations
+## 5. Documents
 
-When modifying the UniFFI interface (`darkfi_mobile_ffi.udl`):
-- Changes affect **both** iOS (Swift bindings) and Android (Kotlin bindings).
-- Test on both platforms or clearly document platform-specific additions.
-- iOS-specific exports: `start_arti_proxy`, `generate_dm_keypair`.
-- Android-specific behavior: `send_chat_message` has different signature.
-
-## 6. Documentation Updates
-
-When adding features, update:
-- [`docs/app-features.md`](docs/app-features.md) — Feature catalog status
-- [`docs/implementation-plan.md`](docs/implementation-plan.md) — Task completion
-- [`docs/darkfi-integration.md`](docs/darkfi-integration.md) — Architecture changes
+Update the documents in the same change: [`docs/app-features.md`](docs/app-features.md) when a feature appears or goes, [`docs/Architecture.md`](docs/Architecture.md) when the structure changes.

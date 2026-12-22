@@ -2,10 +2,10 @@
 
 Your contributions are very welcome, however we'd like you to please follow our coding guidelines. We've created them to be able to have a base structure that enable our maintainer to evaluate and review all contributions equally.
 
-Some rules are being enforced by SwiftLint. Please look at [SwiftLint guidelines](../blob/master/SWIFTLINT.md) for more information.
+Some rules are being enforced by SwiftLint. Please look at [SwiftLint guidelines](SWIFTLINT.md) for more information.
 
 # Creating new files
-When creating new files, please use the provided templates when applicable. You can find them in the [xctemplates folder](../blob/master/xctemplates).
+[CODE_STRUCTURE.md](CODE_STRUCTURE.md) shows what a feature looks like. The templates in `xctemplates` are for TCA before version 1.0 and no longer compile.
 
 # Type definition structure
 

@@ -1,184 +1,78 @@
-# Nighthawk DarkFi — iOS application feature catalog
+# What the iOS app does
 
-Canonical list of **iOS** capabilities for the DarkFi wallet app. Use this document alongside the [Android feature catalog](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/nighthawk-dark/docs/app-features.md) to track cross-platform parity.
+Everything here is in the released app unless it says otherwise. The testnet edition is on TestFlight. A separate mainnet edition exists for when DarkFi mainnet does.
 
-**Legend**
+The app opens on **Chat**; Settings → Display can change that to Wallet. The tabs are **Chat · Wallet · DEX · DAO · Settings**. On an iPad or a wide window they become a side rail.
 
-| Symbol | Meaning |
-|--------|---------|
-| ✅ | Implemented and usable (may need native lib or testnet node) |
-| 🟡 | Partial / stub / UI-only / requires external daemon |
-| ❌ | Not implemented |
-| 🚀 | iOS-ahead feature (not a hard exclusive — Android may use a different implementation) |
+## Wallet
 
-**Light client path:** wallets → **`darkfi-lightwalletd` gRPC `:9067`** → `darkfid`. Default sync is padded trial decryption. Experimental UnifOMR is off unless Advanced settings turn it on.  
-**Network privacy:** Nym mixnet by default on Android and iOS. Tor is in-process Arti on both.  
-**Chat:** DarkIRC on both platforms is in-process UniFFI (`start_darkirc`). Optional Android `darkirc_exec` is a legacy subprocess.
+| Feature | Notes |
+|---|---|
+| Create a wallet | 22-word DarkFi recovery phrase. A check of the words is required before the app opens |
+| Restore a wallet | From the 22 words, with an optional birthday height so sync starts later |
+| Send | DRK or any custom token, to a `drk:` address, a QR code or a contact. The fee is estimated first, and small coins are combined when one is not enough |
+| Memo | Up to 255 bytes of UTF-8 text, encrypted to the recipient |
+| Request and receive | A QR code with your address, and new addresses for the same wallet. A request is a `drk:<address>?amount=&memo=` link |
+| History | Status, fee, height, memo, recipient of outgoing payments, contract type, and a link to the DarkFi explorer |
+| Balance | DRK plus a list of custom tokens. Fiat prices are off until you pick a currency |
+| Backup | Show the words again after authentication, or export a password-protected PDF |
+| Rescan | Settings → Advanced → Rescan scans the chain again from the birthday height |
 
-## 1. Onboarding & wallet core
+## Sync
 
-| Feature | iOS | Android | Notes |
-|---------|-----|---------|-------|
-| Create new wallet (BIP39-style mnemonic) | ✅ | ✅ | DarkFi uses **22-word** upstream mnemonic via UniFFI `generateDarkfiMnemonic` |
-| Restore from seed phrase | ✅ | ✅ | Import path in onboarding (`ImportWallet` feature) |
-| Wallet encrypted at rest | ✅ | ✅ | Keychain + `wallet.db` (native `drk`) |
-| PIN / app lock | ✅ | ✅ | Security feature in Settings |
-| Backup reminder / seed backup flow | ✅ | ✅ | `ExportSeed` / `RecoveryPhraseDisplay` features |
-| Birthday height (faster restore) | 🟡 | 🟡 | `birthday_height` in `DrkBootstrapConfig` |
-| Multiple accounts in one app | ❌ | ❌ | Single wallet today |
-| View / copy receive address | ✅ | ✅ | `Receive` feature + QR |
-| Generate new address | ✅ | ✅ | `generateNewAddress()` UniFFI |
-| Address formats (`drk…`) | ✅ | ✅ | Confidential / public receive encodings |
+- Trial decryption is the default. The app downloads compact blocks in padded ranges and checks every note on the phone.
+- **UnifOMR v3** is opt-in under Settings → Advanced. The server finds the payments without learning which are yours, but only for senders that also use UnifOMR on that server. Read the [limits](https://github.com/nighthawk-apps/darkfi-lightwalletd/blob/main/docs/unifomr_mvp_limits.md) first.
+- The sync view shows the current block and the state. It says so when the server itself has not reached its DarkFi node recently.
+- A chain reorganisation is detected and rolled back.
+- iOS may let the app refresh in the background, at most every 15 minutes and usually much less often. Sync stops when the app is closed.
 
----
+## Chat
 
-## 2. Balance & sync
+| Feature | Notes |
+|---|---|
+| Public channels | DarkIRC runs inside the app. `#nighthawk` plus the upstream channel list. Channel text is public |
+| Direct messages | Encrypted with ChaChaBox, and with the Double Ratchet between Nighthawk contacts |
+| Nighthawk ID and contact cards | A signed `nighthawk://card` link or QR code carries the ID and keys. An unsigned `nighthawk://contact` link only carries a DM key |
+| Safety number | Compare it with a contact to rule out a swapped key |
+| Payments in chat | Request, pay and receipt cards |
+| Offline queue | Messages written without a connection are stored encrypted and sent later |
+| Nearby mesh (beta) | DarkIRC over Bluetooth between nearby phones, also with Android |
+| `fud://` offers | Recognised, not downloaded |
 
-| Feature | iOS | Android | Notes |
-|---------|-----|---------|-------|
-| Confirmed balance (DRK) | ✅ | ✅ | `confirmedBalanceAtomic` via `WalletHandleManager` |
-| Single private balance | ✅ | ✅ | DarkFi transfers are private by default; single DRK balance + custom tokens |
-| Fiat conversion display | 🟡 | 🟡 | Fiat currency setting exists; rate source project-specific |
-| Sync progress (% / blocks) | ✅ | ✅ | `syncSnapshot()` → `DrkSyncSnapshot` |
-| Pull-to-refresh / rescan | ✅ | ✅ | `refreshNow()` |
-| Embedded `darkfid` fullnode | ❌ | 🟡 | Android has optional foreground service; iOS not implemented |
-| Remote `darkfid` JSON-RPC | ✅ | ✅ | Via `DrkBootstrapConfig.darkfid_endpoint_url` |
-| Endpoint presets / change server | ✅ | ✅ | `ChangeServer` feature in Settings |
-| Tor for wallet RPC | ✅ | ✅ | Both use in-process Arti. The app default network is Nym |
-| Keep screen on while syncing | ❌ | ✅ | Not implemented on iOS |
+There is no push service, so messages arrive while the app runs. See [darkirc-ios.md](darkirc-ios.md#in-the-background).
 
----
+## Calls (experimental)
 
-## 3. Send & receive
+One-to-one voice and video between Nighthawk contacts on iOS and Android, version 3.3.04 or newer. Set-up travels inside the encrypted direct message, and both phones show a code to compare. Media goes through a TURN relay that you set in Settings → Network, because none is built in. [What each side can see](readme-extended.md#nighthawk-id-and-calls-privacy). A call can ring only while the app is running. Desktop cannot take part in calls.
 
-| Feature | iOS | Android | Notes |
-|---------|-----|---------|-------|
-| Send DRK (native build + broadcast) | ✅ | ✅ | `buildTransfer` + `broadcastTransfer` via UniFFI |
-| Send without native lib | 🟡 | 🟡 | Graceful degrade / error message |
-| Fee estimate before send | ✅ | ✅ | `estimateTransferFee` |
-| Send confirmation dialog | ✅ | ✅ | Amount, recipient, fee, memo |
-| Payment memo | ✅ | ✅ | Up to 255 UTF-8 bytes. Experimental UnifOMR carries it. The default send leaves `MoneyNote.memo` empty |
-| Memo on transaction details | ✅ | ✅ | `transactionPaymentMemo` on history rows |
-| QR scan recipient / amount | ✅ | ✅ | `SendFlow` feature |
-| Receive QR display | ✅ | ✅ | `Receive` feature |
-| Request specific amount (payment URI) | ✅ | ✅ | Request money builds `drk:address?amount=&memo=` with a base64 memo |
-| Multi-token / custom assets send | ✅ | ✅ | Send-flow token picker. DRK is the default token |
-| DarkFi payment URIs (`drk:`) | ✅ | ✅ | `drk:address?amount=&memo=` with base64 memo |
+## DAO and tokens
 
----
+- Create a DAO, import one from a file, and share access by role: proposer, voter or executor.
+- Fund the treasury, propose a payment, vote and pay out, including early pay-out once the early quorum is met.
+- Issue a custom token, mint more of it, or freeze the supply.
 
-## 4. Transaction history & details
+Only the wallet that proposed a payment knows its amount and recipient, so that wallet usually pays it out.
 
-| Feature | iOS | Android | Notes |
-|---------|-----|---------|-------|
-| Transaction list | ✅ | ✅ | `listTransactions()` via UniFFI |
-| Transaction details screen | ✅ | ✅ | `TransactionDetail` feature; fee, height, status, memo |
-| Recipient address on tx | ✅ | ✅ | `transactionRecipient` UniFFI |
-| Mined / pending status | ✅ | ✅ | Status string from `DrkTransactionRecord` |
-| Contract call breakdown | ✅ | ✅ | `contract_summary` on history rows |
-| Fee + net value in history | ✅ | ✅ | `fee_atomic` + `net_value_atomic` on `DrkTransactionRecord` |
-| Export tx / block explorer link | 🟡 | 🟡 | Explorer integration project-specific |
+## Privacy and security
 
----
+- Nym by default, or Tor (Arti) or a direct connection, for the wallet, chat and prices together. **Disable Direct Connections** blocks the last one for good.
+- Remote servers must match a pinned TLS certificate.
+- A 6-digit PIN with increasing lockouts, or Face ID and Touch ID. The app locks at start and after 10 minutes away.
+- The recovery phrase is hidden while the screen is recorded, mirrored or captured. Copied text leaves the clipboard after a minute and is not shared with other Apple devices.
+- No analytics or crash reporting.
 
-## 5. DarkIRC chat (P2P)
+## Also
 
-| Feature | iOS | Android | Notes |
-|---------|-----|---------|-------|
-| Public IRC channels | ✅ | ✅ | In-process UniFFI on both |
-| Embedded `darkirc` | ✅ | ✅ | `start_darkirc` on both. Android `darkirc_exec` is legacy |
-| Tor for chat / P2P | ✅ | ✅ | In-process Arti on both. Default transport is Nym |
-| Connection status | ✅ | ✅ | `darkirc_status()` polling |
-| Chat settings navigation | ✅ | ✅ | Settings → Chat Settings (stack push) |
-| Chat settings | ✅ | ✅ | DAG hours, fast mode, E2E channels/contacts persisted |
-| E2E encrypted DMs | ✅ | ✅ | ChaCha via UniFFI; `DarkircCryptoStore` |
-| DM key generation | ✅ | ✅ | `generate_dm_keypair` UniFFI on both |
-| DM contact management | ✅ | ✅ | `DarkircContactManager` + `NewDmConversationView` |
-| DM pubkey parser | ✅ | ✅ | `DarkircDmPubkeyParser` |
-| DAG history | ✅ | ✅ | EventGraph replays on connect |
+Five themes, 41 translations, two app icons, and a setting that keeps the screen on.
 
----
+## Not available
 
-## 6. Settings & security
+| Missing | State |
+|---|---|
+| Atomic swaps and the DEX | The DEX tab is a placeholder. The protocol supports swaps; no Nighthawk app has a screen for them |
+| Several accounts in one app | One wallet per edition |
+| Messages and calls while the app is closed | Needs a push service, which would see who is messaged |
+| Mining, or a full node on the phone | Mining is in the desktop app |
+| DAO proposals other than payments | The contract supports generic calls; the app has no screen for them |
 
-| Feature | iOS | Android | Notes |
-|---------|-----|---------|-------|
-| Settings hub | ✅ | ✅ | Tab bar navigation |
-| Tor network | ✅ | ✅ | Settings → **Tor Network**; real Arti FFI + apply reload |
-| Change server (darkfid endpoint) | ✅ | ✅ | `ChangeServer` feature |
-| Security (PIN) | ✅ | ✅ | `Security` feature |
-| Fiat currency | ✅ | ✅ | `Fiat` feature |
-| Backup wallet | ✅ | ✅ | `ExportSeed` feature |
-| About / version | ✅ | ✅ | `About` feature |
-| Advanced settings | ✅ | ✅ | `Advanced` feature |
-| Chat settings | ✅ | ✅ | Settings → **Chat Settings**; prefs + DM keys + reconnect |
-| Notifications | ✅ | 🟡 | `Notifications` feature |
-| Wipe / reset wallet data | ✅ | ✅ | Rescan in settings |
-
----
-
-## 7. Network & daemons
-
-| Feature | iOS | Android | Notes |
-|---------|-----|---------|-------|
-| Mainnet configuration | ✅ | ✅ | Default `DrkBootstrapConfig` |
-| Testnet configuration | 🟡 | ✅ | Android has distinct `darkfitestnet` flavor; iOS needs scheme/config |
-| Upstream-aligned RPC ports | ✅ | ✅ | 8345 / 18345 |
-| Embedded darkfid P2P seeds | ❌ | ✅ | iOS does not bundle darkfid |
-| Embedded darkirc P2P seeds | ✅ | ✅ | In-process darkirc uses upstream defaults |
-| Stratum / mining UI | ❌ | ❌ | Desktop `darkfid` + xmrig |
-| DAO / contract admin UI | 🟡 | 🟡 | Read-only **DAO Hub** (Settings + Transfer tab entry) |
-
----
-
-## 8. Native / FFI stack
-
-| Component | iOS | Android equivalent |
-|-----------|-----|--------------------|
-| `libdarkfi_mobile_ffi.a` | ✅ (static lib) | `libdarkfi_mobile_ffi.so` per ABI |
-| UniFFI `DarkfiWalletHandle` | ✅ | Same UDL → Kotlin |
-| Stub synchronizer fallback | ✅ | `StubDarkfiSynchronizer` |
-| SQLCipher-linked `drk` | ✅ | Same Rust crate |
-| Payment memo FFI | ✅ | Same `payment_memo` APIs |
-| Arti Tor proxy | ✅ | ✅ (in-process Arti; Nym is the default network) |
-| DM keypair generation | ✅ | ✅ (`generate_dm_keypair`) |
-| In-process darkirc | ✅ | ✅ (`start_darkirc`; `darkirc_exec` is legacy) |
-| DAO FFI (list/proposals/detail) | ✅ | Same UDL |
-
----
-
-## 9. DarkFi stack reference
-
-| Capability | DarkFi (this app) |
-|------------|-------------------|
-| Balances & assets | Single private DRK balance + custom DarkFi tokens |
-| Receive address | `drk` deposit address |
-| Payment memo | Up to **255 UTF-8 bytes**. Default send leaves the on-chain note memo empty |
-| Lightwalletd | `darkfi-lightwalletd` gRPC **:9067** (proto `3.0.0`). Default sync is trial decryption; opt-in UnifOMR requires the `unifomr` server feature |
-| Privacy transport | In-process Nym mixnet by default, or embedded Arti (Tor) |
-| Payment URI | `drk:address?amount=&memo=` with memo as standard base64 |
-| Private transfers | Money contract `TransferV1` (Halo2 zero-knowledge proofs) |
-| Encrypted chat | DarkIRC in-process (`NHDR1:` Double Ratchet for Nighthawk contacts) |
-| Community governance | DAO hub and custom-token transfers |
-
----
-
-## 10. Verification checklist (cross-platform)
-
-When implementing each screen, tick against this list:
-
-1. Same **network** semantics (mainnet vs testnet build/config).
-2. Same **endpoint ports** and mismatch guard.
-3. **Memo** send + tx detail parity.
-4. **Tor** toggle behavior (wallet RPC + chat).
-5. **Chat** in-process UniFFI on both platforms.
-6. **Native library** load failure messaging (no silent wrong balances).
-7. Document any intentional **omission** (e.g. no embedded darkfid on iOS).
-
----
-
-## Maintenance
-
-- Update this file when a feature moves from 🟡 → ✅ or new screens ship.
-- Link PRs to task IDs in [`implementation-plan.md`](implementation-plan.md).
-- iOS-specific build steps: root [`README.md`](../README.md).
+When a feature moves between these lists, change this file in the same commit.

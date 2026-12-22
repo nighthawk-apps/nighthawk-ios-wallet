@@ -8,11 +8,12 @@ Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO tool
 
 ## Highlights
 
-- **Private transfers, tokens & DAOs:** Shielded-only DarkFi transfers (DRK + custom tokens), 22-word recovery phrase with mandatory backup check, and interactive **DAO Hub** (**Chat · Wallet · DEX · DAO · Settings**).
+- **Private transfers, tokens & DAOs:** Shielded-only DarkFi transfers (DRK + custom tokens), 22-word recovery phrase with mandatory backup check, and an interactive **DAO Hub**. The DEX tab is a placeholder.
 - **Nym mixnet by default:** Routes wallet sync, broadcast, DarkIRC chat, and SPKI-pinned fiat quotes over in-process **Nym**, with atomic switching to **Arti (Tor)** and a persistent **Disable Direct Connections** lock. Default testnet server: `https://testnet.lightwalletd.com` (leaf SHA-256 `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2`).
-- **Trial decryption default:** Compact-block scanning (`omit_omr_clues`, `1024`-block aligned buckets) with `FlowSyncWaveView` progress; opt-in **UnifOMR v2 + streaming Batch PIR** under Settings → Advanced. [`blackhawk`](https://github.com/nighthawk-apps/blackhawk#faster-trial-decryption) includes Zakura's [`zakura-pasta-curves`](https://crates.io/crates/zakura-pasta-curves) curve library and its AArch64 assembly for batched trial decryption, with a self-checked fallback to upstream `pasta_curves`.
+- **Trial decryption default:** Compact-block scanning (`omit_omr_clues`, `1024`-block aligned buckets) with `FlowSyncWaveView` progress; opt-in **UnifOMR v3 + streaming Batch PIR** under Settings → Advanced. [`blackhawk`](https://github.com/nighthawk-apps/blackhawk#faster-trial-decryption) includes Zakura's [`zakura-pasta-curves`](https://crates.io/crates/zakura-pasta-curves) curve library and its AArch64 assembly for batched trial decryption, with a self-checked fallback to upstream `pasta_curves`.
 - **In-process DarkIRC + BLE mesh:** Encrypted chat with `ChaChaBox` + **Double Ratchet (`NHDR1:`)** DMs, interactive `drk:` invoice cards, Keychain-backed contacts/outbox, and optional offline BLE mesh gossip.
-- **Experimental (test builds):** **Nighthawk ID (`nhid1…`)** and **1:1 voice and video**. The ID is a shareable chat name derived from the 22-word seed, separate from spend keys. Calls are set up inside an encrypted DarkIRC DM. Audio and video stay encrypted on the phones and use a TURN relay by default. Direct phone-to-phone media is opt-in and shows your IP to the peer. Device media is not verified yet. Privacy limits are in the [extended README](docs/readme-extended.md#nighthawk-id-and-calls-privacy).
+- **Nighthawk ID (`nhid1…`):** A shareable chat name derived from the 22-word seed, separate from spend keys, with a signed contact card.
+- **1:1 voice and video (experimental):** Between iOS and Android, version 3.3.04 or newer, while the app is running. Calls are set up inside an encrypted DarkIRC DM, and both phones show a code to compare. Sound and picture are encrypted end to end and go through a TURN relay that you enter, because none is built in. Direct phone-to-phone media is opt-in and shows your IP to the peer. Privacy limits are in the [extended README](docs/readme-extended.md#nighthawk-id-and-calls-privacy).
 - **Zero telemetry:** No analytics or crash-reporting SDKs; pre-publish privacy checks and strict SwiftLint enforced.
 
 ## Quick start
@@ -23,8 +24,9 @@ Requires **macOS + Xcode** (iOS 17+ target), **Rust stable** (`aarch64-apple-ios
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 rustup target add aarch64-apple-ios aarch64-apple-ios-sim
 
-# 1) Build DarkfiCore.xcframework and regenerate Swift UniFFI bindings
+# 1) Build DarkfiCore.xcframework and BlackhawkRtc.xcframework, and regenerate the Swift bindings
 ./scripts/build-darkfi-mobile-ffi-ios.sh
+./scripts/build-blackhawk-rtc-ios.sh
 # Faster simulator-only slice: SIM_ONLY=1 ./scripts/build-darkfi-mobile-ffi-ios.sh
 
 # 2) Resolve SwiftPM packages and open Xcode (scheme: stealth-testnet or stealth-mainnet)
@@ -46,15 +48,15 @@ Deploy directly to a connected iPhone (run from Terminal.app for Keychain codesi
 ## Documentation
 
 - [Extended README](docs/readme-extended.md) — privacy architecture, scripts & env vars, SwiftGen/SwiftLint setup, onboarding/backup flow, DarkIRC & DAO Hub, UniFFI bridge, TLS pinning, sync/OMR matrices, known issues, disclosure policy, and disclaimers
-- [iOS Architecture](docs/Darkfi_iOS_Architecture.md) · [Feature catalog](docs/app-features.md) · [DarkIRC on iOS](docs/darkirc-ios.md)
-- [UnifOMR limits](docs/unifomr_mvp_limits.md) · [SwiftLint guide](SWIFTLINT.md) · [Contributing](CONTRIBUTING.md)
+- [All documents](docs/README.md) · [Architecture](docs/Architecture.md) · [Feature catalog](docs/app-features.md) · [DarkIRC on iOS](docs/darkirc-ios.md)
+- [UnifOMR limits](https://github.com/nighthawk-apps/darkfi-lightwalletd/blob/main/docs/unifomr_mvp_limits.md) · [SwiftLint guide](SWIFTLINT.md) · [Contributing](CONTRIBUTING.md)
 
 ## Related projects
 
-[`blackhawk`](../blackhawk) · [`darkfi-lightwalletd`](../darkfi-lightwalletd) · [`moonshine`](../moonshine) · [`nighthawk-desktop`](../nighthawk-desktop) · [`nighthawk-android-wallet`](../nighthawk-android-wallet)
+[`blackhawk`](https://github.com/nighthawk-apps/blackhawk) · [`darkfi-lightwalletd`](https://github.com/nighthawk-apps/darkfi-lightwalletd) · [`moonshine`](https://github.com/nighthawk-apps/moonshine) · [`nighthawk-desktop`](https://github.com/nighthawk-apps/nighthawk-desktop) · [`nighthawk-android-wallet`](https://github.com/nighthawk-apps/nighthawk-android-wallet)
 
 ## Support & license
 
-- Security: `nighthawkwallet@protonmail.com` (PGP: `8c07e1261c5d9330287f4ec35aff0fd018b01972` — see [Extended README](docs/readme-extended.md#disclosure-policy))
+- Security: `nighthawkwallet@protonmail.com` (PGP: `8c07e1261c5d9330287f4ec35aff0fd018b01972` — see [`SECURITY.md`](SECURITY.md))
 - Support: GitHub Issues · [@NighthawkWallet on X](https://x.com/nighthawkwallet)
 - License: **MIT** ([`LICENSE`](LICENSE)).

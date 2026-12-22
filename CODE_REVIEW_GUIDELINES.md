@@ -12,7 +12,7 @@
 # User Documentation:
 
 - What is the "changelog" entry for this change? (All changes should include this.)
-- Are there any changes which require updates to user-facing documentation? If so, does the new documentation make sense? (documentation should be placed in [docs/](/docs) folder of the repo)
+- Are there any changes which require updates to user-facing documentation? If so, does the new documentation make sense? (documentation should be placed in [docs](docs/README.md) folder)
 
 # Testing:
 
@@ -32,7 +32,7 @@
 In summary, here's a checklist that summarizes what reviewers should be looking for when doing a Code Review [1]
 
 - The code is well-designed.
-- The code abides by the [Coding Guidelines](../blob/main/docs/CODING_GUIDELINES.md)?
+- The code abides by the [Coding Guidelines](CODING_GUIDELINES.md)?
 - The functionality is good for the users of the code.
 - Any UI changes are sensible and look good.
 - Any parallel programming is done safely.

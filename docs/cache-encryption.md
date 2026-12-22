@@ -1,12 +1,16 @@
-# Compact-block cache encryption (P2 follow-up)
+# Wallet data at rest
 
-Wallet DB uses SQLCipher. Compact-block / Merkle side caches under `cache_path`
-remain recoverable by full resync and are sandboxed by the OS.
+Two stores hold chain data. Blackhawk writes both in the app's folder, and they are useless without the wallet password in the Keychain.
 
-**Status:** tracked. Full at-rest encryption of `compact_blocks.db` should land
-after upstream settles an encrypted-cache primitive (see
-`docs/upstream/DARKFI_PROPOSALS.md` P4). Until then:
+| Store | Encryption |
+|---|---|
+| Wallet database (`wallet.db`) | DarkFi's own `drk` storage: turso with AEGIS-256, keyed with `blake3(wallet_pass)` |
+| Compact-block cache | XChaCha20-Poly1305 per block: the magic `NHC1`, a 24-byte nonce, then the ciphertext. The key comes from the wallet password with a separate `blake3::derive_key` context |
 
-- Keep cache directories inside the app sandbox only
-- Wipe cache on wallet wipe / network switch
-- Do not store mnemonics or payment secrets in the cache layer
+- The cache holds blocks only while a range is being scanned. Each block is deleted once its notes are in the wallet database.
+- A block that is not in the `NHC1` format, or was written with another password, is refused and downloaded again.
+- Rolling back a reorganisation deletes the cached blocks above the new height.
+- The files are left out of iCloud and computer backups, and iOS keeps them locked while the phone is locked.
+- A wallet database that cannot be opened is kept and reported. It is never replaced with an empty one.
+
+Code: [`block_cache.rs`](https://github.com/nighthawk-apps/blackhawk/blob/main/crates/blackhawk/src/block_cache.rs) and `WalletHandleManager.swift`.
