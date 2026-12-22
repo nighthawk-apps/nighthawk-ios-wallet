@@ -279,8 +279,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2 (ಆಪ್ಟ್-ಇನ್)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ಆಫ್ (ಡೀಫಾಲ್ಟ್) padded compact-block ಟ್ರಯಲ್ ಡಿಕ್ರಿಪ್ಶನ್ ಬಳಸಿ ಪ್ರತಿ ವಾಲೆಟ್ ಪಾವತಿಯನ್ನು ಕಂಡುಹಿಡಿಯುತ್ತದೆ. ಆನ್ ಮಾಡಿದರೆ UnifOMR v2 + streaming Batch PIR ಗೆ ಆಪ್ಟ್-ಇನ್ ಮಾಡಿ: ಎರಡೂ ವಾಲೆಟ್‌ಗಳು ಮೊದಲು ಈ ಅದೇ unifomr lightwalletd ನಲ್ಲಿ ನೋಂದಣಿ ಮಾಡಬೇಕು, ಮತ್ತು Nym/Tor ಮೂಲಕ ಒಮ್ಮೆ ~30 MiB pooled detection key ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತದೆ.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (ಆಪ್ಟ್-ಇನ್)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ಆಫ್ (ಡೀಫಾಲ್ಟ್) padded compact-block ಟ್ರಯಲ್ ಡಿಕ್ರಿಪ್ಶನ್ ಬಳಸಿ ಪ್ರತಿ ವಾಲೆಟ್ ಪಾವತಿಯನ್ನು ಕಂಡುಹಿಡಿಯುತ್ತದೆ. ಆನ್ ಮಾಡಿದರೆ UnifOMR v3 + streaming Batch PIR ಗೆ ಆಪ್ಟ್-ಇನ್ ಮಾಡಿ: ಎರಡೂ ವಾಲೆಟ್‌ಗಳು ಮೊದಲು ಈ ಅದೇ unifomr lightwalletd ನಲ್ಲಿ ನೋಂದಣಿ ಮಾಡಬೇಕು, ಮತ್ತು Nym/Tor ಮೂಲಕ ಒಮ್ಮೆ ~30 MiB pooled detection key ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತದೆ.";
 
 // MARK: - Home Screen - Settings tab - External services
 

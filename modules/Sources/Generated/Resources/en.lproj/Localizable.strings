@@ -631,8 +631,8 @@
 "nighthawk.settingsTab.advanced.sounds.subtitle" = "Play a short sound for a new chat, a connection, a sent transaction, and a received payment.";
 "nighthawk.settingsTab.advanced.mesh.title" = "Nearby mesh";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "Relay DarkIRC with nearby Nighthawk phones over Bluetooth. Share-internet stays off.";
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Off (default): trial decryption finds every payment from the note itself, including sends from drk or another server. On: UnifOMR v2. The server finds your payments without learning which ones are yours, but only payments from senders who also use UnifOMR on this server arrive this way. Uploads a one-time ~30 MiB detection key over Nym or Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (opt-in)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Off (default): trial decryption finds every payment from the note itself, including sends from drk or another server. On: UnifOMR v3. The server finds your payments without learning which ones are yours, but only payments from senders who also use UnifOMR on this server arrive this way. Uploads a one-time ~30 MiB detection key over Nym or Tor.";
 
 // Settings - Change Server (TLS, Presets, Port warning)
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 or 127.0.0.1:9067";

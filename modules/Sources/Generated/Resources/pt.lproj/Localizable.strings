@@ -462,8 +462,8 @@
 // MARK: - Advanced
 "nighthawk.settingsTab.advanced.mesh.title" = "Mesh por perto";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "Repassa o DarkIRC entre celulares Nighthawk por perto, via Bluetooth. O compartilhamento de internet continua desligado.";
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Desligado (padrão) usa descriptografia de teste de compact-block com padding para que cada pagamento da carteira seja encontrado. Ative para aderir ao UnifOMR v2 + streaming Batch PIR: ambas as carteiras devem se registrar primeiro neste mesmo unifomr lightwalletd; envia uma vez uma chave de detecção pooled de ~30 MiB via Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (opt-in)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Desligado (padrão) usa descriptografia de teste de compact-block com padding para que cada pagamento da carteira seja encontrado. Ative para aderir ao UnifOMR v3 + streaming Batch PIR: ambas as carteiras devem se registrar primeiro neste mesmo unifomr lightwalletd; envia uma vez uma chave de detecção pooled de ~30 MiB via Nym/Tor.";
 
 // MARK: - Change server
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 ou 127.0.0.1:9067";

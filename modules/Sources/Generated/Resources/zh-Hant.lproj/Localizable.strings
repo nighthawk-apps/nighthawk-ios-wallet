@@ -462,8 +462,8 @@
 // Settings - Advanced (Mesh & UnifOMR)
 "nighthawk.settingsTab.advanced.mesh.title" = "附近 Mesh";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "透過藍牙，在附近的 Nighthawk 手機之間中繼 DarkIRC。網際網路共享維持關閉。";
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2（可選）";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "關閉（預設）使用 padded compact-block 試解密，以找到錢包的每一筆付款。開啟即選擇 UnifOMR v2 + streaming Batch PIR：兩個錢包須先在同一 unifomr lightwalletd 上註冊，並會透過 Nym/Tor 一次性上傳約 ~30 MiB 的 pooled detection key。";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3（可選）";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "關閉（預設）使用 padded compact-block 試解密，以找到錢包的每一筆付款。開啟即選擇 UnifOMR v3 + streaming Batch PIR：兩個錢包須先在同一 unifomr lightwalletd 上註冊，並會透過 Nym/Tor 一次性上傳約 ~30 MiB 的 pooled detection key。";
 
 // Settings - Change Server (TLS, Presets, Port warning)
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 或 127.0.0.1:9067";

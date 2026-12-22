@@ -279,8 +279,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v2 (valfrjálst)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Slökkt (sjálfgefið) notar padded compact-block trial decryption svo að hver greiðsla í veskinu finnist. Kveiktu til að velja UnifOMR v2 + streaming Batch PIR: báð veskin verða að skrá sig fyrst á þennan sama unifomr lightwalletd, og það hleður einu sinni upp ~30 MiB pooled detection key yfir Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (valfrjálst)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Slökkt (sjálfgefið) notar padded compact-block trial decryption svo að hver greiðsla í veskinu finnist. Kveiktu til að velja UnifOMR v3 + streaming Batch PIR: báð veskin verða að skrá sig fyrst á þennan sama unifomr lightwalletd, og það hleður einu sinni upp ~30 MiB pooled detection key yfir Nym/Tor.";
 
 // MARK: - Home Screen - Settings tab - External services
 

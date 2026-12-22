@@ -1224,10 +1224,10 @@ public enum L10n {
           public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.sounds.title", fallback: "Sounds")
         }
         public enum UnifOmr {
-          /// Off (default): trial decryption finds every payment from the note itself, including sends from drk or another server. On: UnifOMR v2. The server finds your payments without learning which ones are yours, but only payments from senders who also use UnifOMR on this server arrive this way. Uploads a one-time ~30 MiB detection key over Nym or Tor.
-          public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.unifOmr.subtitle", fallback: "Off (default): trial decryption finds every payment from the note itself, including sends from drk or another server. On: UnifOMR v2. The server finds your payments without learning which ones are yours, but only payments from senders who also use UnifOMR on this server arrive this way. Uploads a one-time ~30 MiB detection key over Nym or Tor.")
-          /// UnifOMR v2 (opt-in)
-          public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.unifOmr.title", fallback: "UnifOMR v2 (opt-in)")
+          /// Off (default): trial decryption finds every payment from the note itself, including sends from drk or another server. On: UnifOMR v3. The server finds your payments without learning which ones are yours, but only payments from senders who also use UnifOMR on this server arrive this way. Uploads a one-time ~30 MiB detection key over Nym or Tor.
+          public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.unifOmr.subtitle", fallback: "Off (default): trial decryption finds every payment from the note itself, including sends from drk or another server. On: UnifOMR v3. The server finds your payments without learning which ones are yours, but only payments from senders who also use UnifOMR on this server arrive this way. Uploads a one-time ~30 MiB detection key over Nym or Tor.")
+          /// UnifOMR v3 (opt-in)
+          public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.unifOmr.title", fallback: "UnifOMR v3 (opt-in)")
         }
       }
       public enum Alert {

@@ -2,7 +2,7 @@
  * darkfi_wasm_stubs.c
  * stealth
  *
- * WASM host function stubs required by libdarkfi_mobile_ffi.a
+ * WASM host function stubs required by libblackhawk.a
  * These are placeholder implementations for WASM runtime host functions
  * that the DarkFi SDK expects. In production, these will be backed by
  * the actual WASM runtime (wasmer/wasmtime).
