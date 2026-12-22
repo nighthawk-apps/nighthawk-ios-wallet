@@ -868,10 +868,7 @@
 "nighthawk.chat.status.waitingForTor" = "Waiting for Tor…";
 "nighthawk.chat.status.nymNotConnected" = "Nym is not connected. Check Nym in Settings, then tap Retry.";
 "nighthawk.chat.status.torUnreachable" = "Tor is not reachable. Check Tor in Settings, then tap Retry.";
-"nighthawk.chat.status.simulatorDirect" = "Connecting directly on the simulator…";
-"nighthawk.chat.status.nymFallbackDirect" = "Nym could not reach chat peers. Connecting directly for this session…";
 "nighthawk.chat.status.ready" = "Ready";
-"nighthawk.chat.status.missingBinary" = "Chat component missing";
 "nighthawk.chat.status.failedShort" = "Failed";
 "nighthawk.chat.errors.messageQueued" = "Message not sent yet. It will send when chat reconnects.";
 "nighthawk.chat.errors.messageNotSent" = "Message not sent. Check your connection, then send it again.";
@@ -940,3 +937,10 @@
 "nighthawk.transferTab.review.notSynced" = "Not synced";
 "nighthawk.transferTab.send.notEnoughDrkForFee" = "Not enough DRK to pay the fee";
 "nighthawk.splash.nymStatus" = "Nym: %@";
+"nighthawk.chat.status.connectedDirect" = "Connected (direct)";
+"nighthawk.chat.status.connectedTor" = "Connected (Tor)";
+"nighthawk.chat.status.connectedNym" = "Connected (Nym)";
+"nighthawk.chat.status.notConnected" = "Not connected";
+"nighthawk.chat.errors.fudQueued" = "Queued “%@”. This phone does not download the file over clearnet.";
+"nighthawk.chat.errors.fudInvalid" = "That is not a valid fud:// link.";
+"nighthawk.chat.newDm.errorSignatureInvalid" = "The signature of this contact card is not valid. Ask your contact for a new card.";

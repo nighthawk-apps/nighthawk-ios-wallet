@@ -306,10 +306,16 @@ public enum L10n {
         }
         /// Enter a wallet address to pay.
         public static let enterPayAddress = L10n.tr("Localizable", "nighthawk.chat.errors.enterPayAddress", fallback: "Enter a wallet address to pay.")
+        /// That is not a valid fud:// link.
+        public static let fudInvalid = L10n.tr("Localizable", "nighthawk.chat.errors.fudInvalid", fallback: "That is not a valid fud:// link.")
         /// File offers need Nym, Tor, or nearby mesh. Clearnet is rejected.
         public static let fudNeedsTransport = L10n.tr("Localizable", "nighthawk.chat.errors.fudNeedsTransport", fallback: "File offers need Nym, Tor, or nearby mesh. Clearnet is rejected.")
         /// File offers are off. Turn them on in Chat settings.
         public static let fudOff = L10n.tr("Localizable", "nighthawk.chat.errors.fudOff", fallback: "File offers are off. Turn them on in Chat settings.")
+        /// Queued “%@”. This phone does not download the file over clearnet.
+        public static func fudQueued(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "nighthawk.chat.errors.fudQueued", String(describing: p1), fallback: "Queued “%@”. This phone does not download the file over clearnet.")
+        }
         /// Could not queue the file offer.
         public static let fudQueueFailed = L10n.tr("Localizable", "nighthawk.chat.errors.fudQueueFailed", fallback: "Could not queue the file offer.")
         /// Enter a valid contact nickname.
@@ -342,6 +348,8 @@ public enum L10n {
         public static let errorKeygen = L10n.tr("Localizable", "nighthawk.chat.newDm.errorKeygen", fallback: "Failed to generate DM keypair")
         /// Could not save this contact to the Keychain.
         public static let errorSaveKeychain = L10n.tr("Localizable", "nighthawk.chat.newDm.errorSaveKeychain", fallback: "Could not save this contact to the Keychain.")
+        /// The signature of this contact card is not valid. Ask your contact for a new card.
+        public static let errorSignatureInvalid = L10n.tr("Localizable", "nighthawk.chat.newDm.errorSignatureInvalid", fallback: "The signature of this contact card is not valid. Ask your contact for a new card.")
         /// Generate My Keys
         public static let generateKeys = L10n.tr("Localizable", "nighthawk.chat.newDm.generateKeys", fallback: "Generate My Keys")
         /// Paste
@@ -402,6 +410,12 @@ public enum L10n {
       public enum Status {
         /// Connected
         public static let connected = L10n.tr("Localizable", "nighthawk.chat.status.connected", fallback: "Connected")
+        /// Connected (direct)
+        public static let connectedDirect = L10n.tr("Localizable", "nighthawk.chat.status.connectedDirect", fallback: "Connected (direct)")
+        /// Connected (Nym)
+        public static let connectedNym = L10n.tr("Localizable", "nighthawk.chat.status.connectedNym", fallback: "Connected (Nym)")
+        /// Connected (Tor)
+        public static let connectedTor = L10n.tr("Localizable", "nighthawk.chat.status.connectedTor", fallback: "Connected (Tor)")
         /// Connecting…
         public static let connecting = L10n.tr("Localizable", "nighthawk.chat.status.connecting", fallback: "Connecting…")
         /// Disconnecting…
@@ -414,18 +428,14 @@ public enum L10n {
         public static let loadingHistory = L10n.tr("Localizable", "nighthawk.chat.status.loadingHistory", fallback: "Loading chat history…")
         /// Looking for peers…
         public static let lookingForPeers = L10n.tr("Localizable", "nighthawk.chat.status.lookingForPeers", fallback: "Looking for peers…")
-        /// Chat component missing
-        public static let missingBinary = L10n.tr("Localizable", "nighthawk.chat.status.missingBinary", fallback: "Chat component missing")
-        /// Nym could not reach chat peers. Connecting directly for this session…
-        public static let nymFallbackDirect = L10n.tr("Localizable", "nighthawk.chat.status.nymFallbackDirect", fallback: "Nym could not reach chat peers. Connecting directly for this session…")
+        /// Not connected
+        public static let notConnected = L10n.tr("Localizable", "nighthawk.chat.status.notConnected", fallback: "Not connected")
         /// Nym is not connected. Check Nym in Settings, then tap Retry.
         public static let nymNotConnected = L10n.tr("Localizable", "nighthawk.chat.status.nymNotConnected", fallback: "Nym is not connected. Check Nym in Settings, then tap Retry.")
         /// Chat is off. Tap Connect to start it.
         public static let off = L10n.tr("Localizable", "nighthawk.chat.status.off", fallback: "Chat is off. Tap Connect to start it.")
         /// Ready
         public static let ready = L10n.tr("Localizable", "nighthawk.chat.status.ready", fallback: "Ready")
-        /// Connecting directly on the simulator…
-        public static let simulatorDirect = L10n.tr("Localizable", "nighthawk.chat.status.simulatorDirect", fallback: "Connecting directly on the simulator…")
         /// Starting chat…
         public static let starting = L10n.tr("Localizable", "nighthawk.chat.status.starting", fallback: "Starting chat…")
         /// Syncing…
