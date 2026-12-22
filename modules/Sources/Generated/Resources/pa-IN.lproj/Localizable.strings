@@ -138,8 +138,6 @@
 // MARK: - Home Screen - Transfer - Receive
 
 // MARK: - Home Screen - Transfer - Top up wallet
-"nighthawk.transferTab.topUpWallet.sideshiftTitle" = "Swap with SideShift.ai";
-"nighthawk.transferTab.topUpWallet.sideshiftDescription" = "Swap between 30+ coins. No sign-up required.";
 
 // MARK: - Home Screen - Transfer - Send
 "nighthawk.transferTab.send.chooseHowMuch" = "Choose how much to send";
@@ -244,12 +242,6 @@
 
 // MARK: - Home Screen - Settings tab - Change server
 "nighthawk.settingsTab.changeServer.default" = "Default (%@)";
-"nighthawk.settingsTab.changeServer.asiaOceania" = "Asia & Oceania";
-"nighthawk.settingsTab.changeServer.europeAfrica" = "Europe & Africa";
-"nighthawk.settingsTab.changeServer.northAmerica" = "North America";
-"nighthawk.settingsTab.changeServer.southAmerica" = "South America";
-"nighthawk.settingsTab.changeServer.alert.relaunchNeeded.title" = "Re-launch required";
-"nighthawk.settingsTab.changeServer.alert.relaunchNeeded.message" = "Changing lightwalletd servers requires an app re-launch. The changes will take effect on the next app launch after closing the app";
 
 // MARK: - Home Screen - Settings tab - Backup
 "nighthawk.settingsTab.backup.viewSeedWarningAlertTitle" = "View seed words?";
@@ -284,8 +276,6 @@
 "nighthawk.transactionDetails.notAvailable" = "Transaction details are not available, please wait until scanning is finished";
 "nighthawk.transactionDetails.memo" = "Memo";
 "nighthawk.transactionDetails.time" = "Time (UTC)";
-"nighthawk.transactionDetails.pool" = "Pool";
-"nighthawk.transactionDetails.privacy" = "DarkFi";
 "nighthawk.transactionDetails.blockId" = "Block ID";
 "nighthawk.transactionDetails.confirmations" = "Confirmations";
 "nighthawk.transactionDetails.unconfirmed" = "Unconfirmed";
