@@ -359,7 +359,8 @@ extension SDKSynchronizerClient: DependencyKey {
                     mintHeight: p.mintHeight >= 0 ? p.mintHeight : nil,
                     execHeight: p.execHeight >= 0 ? p.execHeight : nil,
                     isExecuted: p.isExecuted,
-                    summaryLine: p.summaryLine
+                    summaryLine: p.summaryLine,
+                    tally: p.tally.map(ProposalTally.init)
                 )
             }
         },
@@ -378,7 +379,8 @@ extension SDKSynchronizerClient: DependencyKey {
                 mintHeight: d.mintHeight >= 0 ? d.mintHeight : nil,
                 execHeight: d.execHeight >= 0 ? d.execHeight : nil,
                 isExecuted: d.isExecuted,
-                summaryLine: d.summaryLine
+                summaryLine: d.summaryLine,
+                tally: d.tally.map(ProposalTally.init)
             )
             return ProposalFull(
                 brief: brief,
@@ -559,5 +561,23 @@ private enum SDKSynchronizerError: LocalizedError {
         case .walletNotPrepared:
             return "Wallet not initialized. Connect to a DarkFi node under Settings → Change Server, then try again."
         }
+    }
+}
+
+private extension ProposalTally {
+    init(_ tally: DrkDaoTally) {
+        self.init(
+            yesDisplay: tally.yesDisplay,
+            noDisplay: tally.noDisplay,
+            quorumDisplay: tally.quorumDisplay,
+            missingDisplay: tally.missingDisplay,
+            yesPercent: tally.yesPercent,
+            neededPercent: tally.neededPercent,
+            turnoutPercent: tally.turnoutPercent,
+            passing: tally.passing,
+            passingEarly: tally.passingEarly,
+            ownVote: tally.ownVote,
+            ownVotePending: tally.ownVotePending
+        )
     }
 }

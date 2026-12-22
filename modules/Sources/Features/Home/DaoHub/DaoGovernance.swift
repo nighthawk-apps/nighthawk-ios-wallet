@@ -42,7 +42,9 @@ enum DaoVotingClock {
             return hours <= 1 ? L10n.Nighthawk.DaoHub.oneHourOrLess : L10n.Nighthawk.DaoHub.hours(hours)
         }
         let dayText = days == 1 ? L10n.Nighthawk.DaoHub.oneDay : L10n.Nighthawk.DaoHub.days(days)
-        return rest == 0 ? dayText : "\(dayText) \(L10n.Nighthawk.DaoHub.hours(rest))"
+        if rest == 0 { return dayText }
+        let hourText = rest == 1 ? L10n.Nighthawk.DaoHub.oneHourOrLess : L10n.Nighthawk.DaoHub.hours(rest)
+        return "\(dayText) \(hourText)"
     }
 
     static func durationText(windows: Int64) -> String {

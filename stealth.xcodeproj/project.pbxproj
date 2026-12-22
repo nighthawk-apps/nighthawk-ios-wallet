@@ -70,6 +70,7 @@
 		C4A15EC0A11B4D6E8F902004 /* CallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A15EC0A11B4D6E8F902003 /* CallTests.swift */; };
 		C4A15EC0A11B4D6E8F902002 /* SecurityGapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A15EC0A11B4D6E8F902001 /* SecurityGapTests.swift */; };
 		4A63917600A902D0ECA13B62 /* DaoHubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20741E082CF6AFC5803FAA8C /* DaoHubTests.swift */; };
+		7C1D5E9A2B3F4A6D8E0F1A2B /* DaoVisualsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D5E9A2B3F4A6D8E0F1A2C /* DaoVisualsTests.swift */; };
 		65B839192645CE27E0C9FD58 /* PaymentRequestUriFindTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53121E65BA17253A8799CDC8 /* PaymentRequestUriFindTests.swift */; };
 		F1F8921D22A14B3CBFD29DCA /* DarkfiTransferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A8B8E2B5C89D69F63F3CF5 /* DarkfiTransferTests.swift */; };
 		186491482BDF30FFAB91EB43 /* ChangeServerPortTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15B20DAE2CFC5AF6585867ED /* ChangeServerPortTests.swift */; };
@@ -137,6 +138,7 @@
 		C4A15EC0A11B4D6E8F902003 /* CallTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallTests.swift; sourceTree = "<group>"; };
 		C4A15EC0A11B4D6E8F902001 /* SecurityGapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityGapTests.swift; sourceTree = "<group>"; };
 		20741E082CF6AFC5803FAA8C /* DaoHubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaoHubTests.swift; sourceTree = "<group>"; };
+		7C1D5E9A2B3F4A6D8E0F1A2C /* DaoVisualsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaoVisualsTests.swift; sourceTree = "<group>"; };
 		53121E65BA17253A8799CDC8 /* PaymentRequestUriFindTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentRequestUriFindTests.swift; sourceTree = "<group>"; };
 		D8A8B8E2B5C89D69F63F3CF5 /* DarkfiTransferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DarkfiTransferTests.swift; sourceTree = "<group>"; };
 		15B20DAE2CFC5AF6585867ED /* ChangeServerPortTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeServerPortTests.swift; sourceTree = "<group>"; };
@@ -436,6 +438,7 @@
 			isa = PBXGroup;
 			children = (
 				20741E082CF6AFC5803FAA8C /* DaoHubTests.swift */,
+				7C1D5E9A2B3F4A6D8E0F1A2C /* DaoVisualsTests.swift */,
 			);
 			path = DaoHubTests;
 			sourceTree = "<group>";
@@ -657,6 +660,7 @@
 				C4A15EC0A11B4D6E8F902004 /* CallTests.swift in Sources */,
 				C4A15EC0A11B4D6E8F902002 /* SecurityGapTests.swift in Sources */,
 				4A63917600A902D0ECA13B62 /* DaoHubTests.swift in Sources */,
+				7C1D5E9A2B3F4A6D8E0F1A2B /* DaoVisualsTests.swift in Sources */,
 				65B839192645CE27E0C9FD58 /* PaymentRequestUriFindTests.swift in Sources */,
 				F1F8921D22A14B3CBFD29DCA /* DarkfiTransferTests.swift in Sources */,
 				186491482BDF30FFAB91EB43 /* ChangeServerPortTests.swift in Sources */,

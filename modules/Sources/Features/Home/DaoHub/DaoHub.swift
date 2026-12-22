@@ -36,6 +36,7 @@ public struct DaoHub {
         case daoLoaded(DaoBrief?, [ProposalBrief])
         case treasuryLoaded(String)
         case proposalSelected(String)
+        case waitingProposalSelected(ProposalBrief)
         case proposalLoaded(ProposalFull?)
         case backTapped
         case errorOccurred(String)
@@ -51,6 +52,8 @@ public struct DaoHub {
         // Import, tokens, sharing
         case submitImport(String, String)
         case submitIssue(String, String, String)
+        /// A new token waits for its first issue; nil once it was issued.
+        case tokenCreated(UnissuedToken?)
         case submitMint(String, String, String)
         case submitFreeze(String)
         case actionFinished(ActionResult, Refresh?)
@@ -125,11 +128,13 @@ public struct DaoHub {
                 return .none
 
             case let .proposalSelected(bulla):
-                state.isLoading = true
-                state.errorMessage = nil
-                state.screen = .proposalDetail(bulla)
-                state.chainTip = currentTip()
-                return loadProposal(bulla)
+                state.proposalCameFromHub = false
+                return openProposal(bulla, &state)
+
+            case let .waitingProposalSelected(proposal):
+                state.proposalCameFromHub = true
+                state.selectedDao = state.daos.first { $0.bullaB58 == proposal.daoBullaB58 }
+                return openProposal(proposal.proposalBullaB58, &state)
 
             case let .proposalLoaded(detail):
                 state.isLoading = false
@@ -143,10 +148,11 @@ public struct DaoHub {
                 state.errorMessage = nil
                 switch state.screen {
                 case .proposalDetail:
-                    if let dao = state.selectedDao {
+                    if let dao = state.selectedDao, !state.proposalCameFromHub {
                         state.screen = .daoDetail(dao.name)
                     } else {
                         state.screen = .hub
+                        state.selectedDao = nil
                     }
                 case .daoDetail:
                     state.screen = .hub
@@ -227,10 +233,11 @@ public struct DaoHub {
                 }
                 let aliasValue = alias.trimmingCharacters(in: .whitespacesAndNewlines)
                 let recipientValue = recipient.trimmingCharacters(in: .whitespacesAndNewlines)
-                return runAction(&state, refresh: .authorities, success: L10n.Nighthawk.DaoHub.tokenIssued) { sdk in
-                    let tokenId = try await sdk.tokenGenerate(aliasValue.isEmpty ? nil : aliasValue)
-                    _ = try await sdk.tokenMint(tokenId, amountValue, recipientValue)
-                }
+                return issueNewToken(&state, alias: aliasValue, amount: amountValue, recipient: recipientValue)
+
+            case let .tokenCreated(token):
+                state.unissuedToken = token
+                return .none
 
             case let .submitMint(tokenId, amount, recipient):
                 guard !state.actionInProgress, let amountValue = DaoDecimalInput.normalizedPositive(amount) else {
@@ -354,6 +361,14 @@ extension DaoHub {
         .cancellable(id: CancelID.treasury, cancelInFlight: true)
     }
 
+    func openProposal(_ bulla: String, _ state: inout State) -> Effect<Action> {
+        state.isLoading = true
+        state.errorMessage = nil
+        state.screen = .proposalDetail(bulla)
+        state.chainTip = currentTip()
+        return loadProposal(bulla)
+    }
+
     func loadProposal(_ bulla: String) -> Effect<Action> {
         let sdk = sdkSynchronizer
         return .run { send in
@@ -386,9 +401,8 @@ extension DaoHub {
         let sdk = sdkSynchronizer
         switch state.screen {
         case .hub:
-            let waiting = state.daos.contains { $0.mintHeight == nil }
-                || state.allProposals.contains { $0.mintHeight == nil && !$0.isExecuted }
-            guard waiting else { return .none }
+            let live = state.daos.contains { $0.mintHeight == nil } || state.hasLiveProposals
+            guard live else { return .none }
             return .run { send in
                 if let daos = try? await sdk.listDaos() { await send(.hubLoaded(daos)) }
             }
@@ -428,6 +442,29 @@ extension DaoHub {
             }
             if let proposalId, let detail = try? await sdk.getProposal(proposalId) {
                 await send(.proposalLoaded(detail))
+            }
+        }
+    }
+
+    func issueNewToken(_ state: inout State, alias: String, amount: String, recipient: String) -> Effect<Action> {
+        state.actionInProgress = true
+        state.actionResult = nil
+        let sdk = sdkSynchronizer
+        let waiting = state.unissuedToken.flatMap { $0.alias == alias ? $0.tokenId : nil }
+        return .run { send in
+            do {
+                let tokenId: String
+                if let waiting {
+                    tokenId = waiting
+                } else {
+                    tokenId = try await sdk.tokenGenerate(alias.isEmpty ? nil : alias)
+                    await send(.tokenCreated(UnissuedToken(alias: alias, tokenId: tokenId)))
+                }
+                _ = try await sdk.tokenMint(tokenId, amount, recipient)
+                await send(.tokenCreated(nil))
+                await send(.actionFinished(.success(L10n.Nighthawk.DaoHub.tokenIssued), .authorities))
+            } catch {
+                await send(.actionFinished(.error(error.localizedDescription), nil))
             }
         }
     }
@@ -474,7 +511,9 @@ enum DaoDecimalInput {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, let normalized = normalizeSeparators(trimmed) else { return nil }
         guard let value = Double(normalized), value > 0, value.isFinite else { return nil }
-        return normalized
+        // The chain stores 8 decimals. More would not be sent as entered.
+        let decimals = normalized.split(separator: ".").dropFirst().first?.count ?? 0
+        return decimals <= 8 ? normalized : nil
     }
 
     private static func normalizeSeparators(_ trimmed: String) -> String? {

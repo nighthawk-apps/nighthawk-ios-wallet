@@ -7,13 +7,33 @@
 
 import ComposableArchitecture
 import Generated
+import SDKSynchronizer
 import SwiftUI
 import UIComponents
 
 // MARK: - Shared parts
 
 extension DaoHubView {
-    func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+    func paymentTitle(_ proposal: ProposalBrief) -> String {
+        DaoPayment(summaryLine: proposal.summaryLine)?.title(tokens: store.tokenNames) ?? L10n.Nighthawk.DaoHub.onePayment
+    }
+
+    /// Buttons side by side. They share the width, so they fit the narrowest iPhone.
+    func buttonRow<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        HStack(spacing: 12) { content() }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 380)
+    }
+
+    func rowButton(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    func card<Content: View>(highlight: Bool = false, @ViewBuilder _ content: () -> Content) -> some View {
         content()
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -23,7 +43,10 @@ extension DaoHubView {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(Asset.Colors.Nighthawk.steelBorder.color, lineWidth: 1)
+                    .strokeBorder(
+                        highlight ? Asset.Colors.Nighthawk.peach.color : Asset.Colors.Nighthawk.steelBorder.color,
+                        lineWidth: 1
+                    )
             )
     }
 

@@ -39,5 +39,5 @@ The sync engine in Blackhawk adds its own checks: parent hashes of every block, 
 - A 6-digit PIN protects against a person holding the phone, not against someone who can read the Keychain of a compromised one.
 - A crash in the native library ends the whole app, because everything runs in one process.
 - The price service can change its certificate before an app update ships; prices then disappear.
-- With UnifOMR on, payments from senders that do not use it stay invisible until a rescan with it off.
+- With UnifOMR on, payments from senders that do not use it stay invisible until it is switched off. The wallet then checks those blocks again by itself.
 - A contact who has your Nighthawk ID can recognise you wherever you use it.

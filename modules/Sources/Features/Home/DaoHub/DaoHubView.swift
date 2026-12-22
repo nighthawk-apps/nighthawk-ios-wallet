@@ -21,7 +21,7 @@ public struct DaoHubView: View {
     @State private var showIssue = false
     @State private var showAbout = false
     @State private var showShare = false
-    @State private var showProposalDetails = false
+    @State var showProposalDetails = false
     @State private var mintTarget: MintAuthorityBrief?
     @State private var freezeTarget: MintAuthorityBrief?
 
@@ -78,11 +78,11 @@ private extension DaoHubView {
                 Text(L10n.Nighthawk.DaoHub.hubIntro)
                     .paragraph(color: Asset.Colors.Nighthawk.parmaviolet.color)
 
-                HStack(spacing: 12) {
-                    Button(L10n.Nighthawk.DaoHub.startDao) { store.send(.createTapped) }
-                        .buttonStyle(.nighthawkPrimary(width: 150))
-                    Button(L10n.Nighthawk.DaoHub.importDao) { showImport = true }
-                        .buttonStyle(.nighthawkSecondary(width: 150))
+                buttonRow {
+                    rowButton(L10n.Nighthawk.DaoHub.startDao) { store.send(.createTapped) }
+                        .buttonStyle(.nighthawkPrimary())
+                    rowButton(L10n.Nighthawk.DaoHub.importDao) { showImport = true }
+                        .buttonStyle(.nighthawkSecondary())
                 }
                 .disabled(store.actionInProgress)
 
@@ -91,6 +91,7 @@ private extension DaoHubView {
                 } else if let error = store.errorMessage {
                     messageView(error)
                 } else {
+                    needsYouCard
                     if importedDaos.isEmpty {
                         emptyCard
                     }
@@ -145,10 +146,47 @@ private extension DaoHubView {
         }
     }
 
+    /// Votes and payouts that wait for this member, over all DAOs.
+    @ViewBuilder
+    var needsYouCard: some View {
+        let items = store.state.waitingItems
+        if !items.isEmpty {
+            card(highlight: true) {
+                VStack(alignment: .leading, spacing: 4) {
+                    sectionTitle(L10n.Nighthawk.DaoHub.needsYou)
+                    ForEach(items) { item in
+                        Button { store.send(.waitingProposalSelected(item.proposal)) } label: { waitingRow(item) }
+                            .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+
+    func waitingRow(_ item: DaoHub.WaitingItem) -> some View {
+        let step = item.step == .vote ? L10n.Nighthawk.DaoHub.needsVote : L10n.Nighthawk.DaoHub.needsPayout
+        return HStack(spacing: 12) {
+            StarSignView(bulla: item.dao.bullaB58, size: 36)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(paymentTitle(item.proposal))
+                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 16))
+                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                Text("\(item.dao.name) · \(step)")
+                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+            }
+            Spacer()
+            Image(systemName: "chevron.forward")
+                .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+        }
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
+    }
+
     func daoCard(_ dao: DaoBrief) -> some View {
         let open = store.state.openProposalCount(for: dao)
         return card {
-            HStack(alignment: .top) {
+            HStack(alignment: .top, spacing: 14) {
+                StarSignView(bulla: dao.bullaB58)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(dao.name)
                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 18))
@@ -164,7 +202,7 @@ private extension DaoHubView {
                     }
                 }
                 Spacer()
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
             }
         }
@@ -251,8 +289,15 @@ private extension DaoHubView {
                 } else if let error = store.errorMessage {
                     messageView(error)
                 } else if let dao = store.selectedDao {
-                    Text(dao.roleSummary)
-                        .caption(color: Asset.Colors.Nighthawk.textHeader.color)
+                    HStack(spacing: 14) {
+                        StarSignView(bulla: dao.bullaB58)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(dao.roleSummary)
+                                .caption(color: Asset.Colors.Nighthawk.textHeader.color)
+                            Text(dao.rulesSummary)
+                                .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                        }
+                    }
                     treasuryCard(dao)
                     proposalsSection(dao)
                     aboutSection(dao)
@@ -288,14 +333,14 @@ private extension DaoHubView {
                 } else {
                     ProgressView().tint(Asset.Colors.Nighthawk.peach.color)
                 }
-                HStack(spacing: 12) {
+                buttonRow {
                     if dao.canPropose {
-                        Button(L10n.Nighthawk.DaoHub.proposePayment) { store.send(.proposeTapped) }
-                            .buttonStyle(.nighthawkPrimary(width: 150))
+                        rowButton(L10n.Nighthawk.DaoHub.proposePayment) { store.send(.proposeTapped) }
+                            .buttonStyle(.nighthawkPrimary())
                             .disabled(store.treasury == nil || dao.mintHeight == nil)
                     }
-                    Button(L10n.Nighthawk.DaoHub.addFunds) { store.send(.fundTapped) }
-                        .buttonStyle(.nighthawkSecondary(width: 150))
+                    rowButton(L10n.Nighthawk.DaoHub.addFunds) { store.send(.fundTapped) }
+                        .buttonStyle(.nighthawkSecondary())
                         .disabled(dao.mintHeight == nil)
                 }
                 if dao.mintHeight == nil {
@@ -330,20 +375,18 @@ private extension DaoHubView {
     }
 
     var proposalGroups: [(title: String, items: [ProposalBrief])] {
-        let order: [(DaoProposalPhase) -> Bool] = [
-            { $0.isVoting },
-            { $0 == .ended },
-            { $0 == .pending },
-            { $0 == .paid }
+        let order: [(title: String, matches: (DaoProposalPhase, DaoStanding) -> Bool)] = [
+            (L10n.Nighthawk.DaoHub.groupVoting, { phase, _ in phase.isVoting }),
+            (L10n.Nighthawk.DaoHub.groupEnded, { phase, standing in phase == .ended && standing != .failed }),
+            (L10n.Nighthawk.DaoHub.groupPending, { phase, _ in phase == .pending }),
+            (L10n.Nighthawk.DaoHub.groupPaid, { phase, _ in phase == .paid }),
+            (L10n.Nighthawk.DaoHub.notPassed, { _, standing in standing == .failed })
         ]
-        let titles = [
-            L10n.Nighthawk.DaoHub.groupVoting,
-            L10n.Nighthawk.DaoHub.groupEnded,
-            L10n.Nighthawk.DaoHub.groupPending,
-            L10n.Nighthawk.DaoHub.groupPaid
-        ]
-        return zip(order, titles).compactMap { matches, title in
-            let items = store.proposals.filter { matches(store.state.phase(of: $0)) }
+        return order.compactMap { title, matches in
+            let items = store.proposals.filter {
+                let phase = store.state.phase(of: $0)
+                return matches(phase, DaoStanding(phase, $0.tally))
+            }
             return items.isEmpty ? nil : (title, items)
         }
     }
@@ -351,10 +394,11 @@ private extension DaoHubView {
     func proposalRow(_ proposal: ProposalBrief) -> some View {
         let payment = DaoPayment(summaryLine: proposal.summaryLine)
         let phase = store.state.phase(of: proposal)
+        let standing = DaoStanding(phase, proposal.tally)
         return card {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(payment?.title(tokens: store.tokenNames) ?? L10n.Nighthawk.DaoHub.onePayment)
+                    Text(paymentTitle(proposal))
                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 16))
                         .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
                     if let payment {
@@ -362,11 +406,18 @@ private extension DaoHubView {
                             .font(.custom(FontFamily.IbmPlexMono.regular.name, size: 12))
                             .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                     }
-                    Text(phase.detail)
-                        .caption(color: phase.isVoting ? Asset.Colors.Nighthawk.peach.color : Asset.Colors.Nighthawk.parmaviolet.color)
+                    if standing != .none {
+                        if let tally = proposal.tally { VoteBar(tally: tally).padding(.vertical, 2) }
+                        Text([standing.text, proposal.tally?.ownVoteText].compactMap { $0 }.joined(separator: " · "))
+                            .caption(color: Asset.Colors.Nighthawk.textHeader.color)
+                    }
+                    if !standing.isFinal {
+                        Text(phase.detail)
+                            .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                    }
                 }
                 Spacer()
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
             }
         }
@@ -425,132 +476,5 @@ private extension DaoHubView {
             }
         }
         .buttonStyle(.plain)
-    }
-}
-
-// MARK: - One proposal
-
-private extension DaoHubView {
-    var proposalScreen: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                if showsEmbeddedHeader {
-                    backHeader(title: L10n.Nighthawk.DaoHub.proposal)
-                        .padding(.top, NighthawkLayout.wallpaperWordmarkClearance)
-                }
-                if store.isLoading {
-                    loadingView
-                } else if let error = store.errorMessage {
-                    messageView(error)
-                } else if let detail = store.proposalDetail {
-                    proposalBody(detail)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 32)
-        }
-    }
-
-    func proposalHeading(_ detail: ProposalFull, payment: DaoPayment?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(payment?.title(tokens: store.tokenNames) ?? L10n.Nighthawk.DaoHub.onePayment)
-                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 28))
-                .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
-            if let payment {
-                Text(L10n.Nighthawk.DaoHub.toRecipient(payment.recipientShort))
-                    .font(.custom(FontFamily.IbmPlexMono.regular.name, size: 13))
-                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-            }
-            if !detail.hasPlaintextData {
-                Text(L10n.Nighthawk.DaoHub.noPaymentDetails)
-                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-            }
-            Text(detail.brief.daoName)
-                .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-        }
-    }
-
-    func proposalBody(_ detail: ProposalFull) -> some View {
-        let proposal = detail.brief
-        let payment = DaoPayment(summaryLine: proposal.summaryLine)
-        let phase = store.state.phase(of: proposal)
-        let dao = store.selectedDao
-        return VStack(alignment: .leading, spacing: 20) {
-            proposalHeading(detail, payment: payment)
-
-            card {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(phase.title)
-                        .font(.custom(FontFamily.PulpDisplay.medium.name, size: 16))
-                        .foregroundColor(phase.isVoting ? Asset.Colors.Nighthawk.peach.color : Asset.Colors.Nighthawk.textHeader.color)
-                    Text(phase.detail)
-                        .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                }
-            }
-
-            if dao?.canVote == true && phase.isVoting {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 12) {
-                        Button(L10n.Nighthawk.DaoHub.voteYes) { store.send(.voteTapped(yes: true)) }
-                            .buttonStyle(.nighthawkPrimary(width: 150))
-                        Button(L10n.Nighthawk.DaoHub.voteNo) { store.send(.voteTapped(yes: false)) }
-                            .buttonStyle(.nighthawkSecondary(width: 150))
-                    }
-                    Text(L10n.Nighthawk.DaoHub.voteHint)
-                        .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                }
-            }
-
-            if dao?.canExec == true && (phase.isVoting || phase == .ended) && !detail.hasPlaintextData {
-                Text(L10n.Nighthawk.DaoHub.payOutNeedsDetails)
-                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-            }
-
-            if dao?.canExec == true && (phase.isVoting || phase == .ended) && detail.hasPlaintextData {
-                VStack(alignment: .leading, spacing: 10) {
-                    if phase == .ended {
-                        Button(L10n.Nighthawk.DaoHub.payOut) { store.send(.payOutTapped) }
-                            .buttonStyle(.nighthawkPrimary(width: 220))
-                    } else {
-                        Button(L10n.Nighthawk.DaoHub.payOutEarly) { store.send(.payOutTapped) }
-                            .buttonStyle(.nighthawkSecondary(width: 220))
-                    }
-                    Text(phase == .ended ? L10n.Nighthawk.DaoHub.payOutHint : L10n.Nighthawk.DaoHub.payOutEarlyHint)
-                        .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                }
-            }
-
-            if dao?.canVote != true && dao?.canExec != true && phase != .paid {
-                Text(L10n.Nighthawk.DaoHub.followOnly)
-                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-            }
-
-            DisclosureGroup(isExpanded: $showProposalDetails) {
-                VStack(alignment: .leading, spacing: 10) {
-                    copyLine(L10n.Nighthawk.DaoHub.proposalId, proposal.proposalBullaB58)
-                    infoLine(
-                        L10n.Nighthawk.DaoHub.votingTime,
-                        DaoVotingClock.durationText(windows: proposal.durationBlockwindows)
-                    )
-                    if let height = proposal.mintHeight {
-                        infoLine(L10n.Nighthawk.DaoHub.proposedAt, L10n.Nighthawk.DaoHub.block(height))
-                    }
-                    infoLine(L10n.Nighthawk.DaoHub.votingCloses, L10n.Nighthawk.DaoHub.block(DaoVotingClock.endHeight(proposal)))
-                    if let height = proposal.execHeight {
-                        infoLine(L10n.Nighthawk.DaoHub.paidAt, L10n.Nighthawk.DaoHub.block(height))
-                    }
-                    if let tx = detail.proposeTxHash {
-                        copyLine(L10n.Nighthawk.DaoHub.proposeTx, tx)
-                    }
-                    if let tx = detail.execTxHash {
-                        copyLine(L10n.Nighthawk.DaoHub.execTx, tx)
-                    }
-                }
-                .padding(.top, 8)
-            } label: {
-                sectionTitle(L10n.Nighthawk.DaoHub.details)
-            }
-            .tint(Asset.Colors.Nighthawk.peach.color)
-        }
     }
 }

@@ -193,7 +193,7 @@ final class DeviceAddressBookTests: XCTestCase {
 final class FudOfferTests: XCTestCase {
     func testParseAndPolicy() {
         let uri = FudUri.parse("fud://Abcd12/notes.txt")
-        XCTAssertEqual(uri?.infoHash, "abcd12")
+        XCTAssertEqual(uri?.infoHash, "Abcd12")
         XCTAssertEqual(uri?.fileName, "notes.txt")
         XCTAssertNil(FudUri.parse("fud://ab/../x"))
         XCTAssertEqual(

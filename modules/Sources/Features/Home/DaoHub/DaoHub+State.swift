@@ -35,6 +35,11 @@ extension DaoHub {
         var treasury: DaoTreasury?
 
         public var proposalDetail: ProposalFull?
+        /// The proposal was opened from the hub, so Back returns there.
+        var proposalCameFromHub = false
+        /// A token that was created while its first issue failed. Trying again
+        /// under the same name uses it instead of making a second one.
+        var unissuedToken: UnissuedToken?
 
         public var actionInProgress = false
         public var actionResult: ActionResult?
@@ -48,8 +53,36 @@ extension DaoHub {
             DaoProposalPhase(proposal, tip: chainTip)
         }
 
+        /// Some proposal can still get votes, a block or a payout.
+        var hasLiveProposals: Bool {
+            allProposals.contains { !$0.isExecuted && DaoStanding(phase(of: $0), $0.tally) != .failed }
+        }
+
+        /// Votes and payouts that wait for this member, over all DAOs.
+        var waitingItems: [WaitingItem] {
+            daos.flatMap { dao in
+                allProposals.filter { $0.daoBullaB58 == dao.bullaB58 }.compactMap { proposal in
+                    DaoNextStep(dao, proposal, phase(of: proposal)).map {
+                        WaitingItem(dao: dao, proposal: proposal, step: $0)
+                    }
+                }
+            }
+        }
+
         func openProposalCount(for dao: DaoBrief) -> Int {
             allProposals.filter { $0.daoBullaB58 == dao.bullaB58 && phase(of: $0).isVoting }.count
         }
+    }
+    /// A proposal that waits for this member.
+    struct WaitingItem: Equatable, Identifiable {
+        var id: String { proposal.id }
+        let dao: DaoBrief
+        let proposal: ProposalBrief
+        let step: DaoNextStep
+    }
+
+    public struct UnissuedToken: Equatable {
+        let alias: String
+        let tokenId: String
     }
 }

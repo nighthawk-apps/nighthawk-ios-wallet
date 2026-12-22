@@ -1476,13 +1476,14 @@ public struct DrkDaoProposalDetail: Equatable, Hashable {
     public var execHeight: Int64
     public var isExecuted: Bool
     public var summaryLine: String
+    public var tally: DrkDaoTally?
     public var proposeTxHash: String?
     public var execTxHash: String?
     public var hasPlaintextData: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(proposalBullaB58: String, daoName: String, daoBullaB58: String, authCallCount: UInt32, durationBlockwindows: UInt64, creationBlockwindow: UInt64, mintHeight: Int64, execHeight: Int64, isExecuted: Bool, summaryLine: String, proposeTxHash: String?, execTxHash: String?, hasPlaintextData: Bool) {
+    public init(proposalBullaB58: String, daoName: String, daoBullaB58: String, authCallCount: UInt32, durationBlockwindows: UInt64, creationBlockwindow: UInt64, mintHeight: Int64, execHeight: Int64, isExecuted: Bool, summaryLine: String, tally: DrkDaoTally?, proposeTxHash: String?, execTxHash: String?, hasPlaintextData: Bool) {
         self.proposalBullaB58 = proposalBullaB58
         self.daoName = daoName
         self.daoBullaB58 = daoBullaB58
@@ -1493,6 +1494,7 @@ public struct DrkDaoProposalDetail: Equatable, Hashable {
         self.execHeight = execHeight
         self.isExecuted = isExecuted
         self.summaryLine = summaryLine
+        self.tally = tally
         self.proposeTxHash = proposeTxHash
         self.execTxHash = execTxHash
         self.hasPlaintextData = hasPlaintextData
@@ -1524,6 +1526,7 @@ public struct FfiConverterTypeDrkDaoProposalDetail: FfiConverterRustBuffer {
                 execHeight: FfiConverterInt64.read(from: &buf), 
                 isExecuted: FfiConverterBool.read(from: &buf), 
                 summaryLine: FfiConverterString.read(from: &buf), 
+                tally: FfiConverterOptionTypeDrkDaoTally.read(from: &buf), 
                 proposeTxHash: FfiConverterOptionString.read(from: &buf), 
                 execTxHash: FfiConverterOptionString.read(from: &buf), 
                 hasPlaintextData: FfiConverterBool.read(from: &buf)
@@ -1541,6 +1544,7 @@ public struct FfiConverterTypeDrkDaoProposalDetail: FfiConverterRustBuffer {
         FfiConverterInt64.write(value.execHeight, into: &buf)
         FfiConverterBool.write(value.isExecuted, into: &buf)
         FfiConverterString.write(value.summaryLine, into: &buf)
+        FfiConverterOptionTypeDrkDaoTally.write(value.tally, into: &buf)
         FfiConverterOptionString.write(value.proposeTxHash, into: &buf)
         FfiConverterOptionString.write(value.execTxHash, into: &buf)
         FfiConverterBool.write(value.hasPlaintextData, into: &buf)
@@ -1574,10 +1578,11 @@ public struct DrkDaoProposalSummary: Equatable, Hashable {
     public var execHeight: Int64
     public var isExecuted: Bool
     public var summaryLine: String
+    public var tally: DrkDaoTally?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(proposalBullaB58: String, daoName: String, daoBullaB58: String, authCallCount: UInt32, durationBlockwindows: UInt64, creationBlockwindow: UInt64, mintHeight: Int64, execHeight: Int64, isExecuted: Bool, summaryLine: String) {
+    public init(proposalBullaB58: String, daoName: String, daoBullaB58: String, authCallCount: UInt32, durationBlockwindows: UInt64, creationBlockwindow: UInt64, mintHeight: Int64, execHeight: Int64, isExecuted: Bool, summaryLine: String, tally: DrkDaoTally?) {
         self.proposalBullaB58 = proposalBullaB58
         self.daoName = daoName
         self.daoBullaB58 = daoBullaB58
@@ -1588,6 +1593,7 @@ public struct DrkDaoProposalSummary: Equatable, Hashable {
         self.execHeight = execHeight
         self.isExecuted = isExecuted
         self.summaryLine = summaryLine
+        self.tally = tally
     }
 
     
@@ -1615,7 +1621,8 @@ public struct FfiConverterTypeDrkDaoProposalSummary: FfiConverterRustBuffer {
                 mintHeight: FfiConverterInt64.read(from: &buf), 
                 execHeight: FfiConverterInt64.read(from: &buf), 
                 isExecuted: FfiConverterBool.read(from: &buf), 
-                summaryLine: FfiConverterString.read(from: &buf)
+                summaryLine: FfiConverterString.read(from: &buf), 
+                tally: FfiConverterOptionTypeDrkDaoTally.read(from: &buf)
         )
     }
 
@@ -1630,6 +1637,7 @@ public struct FfiConverterTypeDrkDaoProposalSummary: FfiConverterRustBuffer {
         FfiConverterInt64.write(value.execHeight, into: &buf)
         FfiConverterBool.write(value.isExecuted, into: &buf)
         FfiConverterString.write(value.summaryLine, into: &buf)
+        FfiConverterOptionTypeDrkDaoTally.write(value.tally, into: &buf)
     }
 }
 
@@ -1732,6 +1740,96 @@ public func FfiConverterTypeDrkDaoSummary_lift(_ buf: RustBuffer) throws -> DrkD
 #endif
 @Sendable public func FfiConverterTypeDrkDaoSummary_lower(_ value: DrkDaoSummary) -> RustBuffer {
     return FfiConverterTypeDrkDaoSummary.lower(value)
+}
+
+
+public struct DrkDaoTally: Equatable, Hashable {
+    public var yesDisplay: String
+    public var noDisplay: String
+    public var quorumDisplay: String
+    public var missingDisplay: String
+    public var yesPercent: Double
+    public var neededPercent: Double
+    public var turnoutPercent: Double
+    public var passing: Bool
+    public var passingEarly: Bool
+    public var ownVote: Bool?
+    public var ownVotePending: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(yesDisplay: String, noDisplay: String, quorumDisplay: String, missingDisplay: String, yesPercent: Double, neededPercent: Double, turnoutPercent: Double, passing: Bool, passingEarly: Bool, ownVote: Bool?, ownVotePending: Bool) {
+        self.yesDisplay = yesDisplay
+        self.noDisplay = noDisplay
+        self.quorumDisplay = quorumDisplay
+        self.missingDisplay = missingDisplay
+        self.yesPercent = yesPercent
+        self.neededPercent = neededPercent
+        self.turnoutPercent = turnoutPercent
+        self.passing = passing
+        self.passingEarly = passingEarly
+        self.ownVote = ownVote
+        self.ownVotePending = ownVotePending
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension DrkDaoTally: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDrkDaoTally: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DrkDaoTally {
+        return
+            try DrkDaoTally(
+                yesDisplay: FfiConverterString.read(from: &buf), 
+                noDisplay: FfiConverterString.read(from: &buf), 
+                quorumDisplay: FfiConverterString.read(from: &buf), 
+                missingDisplay: FfiConverterString.read(from: &buf), 
+                yesPercent: FfiConverterDouble.read(from: &buf), 
+                neededPercent: FfiConverterDouble.read(from: &buf), 
+                turnoutPercent: FfiConverterDouble.read(from: &buf), 
+                passing: FfiConverterBool.read(from: &buf), 
+                passingEarly: FfiConverterBool.read(from: &buf), 
+                ownVote: FfiConverterOptionBool.read(from: &buf), 
+                ownVotePending: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DrkDaoTally, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.yesDisplay, into: &buf)
+        FfiConverterString.write(value.noDisplay, into: &buf)
+        FfiConverterString.write(value.quorumDisplay, into: &buf)
+        FfiConverterString.write(value.missingDisplay, into: &buf)
+        FfiConverterDouble.write(value.yesPercent, into: &buf)
+        FfiConverterDouble.write(value.neededPercent, into: &buf)
+        FfiConverterDouble.write(value.turnoutPercent, into: &buf)
+        FfiConverterBool.write(value.passing, into: &buf)
+        FfiConverterBool.write(value.passingEarly, into: &buf)
+        FfiConverterOptionBool.write(value.ownVote, into: &buf)
+        FfiConverterBool.write(value.ownVotePending, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDrkDaoTally_lift(_ buf: RustBuffer) throws -> DrkDaoTally {
+    return try FfiConverterTypeDrkDaoTally.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeDrkDaoTally_lower(_ value: DrkDaoTally) -> RustBuffer {
+    return FfiConverterTypeDrkDaoTally.lower(value)
 }
 
 
@@ -3111,6 +3209,30 @@ fileprivate struct FfiConverterOptionUInt64: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionBool: FfiConverterRustBuffer {
+    typealias SwiftType = Bool?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterBool.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterBool.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
     typealias SwiftType = String?
 
@@ -3127,6 +3249,30 @@ fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterString.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeDrkDaoTally: FfiConverterRustBuffer {
+    typealias SwiftType = DrkDaoTally?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeDrkDaoTally.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeDrkDaoTally.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }

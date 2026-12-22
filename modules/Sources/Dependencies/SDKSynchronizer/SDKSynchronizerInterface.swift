@@ -209,6 +209,54 @@ public struct DaoBrief: Equatable, Identifiable {
     }
 }
 
+/// How the vote on a proposal stands. Amounts are governance tokens, percentages 0 to 100.
+public struct ProposalTally: Equatable {
+    public var yesDisplay: String
+    public var noDisplay: String
+    public var quorumDisplay: String
+    /// Votes still needed to reach the quorum.
+    public var missingDisplay: String
+    /// Share of yes votes, rounded down to a tenth.
+    public var yesPercent: Double
+    public var neededPercent: Double
+    /// Votes cast, in percent of the quorum, at most 100.
+    public var turnoutPercent: Double
+    /// The treasury would pay if voting closed now.
+    public var passing: Bool
+    /// The votes also reach the early pay-out quorum.
+    public var passingEarly: Bool
+    /// How this wallet voted; nil when it did not.
+    public var ownVote: Bool?
+    /// This wallet's vote was sent and is not in a block yet.
+    public var ownVotePending: Bool
+
+    public init(
+        yesDisplay: String,
+        noDisplay: String,
+        quorumDisplay: String,
+        missingDisplay: String,
+        yesPercent: Double,
+        neededPercent: Double,
+        turnoutPercent: Double,
+        passing: Bool,
+        passingEarly: Bool,
+        ownVote: Bool?,
+        ownVotePending: Bool
+    ) {
+        self.yesDisplay = yesDisplay
+        self.noDisplay = noDisplay
+        self.quorumDisplay = quorumDisplay
+        self.missingDisplay = missingDisplay
+        self.yesPercent = yesPercent
+        self.neededPercent = neededPercent
+        self.turnoutPercent = turnoutPercent
+        self.passing = passing
+        self.passingEarly = passingEarly
+        self.ownVote = ownVote
+        self.ownVotePending = ownVotePending
+    }
+}
+
 public struct ProposalBrief: Equatable, Identifiable {
     public let id: String
     public let proposalBullaB58: String
@@ -221,6 +269,8 @@ public struct ProposalBrief: Equatable, Identifiable {
     public let execHeight: Int64?
     public let isExecuted: Bool
     public let summaryLine: String
+    /// Nil when the wallet does not hold the key that reads the votes.
+    public let tally: ProposalTally?
 
     public init(
         proposalBullaB58: String,
@@ -232,7 +282,8 @@ public struct ProposalBrief: Equatable, Identifiable {
         mintHeight: Int64?,
         execHeight: Int64?,
         isExecuted: Bool,
-        summaryLine: String
+        summaryLine: String,
+        tally: ProposalTally? = nil
     ) {
         self.id = proposalBullaB58
         self.proposalBullaB58 = proposalBullaB58
@@ -245,6 +296,7 @@ public struct ProposalBrief: Equatable, Identifiable {
         self.execHeight = execHeight
         self.isExecuted = isExecuted
         self.summaryLine = summaryLine
+        self.tally = tally
     }
 }
 

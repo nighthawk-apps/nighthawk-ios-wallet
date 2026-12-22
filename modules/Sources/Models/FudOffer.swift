@@ -24,13 +24,9 @@ public struct FudUri: Equatable {
         } else {
             return nil
         }
-        let canonical: String
-        if let name {
-            canonical = "fud://\(host.lowercased())/\(name)"
-        } else {
-            canonical = "fud://\(host.lowercased())"
-        }
-        return FudUri(infoHash: host.lowercased(), fileName: name, raw: canonical)
+        // The hash is base58, where upper and lower case are different digits.
+        let canonical = name.map { "fud://\(host)/\($0)" } ?? "fud://\(host)"
+        return FudUri(infoHash: host, fileName: name, raw: canonical)
     }
 
     /// First `fud://` token in a chat line.

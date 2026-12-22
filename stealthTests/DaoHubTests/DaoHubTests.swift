@@ -42,7 +42,8 @@ private func makeProposal(
     id: String = "p1",
     dao: DaoBrief = makeDao(),
     mintHeight: Int64? = 96_000,
-    isExecuted: Bool = false
+    isExecuted: Bool = false,
+    tally: ProposalTally? = nil
 ) -> ProposalBrief {
     ProposalBrief(
         proposalBullaB58: id,
@@ -54,7 +55,8 @@ private func makeProposal(
         mintHeight: mintHeight,
         execHeight: nil,
         isExecuted: isExecuted,
-        summaryLine: "Open · Pay 2.5 DRK to abcdef…"
+        summaryLine: "Open · Pay 2.5 DRK to abcdef…",
+        tally: tally
     )
 }
 
@@ -240,6 +242,34 @@ class DaoHubTests: XCTestCase {
         }
     }
 
+    func testBack_ProposalOpenedFromHubReturnsToHub() async {
+        let dao = makeDao()
+        let proposal = makeProposal(dao: dao)
+        let detail = ProposalFull(brief: proposal, proposeTxHash: nil, execTxHash: nil, hasPlaintextData: true)
+        var initial = DaoHub.State()
+        initial.daos = [makeDao(name: "Other"), dao]
+        initial.allProposals = [proposal]
+        let store = TestStore(initialState: initial, reducer: DaoHub.init) {
+            $0.sdkSynchronizer.latestState = { SynchronizerState(syncStatus: .upToDate) }
+            $0.sdkSynchronizer.getProposal = { _ in detail }
+        }
+
+        await store.send(.waitingProposalSelected(proposal)) {
+            $0.isLoading = true
+            $0.proposalCameFromHub = true
+            $0.selectedDao = dao
+            $0.screen = .proposalDetail("p1")
+        }
+        await store.receive(.proposalLoaded(detail)) {
+            $0.isLoading = false
+            $0.proposalDetail = detail
+        }
+        await store.send(.backTapped) {
+            $0.screen = .hub
+            $0.selectedDao = nil
+        }
+    }
+
     // MARK: - Opening flows
 
     func testProposeTapped_OffersTreasuryTokens() async {
@@ -355,10 +385,28 @@ class DaoHubTests: XCTestCase {
     func testChainAdvanced_HubWithNothingPendingDoesNotReload() async {
         var initial = DaoHub.State()
         initial.daos = [makeDao()]
-        initial.allProposals = [makeProposal()]
+        initial.allProposals = [makeProposal(isExecuted: true)]
         let store = TestStore(initialState: initial, reducer: DaoHub.init)
 
         await store.send(.chainAdvanced(96_001)) { $0.chainTip = 96_001 }
+    }
+
+    func testChainAdvanced_HubFollowsAnOpenVote() async {
+        let dao = makeDao()
+        var initial = DaoHub.State()
+        initial.daos = [dao]
+        initial.allProposals = [makeProposal(dao: dao)]
+        let voted = makeProposal(dao: dao, tally: .sample(ownVote: true))
+        let store = TestStore(initialState: initial, reducer: DaoHub.init) {
+            $0.sdkSynchronizer.listDaos = { [dao] }
+            $0.sdkSynchronizer.listProposals = { _ in [voted] }
+            $0.sdkSynchronizer.listMintAuthorities = { [] }
+            $0.sdkSynchronizer.listTokenBalances = { [] }
+        }
+
+        await store.send(.chainAdvanced(96_001)) { $0.chainTip = 96_001 }
+        await store.receive(.hubLoaded([dao]))
+        await store.receive(.overviewLoaded([voted], [], [])) { $0.allProposals = [voted] }
     }
 
     // MARK: - Import and tokens
@@ -388,6 +436,38 @@ class DaoHubTests: XCTestCase {
         await store.receive(.hubLoaded([])) { $0.isLoading = false }
         await store.receive(.overviewLoaded([], [], []))
         XCTAssertEqual(imported.value, "Guild")
+    }
+
+    func testSubmitIssue_TryingAgainUsesTheSameToken() async {
+        let made = LockIsolated(0)
+        let minted = LockIsolated<[String]>([])
+        let store = TestStore(initialState: DaoHub.State(), reducer: DaoHub.init) {
+            $0.sdkSynchronizer.tokenGenerate = { _ in
+                made.withValue { $0 += 1 }
+                return "token\(made.value)"
+            }
+            $0.sdkSynchronizer.tokenMint = { token, _, _ in
+                minted.withValue { $0.append(token) }
+                if minted.value.count == 1 { throw TestFailure() }
+                return "tx"
+            }
+            $0.sdkSynchronizer.listProposals = { _ in [] }
+            $0.sdkSynchronizer.listMintAuthorities = { [] }
+            $0.sdkSynchronizer.listTokenBalances = { [] }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.submitIssue("VOTE", "10", "addr"))
+        await store.finish()
+        await store.skipReceivedActions()
+        XCTAssertEqual(store.state.actionResult, .error("Not enough DRK for the fee"))
+
+        await store.send(.submitIssue("VOTE", "10", "addr"))
+        await store.finish()
+        await store.skipReceivedActions()
+        XCTAssertEqual(store.state.actionResult, .success("Tokens issued."))
+        XCTAssertEqual(minted.value, ["token1", "token1"])
+        XCTAssertNil(store.state.unissuedToken)
     }
 
     func testSubmitIssue_IgnoredWhileActionInProgress() async {
@@ -559,7 +639,7 @@ final class DaoTxFlowTests: XCTestCase {
         XCTAssertNil(store.state.yesShare)
         await store.send(.continueTapped)
 
-        await store.send(.binding(.set(\.yesSharePercent, "66.5"))) { $0.yesSharePercent = "66.5" }
+        await store.send(.binding(.set(\.yesSharePercent, "67"))) { $0.yesSharePercent = "67" }
         await store.send(.continueTapped) { $0.step = .review }
         await store.send(.confirmTapped) { $0.step = .sending }
         await store.receive(.finished(.success("dao-bulla"))) {
@@ -569,7 +649,7 @@ final class DaoTxFlowTests: XCTestCase {
         await store.receive(.delegate(.completed))
 
         XCTAssertEqual(created.value, ["Guild", "1", "10", "20", "tok-vote"])
-        XCTAssertEqual(ratio.value, 0.665, accuracy: 0.0001)
+        XCTAssertEqual(ratio.value, 0.67, accuracy: 0.0001)
     }
 
     func testCreate_BlankEarlyQuorumUsesQuorum() {

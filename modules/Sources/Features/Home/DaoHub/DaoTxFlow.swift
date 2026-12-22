@@ -296,11 +296,12 @@ extension DaoTxFlow.State {
         return wanted > have
     }
 
+    /// Yes share as a ratio (51 → 0.51), or nil outside 1–100. The DAO stores whole percents only.
     var yesShare: Double? {
         guard let percent = DaoDecimalInput.normalizedPositive(yesSharePercent),
-              let value = Double(percent), value <= 100
+              let value = Double(percent), value <= 100, value == value.rounded()
         else { return nil }
-        return (value * 100).rounded() / 10_000
+        return value / 100
     }
 
     var quorumValue: String? { DaoDecimalInput.normalizedPositive(quorum) }
