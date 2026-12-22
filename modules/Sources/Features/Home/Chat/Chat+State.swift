@@ -268,20 +268,29 @@ extension Chat {
         public var callPeerRinging: Bool = false
         public var callMuted: Bool = false
         public var callVideoEnabled: Bool = false
-        public var callLocalDtlsFpHex: String = ""
-        public var callRemoteUfrag: String = ""
-        public var callRemoteDtlsFpHex: String = ""
-        public var callRemoteCandidates: [NhCallIceCandidate] = []
         public var callSasCode: String?
         public var callIcePolicySummary: String = NhCallIceConfig.relayMissingSummary
+        /// `peer|call id` of calls that are over, so that a frame delivered again does not ring.
         public var terminatedCallIds: FifoIdSet = []
         /// Remote ICE candidates that arrived before their offer (DAG order is not send order).
         public var earlyCallCandidates = EarlyCallCandidateBuffer()
         /// Reflects live `BlackhawkRtc.CallEngine` DTLS-SRTP media link state.
         public var callMediaLinked: Bool = false
+        public var callPeerMuted: Bool = false
+        public var callPeerCameraOn: Bool = false
+        /// An offer the call engine still checks. It rings once the engine takes it.
+        public var incomingOffer: IncomingOffer?
         /// Notification Answer tapped before the offer was absorbed (cold launch / resume);
         /// applied when the offer arrives, if still fresh.
         public var pendingNotificationAnswerAt: Date?
+
+        public struct IncomingOffer: Equatable, Sendable {
+            public let peer: String
+            public let contactId: String
+            public let callId: String
+            public let video: Bool
+            public let icePolicySummary: String
+        }
 
         public struct PendingCallSignal: Equatable, Sendable {
             public let peer: String

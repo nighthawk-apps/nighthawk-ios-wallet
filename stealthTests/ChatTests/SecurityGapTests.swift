@@ -5,9 +5,7 @@
 //  The nine call, identity, and session gaps from the iOS security pass.
 //
 
-import AVFoundation
 import ComposableArchitecture
-import CoreMedia
 import DarkfiCore
 import Generated
 import Models
@@ -93,92 +91,6 @@ final class SecurityGapTests: XCTestCase {
         XCTAssertFalse(bare.contains("nighthawk://contact"))
     }
 
-    func testChannelUnregisteredAndCrossPeerCallFramesDoNotRing() async {
-        let alice = contact(id: "alice-id", label: "alice")
-        let bob = contact(id: "bob-id", label: "bob")
-        var initial = Chat.State()
-        initial.selectedTab = .direct
-        initial.dmContacts = [alice, bob]
-        initial.selectedDmContact = alice
-        let store = TestStore(initialState: initial, reducer: Chat.init) {
-            $0.userStoredPreferences.disableDirectConnection = { false }
-            $0.userStoredPreferences.torSocksPort = { nil }
-            $0.continuousClock = TestClock()
-        }
-        store.exhaustivity = .off
-
-        let nowS = UInt64(Date().timeIntervalSince1970)
-        let callId = "1122334455667788"
-        let offer = callWire(kind: .offer, callId: callId, nowS: nowS)
-        await store.send(.messageReceived(message(id: "chan", content: offer, channel: "#nighthawk")))
-        XCTAssertNil(store.state.callPhase)
-
-        await store.send(.messageReceived(message(id: "ghost", content: offer, channel: "nobody")))
-        XCTAssertNil(store.state.callPhase)
-
-        await store.send(.dmMessageReceived(alice.id, message(id: "offer", content: offer, channel: "alice")))
-        XCTAssertEqual(store.state.callPhase, .incoming)
-        XCTAssertEqual(store.state.callPeer, "alice")
-
-        let candidate = NhCallSignal.encodeCandidate(
-            NhCallIceCandidate(
-                callId: callId,
-                unixS: nowS,
-                candidateType: .relay,
-                transport: .udp,
-                address: "203.0.113.8",
-                port: 3478
-            )
-        )
-        XCTAssertNotNil(candidate)
-        await store.send(.dmMessageReceived(
-            bob.id,
-            message(id: "cand", content: candidate ?? "", channel: "bob")
-        ))
-        XCTAssertTrue(store.state.callRemoteCandidates.isEmpty)
-        XCTAssertEqual(store.state.callPeer, "alice")
-
-        for (index, kind) in [NhCallKind.ringing, .answer, .hangup, .reject].enumerated() {
-            await store.send(.dmMessageReceived(
-                bob.id,
-                message(id: "x-\(index)", content: callWire(kind: kind, callId: callId, nowS: nowS), channel: "bob")
-            ))
-            XCTAssertEqual(store.state.callPhase, .incoming)
-            XCTAssertEqual(store.state.callPeer, "alice")
-            XCTAssertFalse(store.state.callPeerRinging)
-        }
-    }
-
-    func testCallSetupRejectsZeroFingerprint() async {
-        let zeros = String(repeating: "0", count: 64)
-        let usable = String(repeating: "ab", count: 32)
-        XCTAssertFalse(NhCallSignal.hasUsableDtlsHex(zeros))
-        XCTAssertTrue(NhCallSignal.hasUsableDtlsHex(usable))
-        XCTAssertFalse(NhCallSignal.hasUsableDtlsHex("zz"))
-        XCTAssertNil(NhCallSignal.deriveSas(callId: "0011223344556677", fpA: zeros, fpB: usable))
-        XCTAssertNotNil(NhCallSignal.deriveSas(callId: "0011223344556677", fpA: usable, fpB: String(repeating: "cd", count: 32)))
-
-        var initial = Chat.State()
-        initial.connectionState = .connectedDirect
-        initial.selectedDmContact = contact(id: "alice-id", label: "alice")
-        initial.dmContacts = [initial.selectedDmContact].compactMap { $0 }
-        let store = TestStore(initialState: initial, reducer: Chat.init) {
-            $0.userStoredPreferences.disableDirectConnection = { false }
-            $0.userStoredPreferences.torSocksPort = { nil }
-        }
-        store.exhaustivity = .off
-        await store.send(.audioCallTapped)
-        if store.state.callPhase == .outgoing {
-            XCTAssertTrue(NhCallSignal.hasUsableDtlsHex(store.state.callLocalDtlsFpHex))
-            XCTAssertFalse(store.state.callLocalDtlsFpHex.allSatisfy { $0 == "0" })
-        } else {
-            XCTAssertNil(store.state.callPhase)
-            XCTAssertEqual(store.state.callLocalDtlsFpHex, "")
-            XCTAssertEqual(store.state.diagnosticDetail, L10n.Nighthawk.Calls.secureSetupFailed)
-        }
-        NhRtcMediaController.shared.stop()
-    }
-
     func testIceRelayParsingAndKeychainStorage() {
         XCTAssertTrue(NhCallIceConfig.isPlainUdpTurn("turn:relay.example:3478"))
         XCTAssertTrue(NhCallIceConfig.isPlainUdpTurn("turn:relay.example:3478?transport=udp#transport=tls"))
@@ -199,26 +111,13 @@ final class SecurityGapTests: XCTestCase {
         XCTAssertFalse(NhCallIceConfig.isProhibitedUri("stun:stun.example.org:19302"))
 
         let defaults = UserDefaults.standard
-        let relayKey = NhCallIceConfig.relayOverNetworkDefaultsKey
         let iceKey = "nighthawk.rtc.iceServers"
-        let previousRelay = defaults.object(forKey: relayKey)
         let previousPlain = defaults.object(forKey: iceKey)
         let previousIce = ChatSecureStorage().rtcIceServers
         defer {
-            restore(relayKey, previousRelay)
             restore(iceKey, previousPlain)
             ChatSecureStorage().setRtcIceServers(previousIce)
         }
-
-        defaults.set(false, forKey: relayKey)
-        XCTAssertNil(NhCallIceConfig.relaySocksPort(network: .nym, torPort: 9050))
-        defaults.set(true, forKey: relayKey)
-        XCTAssertEqual(
-            NhCallIceConfig.relaySocksPort(network: .nym, torPort: 9050),
-            NighthawkSetting.PrivacyNetwork.nymSocksPort
-        )
-        XCTAssertNil(NhCallIceConfig.relaySocksPort(network: .direct, torPort: 9050))
-        XCTAssertEqual(NhCallIceConfig.relaySocksPort(network: .tor, torPort: 9150), 9150)
 
         NhCallIceConfig.setStoredServers(["turn:relay.example:3478"])
         XCTAssertNil(defaults.string(forKey: iceKey))
@@ -542,26 +441,6 @@ final class SecurityGapTests: XCTestCase {
         XCTAssertFalse(NhRtcMediaController.shared.hasActiveCall)
     }
 
-    private func contact(id: String, label: String) -> DmContact {
-        DmContact(
-            id: id,
-            contactLabel: label,
-            theirPublicB58: sampleKey,
-            mySecretB58: sampleKey,
-            myPublicB58: sampleKey
-        )
-    }
-
-    private func message(id: String, content: String, channel: String) -> Chat.State.Message {
-        Chat.State.Message(id: id, sender: channel, content: content, channel: channel, isOutgoing: false)
-    }
-
-    private func callWire(kind: NhCallKind, callId: String, nowS: UInt64) -> String {
-        NhCallSignal.encode(
-            NhCallFrame(kind: kind, callId: callId, unixS: nowS, video: false, iceUfrag: "Peer1234", dtlsFpHex: String(repeating: "ab", count: 32))
-        ) ?? ""
-    }
-
     private func restore(_ key: String, _ previous: Any?) {
         if let previous {
             UserDefaults.standard.set(previous, forKey: key)
@@ -593,17 +472,7 @@ final class RelayProxyAuthTests: XCTestCase {
     /// External Tor (Orbot, `useEmbeddedTor` off) must not receive blackhawk's credentials:
     /// a no-auth proxy would refuse them, and the static username defeats call isolation.
     func testExternalTorNeverReceivesTheInProcessCredentials() {
-        XCTAssertFalse(NhCallIceConfig.relayUsesInProcessAuth(network: .tor, useEmbeddedTor: false))
-        XCTAssertTrue(NhCallIceConfig.relayUsesInProcessAuth(network: .tor, useEmbeddedTor: true))
-        XCTAssertTrue(NhCallIceConfig.relayUsesInProcessAuth(network: .nym, useEmbeddedTor: false))
-
-        let cfg = NhCallIceConfig(
-            relaySocksPort: 9150,
-            relaySocksUseInProcessAuth: NhCallIceConfig.relayUsesInProcessAuth(
-                network: .tor,
-                useEmbeddedTor: false
-            )
-        )
+        let cfg = NhCallIceConfig(relaySocksPort: 9150, relaySocksUseInProcessAuth: false)
         var read = false
         let auth = NhRtcProxyAuth.forRelay(
             port: cfg.relaySocksPort,
@@ -772,12 +641,15 @@ final class AuditRegressionTests: XCTestCase {
             $0.userStoredPreferences.torSocksHost = { nil }
             $0.userStoredPreferences.useEmbeddedTor = { true }
             $0.continuousClock = TestClock()
+            $0.callMedia = FakeCallMedia().client
         }
         store3.exhaustivity = .off
 
-        let nowS = UInt64(Date().timeIntervalSince1970)
-        let offer = callWire(kind: .offer, callId: "2233445566778899", nowS: nowS)
-        await store3.send(.dmMessageReceived(alice.id, message(id: "offer-locked", content: offer, channel: "alice")))
+        await store3.send(.dmMessageReceived(
+            alice.id,
+            message(id: "offer-locked", content: CallFrames.offer(), channel: "alice")
+        ))
+        await store3.receive(\.callEvent)
         XCTAssertNil(store3.state.pendingNotificationAnswerAt, "Locked offer merge must drop pendingNotificationAnswerAt")
         XCTAssertEqual(store3.state.callPhase, .incoming, "Locked offer must remain incoming, not auto-answer")
     }
@@ -1022,117 +894,48 @@ final class AuditRegressionTests: XCTestCase {
         XCTAssertEqual(resentIds.value, ["d-once"], "Overlapping flushes must resend awaiting_ack record once")
     }
 
-    // MARK: - IOS-07: Non-loopback external SOCKS host fails closed in call setup
+    // MARK: - IOS-07: Non-loopback external SOCKS host (call setup itself: CallFlowTests)
 
-    func testRemoteExternalSocksFailsClosedInCallSetup() async {
-        let defaults = UserDefaults.standard
-        let relayKey = NhCallIceConfig.relayOverNetworkDefaultsKey
-        let previousRelay = defaults.object(forKey: relayKey)
-        defer { restore(relayKey, previousRelay) }
-        defaults.set(true, forKey: relayKey)
+    func testRemoteExternalSocksIsNeverMistakenForALocalProxy() {
+        for host in ["10.0.0.5", "::1", "[::1]"] {
+            XCTAssertEqual(relayRoute(torHost: host), .unsupportedRemoteHost(host))
+        }
+        XCTAssertEqual(relayRoute(torHost: "127.0.0.1"), .loopback(port: 9150, inProcessAuth: false))
+        XCTAssertEqual(relayRoute(embedded: true), .loopback(port: 9150, inProcessAuth: true))
+    }
 
+    func testTheRelayIsReachedDirectlyOnlyWhenDirectConnectionsAreAllowed() {
+        let nym = NhCallIceConfig.RelaySocksResolution.loopback(
+            port: NighthawkSetting.PrivacyNetwork.nymSocksPort,
+            inProcessAuth: true
+        )
+        XCTAssertEqual(relayRoute(relayOverNetwork: false), .direct)
+        XCTAssertEqual(relayRoute(network: .direct), .direct)
+        XCTAssertEqual(relayRoute(network: .nym), nym)
+
+        XCTAssertEqual(relayRoute(network: .nym, relayOverNetwork: false, directDisabled: true), nym)
+        XCTAssertEqual(relayRoute(network: .direct, directDisabled: true), nym)
         XCTAssertEqual(
-            NhCallIceConfig.resolveRelaySocks(
-                network: .tor,
-                torPort: 9150,
-                torHost: "10.0.0.5",
-                useEmbeddedTor: false
-            ),
+            relayRoute(torHost: "10.0.0.5", relayOverNetwork: false, directDisabled: true),
             .unsupportedRemoteHost("10.0.0.5")
         )
-        XCTAssertEqual(
-            NhCallIceConfig.resolveRelaySocks(
-                network: .tor,
-                torPort: 9150,
-                torHost: "::1",
-                useEmbeddedTor: false
-            ),
-            .unsupportedRemoteHost("::1")
-        )
-        XCTAssertEqual(
-            NhCallIceConfig.resolveRelaySocks(
-                network: .tor,
-                torPort: 9150,
-                torHost: "[::1]",
-                useEmbeddedTor: false
-            ),
-            .unsupportedRemoteHost("[::1]")
-        )
-        XCTAssertEqual(
-            NhCallIceConfig.resolveRelaySocks(
-                network: .tor,
-                torPort: 9150,
-                torHost: "127.0.0.1",
-                useEmbeddedTor: false
-            ),
-            .loopback(port: 9150, inProcessAuth: false)
-        )
-        XCTAssertEqual(
-            NhCallIceConfig.resolveRelaySocks(
-                network: .tor,
-                torPort: 9150,
-                torHost: "10.0.0.5",
-                useEmbeddedTor: true
-            ),
-            .loopback(port: 9150, inProcessAuth: true)
-        )
-        XCTAssertEqual(
-            NhCallIceConfig.resolveRelaySocks(
-                network: .tor,
-                torPort: 9150,
-                torHost: "10.0.0.5",
-                useEmbeddedTor: false,
-                relayOverNetwork: false
-            ),
-            .direct
-        )
+    }
 
-        let remoteConfig = NhCallIceConfig(
-            relaySocksPort: 9150,
-            relaySocksUseInProcessAuth: false,
-            relaySocksHost: "10.0.0.5"
+    private func relayRoute(
+        network: NighthawkSetting.PrivacyNetwork = .tor,
+        torHost: String = "10.0.0.5",
+        embedded: Bool = false,
+        relayOverNetwork: Bool = true,
+        directDisabled: Bool = false
+    ) -> NhCallIceConfig.RelaySocksResolution {
+        NhCallIceConfig.resolveRelaySocks(
+            network: network,
+            torPort: 9150,
+            torHost: torHost,
+            useEmbeddedTor: embedded,
+            disableDirectConnection: directDisabled,
+            relayOverNetwork: relayOverNetwork
         )
-        XCTAssertTrue(remoteConfig.hasUnsupportedRemoteRelaySocks)
-        XCTAssertNil(NhRtcMediaController.shared.createEngine(video: false, iceConfig: remoteConfig))
-
-        let ipv6Config = NhCallIceConfig(
-            relaySocksPort: 9150,
-            relaySocksUseInProcessAuth: false,
-            relaySocksHost: "::1"
-        )
-        XCTAssertTrue(ipv6Config.hasUnsupportedRemoteRelaySocks)
-        XCTAssertNil(NhRtcMediaController.shared.createEngine(video: false, iceConfig: ipv6Config))
-
-        let alice = contact(id: "alice-id", label: "alice")
-        var initial = Chat.State()
-        initial.connectionState = .connectedViaTor
-        initial.privacyNetwork = .tor
-        initial.selectedTab = .direct
-        initial.dmContacts = [alice]
-        initial.selectedDmContact = alice
-
-        let store = TestStore(initialState: initial, reducer: Chat.init) {
-            $0.userStoredPreferences.disableDirectConnection = { false }
-            $0.userStoredPreferences.useEmbeddedTor = { false }
-            $0.userStoredPreferences.torSocksHost = { "10.0.0.5" }
-            $0.userStoredPreferences.torSocksPort = { "9150" }
-            $0.continuousClock = TestClock()
-        }
-        store.exhaustivity = .off
-
-        // Outgoing call fails closed with clear error instead of dialing 127.0.0.1:9150.
-        await store.send(.audioCallTapped)
-        XCTAssertNil(store.state.callPhase)
-        XCTAssertEqual(store.state.diagnosticDetail, NhCallIceConfig.unsupportedRemoteSocksError)
-        XCTAssertFalse(NhRtcMediaController.shared.hasActiveCall)
-
-        // Incoming offer fails closed too.
-        let nowS = UInt64(Date().timeIntervalSince1970)
-        let offer = callWire(kind: .offer, callId: "3344556677889900", nowS: nowS)
-        await store.send(.dmMessageReceived(alice.id, message(id: "offer-remote-socks", content: offer, channel: "alice")))
-        XCTAssertNil(store.state.callPhase)
-        XCTAssertEqual(store.state.diagnosticDetail, NhCallIceConfig.unsupportedRemoteSocksError)
-        XCTAssertFalse(NhRtcMediaController.shared.hasActiveCall)
     }
 
     // MARK: - IOS-09: Targeted hardening regressions
@@ -1210,31 +1013,9 @@ final class AuditRegressionTests: XCTestCase {
         XCTAssertFalse(NhCallIceConfig.isPlainUdpTurn("turn:user:p?ass@relay.example:3478?transport=tcp"))
         XCTAssertFalse(NhCallIceConfig.isPlainUdpTurn("turn:user:p@ss?w@relay.example:3478?transport=tls"))
         XCTAssertTrue(NhCallIceConfig.isPlainUdpTurn("turn:user:p?transport=tcp@relay.example:3478"))
-        XCTAssertTrue(NhCallIceConfig.isStreamTurn("turn:user:p?ass@relay.example:3478?transport=tcp"))
-    }
-
-    func testVideoDecodeResetsFormatDescriptionWhenSpsChanges() throws {
-        let controller = NhRtcMediaController.shared
-        defer { controller.stopVideoToolbox() }
-
-        let sps320 = Data([0x67, 0x42, 0xC0, 0x1E, 0xF4, 0x0A, 0x0F, 0xC8])
-        let sps640 = Data([0x67, 0x42, 0xC0, 0x1E, 0xF4, 0x05, 0x01, 0xEC, 0x80])
-        let pps = Data([0x68, 0xCE, 0x3C, 0x80])
-
-        _ = controller.ingestParameterSets([sps320, pps])
-        controller.ensureH264FormatDescription()
-        let firstFmt = try XCTUnwrap(controller.formatDescription)
-        let firstDims = CMVideoFormatDescriptionGetDimensions(firstFmt)
-        XCTAssertEqual(firstDims.width, 320)
-        XCTAssertEqual(firstDims.height, 240)
-
-        _ = controller.ingestParameterSets([sps640, pps])
-        XCTAssertNil(controller.formatDescription, "Changing SPS bytes must invalidate cached formatDescription")
-        controller.ensureH264FormatDescription()
-        let secondFmt = try XCTUnwrap(controller.formatDescription)
-        let secondDims = CMVideoFormatDescriptionGetDimensions(secondFmt)
-        XCTAssertEqual(secondDims.width, 640)
-        XCTAssertEqual(secondDims.height, 480)
+        // The Tor exit would see the login of a relay without TLS, so the engine refuses it.
+        XCTAssertFalse(NhCallIceConfig.isStreamTurn("turn:user:p?ass@relay.example:3478?transport=tcp"))
+        XCTAssertTrue(NhCallIceConfig.isStreamTurn("turns:user:p?ass@relay.example:443?transport=tcp"))
     }
 
     func testNewDmContactCardUriUsesCachedCard() throws {
@@ -1399,69 +1180,6 @@ final class AuditRegressionTests: XCTestCase {
         XCTAssertEqual(failedActions.value, ["queued-real-fail"])
     }
 
-    // MARK: - M2: Audio playback abort and teardown never release an unresumed timer
-
-    func testAudioPlaybackAbortAndTeardownNeverTrapLibdispatch() throws {
-        let controller = NhRtcMediaController.shared
-        controller.stop()
-        defer { controller.stop() }
-
-        let targetFormat = try XCTUnwrap(
-            AVAudioFormat(
-                commonFormat: .pcmFormatInt16,
-                sampleRate: 48_000,
-                channels: 1,
-                interleaved: true
-            )
-        )
-        let avEngine = AVAudioEngine()
-        let player = AVAudioPlayerNode()
-        avEngine.attach(player)
-        avEngine.connect(player, to: avEngine.mainMixerNode, format: targetFormat)
-
-        // When engine == nil / mediaPumpsStarted == false (stop raced startup),
-        // installAudioPlayback aborts cleanly without creating/cancelling an unresumed timer.
-        let installedWhileStopped = controller.installAudioPlayback(
-            avEngine: avEngine,
-            player: player,
-            inputNode: nil,
-            targetFormat: targetFormat
-        )
-        XCTAssertFalse(installedWhileStopped)
-        XCTAssertNil(controller.audioPlaybackTimer)
-        XCTAssertNil(controller.audioEngine)
-        XCTAssertNil(controller.playerNode)
-
-        // Full entry point when stopped also returns cleanly without crashing.
-        controller.startAudioEngine()
-        XCTAssertNil(controller.audioPlaybackTimer)
-
-        // When a call engine is active, install creates and resumes the timer and stop() tears it down.
-        let config = NhCallIceConfig(icePolicy: .allowDirectWithWarning, iceServers: [], disableDirectConnection: false)
-        if let started = controller.startOutgoing(callId: "0011223344556677", video: false, iceConfig: config) {
-            _ = started
-            controller.lock.lock()
-            controller.mediaPumpsStarted = true
-            controller.lock.unlock()
-            let activeEngine = AVAudioEngine()
-            let activePlayer = AVAudioPlayerNode()
-            activeEngine.attach(activePlayer)
-            activeEngine.connect(activePlayer, to: activeEngine.mainMixerNode, format: targetFormat)
-            let installedWhileActive = controller.installAudioPlayback(
-                avEngine: activeEngine,
-                player: activePlayer,
-                inputNode: nil,
-                targetFormat: targetFormat
-            )
-            XCTAssertTrue(installedWhileActive)
-            XCTAssertNotNil(controller.audioPlaybackTimer)
-            controller.stop()
-            XCTAssertNil(controller.audioPlaybackTimer)
-            XCTAssertNil(controller.audioEngine)
-            XCTAssertNil(controller.playerNode)
-        }
-    }
-
     private func contact(id: String, label: String) -> DmContact {
         DmContact(
             id: id,
@@ -1474,19 +1192,6 @@ final class AuditRegressionTests: XCTestCase {
 
     private func message(id: String, content: String, channel: String) -> Chat.State.Message {
         Chat.State.Message(id: id, sender: channel, content: content, channel: channel, isOutgoing: false)
-    }
-
-    private func callWire(kind: NhCallKind, callId: String, nowS: UInt64) -> String {
-        NhCallSignal.encode(
-            NhCallFrame(
-                kind: kind,
-                callId: callId,
-                unixS: nowS,
-                video: false,
-                iceUfrag: "Peer1234",
-                dtlsFpHex: String(repeating: "ab", count: 32)
-            )
-        ) ?? ""
     }
 
     private func restore(_ key: String, _ previous: Any?) {

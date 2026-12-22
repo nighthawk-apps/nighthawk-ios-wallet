@@ -790,11 +790,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "Server";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "Der lightwalletd-Server, von dem das Wallet synchronisiert.";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Anruf-Relay über %@ leiten";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Anrufe erreichen den Relay-Server über %@ statt direkt, sodass er deine IP nie sieht. Rechne mit mehr Verzögerung. Dafür brauchst du oben bei Anruf-Relay einen turns:- oder TCP-TURN-Server.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Anrufe erreichen den Relay-Server über %@ statt direkt, sodass er deine IP nie sieht. Rechne mit mehr Verzögerung. Dafür brauchst du oben bei Anruf-Relay einen turns:-Server.";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Anruf-Relay (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Optional. Anrufe senden Audio und Video über diesen Server, sodass dein Kontakt deine IP nie sieht. Ein Server pro Zeile, mit Benutzername und Passwort in der Adresse.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Jede Zeile braucht turns:, turn:, stuns: oder stun: und einen Host, mit einem Port von 1 bis 65535, falls du einen angibst. Google-Server sind nicht erlaubt.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Jede Zeile braucht turns:, turn:, stuns: oder stun: und einen Host, mit einem Port von 1 bis 65535, falls du einen angibst. Google-Server sind nicht erlaubt. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Kein Relay festgelegt. Anrufe können erst verbinden, wenn du eines hinzufügst.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN-Server können Anrufe nicht weiterleiten. Füge einen turn:- oder turns:-Server hinzu.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Gilt für direkte Anrufe. Um Anrufe über Nym oder Tor zu leiten, füge zusätzlich einen turns:-Server hinzu.";

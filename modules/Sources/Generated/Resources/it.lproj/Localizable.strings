@@ -798,11 +798,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "Server";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "Il server lightwalletd da cui il wallet si sincronizza.";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Instrada il relay delle chiamate tramite %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Le chiamate raggiungono il server di relay tramite %@ e non in diretta, così non vede mai il tuo IP. Il ritardo è maggiore. Serve un server turns: o TURN TCP in Relay chiamate, sopra.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Le chiamate raggiungono il server di relay tramite %@ e non in diretta, così non vede mai il tuo IP. Il ritardo è maggiore. Serve un server turns: in Relay chiamate, sopra.";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Relay chiamate (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Facoltativo. Le chiamate inviano audio e video tramite questo server, così il contatto non vede mai il tuo IP. Un server per riga, con nome utente e password nell'indirizzo.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Ogni riga richiede turns:, turn:, stuns: o stun: e un host, con una porta da 1 a 65535 se la indichi. I server Google non sono consentiti.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Ogni riga richiede turns:, turn:, stuns: o stun: e un host, con una porta da 1 a 65535 se la indichi. I server Google non sono consentiti. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Nessun relay impostato. Le chiamate non possono connettersi finché non ne aggiungi uno.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "I server STUN non possono inoltrare le chiamate. Aggiungi un server turn: o turns:.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Usato quando le chiamate sono dirette. Per instradarle tramite Nym o Tor, aggiungi anche un server turns:.";

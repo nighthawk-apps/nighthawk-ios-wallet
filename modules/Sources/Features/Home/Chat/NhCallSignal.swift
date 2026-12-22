@@ -1,84 +1,50 @@
-import CryptoKit
-import Darwin
 import Foundation
 import Generated
 import Models
 import WalletStorage
 
-/// Compact `NHCALL1:` frames. Wire format matches `blackhawk-rtc` `signaling.rs`
-/// and Android `NhCallSignal.kt`.
-public enum NhCallKind: String, Equatable, Sendable {
-    case offer
-    case answer
-    case ringing
-    case hangup
-    case reject
-}
+/// What a call frame is about. Matches `blackhawk-rtc` `signaling.rs` and Android `NhCallSignal.kt`.
+public enum NhCallKind: String, CaseIterable, Equatable, Sendable {
+    case offer = "O"
+    case answer = "A"
+    case ringing = "R"
+    case hangup = "H"
+    case reject = "X"
+    case candidate = "C"
 
-public enum NhCallIceCandidateType: Character, Equatable, Sendable {
-    case relay = "r"
-    case serverReflexive = "s"
-    case host = "h"
-}
+    /// Offer and answer carry a `0` or `1` for video.
+    var hasVideoField: Bool { self == .offer || self == .answer }
 
-public enum NhCallIceTransport: Character, Equatable, Sendable {
-    case udp = "u"
-    case tcp = "t"
+    var fieldCount: Int {
+        switch self {
+        case .offer, .answer: return 8
+        case .candidate: return 6
+        case .ringing, .hangup, .reject: return 3
+        }
+    }
+
+    /// Seconds. Older frames are chat history, not a live call.
+    var timeToLive: UInt64 {
+        switch self {
+        case .offer: return 45
+        case .answer: return 30
+        case .ringing, .hangup, .reject, .candidate: return 120
+        }
+    }
 }
 
 public struct NhCallFrame: Equatable, Sendable {
     public var kind: NhCallKind
     public var callId: String
     public var unixS: UInt64
+    /// Offers and answers only.
     public var video: Bool
-    public var iceUfrag: String
-    public var dtlsFpHex: String
 
-    public init(
-        kind: NhCallKind,
-        callId: String,
-        unixS: UInt64,
-        video: Bool,
-        iceUfrag: String = "",
-        dtlsFpHex: String = ""
-    ) {
+    public init(kind: NhCallKind, callId: String, unixS: UInt64, video: Bool = false) {
         self.kind = kind
         self.callId = callId
         self.unixS = unixS
         self.video = video
-        self.iceUfrag = iceUfrag
-        self.dtlsFpHex = dtlsFpHex
-    }
-}
-
-public struct NhCallIceCandidate: Equatable, Sendable {
-    public var callId: String
-    public var unixS: UInt64
-    public var candidateType: NhCallIceCandidateType
-    public var transport: NhCallIceTransport
-    public var address: String
-    public var port: UInt16
-    public var iceUfrag: String
-    public var icePwd: String
-
-    public init(
-        callId: String,
-        unixS: UInt64,
-        candidateType: NhCallIceCandidateType,
-        transport: NhCallIceTransport,
-        address: String,
-        port: UInt16,
-        iceUfrag: String = "",
-        icePwd: String = ""
-    ) {
-        self.callId = callId
-        self.unixS = unixS
-        self.candidateType = candidateType
-        self.transport = transport
-        self.address = address
-        self.port = port
-        self.iceUfrag = iceUfrag
-        self.icePwd = icePwd
     }
 }
 
@@ -124,8 +90,7 @@ public struct NhCallIceConfig: Equatable, Sendable {
     }
 
     /// True when at least one relay the call engine can use is configured: a plain UDP `turn:`
-    /// entry normally, or a `turns:` / `?transport=tcp` entry when the relay goes through
-    /// `relaySocksPort`. Anything else must not report "Relayed".
+    /// entry normally, or a `turns:` entry when the relay goes through `relaySocksPort`. Anything else must not report "Relayed".
     public var hasTurnServer: Bool {
         iceServers.contains { raw in
             let lower = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -134,9 +99,9 @@ public struct NhCallIceConfig: Equatable, Sendable {
         }
     }
 
-    /// `turns:` or `turn:...?transport=tcp`: what the engine dials through a SOCKS proxy.
+    /// `turns:`: what the engine dials through a SOCKS proxy.
     static func isStreamTurn(_ uriLower: String) -> Bool {
-        uriLower.hasPrefix("turns:") || (uriLower.hasPrefix("turn:") && !isPlainUdpTurn(uriLower))
+        uriLower.hasPrefix("turns:")
     }
 
     /// `turn:` without `transport=tcp` or `transport=tls`. Both `#fragment` and `userinfo@`
@@ -163,10 +128,6 @@ public struct NhCallIceConfig: Equatable, Sendable {
         }
     }
 
-    public var prefersTurnRelay: Bool {
-        requiresTurnRelay || hasTurnServer
-    }
-
     public func preferredIceServers() -> [String] {
         let relayOnly = requiresTurnRelay
         let ranked: [(Int, String)] = iceServers.compactMap { raw in
@@ -191,13 +152,6 @@ public struct NhCallIceConfig: Equatable, Sendable {
             return (prio, trimmed)
         }
         return ranked.sorted { $0.0 < $1.0 }.map(\.1)
-    }
-
-    public func allowsCandidate(_ type: NhCallIceCandidateType) -> Bool {
-        if requiresTurnRelay {
-            return type == .relay
-        }
-        return true
     }
 
     /// Media goes through the relay; the contact never sees this phone's IP.
@@ -364,7 +318,7 @@ public extension NhCallIceConfig {
         case stunOnly
         /// A plain UDP `turn:` server: calls that go direct to the relay.
         case directOnly
-        /// A `turns:` or `?transport=tcp` server: calls whose relay goes through Nym or Tor.
+        /// A `turns:` server: calls whose relay goes through Nym or Tor.
         case privacyNetworkOnly
         /// Both kinds.
         case both
@@ -382,12 +336,14 @@ public extension NhCallIceConfig {
 
     /// A `turns:`, `turn:`, `stuns:` or `stun:` URI the call engine can dial: a host, an optional
     /// numeric port, and no Google host. Credentials go in the URI, as
-    /// `turns:user:password@host:443?transport=tcp`.
+    /// `turns:user:password@host:443?transport=tcp`. Never `turn:` over TCP, which would show the
+    /// login to the Tor exit.
     static func isSupportedServerUri(_ raw: String) -> Bool {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !trimmed.contains(where: \.isWhitespace) else { return false }
         let lower = trimmed.lowercased()
-        guard serverSchemes.contains(where: { lower.hasPrefix($0) }) else { return false }
+        guard serverSchemes.contains(where: { lower.hasPrefix($0) }),
+              !lower.hasPrefix("turn:") || isPlainUdpTurn(lower) else { return false }
         let host = extractHost(lower)
         guard !host.isEmpty, !isProhibitedUri(lower) else { return false }
         guard let port = extractPort(lower) else { return true }
@@ -410,229 +366,75 @@ public extension NhCallIceConfig {
     }
 }
 
+/// Reads the header of a call frame: what it is, which call it belongs to and whether it is still
+/// fresh. That is all the app needs to route it. The call engine writes every frame and checks the
+/// rest of the ones it receives.
 public enum NhCallSignal {
-    public static let prefix = "NHCALL1:"
-    public static let maxWireBytes = 512
+    private static let version = "2"
+    private static let clockSkew: UInt64 = 10
 
+    /// A call frame of any app version. Never show these as chat: candidates hold IP addresses.
     public static func isCall(_ text: String) -> Bool {
-        text.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix(prefix)
+        split(text) != nil
     }
 
-    public static func encode(_ frame: NhCallFrame) -> String? {
-        guard validCallId(frame.callId) else { return nil }
-        if !frame.iceUfrag.isEmpty && !validUfrag(frame.iceUfrag) { return nil }
-        if !frame.dtlsFpHex.isEmpty && !validFp(frame.dtlsFpHex) { return nil }
-        let letter: Character
-        switch frame.kind {
-        case .offer: letter = "O"
-        case .answer: letter = "A"
-        case .ringing: letter = "R"
-        case .hangup: letter = "H"
-        case .reject: letter = "X"
-        }
-        let video = frame.video ? "1" : "0"
-        let ufrag = frame.iceUfrag.isEmpty ? "-" : frame.iceUfrag
-        let fingerprint = frame.dtlsFpHex.isEmpty ? "-" : frame.dtlsFpHex
-        return "\(prefix)\(letter)|\(frame.callId)|\(frame.unixS)|\(video)|\(ufrag)|\(fingerprint)"
-    }
-
-    private static let kindByLetter: [String: NhCallKind] = [
-        "O": .offer,
-        "A": .answer,
-        "R": .ringing,
-        "H": .hangup,
-        "X": .reject
-    ]
-
+    /// The header of `raw`, or nil when it is malformed, expired or of another version.
     public static func decode(_ raw: String, nowUnixS: UInt64) -> NhCallFrame? {
-        guard let parts = splitSignal(raw), parts.count == 6 else { return nil }
-        guard let kind = kindByLetter[parts[0]], validCallId(parts[1]), let unixS = UInt64(parts[2]) else {
+        guard let (frameVersion, fields) = split(raw), frameVersion == version,
+              let frame = header(fields, nowUnixS: nowUnixS),
+              fields.count == frame.kind.fieldCount,
+              !frame.kind.hasVideoField || ["0", "1"].contains(fields[3]) else {
             return nil
         }
-        guard let video = videoFlag(parts[3]),
-              let ufrag = dashToken(parts[4], validUfrag),
-              let fingerprint = dashToken(parts[5], validFp),
-              timestampFresh(unixS, now: nowUnixS, ttl: callTTL(kind)) else {
+        return frame
+    }
+
+    /// The call id of a fresh offer that another version of the app made. We cannot answer it.
+    public static func callIdOfForeignOffer(_ raw: String, nowUnixS: UInt64) -> String? {
+        guard let (frameVersion, fields) = split(raw), frameVersion != version,
+              let frame = header(fields, nowUnixS: nowUnixS), frame.kind == .offer else {
             return nil
         }
-        return NhCallFrame(
-            kind: kind,
-            callId: parts[1],
-            unixS: unixS,
-            video: video,
-            iceUfrag: ufrag,
-            dtlsFpHex: fingerprint
-        )
+        return frame.callId
     }
 
-    private static func splitSignal(_ raw: String) -> [String]? {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.hasPrefix(prefix) else { return nil }
-        let rest = String(trimmed.dropFirst(prefix.count))
-        return rest.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+    /// `NHCALL<version>:<field>|<field>…`
+    private static func split(_ raw: String) -> (version: Substring, fields: [Substring])? {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.hasPrefix("NHCALL"), let colon = text.firstIndex(of: ":") else { return nil }
+        let frameVersion = text[..<colon].dropFirst("NHCALL".count)
+        guard !frameVersion.isEmpty, frameVersion.utf8.allSatisfy(isDigit) else { return nil }
+        let fields = text[text.index(after: colon)...].split(separator: "|", omittingEmptySubsequences: false)
+        return (frameVersion, fields)
     }
 
-    private static func videoFlag(_ token: String) -> Bool? {
-        switch token {
-        case "0": return false
-        case "1": return true
-        default: return nil
-        }
-    }
-
-    private static func dashToken(_ token: String, _ valid: (String) -> Bool) -> String? {
-        if token == "-" { return "" }
-        if valid(token) { return token }
-        return nil
-    }
-
-    private static func callTTL(_ kind: NhCallKind) -> UInt64 {
-        switch kind {
-        case .offer: return 45
-        case .answer: return 30
-        default: return 120
-        }
-    }
-
-    private static func timestampFresh(_ unixS: UInt64, now: UInt64, ttl: UInt64) -> Bool {
-        if unixS > now &+ 10 { return false }
-        if now >= unixS && now - unixS > ttl { return false }
-        return true
-    }
-
-    public static func encodeCandidate(_ candidate: NhCallIceCandidate) -> String? {
-        guard validCallId(candidate.callId),
-              candidate.port > 0,
-              isValidIpLiteral(candidate.address) else {
+    /// `kind|callId|unixS`, then for an offer or answer `video`.
+    private static func header(_ fields: [Substring], nowUnixS: UInt64) -> NhCallFrame? {
+        guard fields.count >= 3,
+              let kind = NhCallKind(rawValue: String(fields[0])),
+              isCallId(fields[1]),
+              fields[2].utf8.allSatisfy(isDigit),
+              let unixS = UInt64(fields[2]) else {
             return nil
         }
-        if !candidate.iceUfrag.isEmpty && !validUfrag(candidate.iceUfrag) { return nil }
-        if !candidate.icePwd.isEmpty && !validIcePwd(candidate.icePwd) { return nil }
-        let ufrag = candidate.iceUfrag.isEmpty ? "-" : candidate.iceUfrag
-        let pwd = candidate.icePwd.isEmpty ? "-" : candidate.icePwd
-        let address = candidate.address.trimmingCharacters(in: .whitespacesAndNewlines)
-        let kind = candidate.candidateType.rawValue
-        let transport = candidate.transport.rawValue
-        let fields = [
-            "\(prefix)C",
-            candidate.callId,
-            "\(candidate.unixS)",
-            "\(kind)",
-            "\(transport)",
-            address,
-            "\(candidate.port)",
-            ufrag,
-            pwd
-        ]
-        let wire = fields.joined(separator: "|")
-        guard wire.utf8.count <= maxWireBytes else { return nil }
-        return wire
+        let fresh = unixS > nowUnixS
+            ? unixS - nowUnixS <= clockSkew
+            : nowUnixS - unixS <= kind.timeToLive
+        guard fresh else { return nil }
+        let video = fields.count > 3 && fields[3] == "1"
+        return NhCallFrame(kind: kind, callId: String(fields[1]), unixS: unixS, video: video)
     }
 
-    public static func decodeCandidate(_ raw: String, nowUnixS: UInt64) -> NhCallIceCandidate? {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.hasPrefix(prefix) else { return nil }
-        let rest = String(trimmed.dropFirst(prefix.count))
-        let parts = rest.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
-        guard parts.count == 9, parts[0] == "C",
-              validCallId(parts[1]),
-              let unixS = UInt64(parts[2]),
-              parts[3].count == 1,
-              parts[4].count == 1,
-              let typeChar = parts[3].first,
-              let candType = NhCallIceCandidateType(rawValue: typeChar),
-              let transChar = parts[4].first,
-              let transport = NhCallIceTransport(rawValue: transChar),
-              let port = UInt16(parts[6]), port > 0 else {
-            return nil
-        }
-        let address = parts[5].trimmingCharacters(in: .whitespacesAndNewlines)
-        guard isValidIpLiteral(address) else { return nil }
-        let ufrag: String
-        if parts[7] == "-" {
-            ufrag = ""
-        } else if validUfrag(parts[7]) {
-            ufrag = parts[7]
-        } else {
-            return nil
-        }
-        let pwd: String
-        if parts[8] == "-" {
-            pwd = ""
-        } else if validIcePwd(parts[8]) {
-            pwd = parts[8]
-        } else {
-            return nil
-        }
-        if unixS > nowUnixS &+ 10 { return nil }
-        if nowUnixS >= unixS && nowUnixS - unixS > 120 { return nil }
-        return NhCallIceCandidate(
-            callId: parts[1],
-            unixS: unixS,
-            candidateType: candType,
-            transport: transport,
-            address: address,
-            port: port,
-            iceUfrag: ufrag,
-            icePwd: pwd
-        )
+    private static func isCallId(_ field: Substring) -> Bool {
+        field.utf8.count == 16 && field.utf8.allSatisfy { isDigit($0) || (UInt8(ascii: "a")...UInt8(ascii: "f")).contains($0) }
     }
 
-    /// Symmetric 6-digit Short Authentication String (`"123 456"`) matching `blackhawk-rtc::derive_call_sas`.
-    public static func deriveSas(callId: String, fpA: String, fpB: String) -> String? {
-        guard validCallId(callId), validFp(fpA), validFp(fpB) else { return nil }
-        if !hasUsableDtlsHex(fpA) || !hasUsableDtlsHex(fpB) { return nil }
-        let (first, second) = fpA <= fpB ? (fpA, fpB) : (fpB, fpA)
-        let digest = Array(SHA256.hash(data: Data("nh-call-sas-v1|\(callId)|\(first)|\(second)".utf8)))
-        let rawVal = (UInt32(digest[0]) << 24)
-            | (UInt32(digest[1]) << 16)
-            | (UInt32(digest[2]) << 8)
-            | UInt32(digest[3])
-        let code = rawVal % 1_000_000
-        return String(format: "%03u %03u", code / 1_000, code % 1_000)
-    }
-
-    /// 64 lowercase hex digits with at least one non-zero. All-zero is not a DTLS fingerprint.
-    public static func hasUsableDtlsHex(_ hex: String) -> Bool {
-        guard validFp(hex) else { return false }
-        return hex.contains { $0 != "0" }
-    }
-
-    private static func validCallId(_ id: String) -> Bool {
-        id.count == 16 && id.allSatisfy { $0.isHexDigit && !$0.isUppercase }
-    }
-
-    private static func validUfrag(_ token: String) -> Bool {
-        (4...16).contains(token.count) && token.allSatisfy(\.isAsciiAlnum)
-    }
-
-    private static func validFp(_ token: String) -> Bool {
-        token.count == 64 && token.allSatisfy { $0.isHexDigit && !$0.isUppercase }
-    }
-
-    private static func validIcePwd(_ token: String) -> Bool {
-        (16...64).contains(token.count) && token.allSatisfy { $0.isAsciiAlnum || $0 == "+" || $0 == "/" }
-    }
-
-    private static func isValidIpLiteral(_ raw: String) -> Bool {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !trimmed.contains("|") else { return false }
-        var addr4 = in_addr()
-        if inet_pton(AF_INET, trimmed, &addr4) == 1 { return true }
-        var addr6 = in6_addr()
-        if inet_pton(AF_INET6, trimmed, &addr6) == 1 { return true }
-        return false
+    private static func isDigit(_ byte: UInt8) -> Bool {
+        (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte)
     }
 }
 
-private extension Character {
-    var isAsciiAlnum: Bool {
-        guard let v = asciiValue else { return false }
-        return (v >= 48 && v <= 57) || (v >= 65 && v <= 90) || (v >= 97 && v <= 122)
-    }
-}
-
-/// Holds remote `NHCALL1:C` candidates that arrive before the call they belong to exists.
+/// Holds remote `NHCALL2:C` candidates that arrive before the call they belong to exists.
 ///
 /// DarkIRC delivers EventGraph events in DAG order, not send order, so a trickled candidate can
 /// land just before its offer. Memory only, per peer and call id, bounded in count and age.

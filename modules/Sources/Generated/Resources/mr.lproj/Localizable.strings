@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "lightwalletd सिंक आणि व्यवहार प्रसारणासाठी वापरले जाते. बदलल्यास वॉलेट पुन्हा कनेक्ट होतो.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "%@ मार्गे कॉल रिले मार्गस्थ करा";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "कॉल थेट न जाता %@ वरून रिले सर्व्हरपर्यंत पोहोचतात, त्यामुळे त्याला तुमचा IP कधीच दिसत नाही. अधिक विलंब अपेक्षित आहे. वरील कॉल रिलेमध्ये turns: किंवा TCP TURN सर्व्हर हवा.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "कॉल थेट न जाता %@ वरून रिले सर्व्हरपर्यंत पोहोचतात, त्यामुळे त्याला तुमचा IP कधीच दिसत नाही. अधिक विलंब अपेक्षित आहे. वरील कॉल रिलेमध्ये turns: सर्व्हर हवा.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym मिक्सनेट (शिफारसीत)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "पाच हॉपमधून पॅकेट मिसळते. चॅट मिक्सनेटमधून क्लियरनेट सीड वापरते. .onion पत्ते गाठता येत नाहीत.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "कॉल रिले (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "ऐच्छिक. कॉल ऑडिओ आणि व्हिडिओ या सर्व्हरमार्गे पाठवतात, त्यामुळे संपर्काला तुमचा IP दिसत नाही. प्रत्येक ओळीत एक सर्व्हर, पत्त्यात वापरकर्तानाव आणि पासवर्ड.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "प्रत्येक ओळीत turns:, turn:, stuns: किंवा stun: आणि होस्ट हवा. पोर्ट दिल्यास तो 1 ते 65535 असावा. Google सर्व्हर चालत नाहीत.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "प्रत्येक ओळीत turns:, turn:, stuns: किंवा stun: आणि होस्ट हवा. पोर्ट दिल्यास तो 1 ते 65535 असावा. Google सर्व्हर चालत नाहीत. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "रिले सेट नाही. एक जोडेपर्यंत कॉल जोडू शकत नाहीत.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN सर्व्हर कॉल रिले करू शकत नाहीत. turn: किंवा turns: सर्व्हर जोडा.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "थेट कॉलसाठी वापरले जाते. Nym किंवा Tor मार्गे कॉल नेण्यासाठी turns: सर्व्हरही जोडा.";

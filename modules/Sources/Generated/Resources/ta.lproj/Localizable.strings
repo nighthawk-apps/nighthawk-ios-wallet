@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "lightwalletd ஒத்திசைவுக்கும் பரிவர்த்தனை ஒலிபரப்புக்கும் பயன்படும். மாற்றினால் பணப்பை மீண்டும் இணைக்கும்.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "அழைப்பு ரிலேவை %@ வழியாக அனுப்பு";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "அழைப்புகள் நேரடியாக இல்லாமல் %@ வழியாக ரிலே சேவையகத்தைச் சென்றடையும், அதனால் அது உங்கள் IP-ஐக் காணாது. அதிக தாமதத்தை எதிர்பார்க்கவும். மேலே உள்ள அழைப்பு ரிலேவில் turns: அல்லது TCP TURN சேவையகம் தேவை.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "அழைப்புகள் நேரடியாக இல்லாமல் %@ வழியாக ரிலே சேவையகத்தைச் சென்றடையும், அதனால் அது உங்கள் IP-ஐக் காணாது. அதிக தாமதத்தை எதிர்பார்க்கவும். மேலே உள்ள அழைப்பு ரிலேவில் turns: சேவையகம் தேவை.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym மிக்ஸ்நெட் (பரிந்துரை)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "ஐந்து ஹாப்கள் வழியாக பாக்கெட்டுகளைக் கலக்கும். அரட்டை மிக்ஸ்நெட் வழியாக கிளியர்நெட் சீட்களைப் பயன்படுத்தும். .onion முகவரிகளை அடைய முடியாது.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "அழைப்பு ரிலே (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "விருப்பத்தேர்வு. அழைப்புகள் ஒலியையும் வீடியோவையும் இந்தச் சேவையகம் வழியாக அனுப்பும், எனவே உங்கள் தொடர்பு உங்கள் IP-ஐக் காணாது. ஒரு வரிக்கு ஒரு சேவையகம்; முகவரியில் பயனர்பெயரும் கடவுச்சொல்லும் இருக்க வேண்டும்.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "ஒவ்வொரு வரிக்கும் turns:, turn:, stuns: அல்லது stun: மற்றும் ஒரு ஹோஸ்ட் வேண்டும். போர்ட் கொடுத்தால் அது 1 முதல் 65535 வரை இருக்க வேண்டும். Google சேவையகங்கள் அனுமதி இல்லை.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "ஒவ்வொரு வரிக்கும் turns:, turn:, stuns: அல்லது stun: மற்றும் ஒரு ஹோஸ்ட் வேண்டும். போர்ட் கொடுத்தால் அது 1 முதல் 65535 வரை இருக்க வேண்டும். Google சேவையகங்கள் அனுமதி இல்லை. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "ரிலே அமைக்கப்படவில்லை. ஒன்றைச் சேர்க்கும் வரை அழைப்புகள் இணையாது.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN சேவையகங்களால் அழைப்புகளை ரிலே செய்ய முடியாது. turn: அல்லது turns: சேவையகத்தைச் சேர்க்கவும்.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "அழைப்புகள் நேரடியாகச் செல்லும்போது பயன்படும். Nym அல்லது Tor வழியாக அனுப்ப, turns: சேவையகத்தையும் சேர்க்கவும்.";

@@ -172,67 +172,35 @@ extension Chat {
     }
 
     func connectedResendEffect(wasConnected: Bool, nick: String, state: inout State) -> Effect<Action> {
-        let flushWires = reconnectCallWires(wasConnected: wasConnected, state: &state)
         let outboxFx = connectedOutboxEffect(nick: nick)
-        guard !flushWires.isEmpty else { return outboxFx }
-        return .merge([outboxFx] + callFlushEffects(flushWires, nick: nick))
+        guard !wasConnected else { return outboxFx }
+        if isInCall(state) {
+            // The network may have changed. New candidates follow as call events.
+            callMedia.regatherIce()
+        }
+        let callFx = queuedCallWires(state: &state).map {
+            sendCallSignalsEffect(peer: $0.peer, contact: callContact($0.peer, state: state), nick: nick, wires: $0.wires)
+        }
+        return .merge([outboxFx] + callFx)
     }
 
-    private struct CallFlushWire {
-        var peer: String
-        var contact: DmContact?
-        var wire: String
-    }
-
-    private func reconnectCallWires(wasConnected: Bool, state: inout State) -> [CallFlushWire] {
-        guard !wasConnected else { return [] }
-        var flushWires: [CallFlushWire] = []
-        appendQueuedSignals(&flushWires, state: &state)
-        appendRegatheredIce(&flushWires, state: state)
-        return flushWires
-    }
-
-    private func appendQueuedSignals(_ flushWires: inout [CallFlushWire], state: inout State) {
-        let nowUnixS = UInt64(Date().timeIntervalSince1970)
+    /// What had to wait while chat was offline, in order, by peer.
+    private func queuedCallWires(state: inout State) -> [(peer: String, wires: [String])] {
         let queued = state.pendingCallSignals
-        state.pendingCallSignals.removeAll()
-        for item in queued {
-            guard freshCallWire(item.wire, nowUnixS: nowUnixS) else { continue }
-            guard signalMatchesActiveCall(item, state: state) else { continue }
-            let contact = state.dmContacts.first {
-                $0.contactLabel.caseInsensitiveCompare(item.peer) == .orderedSame
+        state.pendingCallSignals = []
+        var byPeer: [(peer: String, wires: [String])] = []
+        for item in queued where currentCallFrame(item.wire) != nil && stillMatters(item, state: state) {
+            if let index = byPeer.firstIndex(where: { $0.peer == item.peer }) {
+                byPeer[index].wires.append(item.wire)
+            } else {
+                byPeer.append((item.peer, [item.wire]))
             }
-            flushWires.append(CallFlushWire(peer: item.peer, contact: contact, wire: item.wire))
         }
+        return byPeer
     }
 
-    private func freshCallWire(_ wire: String, nowUnixS: UInt64) -> Bool {
-        NhCallSignal.decode(wire, nowUnixS: nowUnixS) != nil
-            || NhCallSignal.decodeCandidate(wire, nowUnixS: nowUnixS) != nil
-    }
-
-    private func signalMatchesActiveCall(_ item: State.PendingCallSignal, state: State) -> Bool {
-        item.isTerminal
-            || item.callId.isEmpty
-            || state.callId.isEmpty
-            || item.callId == state.callId
-    }
-
-    private func appendRegatheredIce(_ flushWires: inout [CallFlushWire], state: State) {
-        guard let peer = state.callPeer else { return }
-        let live = state.callPhase == .active || state.callPhase == .outgoing || state.callPhase == .incoming
-        guard live else { return }
-        let contact = state.dmContacts.first {
-            $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
-        }
-        let queued = flushWires
-        for wire in NhRtcMediaController.shared.regatherIce() where !alreadyQueued(peer: peer, wire: wire, in: queued) {
-            flushWires.append(CallFlushWire(peer: peer, contact: contact, wire: wire))
-        }
-    }
-
-    private func alreadyQueued(peer: String, wire: String, in wires: [CallFlushWire]) -> Bool {
-        wires.contains { $0.peer == peer && $0.wire == wire }
+    private func stillMatters(_ item: State.PendingCallSignal, state: State) -> Bool {
+        item.isTerminal || state.callId.isEmpty || item.callId == state.callId || item.callId == state.incomingOffer?.callId
     }
 
     private func connectedOutboxEffect(nick: String) -> Effect<Action> {
@@ -245,28 +213,5 @@ extension Chat {
             }
         }
         .cancellable(id: CancelID.outboxResend, cancelInFlight: true)
-    }
-
-    private func callFlushEffects(_ flushWires: [CallFlushWire], nick: String) -> [Effect<Action>] {
-        var byPeer: [String: (contact: DmContact?, wires: [String])] = [:]
-        var peerOrder: [String] = []
-        for entry in flushWires {
-            if byPeer[entry.peer] == nil {
-                peerOrder.append(entry.peer)
-                byPeer[entry.peer] = (contact: entry.contact, wires: [entry.wire])
-            } else {
-                byPeer[entry.peer]?.wires.append(entry.wire)
-            }
-        }
-        return peerOrder.compactMap { peer in
-            guard let group = byPeer[peer] else { return nil }
-            return sendCallSignalBatchEffect(
-                peer: peer,
-                contact: group.contact,
-                nick: nick,
-                wires: group.wires,
-                isConnected: true
-            )
-        }
     }
 }

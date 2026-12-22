@@ -15,7 +15,7 @@ on:
 env:
   # blackhawk commit whose UniFFI bindings this app ships. The xcframework
   # libraries are not in git, so the unit tests link a simulator build of it.
-  BLACKHAWK_PIN: 1a3cec6f771c32b818c23f0c7580fa0e6bb3f3a7
+  BLACKHAWK_PIN: 23393310a44f0c31757629bdf8682f3644472b84
 
 permissions:
   contents: read

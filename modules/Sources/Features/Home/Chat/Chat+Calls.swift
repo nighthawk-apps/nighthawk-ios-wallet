@@ -1,13 +1,12 @@
 //
-//  Chat+Messaging.swift
+//  Chat+Calls.swift
 //  Home
 //
-//  Public channel sending, slash commands, incoming message handling, and payment receipts for Chat.
+//  Placing, answering and ending 1:1 calls, and sending their frames over the encrypted DM.
 //
 
 import ComposableArchitecture
 import Generated
-import Security
 import DarkfiCore
 import Foundation
 import Models
@@ -43,252 +42,200 @@ extension Chat {
 
     func enqueuePendingCallSignal(peer: String, wire: String, state: inout State) {
         let trimmedPeer = peer.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedWire = wire.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedPeer.isEmpty, !trimmedWire.isEmpty else { return }
-        if state.pendingCallSignals.contains(where: { $0.peer == trimmedPeer && $0.wire == trimmedWire }) {
+        guard !trimmedPeer.isEmpty, let frame = currentCallFrame(wire),
+              !state.pendingCallSignals.contains(where: { $0.peer == trimmedPeer && $0.wire == wire }) else {
             return
         }
-        let callId: String = {
-            guard trimmedWire.hasPrefix(NhCallSignal.prefix) else { return "" }
-            let parts = trimmedWire.dropFirst(NhCallSignal.prefix.count).split(separator: "|", omittingEmptySubsequences: false)
-            return parts.count > 1 ? String(parts[1]) : ""
-        }()
-        let isTerminal = trimmedWire.hasPrefix("\(NhCallSignal.prefix)H|") || trimmedWire.hasPrefix("\(NhCallSignal.prefix)X|")
-        if state.pendingCallSignals.count >= 32 {
-            if let idx = state.pendingCallSignals.firstIndex(where: { !$0.isTerminal }) {
-                state.pendingCallSignals.remove(at: idx)
-            } else {
-                state.pendingCallSignals.removeFirst()
-            }
+        if state.pendingCallSignals.count >= Self.maxPendingCallSignals {
+            // Rather lose a candidate than the hangup of an earlier call.
+            let oldest = state.pendingCallSignals.firstIndex { !$0.isTerminal } ?? 0
+            state.pendingCallSignals.remove(at: oldest)
         }
         state.pendingCallSignals.append(
             State.PendingCallSignal(
                 peer: trimmedPeer,
-                wire: trimmedWire,
-                callId: callId,
-                isTerminal: isTerminal
+                wire: wire,
+                callId: frame.callId,
+                isTerminal: frame.kind == .hangup || frame.kind == .reject
             )
         )
     }
 
-    func dispatchCallSignals(
-        peer: String,
-        contact: DmContact?,
-        wires: [String],
-        state: inout State
-    ) -> Effect<Action> {
+    private static let maxPendingCallSignals = 32
+
+    func currentCallFrame(_ wire: String) -> NhCallFrame? {
+        NhCallSignal.decode(wire, nowUnixS: UInt64(Date().timeIntervalSince1970))
+    }
+
+    func dispatchCallSignals(peer: String, wires: [String], state: inout State) -> Effect<Action> {
         guard !wires.isEmpty else { return .none }
-        if !state.connectionState.isConnected {
+        guard state.connectionState.isConnected else {
             for wire in wires {
                 enqueuePendingCallSignal(peer: peer, wire: wire, state: &state)
             }
-            if state.callPhase == .active || state.callPhase == .outgoing || state.callPhase == .incoming {
+            if isInCall(state) {
                 state.diagnosticDetail = L10n.Nighthawk.Calls.reconnecting
             }
             return .none
         }
-        return sendCallSignalBatchEffect(
-            peer: peer,
-            contact: contact,
-            nick: state.nickname,
-            wires: wires,
-            isConnected: true
+        return sendCallSignalsEffect(peer: peer, contact: callContact(peer, state: state), nick: state.nickname, wires: wires)
+    }
+
+    /// Sends `wires` after everything handed over before them.
+    func sendCallSignalsEffect(peer: String, contact: DmContact?, nick: String, wires: [String]) -> Effect<Action> {
+        guard !wires.isEmpty else { return .none }
+        let runtime = darkircRuntime
+        let delivery = CallSignalLine.shared.enqueue {
+            for (index, wire) in wires.enumerated() {
+                do {
+                    try await Self.sendCallSignal(wire, peer: peer, contact: contact, nick: nick)
+                } catch {
+                    let isOffline = runtime.status() != "running" || runtime.connectionPhase() != "connected"
+                    return isOffline ? .offline(unsent: Array(wires[index...])) : .refused
+                }
+            }
+            return .sent
+        }
+        return .run { send in
+            switch await delivery.value {
+            case .sent:
+                break
+            case let .offline(unsent):
+                for wire in unsent {
+                    await send(.queueCallSignal(peer: peer, wire: wire))
+                }
+            case .refused:
+                await send(.ircBridgeError(L10n.Nighthawk.Calls.unreachable))
+            }
+        }
+    }
+
+    private static func sendCallSignal(_ wire: String, peer: String, contact: DmContact?, nick: String) async throws {
+        do {
+            _ = try sendChatMessage(channel: peer, nick: nick, message: wire)
+        } catch {
+            // The daemon may have restarted without this contact.
+            var known = contact
+            if known == nil {
+                known = await DarkircCryptoStore.shared.findContact(byLabel: peer)
+            }
+            guard let known,
+                  let secret = Base58.decode(known.mySecretB58), secret.count == 32,
+                  let publicKey = Base58.decode(known.theirPublicB58), publicKey.count == 32 else {
+                throw error
+            }
+            try registerDmContact(
+                nick: known.contactLabel,
+                mySecret: secret,
+                theirPublic: publicKey,
+                theirPqPublic: try NighthawkIdentityBridge.pqKeyBytes(known.pqPublicB64)
+            )
+            _ = try sendChatMessage(channel: known.contactLabel, nick: nick, message: wire)
+        }
+    }
+
+    /// Runs until the call is over and its last frame is handed over, so it needs no cancelling.
+    func callEventsEffect(peer: String, callId: String, events: AsyncStream<NhCallEvent>) -> Effect<Action> {
+        .run { send in
+            for await event in events {
+                if case let .signals(wires) = event {
+                    await send(.sendCallSignalWires(peer: peer, wires: wires))
+                } else {
+                    await send(.callEvent(callId: callId, event))
+                }
+            }
+        }
+    }
+
+    func isInCall(_ state: State) -> Bool {
+        state.callPhase != nil && state.callPhase != .ended
+    }
+
+    func callContact(_ peer: String, state: State) -> DmContact? {
+        state.dmContacts.first { $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame }
+    }
+
+    private static func terminatedKey(peer: String, callId: String) -> String {
+        "\(peer.lowercased())|\(callId)"
+    }
+
+    func rememberTerminatedCall(peer: String, callId: String, state: inout State) {
+        state.terminatedCallIds.insert(Self.terminatedKey(peer: peer, callId: callId), maxCount: State.maxTerminatedCallIds)
+    }
+
+    func isTerminatedCall(peer: String, callId: String, state: State) -> Bool {
+        state.terminatedCallIds.contains(Self.terminatedKey(peer: peer, callId: callId))
+    }
+
+    /// The settings of a new call, or nil when they name a SOCKS proxy the call engine cannot use.
+    func callIceConfig(_ state: State) -> NhCallIceConfig? {
+        let torHost = userStoredPreferences.torSocksHost()
+        let disableDirectConnection = userStoredPreferences.disableDirectConnection()
+        let relay = NhCallIceConfig.resolveRelaySocks(
+            network: state.privacyNetwork,
+            torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050,
+            torHost: torHost,
+            useEmbeddedTor: userStoredPreferences.useEmbeddedTor(),
+            disableDirectConnection: disableDirectConnection
+        )
+        var relayPort: UInt16?
+        var inProcessAuth = true
+        switch relay {
+        case .direct:
+            break
+        case let .loopback(port, auth):
+            relayPort = port
+            inProcessAuth = auth
+        case .unsupportedRemoteHost:
+            return nil
+        }
+        return NhCallIceConfig.current(
+            disableDirectConnection: disableDirectConnection,
+            relaySocksPort: relayPort,
+            relaySocksUseInProcessAuth: inProcessAuth,
+            relaySocksHost: torHost
         )
     }
 
-    private func sendCallSignalEffect(
-        peer: String,
-        contact: DmContact?,
-        nick: String,
-        wire: String,
-        isConnected: Bool
-    ) -> Effect<Action> {
-        guard isConnected else {
-            return .send(.queueCallSignal(peer: peer, wire: wire))
-        }
-        let runtime = darkircRuntime
-        return .run { send in
-            do {
-                _ = try sendChatMessage(channel: peer, nick: nick, message: wire)
-            } catch {
-                let targetContact: DmContact?
-                if let contact {
-                    targetContact = contact
-                } else {
-                    targetContact = await DarkircCryptoStore.shared.findContact(byLabel: peer)
-                }
-                if let targetContact,
-                   let skBytes = Base58.decode(targetContact.mySecretB58), skBytes.count == 32,
-                   let pkBytes = Base58.decode(targetContact.theirPublicB58), pkBytes.count == 32 {
-                    do {
-                        try registerDmContact(
-                            nick: targetContact.contactLabel,
-                            mySecret: skBytes,
-                            theirPublic: pkBytes,
-                            theirPqPublic: try NighthawkIdentityBridge.pqKeyBytes(targetContact.pqPublicB64)
-                        )
-                        _ = try sendChatMessage(channel: targetContact.contactLabel, nick: nick, message: wire)
-                        return
-                    } catch {}
-                }
-                if runtime.status() != "running" || runtime.connectionPhase() != "connected" {
-                    await send(.queueCallSignal(peer: peer, wire: wire))
-                } else {
-                    await send(.ircBridgeError(L10n.Nighthawk.Calls.unreachable))
-                }
-            }
-        }
+    /// Why a call with these settings could not be set up.
+    func callSetupProblem(policySummary: String) -> String {
+        policySummary == NhCallIceConfig.relayMissingSummary ? policySummary : L10n.Nighthawk.Calls.secureSetupFailed
     }
 
-    func sendCallSignalBatchEffect(
-        peer: String,
-        contact: DmContact?,
-        nick: String,
-        wires: [String],
-        isConnected: Bool
-    ) -> Effect<Action> {
-        guard isConnected, !wires.isEmpty else { return .none }
-        return .merge(wires.map { wire in
-            sendCallSignalEffect(
-                peer: peer,
-                contact: contact,
-                nick: nick,
-                wire: wire,
-                isConnected: isConnected
-            )
-        })
-    }
-
-    func callMediaPollEffect(
-        peer: String,
-        updates: AsyncStream<NhRtcPollUpdate>
-    ) -> Effect<Action> {
-        .run { send in
-            for await update in updates {
-                if Task.isCancelled { break }
-                if !update.outgoingSignals.isEmpty {
-                    await send(.sendCallSignalWires(peer: peer, wires: update.outgoingSignals))
-                }
-                await send(.callMediaStateUpdated(
-                    callId: update.callId,
-                    mediaLinked: update.mediaLinked,
-                    sasCode: update.sasCode
-                ))
-            }
-        }
-        .cancellable(id: CancelID.callMedia, cancelInFlight: true)
-    }
-
-    /// Applies candidates that arrived before the offer for `callId`; returns any engine replies.
-    func applyEarlyCallCandidates(
-        peer: String,
-        callId: String,
-        iceConfig: NhCallIceConfig,
-        nowUnixS: UInt64,
-        state: inout State
-    ) -> [String] {
-        var replies: [String] = []
-        for wire in state.earlyCallCandidates.take(peer: peer, callId: callId) {
-            guard let cand = NhCallSignal.decodeCandidate(wire, nowUnixS: nowUnixS),
-                  iceConfig.allowsCandidate(cand.candidateType) else { continue }
-            let duplicate = state.callRemoteCandidates.contains {
-                $0.address == cand.address && $0.port == cand.port
-                    && $0.transport == cand.transport && $0.candidateType == cand.candidateType
-            }
-            if !duplicate {
-                if iceConfig.prefersTurnRelay && cand.candidateType == .relay {
-                    state.callRemoteCandidates.insert(cand, at: 0)
-                } else {
-                    state.callRemoteCandidates.append(cand)
-                }
-            }
-            replies.append(contentsOf: NhRtcMediaController.shared.applyRemoteSignal(wire: wire))
-        }
-        return replies
-    }
-
-    func rememberTerminatedCallId(_ callId: String, state: inout State) {
-        guard !callId.isEmpty else { return }
-        state.terminatedCallIds.insert(callId, maxCount: State.maxTerminatedCallIds)
+    /// Replaces every trace of an earlier call. The caller sets `callIcePolicySummary`.
+    func beginCall(_ phase: State.CallPhase, peer: String, callId: String, video: Bool, state: inout State) {
+        state.callPhase = phase
+        state.callPeer = peer
+        state.callId = callId
+        state.callVideo = video
+        state.callVideoEnabled = video
+        state.callPeerRinging = false
+        state.callMuted = false
+        applyCallMedia(NhCallMedia(), state: &state)
     }
 
     func placeCall(video: Bool, state: inout State) -> Effect<Action> {
-        guard let contact = state.selectedDmContact else { return .none }
+        guard let contact = state.selectedDmContact, !isInCall(state) else { return .none }
         let peer = contact.contactLabel
         guard state.connectionState.isConnected else {
             state.diagnosticDetail = L10n.Nighthawk.Calls.chatOffline
             return .none
         }
-        let torHost = userStoredPreferences.torSocksHost()
-        let relaySocks = NhCallIceConfig.resolveRelaySocks(
-            network: state.privacyNetwork,
-            torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050,
-            torHost: torHost,
-            useEmbeddedTor: userStoredPreferences.useEmbeddedTor()
-        )
-        let relayPort: UInt16?
-        let inProcessAuth: Bool
-        switch relaySocks {
-        case .direct:
-            relayPort = nil
-            inProcessAuth = true
-        case let .loopback(port, auth):
-            relayPort = port
-            inProcessAuth = auth
-        case .unsupportedRemoteHost:
+        guard let iceConfig = callIceConfig(state) else {
             state.diagnosticDetail = NhCallIceConfig.unsupportedRemoteSocksError
             return .none
         }
-        var bytes = [UInt8](repeating: 0, count: 8)
-        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
-        let callId = bytes.map { String(format: "%02x", $0) }.joined()
-        let iceConfig = NhCallIceConfig.current(
-            disableDirectConnection: userStoredPreferences.disableDirectConnection(),
-            relaySocksPort: relayPort,
-            relaySocksUseInProcessAuth: inProcessAuth,
-            relaySocksHost: torHost
-        )
-        let started = NhRtcMediaController.shared.startOutgoing(
-            callId: callId,
-            video: video,
-            iceConfig: iceConfig
-        )
-        guard let started, NhCallSignal.hasUsableDtlsHex(started.result.localDtlsFpHex) else {
-            NhRtcMediaController.shared.stop(emitEndSignal: false)
-            state.diagnosticDetail = L10n.Nighthawk.Calls.secureSetupFailed
-            return .none
-        }
-        let localFp = started.result.localDtlsFpHex
-        let localUfrag = started.result.localUfrag
-        let wire = started.result.offerWire
-        state.callPhase = .outgoing
-        state.callPeer = peer
-        state.callId = callId
-        state.callVideo = video
-        state.callPeerRinging = false
-        state.callMuted = false
-        state.callVideoEnabled = video
-        state.callLocalDtlsFpHex = localFp
-        state.callRemoteUfrag = ""
-        state.callRemoteDtlsFpHex = ""
-        state.callRemoteCandidates = []
-        state.callSasCode = nil
+        let callId = String(format: "%016llx", UInt64.random(in: .min ... .max))
+        state.incomingOffer = nil
+        beginCall(.outgoing, peer: peer, callId: callId, video: video, state: &state)
         state.callIcePolicySummary = iceConfig.policySummary()
-        state.callMediaLinked = false
         appendDmSystemMessage(
             video ? L10n.Nighthawk.Calls.outgoingVideo : L10n.Nighthawk.Calls.outgoingAudio,
             contactId: contact.id,
             peerLabel: peer,
             state: &state
         )
-        let sendFx = sendCallSignalEffect(
-            peer: peer,
-            contact: contact,
-            nick: state.nickname,
-            wire: wire,
-            isConnected: state.connectionState.isConnected
-        )
-        return .merge(sendFx, callMediaPollEffect(peer: peer, updates: started.updates))
+        return callEventsEffect(peer: peer, callId: callId, events: callMedia.startOutgoing(callId, video, iceConfig))
     }
 
     /// Matches the offer frame TTL window: an older queued Answer belongs to a stale call.
@@ -296,56 +243,29 @@ extension Chat {
 
     func answerCall(withVideo: Bool? = nil, state: inout State) -> Effect<Action> {
         guard state.callPhase == .incoming, let peer = state.callPeer else { return .none }
-        let acceptedVideo = state.callVideo && (withVideo ?? state.callVideo)
-        // Stop ringer and cancel alert before AVAudioEngine configures voiceChat.
+        let video = state.callVideo && (withVideo ?? true)
+        // Stop the ringer before the call takes over the audio session.
         stopCallFeedback()
-        let answered = NhRtcMediaController.shared.acceptIncoming(acceptVideo: acceptedVideo)
-        guard let answered, NhCallSignal.hasUsableDtlsHex(answered.localDtlsFpHex) else {
-            state.diagnosticDetail = L10n.Nighthawk.Calls.secureSetupFailed
-            return finishCall(kind: .reject, logLabel: L10n.Nighthawk.Calls.secureSetupFailed, state: &state)
-        }
-        let localFp = answered.localDtlsFpHex
-        let localUfrag = answered.localUfrag
-        let wire = answered.answerWire
         state.callPhase = .active
         // Audio-only answer of a video offer: the call is audio now (hides strip / cam toggle).
-        state.callVideo = acceptedVideo
-        state.callVideoEnabled = acceptedVideo
-        state.callLocalDtlsFpHex = localFp
-        state.callSasCode = NhCallSignal.deriveSas(
-            callId: state.callId,
-            fpA: localFp,
-            fpB: state.callRemoteDtlsFpHex
-        )
-        let contact = state.dmContacts.first {
-            $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
-        }
+        state.callVideo = video
+        state.callVideoEnabled = video
+        callMedia.accept(video)
         appendDmSystemMessage(
-            acceptedVideo ? L10n.Nighthawk.Calls.acceptedVideo : L10n.Nighthawk.Calls.acceptedAudio,
-            contactId: contact?.id,
+            video ? L10n.Nighthawk.Calls.acceptedVideo : L10n.Nighthawk.Calls.acceptedAudio,
+            contactId: nil,
             peerLabel: peer,
             state: &state
         )
-        return dispatchCallSignals(
-            peer: peer,
-            contact: contact,
-            wires: [wire],
-            state: &state
-        )
-    }
-
-    func declineCall(state: inout State) -> Effect<Action> {
-        guard state.callPhase == .incoming else {
-            return endCall(state: &state)
-        }
-        return finishCall(kind: .reject, logLabel: L10n.Nighthawk.Calls.declined, state: &state)
+        return .none
     }
 
     func endCall(state: inout State) -> Effect<Action> {
-        if state.callPhase == .incoming {
-            return finishCall(kind: .reject, logLabel: L10n.Nighthawk.Calls.declined, state: &state)
-        }
-        return finishCall(kind: .hangup, logLabel: L10n.Nighthawk.Calls.ended, state: &state)
+        hangUp(
+            logLabel: state.callPhase == .incoming ? L10n.Nighthawk.Calls.declined : L10n.Nighthawk.Calls.ended,
+            state: &state
+        )
+        return .none
     }
 
     /// Unanswered incoming ring: stop the ringer, reject to the caller, log a missed call.
@@ -353,47 +273,65 @@ extension Chat {
 
     func handleIncomingRingTimeout(callId: String, state: inout State) -> Effect<Action> {
         guard state.callPhase == .incoming, state.callId == callId else { return .none }
-        return finishCall(kind: .reject, logLabel: L10n.Nighthawk.Calls.missed, state: &state)
+        hangUp(logLabel: L10n.Nighthawk.Calls.missed, state: &state)
+        return .none
     }
 
-    private func finishCall(kind: NhCallKind, logLabel: String, state: inout State) -> Effect<Action> {
-        stopCallFeedback()
-        guard let peer = state.callPeer, !state.callId.isEmpty else {
-            NhRtcMediaController.shared.stop(emitEndSignal: false)
-            state.callPhase = nil
-            state.callPeerRinging = false
-            state.callMediaLinked = false
-            return .cancel(id: CancelID.callMedia)
+    // MARK: - Reports from the engine
+
+    func handleCallEvent(_ event: NhCallEvent, callId: String, state: inout State) -> Effect<Action> {
+        if let offer = state.incomingOffer, offer.callId == callId {
+            return handleOfferEvent(event, offer: offer, state: &state)
         }
-        let engineWire = NhRtcMediaController.shared.stop(emitEndSignal: true)
-        let wire = engineWire ?? NhCallSignal.encode(
-            NhCallFrame(
-                kind: kind,
-                callId: state.callId,
-                unixS: UInt64(Date().timeIntervalSince1970),
-                video: state.callVideo
-            )
-        )
-        rememberTerminatedCallId(state.callId, state: &state)
+        guard isInCall(state), state.callId == callId else { return .none }
+        switch event {
+        case .ready, .signals:
+            break
+        case .failed:
+            let problem = callSetupProblem(policySummary: state.callIcePolicySummary)
+            state.diagnosticDetail = problem
+            hangUp(logLabel: problem, state: &state)
+        case let .media(media):
+            if media.linked {
+                stopCallFeedback()
+            }
+            applyCallMedia(media, state: &state)
+        case let .ended(reason):
+            callEnded(logLabel: Self.label(for: reason), state: &state)
+        }
+        return .none
+    }
+
+    private func applyCallMedia(_ media: NhCallMedia, state: inout State) {
+        state.callMediaLinked = media.linked
+        state.callSasCode = media.sasCode
+        state.callPeerMuted = media.peerMuted
+        state.callPeerCameraOn = media.peerCameraOn
+    }
+
+    private static func label(for reason: NhCallEndReason) -> String {
+        switch reason {
+        case .hungUp: return L10n.Nighthawk.Calls.ended
+        case .rejected: return L10n.Nighthawk.Calls.declined
+        case .connectionLost: return L10n.Nighthawk.Calls.connectionLost
+        case .verificationFailed: return L10n.Nighthawk.Calls.tampered
+        }
+    }
+
+    private func hangUp(logLabel: String, state: inout State) {
+        callMedia.stop(true)
+        callEnded(logLabel: logLabel, state: &state)
+    }
+
+    /// Shows that the call is over. The engine must be stopped already.
+    func callEnded(logLabel: String, state: inout State) {
+        stopCallFeedback()
+        guard isInCall(state), let peer = state.callPeer else { return }
+        rememberTerminatedCall(peer: peer, callId: state.callId, state: &state)
         state.callPhase = .ended
         state.callPeerRinging = false
-        state.callMediaLinked = false
-        let contact = state.dmContacts.first {
-            $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
-        }
-        appendDmSystemMessage(logLabel, contactId: contact?.id, peerLabel: peer, state: &state)
-        guard let wire else {
-            return .cancel(id: CancelID.callMedia)
-        }
-        return .merge(
-            .cancel(id: CancelID.callMedia),
-            dispatchCallSignals(
-                peer: peer,
-                contact: contact,
-                wires: [wire],
-                state: &state
-            )
-        )
+        applyCallMedia(NhCallMedia(), state: &state)
+        appendDmSystemMessage(logLabel, contactId: nil, peerLabel: peer, state: &state)
     }
 
     func startCallFeedback(video: Bool, notify: Bool, peer: String?) {
@@ -406,5 +344,32 @@ extension Chat {
     func stopCallFeedback() {
         NighthawkSounds.stopRing()
         ChatNotificationRouter.cancelCallAlert()
+    }
+}
+
+/// Sends call frames one after another: a hangup that overtakes its offer would leave the contact's
+/// phone ringing.
+final class CallSignalLine: Sendable {
+    enum Delivery: Equatable, Sendable {
+        case sent
+        /// Chat is not connected. The rest has to wait.
+        case offline(unsent: [String])
+        case refused
+    }
+
+    static let shared = CallSignalLine()
+
+    private let last = LockIsolated<Task<Delivery, Never>?>(nil)
+
+    func enqueue(_ job: @escaping @Sendable () async -> Delivery) -> Task<Delivery, Never> {
+        last.withValue { last in
+            let earlier = last
+            let task = Task {
+                _ = await earlier?.value
+                return await job()
+            }
+            last = task
+            return task
+        }
     }
 }

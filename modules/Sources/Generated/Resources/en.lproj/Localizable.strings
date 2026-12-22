@@ -685,7 +685,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "Used for lightwalletd sync and transaction broadcast. Changing it reconnects the wallet.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Route call relay through %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in Call relay above.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: server in Call relay above.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym mixnet (recommended)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "Mixes packets across five hops. Chat uses the clearnet seeds through the mixnet. Cannot reach .onion addresses.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -717,7 +717,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Call relay (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Optional. Calls send audio and video through this server, so your contact never sees your IP. One server per line, with the username and password in the address.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed. For TCP, use turns: instead of turn:.";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "No relay set. Calls cannot connect until you add one.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN servers cannot relay calls. Add a turn: or turns: server.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Used when calls go direct. To route calls through Nym or Tor, also add a turns: server.";
@@ -847,6 +847,12 @@
 "nighthawk.calls.relayMissing" = "Calls need a relay server. Add one in Chat settings.";
 "nighthawk.calls.unreachable" = "Could not reach your contact. Check your connection and call again.";
 "nighthawk.calls.permissionRequired" = "Permission required";
+"nighthawk.calls.connectionLost" = "Call ended: the connection was lost";
+"nighthawk.calls.missedReason" = "Missed call. %@";
+"nighthawk.calls.missedUpdateNeeded" = "Missed call. You and your contact need the same version of Nighthawk.";
+"nighthawk.calls.peerMuted" = "Your contact is muted";
+"nighthawk.calls.remoteProxyUnsupported" = "Calls through Tor require a local (loopback) SOCKS proxy (127.0.0.1). Use built-in Tor or a local SOCKS host.";
+"nighthawk.calls.tampered" = "Call ended: somebody may have tampered with it";
 "nighthawk.chat.status.connected" = "Connected";
 "nighthawk.chat.status.starting" = "Starting chat…";
 "nighthawk.chat.status.lookingForPeers" = "Looking for peers…";

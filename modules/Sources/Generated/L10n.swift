@@ -120,6 +120,8 @@ public enum L10n {
       public static let connectingAudio = L10n.tr("Localizable", "nighthawk.calls.connectingAudio", fallback: "Connecting audio…")
       /// Connecting video…
       public static let connectingVideo = L10n.tr("Localizable", "nighthawk.calls.connectingVideo", fallback: "Connecting video…")
+      /// Call ended: the connection was lost
+      public static let connectionLost = L10n.tr("Localizable", "nighthawk.calls.connectionLost", fallback: "Call ended: the connection was lost")
       /// Decline
       public static let decline = L10n.tr("Localizable", "nighthawk.calls.decline", fallback: "Decline")
       /// Call declined
@@ -144,10 +146,18 @@ public enum L10n {
       public static let micNeeded = L10n.tr("Localizable", "nighthawk.calls.micNeeded", fallback: "Allow microphone access in Settings to make calls.")
       /// Missed call
       public static let missed = L10n.tr("Localizable", "nighthawk.calls.missed", fallback: "Missed call")
+      /// Missed call. %@
+      public static func missedReason(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "nighthawk.calls.missedReason", String(describing: p1), fallback: "Missed call. %@")
+      }
+      /// Missed call. You and your contact need the same version of Nighthawk.
+      public static let missedUpdateNeeded = L10n.tr("Localizable", "nighthawk.calls.missedUpdateNeeded", fallback: "Missed call. You and your contact need the same version of Nighthawk.")
       /// Outgoing audio call
       public static let outgoingAudio = L10n.tr("Localizable", "nighthawk.calls.outgoingAudio", fallback: "Outgoing audio call")
       /// Outgoing video call
       public static let outgoingVideo = L10n.tr("Localizable", "nighthawk.calls.outgoingVideo", fallback: "Outgoing video call")
+      /// Your contact is muted
+      public static let peerMuted = L10n.tr("Localizable", "nighthawk.calls.peerMuted", fallback: "Your contact is muted")
       /// Permission required
       public static let permissionRequired = L10n.tr("Localizable", "nighthawk.calls.permissionRequired", fallback: "Permission required")
       /// Direct · contact can see your IP
@@ -160,12 +170,16 @@ public enum L10n {
       public static let reconnecting = L10n.tr("Localizable", "nighthawk.calls.reconnecting", fallback: "Reconnecting… the call continues when chat is back.")
       /// Calls need a relay server. Add one in Chat settings.
       public static let relayMissing = L10n.tr("Localizable", "nighthawk.calls.relayMissing", fallback: "Calls need a relay server. Add one in Chat settings.")
+      /// Calls through Tor require a local (loopback) SOCKS proxy (127.0.0.1). Use built-in Tor or a local SOCKS host.
+      public static let remoteProxyUnsupported = L10n.tr("Localizable", "nighthawk.calls.remoteProxyUnsupported", fallback: "Calls through Tor require a local (loopback) SOCKS proxy (127.0.0.1). Use built-in Tor or a local SOCKS host.")
       /// Ringing…
       public static let ringing = L10n.tr("Localizable", "nighthawk.calls.ringing", fallback: "Ringing…")
       /// Ringing · video…
       public static let ringingVideo = L10n.tr("Localizable", "nighthawk.calls.ringingVideo", fallback: "Ringing · video…")
       /// Could not set up an encrypted call. The call was ended.
       public static let secureSetupFailed = L10n.tr("Localizable", "nighthawk.calls.secureSetupFailed", fallback: "Could not set up an encrypted call. The call was ended.")
+      /// Call ended: somebody may have tampered with it
+      public static let tampered = L10n.tr("Localizable", "nighthawk.calls.tampered", fallback: "Call ended: somebody may have tampered with it")
       /// Could not reach your contact. Check your connection and call again.
       public static let unreachable = L10n.tr("Localizable", "nighthawk.calls.unreachable", fallback: "Could not reach your contact. Check your connection and call again.")
       /// Video call
@@ -1569,8 +1583,8 @@ public enum L10n {
         public static let callRelayCleared = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayCleared", fallback: "Relay server removed.")
         /// Used when calls go direct. To route calls through Nym or Tor, also add a turns: server.
         public static let callRelayDirectOnly = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayDirectOnly", fallback: "Used when calls go direct. To route calls through Nym or Tor, also add a turns: server.")
-        /// Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed.
-        public static let callRelayInvalid = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayInvalid", fallback: "Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed.")
+        /// Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed. For TCP, use turns: instead of turn:.
+        public static let callRelayInvalid = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayInvalid", fallback: "Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed. For TCP, use turns: instead of turn:.")
         /// Used when "Route call relay through Nym/Tor" is on below. For direct calls, also add a turn: server.
         public static let callRelayNetworkOnly = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayNetworkOnly", fallback: "Used when \"Route call relay through Nym/Tor\" is on below. For direct calls, also add a turn: server.")
         /// No relay set. Calls cannot connect until you add one.
@@ -1589,9 +1603,9 @@ public enum L10n {
         public static func callRelayViaNetwork(_ p1: Any) -> String {
           return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayViaNetwork", String(describing: p1), fallback: "Route call relay through %@")
         }
-        /// Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in Call relay above.
+        /// Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: server in Call relay above.
         public static func callRelayViaNetworkDesc(_ p1: Any) -> String {
-          return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc", String(describing: p1), fallback: "Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in Call relay above.")
+          return L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc", String(describing: p1), fallback: "Calls reach the relay server over %@ instead of directly, so it never sees your IP. Expect more delay. Needs a turns: server in Call relay above.")
         }
         /// Direct (clearnet) connections are permanently disabled in Settings → Advanced.
         public static let directDisabled = L10n.tr("Localizable", "nighthawk.settingsTab.torNetwork.directDisabled", fallback: "Direct (clearnet) connections are permanently disabled in Settings → Advanced.")

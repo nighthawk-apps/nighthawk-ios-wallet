@@ -672,7 +672,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "lightwalletd ਸਿੰਕ ਅਤੇ ਲੈਣ-ਦੇਣ ਬ੍ਰਾਡਕਾਸਟ ਲਈ। ਇਸ ਨੂੰ ਬਦਲਣ ’ਤੇ ਵਾਲਿਟ ਮੁੜ ਜੁੜਦਾ ਹੈ।";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "%@ ਰਾਹੀਂ ਕਾਲ ਰਿਲੇਅ ਰੂਟ ਕਰੋ";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "ਕਾਲਾਂ ਰਿਲੇਅ ਸਰਵਰ ਤੱਕ %@ ਰਾਹੀਂ ਪਹੁੰਚਦੀਆਂ ਹਨ, ਸਿੱਧਾ ਨਹੀਂ, ਇਸ ਲਈ ਉਹ ਤੁਹਾਡਾ IP ਕਦੇ ਨਹੀਂ ਵੇਖਦਾ। ਵਧੇਰੇ ਦੇਰੀ ਦੀ ਉਮੀਦ ਰੱਖੋ। ਉੱਪਰ ਕਾਲ ਰਿਲੇਅ ਵਿੱਚ turns: ਜਾਂ TCP TURN ਸਰਵਰ ਚਾਹੀਦਾ ਹੈ।";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "ਕਾਲਾਂ ਰਿਲੇਅ ਸਰਵਰ ਤੱਕ %@ ਰਾਹੀਂ ਪਹੁੰਚਦੀਆਂ ਹਨ, ਸਿੱਧਾ ਨਹੀਂ, ਇਸ ਲਈ ਉਹ ਤੁਹਾਡਾ IP ਕਦੇ ਨਹੀਂ ਵੇਖਦਾ। ਵਧੇਰੇ ਦੇਰੀ ਦੀ ਉਮੀਦ ਰੱਖੋ। ਉੱਪਰ ਕਾਲ ਰਿਲੇਅ ਵਿੱਚ turns: ਸਰਵਰ ਚਾਹੀਦਾ ਹੈ।";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym ਮਿਕਸਨੈੱਟ (ਸਿਫ਼ਾਰਸ਼ੀ)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "ਪੰਜ ਹੌਪਾਂ ਵਿੱਚ ਪੈਕਟ ਮਿਕਸ ਕਰਦਾ ਹੈ। ਚੈਟ ਮਿਕਸਨੈੱਟ ਰਾਹੀਂ ਕਲੀਅਰਨੈੱਟ ਸੀਡ ਵਰਤਦੀ ਹੈ। .onion ਪਤਿਆਂ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦਾ।";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -702,7 +702,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "ਕਾਲ ਰਿਲੇਅ (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "ਵਿਕਲਪਿਕ। ਕਾਲਾਂ ਇਸ ਸਰਵਰ ਰਾਹੀਂ ਆਡੀਓ ਅਤੇ ਵੀਡੀਓ ਭੇਜਦੀਆਂ ਹਨ, ਇਸ ਲਈ ਤੁਹਾਡਾ ਸੰਪਰਕ ਤੁਹਾਡਾ IP ਨਹੀਂ ਵੇਖਦਾ। ਹਰ ਲਾਈਨ ਉੱਤੇ ਇੱਕ ਸਰਵਰ, ਪਤੇ ਵਿੱਚ ਵਰਤੋਂਕਾਰ ਨਾਮ ਅਤੇ ਪਾਸਵਰਡ ਸਮੇਤ।";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "ਹਰ ਲਾਈਨ ਵਿੱਚ turns:, turn:, stuns: ਜਾਂ stun: ਅਤੇ ਇੱਕ ਹੋਸਟ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ, ਅਤੇ ਜੇ ਪੋਰਟ ਦਿਓ ਤਾਂ 1 ਤੋਂ 65535 ਤੱਕ। Google ਸਰਵਰ ਮਨਜ਼ੂਰ ਨਹੀਂ।";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "ਹਰ ਲਾਈਨ ਵਿੱਚ turns:, turn:, stuns: ਜਾਂ stun: ਅਤੇ ਇੱਕ ਹੋਸਟ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ, ਅਤੇ ਜੇ ਪੋਰਟ ਦਿਓ ਤਾਂ 1 ਤੋਂ 65535 ਤੱਕ। Google ਸਰਵਰ ਮਨਜ਼ੂਰ ਨਹੀਂ। TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "ਕੋਈ ਰਿਲੇਅ ਸੈੱਟ ਨਹੀਂ। ਇੱਕ ਜੋੜਨ ਤੱਕ ਕਾਲਾਂ ਨਹੀਂ ਜੁੜਦੀਆਂ।";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN ਸਰਵਰ ਕਾਲਾਂ ਰਿਲੇਅ ਨਹੀਂ ਕਰ ਸਕਦੇ। turn: ਜਾਂ turns: ਸਰਵਰ ਜੋੜੋ।";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "ਸਿੱਧੀਆਂ ਕਾਲਾਂ ਵੇਲੇ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ। Nym ਜਾਂ Tor ਰਾਹੀਂ ਰੂਟ ਕਰਨ ਲਈ turns: ਸਰਵਰ ਵੀ ਜੋੜੋ।";

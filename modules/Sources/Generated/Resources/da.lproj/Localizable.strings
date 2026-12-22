@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "Bruges til lightwalletd-synkronisering og udsendelse af transaktioner. Hvis du ændrer den, oprettes forbindelsen til tegnebogen igen.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Diriger opkaldsrelay via %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Opkald når relayserveren via %@ i stedet for direkte, så den aldrig ser din IP. Forvent mere forsinkelse. Kræver en turns:- eller TCP TURN-server i Opkaldsrelay ovenfor.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Opkald når relayserveren via %@ i stedet for direkte, så den aldrig ser din IP. Forvent mere forsinkelse. Kræver en turns:-server i Opkaldsrelay ovenfor.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym-mixnet (anbefalet)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "Blander pakker over fem hop. Chatten bruger clearnet-seeds gennem mixnettet. Kan ikke nå .onion-adresser.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Opkaldsrelay (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Valgfrit. Opkald sender lyd og video gennem denne server, så din kontakt aldrig ser din IP. Én server pr. linje med brugernavn og adgangskode i adressen.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Hver linje skal have turns:, turn:, stuns: eller stun: og en vært, med en port fra 1 til 65535, hvis du angiver en. Google-servere er ikke tilladt.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Hver linje skal have turns:, turn:, stuns: eller stun: og en vært, med en port fra 1 til 65535, hvis du angiver en. Google-servere er ikke tilladt. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Intet relay angivet. Opkald kan ikke forbindes, før du tilføjer et.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN-servere kan ikke videresende opkald. Tilføj en turn:- eller turns:-server.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Bruges, når opkald går direkte. For at dirigere opkald via Nym eller Tor skal du også tilføje en turns:-server.";

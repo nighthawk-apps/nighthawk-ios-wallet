@@ -790,11 +790,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "Server";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "De lightwalletd-server waarmee de wallet synchroniseert.";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Gespreksrelay via %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Gesprekken bereiken de relayserver via %@ in plaats van rechtstreeks, zodat die je IP nooit ziet. Reken op meer vertraging. Hiervoor is een turns:- of TCP-TURN-server nodig bij Gespreksrelay hierboven.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Gesprekken bereiken de relayserver via %@ in plaats van rechtstreeks, zodat die je IP nooit ziet. Reken op meer vertraging. Hiervoor is een turns:-server nodig bij Gespreksrelay hierboven.";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Gespreksrelay (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Optioneel. Gesprekken sturen audio en video via deze server, zodat je contact je IP nooit ziet. Eén server per regel, met de gebruikersnaam en het wachtwoord in het adres.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Elke regel heeft turns:, turn:, stuns: of stun: en een host nodig, met een poort van 1 tot 65535 als je die opgeeft. Google-servers zijn niet toegestaan.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Elke regel heeft turns:, turn:, stuns: of stun: en een host nodig, met een poort van 1 tot 65535 als je die opgeeft. Google-servers zijn niet toegestaan. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Geen relay ingesteld. Gesprekken kunnen geen verbinding maken tot je er een toevoegt.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN-servers kunnen gesprekken niet doorgeven. Voeg een turn:- of turns:-server toe.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Gebruikt wanneer gesprekken rechtstreeks gaan. Om gesprekken via Nym of Tor te routeren, voeg ook een turns:-server toe.";

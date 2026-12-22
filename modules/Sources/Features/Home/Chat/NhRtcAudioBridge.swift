@@ -1,316 +1,198 @@
 //
-//  NhRtcMediaController.swift
+//  NhRtcAudioBridge.swift
 //  Home
 //
-//  Live 1:1 WebRTC audio + video controller backed by the isolated
-//  BlackhawkRtc.xcframework (str0m + pure-Rust Opus + VideoToolbox + AVAudioEngine).
+//  The microphone and the speaker of a call.
 //
 
 import AVFoundation
-import BlackhawkRtc
-import CoreMedia
-import CoreVideo
 import Foundation
-import UIKit
-import VideoToolbox
 
-extension NhRtcMediaController {
-    // MARK: - AVAudioEngine (48 kHz mono 20 ms)
+/// Moves speech between the audio hardware and the call engine, as 20 ms frames of 48 kHz mono,
+/// 16-bit little-endian. The hardware sets the pace in both directions.
+final class NhCallAudio: @unchecked Sendable {
+    static let frameSamples = 960
+    static let frameBytes = frameSamples * MemoryLayout<Int16>.size
+    private static let sampleRate = 48_000.0
+    /// How many frames the speaker has waiting, so that a late one is not heard.
+    private static let framesAhead = 3
 
-    func startMediaPumpsIfNeeded(withVideo: Bool) {
-        lock.lock()
-        if mediaPumpsStarted {
-            lock.unlock()
-            return
-        }
-        mediaPumpsStarted = true
-        lock.unlock()
+    private let push: @Sendable (Data) -> Void
+    private let pull: @Sendable () -> Data?
+    private let queue = DispatchQueue(label: "com.nighthawkapps.rtc.audio", qos: .userInteractive)
+    private var engine: AVAudioEngine?
+    private var player: AVAudioPlayerNode?
+    private var observers: [NSObjectProtocol] = []
+    private var isStopped = false
 
-        beginCallBackgroundTask()
-        startAudioEngine()
-        if withVideo {
-            startVideoDecodeLoopIfNeeded()
-            startCameraCaptureIfAuthorized()
+    /// `pull` returns nil once the call is over.
+    init(push: @escaping @Sendable (Data) -> Void, pull: @escaping @Sendable () -> Data?) {
+        self.push = push
+        self.pull = pull
+    }
+
+    func start() {
+        queue.async { [self] in
+            guard !isStopped else { return }
+            observeAudioChanges()
+            open()
         }
     }
 
-    #if os(iOS)
-    func beginCallBackgroundTask() {
-        lock.lock()
-        wantsBackgroundTask = true
-        lock.unlock()
-        Task { @MainActor in
-            self.beginCallBackgroundTaskOnMain()
+    /// Returns when the microphone is off. It stays off: use a new instance for the next call.
+    func stop() {
+        queue.sync {
+            isStopped = true
+            observers.forEach(NotificationCenter.default.removeObserver)
+            observers = []
+            close()
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
 
-    @MainActor
-    func beginCallBackgroundTaskOnMain() {
-        lock.lock()
-        let want = wantsBackgroundTask
-        let existing = callBackgroundTask
-        lock.unlock()
-        guard want, existing == .invalid else { return }
-        let task = UIApplication.shared.beginBackgroundTask(withName: "nighthawk.call") { [weak self] in
-            Task { @MainActor in
-                self?.endCallBackgroundTaskOnMain()
-            }
-        }
-        lock.lock()
-        if wantsBackgroundTask, callBackgroundTask == .invalid {
-            callBackgroundTask = task
-            lock.unlock()
-        } else {
-            lock.unlock()
-            if task != .invalid {
-                UIApplication.shared.endBackgroundTask(task)
-            }
-        }
-    }
+    // MARK: - On the audio queue
 
-    func endCallBackgroundTask() {
-        lock.lock()
-        wantsBackgroundTask = false
-        lock.unlock()
-        Task { @MainActor in
-            self.endCallBackgroundTaskOnMain()
-        }
-    }
-
-    @MainActor
-    func endCallBackgroundTaskOnMain() {
-        lock.lock()
-        let task = callBackgroundTask
-        callBackgroundTask = .invalid
-        lock.unlock()
-        guard task != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(task)
-    }
-    #endif
-
-    func startAudioEngine() {
-        // The call can end before this runs. Never open the microphone for an ended call.
-        lock.lock()
-        let callIsActive = engine != nil && mediaPumpsStarted
-        lock.unlock()
-        guard callIsActive else { return }
-
-        #if os(iOS)
+    private func open() {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetooth])
-        try? session.setPreferredSampleRate(48_000)
+        try? session.setPreferredSampleRate(Self.sampleRate)
         try? session.setPreferredIOBufferDuration(0.02)
         try? session.setActive(true)
-        #endif
 
-        let avEngine = AVAudioEngine()
+        let engine = AVAudioEngine()
+        let input = engine.inputNode
+        #if !targetEnvironment(simulator)
+        // Echo cancellation. Without it the other side hears itself from our speaker.
+        try? input.setVoiceProcessingEnabled(true)
+        #endif
         let player = AVAudioPlayerNode()
-        avEngine.attach(player)
-
-        guard let targetFormat = AVAudioFormat(
-            commonFormat: .pcmFormatInt16,
-            sampleRate: 48_000,
-            channels: 1,
-            interleaved: true
-        ) else { return }
-
-        avEngine.connect(player, to: avEngine.mainMixerNode, format: targetFormat)
-
-        let inputNode = avEngine.inputNode
-        let hwFormat = inputNode.outputFormat(forBus: 0)
-        if hwFormat.sampleRate > 0 && hwFormat.channelCount > 0,
-           let converter = AVAudioConverter(from: hwFormat, to: targetFormat) {
-            inputNode.installTap(onBus: 0, bufferSize: 960, format: hwFormat) { [weak self] buffer, _ in
-                self?.handleCapturedAudio(buffer: buffer, converter: converter, targetFormat: targetFormat)
+        engine.attach(player)
+        engine.connect(player, to: engine.mainMixerNode, format: Self.speakerFormat)
+        if let microphone = NhMicrophoneFramer(format: input.outputFormat(forBus: 0)) {
+            input.installTap(onBus: 0, bufferSize: AVAudioFrameCount(Self.frameSamples), format: microphone.format) { [push] buffer, _ in
+                microphone.frames(from: buffer).forEach(push)
             }
         }
-
         do {
-            try avEngine.start()
-            player.play()
+            try engine.start()
         } catch {
-            // Headless Simulator without audio hardware still pumps poll/DTLS cleanly.
-            inputNode.removeTap(onBus: 0)
+            // No audio hardware, or another app has it: we try again when that changes.
+            input.removeTap(onBus: 0)
             return
         }
-
-        _ = installAudioPlayback(
-            avEngine: avEngine,
-            player: player,
-            inputNode: inputNode,
-            targetFormat: targetFormat
-        )
+        self.engine = engine
+        self.player = player
+        player.play()
+        for _ in 0..<Self.framesAhead {
+            playNext(on: player)
+        }
     }
 
-    /// Commits a started `AVAudioEngine` into active state, or tears it down if the call
-    /// ended mid-startup. The `DispatchSourceTimer` is created only after the guard so no
-    /// path ever cancels or releases an unresumed timer (which traps in libdispatch).
-    @discardableResult
-    func installAudioPlayback(
-        avEngine: AVAudioEngine,
-        player: AVAudioPlayerNode,
-        inputNode: AVAudioInputNode?,
-        targetFormat: AVAudioFormat
-    ) -> Bool {
-        lock.lock()
-        guard engine != nil, mediaPumpsStarted else {
-            lock.unlock()
-            inputNode?.removeTap(onBus: 0)
-            player.stop()
-            avEngine.stop()
-            #if os(iOS)
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-            #endif
-            return false
-        }
-        let playbackTimer = DispatchSource.makeTimerSource(queue: audioPlaybackQueue)
-        playbackTimer.schedule(deadline: .now() + .milliseconds(20), repeating: .milliseconds(20))
-        playbackTimer.setEventHandler { [weak self] in
-            self?.pumpAudioPlayback(player: player, format: targetFormat)
-        }
-        let oldTimer = audioPlaybackTimer
-        let oldEngine = audioEngine
-        let oldPlayer = playerNode
-        let oldObs = audioInterruptionObserver
-        audioEngine = avEngine
-        playerNode = player
-        audioPlaybackTimer = playbackTimer
-        pcmRingBuffer.removeAll()
-        audioInterruptionObserver = nil
-        #if os(iOS)
-        audioInterruptionObserver = NotificationCenter.default.addObserver(
-            forName: AVAudioSession.interruptionNotification,
-            object: AVAudioSession.sharedInstance(),
-            queue: nil
-        ) { [weak self] note in
-            self?.handleAudioInterruption(note)
-        }
-        #endif
-        lock.unlock()
+    private func close() {
+        guard let engine, let player else { return }
+        self.engine = nil
+        self.player = nil
+        engine.inputNode.removeTap(onBus: 0)
+        player.stop()
+        engine.stop()
+    }
 
-        if let oldObs {
-            NotificationCenter.default.removeObserver(oldObs)
+    private func reopen() {
+        guard !isStopped else { return }
+        close()
+        open()
+    }
+
+    /// Each frame the speaker finishes asks for the next one.
+    private func playNext(on player: AVAudioPlayerNode) {
+        guard player === self.player, let pcm = pull(), let buffer = Self.speakerBuffer(pcm) else { return }
+        player.scheduleBuffer(buffer, completionCallbackType: .dataConsumed) { [weak self] _ in
+            guard let self else { return }
+            queue.async { self.playNext(on: player) }
         }
-        oldTimer?.cancel()
-        if oldEngine != nil || oldPlayer != nil {
-            if DispatchQueue.getSpecific(key: Self.audioPlaybackQueueToken) == nil {
-                audioPlaybackQueue.sync {}
+    }
+
+    /// The audio engine stops when a phone call interrupts it, when headphones come or go, and when
+    /// the system restarts its audio server.
+    private func observeAudioChanges() {
+        observe(AVAudioSession.interruptionNotification) { [weak self] note in
+            let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt)
+                .flatMap(AVAudioSession.InterruptionType.init(rawValue:))
+            if type == .ended {
+                self?.reopen()
             }
-            oldEngine?.inputNode.removeTap(onBus: 0)
-            oldPlayer?.stop()
-            oldEngine?.stop()
         }
-        playbackTimer.resume()
-        return true
+        observe(.AVAudioEngineConfigurationChange) { [weak self] note in
+            guard let self, let engine, note.object as? AVAudioEngine === engine, !engine.isRunning else { return }
+            reopen()
+        }
+        observe(AVAudioSession.mediaServicesWereResetNotification) { [weak self] _ in
+            self?.reopen()
+        }
     }
 
-    #if os(iOS)
-    func handleAudioInterruption(_ notification: Notification) {
-        guard let rawType = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
-              let type = AVAudioSession.InterruptionType(rawValue: rawType),
-              type == .ended else {
-            return
-        }
-        lock.lock()
-        let active = engine != nil
-        let avEngine = audioEngine
-        let player = playerNode
-        lock.unlock()
-        guard active else { return }
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetooth])
-        try? session.setActive(true)
-        if let avEngine, !avEngine.isRunning {
-            try? avEngine.start()
-        }
-        player?.play()
+    private func observe(_ name: Notification.Name, _ action: @escaping (Notification) -> Void) {
+        observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { [queue] note in
+            queue.async { action(note) }
+        })
     }
-    #endif
 
-    func handleCapturedAudio(
-        buffer: AVAudioPCMBuffer,
-        converter: AVAudioConverter,
-        targetFormat: AVAudioFormat
-    ) {
-        let ratio = 48_000.0 / max(buffer.format.sampleRate, 1.0)
-        let outCap = AVAudioFrameCount(max(Double(buffer.frameLength) * ratio + 32, 960))
-        guard let outBuf = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: outCap) else {
-            return
+    /// The mixer takes floating point only.
+    private static let speakerFormat = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)
+
+    static func speakerBuffer(_ pcm: Data) -> AVAudioPCMBuffer? {
+        guard pcm.count == frameBytes, let speakerFormat,
+              let buffer = AVAudioPCMBuffer(pcmFormat: speakerFormat, frameCapacity: AVAudioFrameCount(frameSamples)),
+              let samples = buffer.floatChannelData?[0] else {
+            return nil
         }
-
-        var error: NSError?
-        var consumed = false
-        converter.convert(to: outBuf, error: &error) { _, outStatus in
-            if consumed {
-                outStatus.pointee = .noDataNow
-                return nil
+        buffer.frameLength = AVAudioFrameCount(frameSamples)
+        pcm.withUnsafeBytes { raw in
+            for index in 0..<frameSamples {
+                let level = Int16(littleEndian: raw.loadUnaligned(fromByteOffset: index * MemoryLayout<Int16>.size, as: Int16.self))
+                samples[index] = Float(level) / 32_768
             }
-            consumed = true
-            outStatus.pointee = .haveData
-            return buffer
         }
-        guard error == nil, let channels = outBuf.int16ChannelData else { return }
-        let count = Int(outBuf.frameLength)
-        let ptr = channels[0]
+        return buffer
+    }
+}
 
-        lock.lock()
-        for i in 0..<count {
-            pcmRingBuffer.append(ptr[i])
-        }
-        var chunks: [[Int16]] = []
-        while pcmRingBuffer.count >= 960 {
-            chunks.append(Array(pcmRingBuffer.prefix(960)))
-            pcmRingBuffer.removeFirst(960)
-        }
-        let eng = engine
-        lock.unlock()
+/// Turns the microphone's buffers, whatever their size and format, into frames for the engine.
+final class NhMicrophoneFramer: @unchecked Sendable {
+    let format: AVAudioFormat
+    private let converter: AVAudioConverter
+    private var rest = Data()
 
-        let tsMs = UInt64(Date().timeIntervalSince1970 * 1000)
-        for chunk in chunks {
-            try? eng?.pushPcm20ms(samples: chunk, timestampMs: tsMs)
+    /// Nil when there is no microphone.
+    init?(format: AVAudioFormat) {
+        guard format.sampleRate > 0, format.channelCount > 0,
+              let speech = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 48_000, channels: 1, interleaved: true),
+              let converter = AVAudioConverter(from: format, to: speech) else {
+            return nil
         }
+        // With echo cancellation some devices offer several channels. The first one is the voice.
+        converter.channelMap = [0]
+        self.format = format
+        self.converter = converter
     }
 
-    func pumpAudioPlayback(player: AVAudioPlayerNode, format: AVAudioFormat) {
-        lock.lock()
-        let eng = (audioEngine != nil && playerNode === player) ? engine : nil
-        lock.unlock()
-        guard let samples = eng?.popPcm20ms(), samples.count == 960 else { return }
-        guard let buf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 960),
-              let channels = buf.int16ChannelData else { return }
-        buf.frameLength = 960
-        samples.withUnsafeBufferPointer { src in
-            guard let base = src.baseAddress else { return }
-            channels[0].update(from: base, count: 960)
+    func frames(from buffer: AVAudioPCMBuffer) -> [Data] {
+        let ratio = converter.outputFormat.sampleRate / buffer.format.sampleRate
+        let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 64
+        guard let speech = AVAudioPCMBuffer(pcmFormat: converter.outputFormat, frameCapacity: capacity) else { return [] }
+        var isUsed = false
+        let status = converter.convert(to: speech, error: nil) { _, inputStatus in
+            inputStatus.pointee = isUsed ? .noDataNow : .haveData
+            defer { isUsed = true }
+            return isUsed ? nil : buffer
         }
-        player.scheduleBuffer(buf, completionHandler: nil)
-    }
-
-    func stopAudioEngine() {
-        lock.lock()
-        let timer = audioPlaybackTimer
-        let eng = audioEngine
-        let player = playerNode
-        let obs = audioInterruptionObserver
-        audioPlaybackTimer = nil
-        audioEngine = nil
-        playerNode = nil
-        audioInterruptionObserver = nil
-        pcmRingBuffer.removeAll()
-        lock.unlock()
-
-        if let obs {
-            NotificationCenter.default.removeObserver(obs)
+        guard status != .error, let samples = speech.int16ChannelData?[0] else { return [] }
+        rest.append(Data(bytes: samples, count: Int(speech.frameLength) * MemoryLayout<Int16>.size))
+        var frames: [Data] = []
+        while rest.count >= NhCallAudio.frameBytes {
+            frames.append(Data(rest.prefix(NhCallAudio.frameBytes)))
+            rest = Data(rest.dropFirst(NhCallAudio.frameBytes))
         }
-        timer?.cancel()
-        if DispatchQueue.getSpecific(key: Self.audioPlaybackQueueToken) == nil {
-            audioPlaybackQueue.sync {}
-        }
-        eng?.inputNode.removeTap(onBus: 0)
-        player?.stop()
-        eng?.stop()
-        #if os(iOS)
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        #endif
+        return frames
     }
 }

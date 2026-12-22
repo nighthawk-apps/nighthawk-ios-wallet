@@ -741,66 +741,16 @@ class ChatTests: XCTestCase {
         XCTAssertThrowsError(try NighthawkIdentityBridge.pqKeyBytes(b64url(1185)))
     }
 
-    func testNhCallSignalGoldenOfferMatchesRust() {
-        let frame = NhCallFrame(
-            kind: .offer,
-            callId: "aabbccddeeff0011",
-            unixS: 1_700_000_000,
-            video: true,
-            iceUfrag: "Ab12cd34",
-            dtlsFpHex: String(repeating: "ab", count: 32)
-        )
-        let wire = NhCallSignal.encode(frame)
-        XCTAssertEqual(
-            wire,
-            "NHCALL1:O|aabbccddeeff0011|1700000000|1|Ab12cd34|abababababababababababababababababababababababababababababababab"
-        )
-        XCTAssertEqual(NhCallSignal.decode(wire ?? "", nowUnixS: 1_700_000_010), frame)
-        XCTAssertNil(NhCallSignal.decode(wire ?? "", nowUnixS: 1_700_000_100))
-    }
-
     func testEarlyCallCandidateBufferHoldsUntilOfferAndExpires() {
         var buf = EarlyCallCandidateBuffer()
         let t0 = Date(timeIntervalSince1970: 1_700_000_000)
-        buf.hold(peer: "alice", callId: "aaaaaaaaaaaaaaaa", wire: "NHCALL1:C|1", now: t0)
-        buf.hold(peer: "alice", callId: "aaaaaaaaaaaaaaaa", wire: "NHCALL1:C|1", now: t0)
-        buf.hold(peer: "bob", callId: "aaaaaaaaaaaaaaaa", wire: "NHCALL1:C|2", now: t0)
-        buf.hold(peer: "alice", callId: "bbbbbbbbbbbbbbbb", wire: "NHCALL1:C|3", now: t0)
-        XCTAssertEqual(buf.take(peer: "Alice", callId: "aaaaaaaaaaaaaaaa", now: t0), ["NHCALL1:C|1"])
+        buf.hold(peer: "alice", callId: "aaaaaaaaaaaaaaaa", wire: "NHCALL2:C|1", now: t0)
+        buf.hold(peer: "alice", callId: "aaaaaaaaaaaaaaaa", wire: "NHCALL2:C|1", now: t0)
+        buf.hold(peer: "bob", callId: "aaaaaaaaaaaaaaaa", wire: "NHCALL2:C|2", now: t0)
+        buf.hold(peer: "alice", callId: "bbbbbbbbbbbbbbbb", wire: "NHCALL2:C|3", now: t0)
+        XCTAssertEqual(buf.take(peer: "Alice", callId: "aaaaaaaaaaaaaaaa", now: t0), ["NHCALL2:C|1"])
         XCTAssertEqual(buf.take(peer: "alice", callId: "aaaaaaaaaaaaaaaa", now: t0), [])
         XCTAssertEqual(buf.take(peer: "alice", callId: "bbbbbbbbbbbbbbbb", now: t0.addingTimeInterval(120)), [])
-    }
-
-    func testNhCallSignalGoldenIceCandidateClockSkewAndSas() {
-        let cand = NhCallIceCandidate(
-            callId: "aabbccddeeff0011",
-            unixS: 1_700_000_000,
-            candidateType: .relay,
-            transport: .udp,
-            address: "203.0.113.10",
-            port: 3478,
-            iceUfrag: "Ab12cd34",
-            icePwd: "PwdToken1234567890abcd"
-        )
-        let wire = NhCallSignal.encodeCandidate(cand)
-        XCTAssertEqual(
-            wire,
-            "NHCALL1:C|aabbccddeeff0011|1700000000|r|u|203.0.113.10|3478|Ab12cd34|PwdToken1234567890abcd"
-        )
-        XCTAssertTrue((wire?.utf8.count ?? 999) < 512)
-        XCTAssertEqual(NhCallSignal.decodeCandidate(wire ?? "", nowUnixS: 1_700_000_010), cand)
-        // Positive clock skew within +10s is accepted; beyond +10s is rejected.
-        XCTAssertEqual(NhCallSignal.decodeCandidate(wire ?? "", nowUnixS: 1_699_999_995), cand)
-        XCTAssertNil(NhCallSignal.decodeCandidate(wire ?? "", nowUnixS: 1_699_999_980))
-        XCTAssertNil(NhCallSignal.decodeCandidate(wire ?? "", nowUnixS: 1_700_000_200))
-
-        let fpA = String(repeating: "ab", count: 32)
-        let fpB = String(repeating: "cd", count: 32)
-        let ab = NhCallSignal.deriveSas(callId: "aabbccddeeff0011", fpA: fpA, fpB: fpB)
-        let ba = NhCallSignal.deriveSas(callId: "aabbccddeeff0011", fpA: fpB, fpB: fpA)
-        XCTAssertNotNil(ab)
-        XCTAssertEqual(ab, ba)
-        XCTAssertNil(NhCallSignal.deriveSas(callId: "aabbccddeeff0011", fpA: String(repeating: "00", count: 32), fpB: fpB))
     }
 
     func testNhCallIceConfigDoesNotCountTlsOrTcpOnlyTurnAsRelay() {
@@ -822,7 +772,8 @@ class ChatTests: XCTestCase {
             "TURN:turn.nighthawkapps.com",
             "turn:[2001:db8::1]:3478",
             "stun:stun.example.org:3478",
-            "stuns:stun.example.org"
+            "stuns:stun.example.org",
+            "turn:turn.nighthawkapps.com:3478?transport=udp"
         ] {
             XCTAssertTrue(NhCallIceConfig.isSupportedServerUri(uri), uri)
         }
@@ -839,7 +790,8 @@ class ChatTests: XCTestCase {
             "turn:turn.nighthawkapps.com:port",
             "turn:turn.night hawkapps.com",
             "stun:stun.l.google.com:19302",
-            "turn:user:pass@google.com"
+            "turn:user:pass@google.com",
+            "turn:turn.nighthawkapps.com:3478?transport=tcp"
         ] {
             XCTAssertFalse(NhCallIceConfig.isSupportedServerUri(uri), uri)
         }
@@ -860,7 +812,8 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(NhCallIceConfig.relayCoverage(["stun:stun.example.org"]), .stunOnly)
         XCTAssertEqual(NhCallIceConfig.relayCoverage([udp]), .directOnly)
         XCTAssertEqual(NhCallIceConfig.relayCoverage([tls]), .privacyNetworkOnly)
-        XCTAssertEqual(NhCallIceConfig.relayCoverage([tcp]), .privacyNetworkOnly)
+        // Cleartext TURN over TCP: the engine dials it neither way.
+        XCTAssertEqual(NhCallIceConfig.relayCoverage([tcp]), .noServer)
         XCTAssertEqual(NhCallIceConfig.relayCoverage([tls, udp]), .both)
         XCTAssertEqual(NhCallIceConfig.relayCoverage(["turn:u:p@google.com"]), .noServer)
     }
@@ -876,7 +829,6 @@ class ChatTests: XCTestCase {
             ],
             disableDirectConnection: false
         )
-        XCTAssertTrue(mixed.prefersTurnRelay)
         XCTAssertEqual(
             mixed.preferredIceServers(),
             [
@@ -889,8 +841,6 @@ class ChatTests: XCTestCase {
         var strict = mixed
         strict.disableDirectConnection = true
         XCTAssertTrue(strict.requiresTurnRelay)
-        XCTAssertFalse(strict.allowsCandidate(.host))
-        XCTAssertTrue(strict.allowsCandidate(.relay))
         XCTAssertEqual(
             strict.preferredIceServers(),
             [
@@ -898,112 +848,6 @@ class ChatTests: XCTestCase {
                 "turn:turn.nighthawkapps.com:3478?transport=udp"
             ]
         )
-    }
-
-    func testExpiredCallFrameNeverRendersAsChatBubble() async {
-        var initialState = Chat.State()
-        let contact = DmContact(
-            id: "c1",
-            contactLabel: "alice",
-            theirPublicB58: "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw",
-            mySecretB58: "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw",
-            myPublicB58: "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
-        )
-        initialState.selectedTab = .direct
-        initialState.dmContacts = [contact]
-        initialState.selectedDmContact = contact
-
-        let store = TestStore(initialState: initialState, reducer: Chat.init) {
-            $0.userStoredPreferences.disableDirectConnection = { false }
-        }
-        let expiredOffer = Chat.State.Message(
-            id: "ev-expired-1",
-            sender: "alice",
-            content: "NHCALL1:O|aabbccddeeff0011|1700000000|1|Ab12cd34|\(String(repeating: "ab", count: 32))",
-            channel: "alice",
-            isOutgoing: false
-        )
-        await store.send(.dmMessageReceived(contact.id, expiredOffer))
-        XCTAssertTrue(store.state.messages.isEmpty)
-        XCTAssertTrue((store.state.dmMessages[contact.id] ?? []).isEmpty)
-        XCTAssertNil(store.state.callPhase)
-    }
-
-    func testIncomingCallOfferDeclineAndReplayGuard() async {
-        var initialState = Chat.State()
-        let contact = DmContact(
-            id: "c1",
-            contactLabel: "alice",
-            theirPublicB58: "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw",
-            mySecretB58: "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw",
-            myPublicB58: "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
-        )
-        initialState.selectedTab = .direct
-        initialState.dmContacts = [contact]
-        initialState.selectedDmContact = contact
-
-        let store = TestStore(initialState: initialState, reducer: Chat.init) {
-            $0.userStoredPreferences.disableDirectConnection = { false }
-            // The offer starts a ring timeout; a test clock keeps it pending.
-            $0.continuousClock = TestClock()
-        }
-        store.exhaustivity = .off
-
-        let nowS = UInt64(Date().timeIntervalSince1970)
-        let wire = NhCallSignal.encode(
-            NhCallFrame(
-                kind: .offer,
-                callId: "1122334455667788",
-                unixS: nowS,
-                video: true,
-                iceUfrag: "Peer1234",
-                dtlsFpHex: String(repeating: "ab", count: 32)
-            )
-        )!
-        let offerMsg = Chat.State.Message(
-            id: "ev-offer-1",
-            sender: "alice",
-            content: wire,
-            channel: "alice",
-            isOutgoing: false
-        )
-        await store.send(.dmMessageReceived(contact.id, offerMsg))
-        XCTAssertEqual(store.state.callPhase, .incoming)
-        XCTAssertEqual(store.state.callPeer, "alice")
-        XCTAssertEqual(store.state.callId, "1122334455667788")
-        XCTAssertTrue(store.state.callVideo)
-
-        // Decline call -> phase becomes ended and callId is recorded in terminatedCallIds.
-        await store.send(.declineCallTapped)
-        XCTAssertEqual(store.state.callPhase, .ended)
-        XCTAssertTrue(store.state.terminatedCallIds.contains("1122334455667788"))
-
-        // EventGraph replay of the same Offer MUST NOT re-ring!
-        let replayOffer = Chat.State.Message(
-            id: "ev-offer-2",
-            sender: "alice",
-            content: wire,
-            channel: "alice",
-            isOutgoing: false
-        )
-        await store.send(.dmMessageReceived(contact.id, replayOffer))
-        XCTAssertEqual(store.state.callPhase, .ended)
-    }
-
-    func testCallMediaStateUpdatedMarksMediaLinkedAndDerivesSas() async {
-        var initialState = Chat.State()
-        initialState.callPhase = .active
-        initialState.callPeer = "alice"
-        initialState.callId = "0011223344556677"
-        initialState.callVideo = true
-        initialState.callVideoEnabled = true
-        initialState.callIcePolicySummary = NhCallIceConfig.directSummary
-
-        let store = TestStore(initialState: initialState, reducer: Chat.init)
-        await store.send(.callMediaStateUpdated(callId: "0011223344556677", mediaLinked: true, sasCode: "482 193")) {
-            $0.callMediaLinked = true
-            $0.callSasCode = "482 193"
-        }
     }
 
     func testSceneResumeOnPeerStallNudgesAndReconnectsPreservingCall() async {
@@ -1112,19 +956,7 @@ class ChatTests: XCTestCase {
     }
 
     func testCallSignalsQueueDuringBriefDisconnectAndFlushOnReconnect() async {
-        let nowS = UInt64(Date().timeIntervalSince1970)
-        let candWire = NhCallSignal.encodeCandidate(
-            NhCallIceCandidate(
-                callId: "0011223344556677",
-                unixS: nowS,
-                candidateType: .relay,
-                transport: .udp,
-                address: "203.0.113.10",
-                port: 3478,
-                iceUfrag: "Ab12cd34",
-                icePwd: "PwdToken1234567890abcd"
-            )
-        )!
+        let candWire = CallFrames.candidate(id: "0011223344556677")
 
         var initialState = Chat.State()
         initialState.connectionState = .waitingForDagSync

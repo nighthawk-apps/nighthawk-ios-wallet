@@ -672,7 +672,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "lightwalletd سنک اور لین دین نشر کرنے کے لیے۔ بدلنے سے والیٹ دوبارہ جڑتا ہے۔";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "کال ریلے %@ کے ذریعے بھیجیں";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "کالز براہ راست کے بجائے %@ کے راستے ریلے سرور تک جاتی ہیں، اس لیے وہ آپ کا IP نہیں دیکھتا۔ زیادہ تاخیر ہوگی۔ اوپر کال ریلے میں turns: یا TCP TURN سرور چاہیے۔";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "کالز براہ راست کے بجائے %@ کے راستے ریلے سرور تک جاتی ہیں، اس لیے وہ آپ کا IP نہیں دیکھتا۔ زیادہ تاخیر ہوگی۔ اوپر کال ریلے میں turns: سرور چاہیے۔";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym مکس نیٹ (تجویز کردہ)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "پیکٹ پانچ ہاپس میں مکس ہوتے ہیں۔ چیٹ مکس نیٹ کے ذریعے کلئر نیٹ سیڈز استعمال کرتی ہے۔ .onion پتوں تک نہیں پہنچتی۔";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -702,7 +702,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "کال ریلے (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "اختیاری۔ کالز آڈیو اور ویڈیو اس سرور سے گزرتی ہیں، اس لیے آپ کا رابطہ آپ کا IP نہیں دیکھتا۔ ہر لائن پر ایک سرور، پتے میں صارف نام اور پاس ورڈ کے ساتھ۔";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "ہر لائن میں turns:، turn:، stuns: یا stun: اور ہوسٹ ضروری ہے، پورٹ ہو تو 1 سے 65535۔ Google سرورز کی اجازت نہیں۔";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "ہر لائن میں turns:، turn:، stuns: یا stun: اور ہوسٹ ضروری ہے، پورٹ ہو تو 1 سے 65535۔ Google سرورز کی اجازت نہیں۔ TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "کوئی ریلے سیٹ نہیں۔ جب تک ایک شامل نہ کریں کالز نہیں جڑ سکتیں۔";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN سرور کالز ریلے نہیں کر سکتے۔ turn: یا turns: سرور شامل کریں۔";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "براہ راست کالز کے لیے استعمال ہوتا ہے۔ Nym یا Tor کے ذریعے کال بھیجنے کے لیے turns: سرور بھی شامل کریں۔";

@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "Käytetään lightwalletd-synkronointiin ja tapahtumien lähetykseen. Vaihtaminen yhdistää lompakon uudelleen.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Reititä puheluvälitys %@-verkon kautta";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Puhelut kulkevat välityspalvelimelle %@-verkon kautta suoran yhteyden sijaan, joten palvelin ei koskaan näe IP-osoitettasi. Viivettä tulee lisää. Yllä olevaan puheluvälitykseen tarvitaan turns:- tai TCP TURN -palvelin.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Puhelut kulkevat välityspalvelimelle %@-verkon kautta suoran yhteyden sijaan, joten palvelin ei koskaan näe IP-osoitettasi. Viivettä tulee lisää. Yllä olevaan puheluvälitykseen tarvitaan turns:-palvelin.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym-mixnet (suositeltu)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "Sekoittaa paketit viiden hypyn läpi. Keskustelu käyttää clearnet-siemeniä mixnetin kautta. Ei tavoita .onion-osoitteita.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Puheluvälitys (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Valinnainen. Puhelujen ääni ja video kulkevat tämän palvelimen kautta, joten kontaktisi ei koskaan näe IP-osoitettasi. Yksi palvelin riviä kohden, käyttäjätunnus ja salasana osoitteessa.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Jokainen rivi tarvitsee turns:, turn:, stuns: tai stun: sekä isännän ja portin väliltä 1–65535, jos annat portin. Googlen palvelimet eivät ole sallittuja.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Jokainen rivi tarvitsee turns:, turn:, stuns: tai stun: sekä isännän ja portin väliltä 1–65535, jos annat portin. Googlen palvelimet eivät ole sallittuja. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Välityspalvelinta ei ole asetettu. Puhelut eivät yhdisty, ennen kuin lisäät sellaisen.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN-palvelimet eivät voi välittää puheluita. Lisää turn:- tai turns:-palvelin.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Käytössä, kun puhelut menevät suoraan. Jos reitität puhelut Nym- tai Tor-verkon kautta, lisää myös turns:-palvelin.";

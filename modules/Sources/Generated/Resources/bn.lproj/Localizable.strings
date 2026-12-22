@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "lightwalletd সিঙ্ক ও লেনদেন সম্প্রচারের জন্য। বদলালে ওয়ালেট নতুন করে সংযোগ করে।";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "%@ দিয়ে কল রিলে চালান";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "কল সরাসরি না গিয়ে %@ দিয়ে রিলে সার্ভারে যায়, তাই সার্ভার আপনার IP দেখে না। দেরি বেশি হতে পারে। উপরের কল রিলেতে একটি turns: বা TCP TURN সার্ভার লাগবে।";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "কল সরাসরি না গিয়ে %@ দিয়ে রিলে সার্ভারে যায়, তাই সার্ভার আপনার IP দেখে না। দেরি বেশি হতে পারে। উপরের কল রিলেতে একটি turns: সার্ভার লাগবে।";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym মিক্সনেট (প্রস্তাবিত)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "পাঁচ হপে প্যাকেট মেশায়। চ্যাট মিক্সনেট দিয়ে ক্লিয়ারনেট সিড ব্যবহার করে। .onion ঠিকানায় পৌঁছানো যায় না।";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "কল রিলে (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "ঐচ্ছিক। কল এই সার্ভার দিয়ে অডিও ও ভিডিও পাঠায়, তাই আপনার পরিচিতি আপনার IP দেখে না। প্রতি লাইনে একটি সার্ভার; ঠিকানায় ব্যবহারকারীর নাম ও পাসওয়ার্ড থাকবে।";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "প্রতি লাইনে turns:, turn:, stuns: বা stun: এবং একটি হোস্ট লাগবে। পোর্ট দিলে 1 থেকে 65535। Google সার্ভার চলবে না।";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "প্রতি লাইনে turns:, turn:, stuns: বা stun: এবং একটি হোস্ট লাগবে। পোর্ট দিলে 1 থেকে 65535। Google সার্ভার চলবে না। TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "কোনো রিলে সেট নেই। একটি যোগ না করা পর্যন্ত কল যুক্ত হবে না।";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN সার্ভার কল রিলে করে না। একটি turn: বা turns: সার্ভার যোগ করুন।";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "কল সরাসরি গেলে ব্যবহৃত হয়। Nym বা Tor দিয়ে কল চালাতে একটি turns: সার্ভারও যোগ করুন।";

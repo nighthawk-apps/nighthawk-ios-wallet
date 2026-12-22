@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "lightwalletd సింక్ మరియు లావాదేవీ ప్రసారానికి ఉపయోగపడుతుంది. మార్చితే వాలెట్ మళ్లీ కనెక్ట్ అవుతుంది.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "%@ ద్వారా కాల్ రిలేను మళ్లించు";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "కాల్‌లు నేరుగా కాకుండా %@ ద్వారా రిలే సర్వర్‌కు చేరుతాయి, కాబట్టి అది మీ IPను చూడదు. ఆలస్యం ఎక్కువగా ఉంటుంది. పైన కాల్ రిలేలో turns: లేదా TCP TURN సర్వర్ కావాలి.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "కాల్‌లు నేరుగా కాకుండా %@ ద్వారా రిలే సర్వర్‌కు చేరుతాయి, కాబట్టి అది మీ IPను చూడదు. ఆలస్యం ఎక్కువగా ఉంటుంది. పైన కాల్ రిలేలో turns: సర్వర్ కావాలి.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym మిక్స్‌నెట్ (సిఫార్సు)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "ఐదు హాప్‌లలో ప్యాకెట్‌లను మిక్స్ చేస్తుంది. చాట్ మిక్స్‌నెట్ ద్వారా క్లియర్‌నెట్ సీడ్‌లను ఉపయోగిస్తుంది. .onion చిరునామాలను చేరుకోలేదు.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "కాల్ రిలే (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "ఐచ్ఛికం. కాల్‌లు ఆడియో, వీడియోను ఈ సర్వర్ ద్వారా పంపుతాయి, కాబట్టి పరిచయం మీ IPను చూడదు. ఒక్కో పంక్తికి ఒక సర్వర్; చిరునామాలో యూజర్‌నేమ్, పాస్‌వర్డ్ ఉండాలి.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "ప్రతి పంక్తిలో turns:, turn:, stuns: లేదా stun: మరియు హోస్ట్ ఉండాలి. పోర్ట్ ఇస్తే 1 నుండి 65535 వరకు. Google సర్వర్‌లు అనుమతి లేదు.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "ప్రతి పంక్తిలో turns:, turn:, stuns: లేదా stun: మరియు హోస్ట్ ఉండాలి. పోర్ట్ ఇస్తే 1 నుండి 65535 వరకు. Google సర్వర్‌లు అనుమతి లేదు. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "రిలే సెట్ లేదు. ఒకటి జోడించే వరకు కాల్‌లు కనెక్ట్ కావు.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN సర్వర్‌లు కాల్‌లను రిలే చేయలేవు. turn: లేదా turns: సర్వర్ జోడించండి.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "కాల్‌లు నేరుగా వెళ్లేటప్పుడు వాడతారు. Nym లేదా Tor ద్వారా మళ్లించాలంటే turns: సర్వర్ కూడా జోడించండి.";

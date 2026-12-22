@@ -367,19 +367,8 @@ extension Chat {
             }
             return .send(.connectTapped)
         }
-        if callNeedsMesh && !state.callMediaLinked, let peer = state.callPeer {
-            let wires = NhRtcMediaController.shared.regatherIce()
-            if !wires.isEmpty {
-                let contact = state.dmContacts.first {
-                    $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
-                }
-                return dispatchCallSignals(
-                    peer: peer,
-                    contact: contact,
-                    wires: wires,
-                    state: &state
-                )
-            }
+        if callNeedsMesh && !state.callMediaLinked {
+            callMedia.regatherIce()
         }
         return .none
     }

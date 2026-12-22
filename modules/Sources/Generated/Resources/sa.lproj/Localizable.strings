@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "lightwalletd समन्वयाय व्यवहारप्रसाराय च प्रयुक्तम्। परिवर्तनं कोशं पुनः संयोजयति।";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "आह्वानपुनर्प्रेषणं %@ मार्गेण नयतु";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "आह्वानाः प्रत्यक्षं न गत्वा %@ मार्गेण पुनर्प्रेषणसेवकं प्राप्नुवन्ति, अतः सेवकः IP कदापि न पश्यति। अधिकविलम्बः सम्भाव्यः। उपरि आह्वानपुनर्प्रेषणे turns: अथवा TCP TURN सेवकः आवश्यकः।";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "आह्वानाः प्रत्यक्षं न गत्वा %@ मार्गेण पुनर्प्रेषणसेवकं प्राप्नुवन्ति, अतः सेवकः IP कदापि न पश्यति। अधिकविलम्बः सम्भाव्यः। उपरि आह्वानपुनर्प्रेषणे turns: सेवकः आवश्यकः।";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym मिक्सनेट् (अनुशंसितम्)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "पञ्च हॉप् मध्ये पैकेट् मिश्रयति। सम्भाषः मिश्रजालेन clearnet-बीजानि प्रयुङ्क्ते। .onion सङ्केतान् न प्राप्नोति।";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "आह्वानपुनर्प्रेषणम् (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "ऐच्छिकम्। आह्वानाः ध्वनिं दृश्यं च एतेन सेवकेन प्रेषयन्ति, अतः सम्पर्कः IP न पश्यति। प्रतिपङ्क्तिम् एकः सेवकः, सङ्केते उपयोक्तृनाम गुप्तशब्दश्च।";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "प्रत्येकपङ्क्तौ turns:, turn:, stuns: अथवा stun: तथा होस्ट् भवेत्। पोर्ट् चेत् 1 तः 65535 पर्यन्तम्। Google सेवकाः न अनुमताः।";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "प्रत्येकपङ्क्तौ turns:, turn:, stuns: अथवा stun: तथा होस्ट् भवेत्। पोर्ट् चेत् 1 तः 65535 पर्यन्तम्। Google सेवकाः न अनुमताः। TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "पुनर्प्रेषणं न निर्दिष्टम्। यावत् एकं न योज्यते तावत् आह्वानाः न सम्बध्नन्ति।";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN सेवकाः आह्वानान् पुनर्प्रेषयितुं न शक्नुवन्ति। turn: अथवा turns: सेवकं योजयतु।";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "प्रत्यक्षावस्थाने प्रयुज्यते। Nym अथवा Tor मार्गेण नयितुम् turns: सेवकम् अपि योजयतु।";

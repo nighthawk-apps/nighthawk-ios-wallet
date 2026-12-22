@@ -1,232 +1,212 @@
 //
-//  NhRtcMediaController.swift
+//  NhRtcVideoDecode.swift
 //  Home
 //
-//  Live 1:1 WebRTC audio + video controller backed by the isolated
-//  BlackhawkRtc.xcframework (str0m + pure-Rust Opus + VideoToolbox + AVAudioEngine).
+//  Decodes the peer's H.264 video.
 //
 
-import AVFoundation
 import BlackhawkRtc
+import CoreGraphics
 import CoreMedia
 import CoreVideo
 import Foundation
-import UIKit
+import ImageIO
 import VideoToolbox
 
-extension NhRtcMediaController {
-    func pumpVideoDecode() {
-        lock.lock()
-        let eng = engine
-        lock.unlock()
-        guard let frame = eng?.popEncodedVideo(), frame.codec == .h264 else { return }
-        let avccData = ingestParameterSets(splitAnnexB(frame.payload))
-        ensureH264FormatDescription()
-        guard !avccData.isEmpty, formatDescription != nil else { return }
-        ensureDecompressionSession()
-        guard let sess = decompressionSession, let fmt = formatDescription else { return }
-        decodeAvccSample(session: sess, avccData: avccData, format: fmt, timestamp90khz: frame.timestamp90khz)
+/// One decoded picture of the peer.
+public struct NhRemotePicture: @unchecked Sendable {
+    public let pixels: CVPixelBuffer
+    /// How to turn `pixels` for an upright picture: the peer's camera does not turn with the phone.
+    public let orientation: CGImagePropertyOrientation
+}
+
+/// Decodes one call's video. Not thread-safe: use it on one queue.
+final class NhVideoDecoder: @unchecked Sendable {
+    private let show: @Sendable (NhRemotePicture) -> Void
+    private(set) var format: CMVideoFormatDescription?
+    private var parameterSets: [Data] = []
+    private var session: VTDecompressionSession?
+
+    init(show: @escaping @Sendable (NhRemotePicture) -> Void) {
+        self.show = show
     }
 
-    func ingestParameterSets(_ nals: [Data]) -> Data {
-        var avccData = Data()
-        for nal in nals {
-            guard let first = nal.first else { continue }
-            let nalType = first & 0x1F
-            if nalType == 7 {
-                if cachedSps != nal {
-                    cachedSps = nal
-                    formatDescription = nil
-                }
-            } else if nalType == 8 {
-                if cachedPps != nal {
-                    cachedPps = nal
-                    formatDescription = nil
-                }
-            } else {
-                appendAvccLengthPrefixed(&avccData, nal)
-            }
+    func decode(_ frame: RtcVideoFrame) {
+        let nals = NhH264.splitAnnexB(frame.payload)
+        useParameterSets(nals.filter { NhH264.isParameterSet($0) })
+        let picture = nals.filter { !NhH264.isParameterSet($0) }
+        guard !picture.isEmpty, let format, let session = sessionFor(format),
+              let sampleBuffer = Self.sampleBuffer(NhH264.lengthPrefixed(picture), format: format, timestampUs: frame.timestampUs) else {
+            return
         }
-        return avccData
-    }
-
-    func appendAvccLengthPrefixed(_ avccData: inout Data, _ nal: Data) {
-        var lenBE = CFSwapInt32HostToBig(UInt32(nal.count))
-        withUnsafeBytes(of: &lenBE) { avccData.append(contentsOf: $0) }
-        avccData.append(nal)
-    }
-
-    func ensureH264FormatDescription() {
-        guard formatDescription == nil, let sps = cachedSps, let pps = cachedPps else { return }
-        sps.withUnsafeBytes { spsBuf in
-            pps.withUnsafeBytes { ppsBuf in
-                installH264Format(spsBuf: spsBuf, spsCount: sps.count, ppsBuf: ppsBuf, ppsCount: pps.count)
-            }
+        let orientation = frame.rotation.orientation
+        let status = VTDecompressionSessionDecodeFrame(
+            session,
+            sampleBuffer: sampleBuffer,
+            flags: [],
+            infoFlagsOut: nil
+        ) { [show] status, _, pixels, _, _ in
+            guard status == noErr, let pixels else { return }
+            show(NhRemotePicture(pixels: pixels, orientation: orientation))
+        }
+        if status == kVTInvalidSessionErr {
+            // iOS takes the decoder away in the background. The next keyframe starts a new one.
+            stop()
         }
     }
 
-    func installH264Format(spsBuf: UnsafeRawBufferPointer, spsCount: Int, ppsBuf: UnsafeRawBufferPointer, ppsCount: Int) {
-        guard let spsBase = spsBuf.bindMemory(to: UInt8.self).baseAddress,
-              let ppsBase = ppsBuf.bindMemory(to: UInt8.self).baseAddress else { return }
-        let ptrs = [spsBase, ppsBase]
-        let sizes = [spsCount, ppsCount]
-        var fmt: CMVideoFormatDescription?
-        if CMVideoFormatDescriptionCreateFromH264ParameterSets(
+    func stop() {
+        parameterSets = []
+        format = nil
+        closeSession()
+    }
+
+    private func useParameterSets(_ sets: [Data]) {
+        guard sets.count >= 2, sets != parameterSets else { return }
+        parameterSets = sets
+        format = Self.makeFormat(sets)
+    }
+
+    private func sessionFor(_ format: CMVideoFormatDescription) -> VTDecompressionSession? {
+        if let session {
+            if VTDecompressionSessionCanAcceptFormatDescription(session, formatDescription: format) { return session }
+            closeSession()
+        }
+        VTDecompressionSessionCreate(
             allocator: nil,
-            parameterSetCount: 2,
-            parameterSetPointers: ptrs,
-            parameterSetSizes: sizes,
-            nalUnitHeaderLength: 4,
-            formatDescriptionOut: &fmt
-        ) == noErr {
-            formatDescription = fmt
-        }
-    }
-
-    func ensureDecompressionSession() {
-        guard let fmt = formatDescription else { return }
-        if let existing = decompressionSession {
-            if VTDecompressionSessionCanAcceptFormatDescription(existing, formatDescription: fmt) {
-                return
-            }
-            decompressionSession = nil
-            VTDecompressionSessionWaitForAsynchronousFrames(existing)
-            VTDecompressionSessionInvalidate(existing)
-        }
-        var sess: VTDecompressionSession?
-        let attrs: [CFString: Any] = [
-            kCVPixelBufferPixelFormatTypeKey: kCVPixelFormatType_32BGRA
-        ]
-        var callbackRecord = VTDecompressionOutputCallbackRecord(
-            decompressionOutputCallback: { refcon, _, status, _, imageBuffer, _, _ in
-                guard status == noErr, let refcon, let imageBuffer else { return }
-                let box = Unmanaged<RtcDecodeOwnerBox>.fromOpaque(refcon).takeUnretainedValue()
-                box.owner?.onRemoteDecodedFrame?(imageBuffer)
-            },
-            decompressionOutputRefCon: Unmanaged.passUnretained(decodeOwnerBox).toOpaque()
-        )
-        if VTDecompressionSessionCreate(
-            allocator: nil,
-            formatDescription: fmt,
+            formatDescription: format,
             decoderSpecification: nil,
-            imageBufferAttributes: attrs as CFDictionary,
-            outputCallback: &callbackRecord,
-            decompressionSessionOut: &sess
-        ) == noErr {
-            decompressionSession = sess
-        }
+            imageBufferAttributes: [kCVPixelBufferPixelFormatTypeKey: kCVPixelFormatType_32BGRA] as CFDictionary,
+            outputCallback: nil,
+            decompressionSessionOut: &session
+        )
+        return session
     }
 
-    func decodeAvccSample(
-        session: VTDecompressionSession,
-        avccData: Data,
-        format: CMFormatDescription,
-        timestamp90khz: UInt32
-    ) {
-        var blockBuf: CMBlockBuffer?
-        let count = avccData.count
-        guard CMBlockBufferCreateWithMemoryBlock(
-            allocator: nil,
-            memoryBlock: nil,
-            blockLength: count,
-            blockAllocator: nil,
-            customBlockSource: nil,
-            offsetToData: 0,
-            dataLength: count,
-            flags: 0,
-            blockBufferOut: &blockBuf
-        ) == noErr, let blockBuf else { return }
-        avccData.withUnsafeBytes { raw in
-            guard let base = raw.baseAddress else { return }
-            CMBlockBufferReplaceDataBytes(
-                with: base,
-                blockBuffer: blockBuf,
-                offsetIntoDestination: 0,
-                dataLength: count
+    private func closeSession() {
+        guard let session else { return }
+        self.session = nil
+        VTDecompressionSessionWaitForAsynchronousFrames(session)
+        VTDecompressionSessionInvalidate(session)
+    }
+
+    private static func makeFormat(_ sets: [Data]) -> CMVideoFormatDescription? {
+        let bytes = sets.map { [UInt8]($0) }
+        var format: CMVideoFormatDescription?
+        withPointers(to: bytes) { pointers in
+            _ = CMVideoFormatDescriptionCreateFromH264ParameterSets(
+                allocator: nil,
+                parameterSetCount: pointers.count,
+                parameterSetPointers: pointers,
+                parameterSetSizes: bytes.map(\.count),
+                nalUnitHeaderLength: Int32(NhH264.lengthSize),
+                formatDescriptionOut: &format
             )
         }
-        var sampleBuf: CMSampleBuffer?
-        var timing = CMSampleTimingInfo(
-            duration: CMTime(value: 1, timescale: 15),
-            presentationTimeStamp: CMTime(value: CMTimeValue(timestamp90khz), timescale: 90_000),
-            decodeTimeStamp: .invalid
-        )
-        var size = count
-        guard CMSampleBufferCreateReady(
-            allocator: nil,
-            dataBuffer: blockBuf,
+        return format
+    }
+
+    /// Calls `body` while every array in `arrays` stays in place.
+    private static func withPointers(
+        to arrays: [[UInt8]],
+        collected: [UnsafePointer<UInt8>] = [],
+        _ body: ([UnsafePointer<UInt8>]) -> Void
+    ) {
+        guard let first = arrays.first else {
+            body(collected)
+            return
+        }
+        first.withUnsafeBufferPointer { buffer in
+            guard let base = buffer.baseAddress else { return }
+            withPointers(to: Array(arrays.dropFirst()), collected: collected + [base], body)
+        }
+    }
+
+    private static func sampleBuffer(_ data: Data, format: CMVideoFormatDescription, timestampUs: UInt64) -> CMSampleBuffer? {
+        guard let block = try? CMBlockBuffer(length: data.count, flags: .assureMemoryNow),
+              (try? data.withUnsafeBytes { try block.replaceDataBytes(with: $0) }) != nil else {
+            return nil
+        }
+        let time = CMTime(value: CMTimeValue(clamping: timestampUs), timescale: 1_000_000)
+        let timing = CMSampleTimingInfo(duration: .invalid, presentationTimeStamp: time, decodeTimeStamp: .invalid)
+        return try? CMSampleBuffer(
+            dataBuffer: block,
             formatDescription: format,
-            sampleCount: 1,
-            sampleTimingEntryCount: 1,
-            sampleTimingArray: &timing,
-            sampleSizeEntryCount: 1,
-            sampleSizeArray: &size,
-            sampleBufferOut: &sampleBuf
-        ) == noErr, let sampleBuf else { return }
-        VTDecompressionSessionDecodeFrame(
-            session,
-            sampleBuffer: sampleBuf,
-            flags: [._EnableAsynchronousDecompression],
-            frameRefcon: nil,
-            infoFlagsOut: nil
+            numSamples: 1,
+            sampleTimings: [timing],
+            sampleSizes: [data.count]
         )
     }
+}
 
-    func splitAnnexB(_ data: Data) -> [Data] {
-        var starts: [(Int, Int)] = []
-        let bytes = [UInt8](data)
-        var i = 0
-        while i + 3 <= bytes.count {
-            if i + 4 <= bytes.count && bytes[i] == 0 && bytes[i + 1] == 0 && bytes[i + 2] == 0 && bytes[i + 3] == 1 {
-                starts.append((i, 4))
-                i += 4
-            } else if bytes[i] == 0 && bytes[i + 1] == 0 && bytes[i + 2] == 1 {
-                starts.append((i, 3))
-                i += 3
-            } else {
-                i += 1
-            }
+extension RtcVideoRotation {
+    /// The same clockwise turn, as an image orientation.
+    var orientation: CGImagePropertyOrientation {
+        switch self {
+        case .deg0: return .up
+        case .deg90: return .right
+        case .deg180: return .down
+        case .deg270: return .left
         }
-        guard !starts.isEmpty else { return data.isEmpty ? [] : [data] }
-        var out: [Data] = []
-        for idx in 0..<starts.count {
-            let start = starts[idx].0 + starts[idx].1
-            let end = idx + 1 < starts.count ? starts[idx + 1].0 : bytes.count
-            if start < end {
-                out.append(Data(bytes[start..<end]))
-            }
-        }
-        return out
+    }
+}
+
+/// The two ways H.264 units are strung together: start codes (Annex B) and length prefixes (VideoToolbox).
+enum NhH264 {
+    static let lengthSize = 4
+    private static let startCode = Data([0, 0, 0, 1])
+
+    /// The sequence and picture parameter sets, which describe the video.
+    static func isParameterSet(_ nal: Data) -> Bool {
+        guard let first = nal.first else { return false }
+        return [7, 8].contains(first & 0x1F)
     }
 
-    /// Stops the decode timer, then waits for any decode already on `videoDecodeQueue`
-    /// before the sessions are taken and invalidated. A pump holds its own reference to
-    /// the decompression session, so invalidating first could tear it down mid-decode.
-    func stopVideoToolbox() {
-        lock.lock()
-        let vTimer = videoDecodeTimer
-        videoDecodeTimer = nil
-        lock.unlock()
-        vTimer?.cancel()
-        if DispatchQueue.getSpecific(key: Self.videoDecodeQueueToken) == nil {
-            videoDecodeQueue.sync {}
+    static func annexB(_ nals: [Data]) -> Data {
+        nals.reduce(into: Data()) { $0 += startCode + $1 }
+    }
+
+    static func lengthPrefixed(_ nals: [Data]) -> Data {
+        nals.reduce(into: Data()) { out, nal in
+            withUnsafeBytes(of: UInt32(nal.count).bigEndian) { out.append(contentsOf: $0) }
+            out.append(nal)
         }
-        lock.lock()
-        let comp = compressionSession
-        let decomp = decompressionSession
-        compressionSession = nil
-        decompressionSession = nil
-        formatDescription = nil
-        cachedSps = nil
-        cachedPps = nil
-        lock.unlock()
-        if let comp {
-            VTCompressionSessionCompleteFrames(comp, untilPresentationTimeStamp: .invalid)
-            VTCompressionSessionInvalidate(comp)
+    }
+
+    static func splitAnnexB(_ data: Data) -> [Data] {
+        let bytes = [UInt8](data)
+        var nals: [Data] = []
+        var start: Int?
+        var index = 0
+        while index + 2 < bytes.count {
+            guard bytes[index] == 0, bytes[index + 1] == 0, bytes[index + 2] == 1 else {
+                index += 1
+                continue
+            }
+            if let start {
+                // The zero of a four-byte start code belongs to the code, not to the unit before it.
+                let end = index > start && bytes[index - 1] == 0 ? index - 1 : index
+                nals.append(Data(bytes[start..<end]))
+            }
+            index += 3
+            start = index
         }
-        if let decomp {
-            VTDecompressionSessionWaitForAsynchronousFrames(decomp)
-            VTDecompressionSessionInvalidate(decomp)
+        if let start {
+            nals.append(Data(bytes[start...]))
         }
+        return nals.filter { !$0.isEmpty }
+    }
+
+    static func splitLengthPrefixed(_ data: Data) -> [Data] {
+        var nals: [Data] = []
+        var rest = data[...]
+        while rest.count > lengthSize {
+            let length = rest.prefix(lengthSize).reduce(0) { $0 << 8 | Int($1) }
+            rest = rest.dropFirst(lengthSize)
+            guard length > 0, length <= rest.count else { break }
+            nals.append(Data(rest.prefix(length)))
+            rest = rest.dropFirst(length)
+        }
+        return nals
     }
 }

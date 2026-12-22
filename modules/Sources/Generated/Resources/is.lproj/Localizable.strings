@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "Notað fyrir samstillingu við lightwalletd og útsendingu færslna. Við breytingu tengist veskið aftur.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Beina símtalamiðlara í gegnum %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Símtöl ná til miðlarans í gegnum %@ í stað þess að fara beint, svo hann sér aldrei IP-töluna þína. Búist er við meiri töf. Það þarf turns: eða TCP TURN-þjón í Símtalamiðlara hér að ofan.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Símtöl ná til miðlarans í gegnum %@ í stað þess að fara beint, svo hann sér aldrei IP-töluna þína. Búist er við meiri töf. Það þarf turns:-þjón í Símtalamiðlara hér að ofan.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym-blöndunarnet (mælt með)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "Blandar pökkum yfir fimm hopp. Spjall notar seed-hnúta á opna netinu í gegnum mixnetið. Nær ekki í .onion-vistföng.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Símtalamiðlari (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Valfrjálst. Símtöl senda hljóð og mynd í gegnum þennan þjón, svo tengiliðurinn þinn sér aldrei IP-töluna þína. Einn þjónn í hverri línu, með notandanafni og lykilorði í slóðinni.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Hver lína þarf turns:, turn:, stuns: eða stun: og hýsil, með gátt frá 1 til 65535 ef þú tilgreinir hana. Google-þjónar eru ekki leyfðir.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Hver lína þarf turns:, turn:, stuns: eða stun: og hýsil, með gátt frá 1 til 65535 ef þú tilgreinir hana. Google-þjónar eru ekki leyfðir. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Enginn miðlari stilltur. Símtöl geta ekki tengst fyrr en þú bætir einum við.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN-þjónar geta ekki miðlað símtölum. Bættu við turn: eða turns: þjóni.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Notað þegar símtöl fara beint. Til að beina símtölum í gegnum Nym eða Tor skaltu einnig bæta við turns: þjóni.";

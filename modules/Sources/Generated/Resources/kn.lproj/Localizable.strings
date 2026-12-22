@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "lightwalletd ಸಿಂಕ್ ಮತ್ತು ವಹಿವಾಟು ಪ್ರಸಾರಕ್ಕೆ ಬಳಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ಬದಲಾಯಿಸಿದರೆ ವಾಲೆಟ್ ಮತ್ತೆ ಸಂಪರ್ಕಗೊಳ್ಳುತ್ತದೆ.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "%@ ಮೂಲಕ ಕರೆ ರಿಲೇ ಮಾರ್ಗಿಸಿ";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "ಕರೆಗಳು ನೇರವಾಗಿ ಅಲ್ಲದೆ %@ ಮೂಲಕ ರಿಲೇ ಸರ್ವರ್ ತಲುಪುತ್ತವೆ, ಆದ್ದರಿಂದ ಅದು ನಿಮ್ಮ IP ನೋಡುವುದಿಲ್ಲ. ಹೆಚ್ಚು ವಿಳಂಬವಾಗಬಹುದು. ಮೇಲಿನ ಕರೆ ರಿಲೇಯಲ್ಲಿ turns: ಅಥವಾ TCP TURN ಸರ್ವರ್ ಬೇಕು.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "ಕರೆಗಳು ನೇರವಾಗಿ ಅಲ್ಲದೆ %@ ಮೂಲಕ ರಿಲೇ ಸರ್ವರ್ ತಲುಪುತ್ತವೆ, ಆದ್ದರಿಂದ ಅದು ನಿಮ್ಮ IP ನೋಡುವುದಿಲ್ಲ. ಹೆಚ್ಚು ವಿಳಂಬವಾಗಬಹುದು. ಮೇಲಿನ ಕರೆ ರಿಲೇಯಲ್ಲಿ turns: ಸರ್ವರ್ ಬೇಕು.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym ಮಿಕ್ಸ್‌ನೆಟ್ (ಶಿಫಾರಸು)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "ಐದು ಹಾಪ್‌ಗಳಾದ್ಯಂತ ಪ್ಯಾಕೆಟ್‌ಗಳನ್ನು ಮಿಶ್ರಣ ಮಾಡುತ್ತದೆ. ಚಾಟ್ ಮಿಕ್ಸ್‌ನೆಟ್ ಮೂಲಕ ಕ್ಲಿಯರ್‌ನೆಟ್ ಸೀಡ್‌ಗಳನ್ನು ಬಳಸುತ್ತದೆ. .onion ವಿಳಾಸಗಳನ್ನು ತಲುಪಲಾಗುವುದಿಲ್ಲ.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "ಕರೆ ರಿಲೇ (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "ಐಚ್ಛಿಕ. ಕರೆಗಳು ಧ್ವನಿ ಮತ್ತು ವೀಡಿಯೊವನ್ನು ಈ ಸರ್ವರ್ ಮೂಲಕ ಕಳುಹಿಸುತ್ತವೆ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಸಂಪರ್ಕಕ್ಕೆ ನಿಮ್ಮ IP ಕಾಣುವುದಿಲ್ಲ. ಪ್ರತಿ ಸಾಲಿಗೆ ಒಂದು ಸರ್ವರ್; ಬಳಕೆದಾರ ಹೆಸರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ವಿಳಾಸದಲ್ಲಿರಲಿ.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "ಪ್ರತಿ ಸಾಲಿಗೆ turns:, turn:, stuns: ಅಥವಾ stun: ಮತ್ತು ಹೋಸ್ಟ್ ಬೇಕು. ಪೋರ್ಟ್ ಕೊಟ್ಟರೆ ಅದು 1 ರಿಂದ 65535 ಇರಬೇಕು. Google ಸರ್ವರ್‌ಗಳಿಗೆ ಅನುಮತಿ ಇಲ್ಲ.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "ಪ್ರತಿ ಸಾಲಿಗೆ turns:, turn:, stuns: ಅಥವಾ stun: ಮತ್ತು ಹೋಸ್ಟ್ ಬೇಕು. ಪೋರ್ಟ್ ಕೊಟ್ಟರೆ ಅದು 1 ರಿಂದ 65535 ಇರಬೇಕು. Google ಸರ್ವರ್‌ಗಳಿಗೆ ಅನುಮತಿ ಇಲ್ಲ. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "ರಿಲೇ ಹೊಂದಿಸಿಲ್ಲ. ಒಂದನ್ನು ಸೇರಿಸುವವರೆಗೆ ಕರೆಗಳು ಸಂಪರ್ಕವಾಗುವುದಿಲ್ಲ.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN ಸರ್ವರ್‌ಗಳು ಕರೆಗಳನ್ನು ರಿಲೇ ಮಾಡಲಾರವು. turn: ಅಥವಾ turns: ಸರ್ವರ್ ಸೇರಿಸಿ.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "ಕರೆಗಳು ನೇರವಾಗಿ ಹೋದಾಗ ಇದು ಬಳಕೆಯಾಗುತ್ತದೆ. Nym ಅಥವಾ Tor ಮೂಲಕ ಕಳುಹಿಸಲು turns: ಸರ್ವರ್ ಕೂಡ ಸೇರಿಸಿ.";

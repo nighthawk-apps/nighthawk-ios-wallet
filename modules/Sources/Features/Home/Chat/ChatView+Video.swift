@@ -20,6 +20,7 @@ import WalletStorage
 // MARK: - Live Video Strip
 struct CallVideoStripView: View {
     let localVideoEnabled: Bool
+    let peerCameraOn: Bool
     @State private var remoteImage: CGImage?
     @State private var previewSession: AVCaptureSession?
     private static let ciContext = CIContext(options: nil)
@@ -29,13 +30,13 @@ struct CallVideoStripView: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 10)
                     .fill(Color.black.opacity(0.75))
-                if let remoteImage {
+                if let remoteImage, peerCameraOn {
                     Image(decorative: remoteImage, scale: 1.0, orientation: .up)
                         .resizable()
-                        .scaledToFill()
+                        .scaledToFit()
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                 } else {
-                    Text(L10n.Nighthawk.Calls.waitingForVideo)
+                    Text(remoteImage == nil ? L10n.Nighthawk.Calls.waitingForVideo : L10n.Nighthawk.Calls.cameraOff)
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 12))
                         .foregroundColor(StealthTheme.Colors.textMuted)
                 }
@@ -59,8 +60,8 @@ struct CallVideoStripView: View {
             }
         }
         .onAppear {
-            NhRtcMediaController.shared.onRemoteDecodedFrame = { pixelBuffer in
-                let ciImage = CIImage(cvPixelBuffer: pixelBuffer)
+            NhRtcMediaController.shared.onRemotePicture = { picture in
+                let ciImage = CIImage(cvPixelBuffer: picture.pixels).oriented(picture.orientation)
                 guard let cgImage = Self.ciContext.createCGImage(ciImage, from: ciImage.extent) else { return }
                 DispatchQueue.main.async {
                     remoteImage = cgImage
@@ -82,7 +83,7 @@ struct CallVideoStripView: View {
             }
         }
         .onDisappear {
-            NhRtcMediaController.shared.onRemoteDecodedFrame = nil
+            NhRtcMediaController.shared.onRemotePicture = nil
         }
     }
 }

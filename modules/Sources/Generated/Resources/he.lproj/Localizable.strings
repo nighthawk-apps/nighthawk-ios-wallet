@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "משמש לסנכרון מול lightwalletd ולשידור עסקאות. שינוי מחבר את הארנק מחדש.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "ניתוב ממסר השיחות דרך %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "השיחות מגיעות לשרת הממסר דרך %@ במקום ישירות, כך שהוא לא רואה את כתובת ה-IP. צפוי עיכוב גדול יותר. נדרש שרת turns: או TCP TURN בממסר השיחות למעלה.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "השיחות מגיעות לשרת הממסר דרך %@ במקום ישירות, כך שהוא לא רואה את כתובת ה-IP. צפוי עיכוב גדול יותר. נדרש שרת turns: בממסר השיחות למעלה.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "רשת ערבוב Nym (מומלץ)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "מערבב מנות בחמישה דילוגים. הצ'אט משתמש בזרעי הרשת הגלויה דרך רשת הערבוב. לא מגיע לכתובות ‎.onion.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "ממסר שיחות (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "אופציונלי. השיחות מעבירות שמע ווידאו דרך השרת הזה, כך שאיש הקשר לא רואה את כתובת ה-IP. שרת אחד בכל שורה, עם שם המשתמש והסיסמה בכתובת.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "כל שורה צריכה turns:, turn:, stuns: או stun: ומארח, עם פורט מ-1 עד 65535 אם מציינים פורט. שרתי Google אינם מורשים.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "כל שורה צריכה turns:, turn:, stuns: או stun: ומארח, עם פורט מ-1 עד 65535 אם מציינים פורט. שרתי Google אינם מורשים. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "לא הוגדר ממסר. אי אפשר לחבר שיחות עד שמוסיפים אחד.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "שרתי STUN לא יכולים להעביר שיחות. הוסף שרת turn: או turns:.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "בשימוש כשהשיחות עוברות ישירות. כדי לנתב שיחות דרך Nym או Tor, הוסף גם שרת turns:.";

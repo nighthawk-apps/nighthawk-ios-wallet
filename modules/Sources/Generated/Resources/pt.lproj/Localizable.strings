@@ -792,11 +792,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "Servidor";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "O servidor lightwalletd de onde a carteira sincroniza.";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Encaminhar o relay da chamada por %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "As chamadas chegam ao servidor de relay por %@ em vez de diretamente, então ele nunca vê seu IP. Espere mais atraso. É preciso um servidor turns: ou um servidor TURN TCP em Relay da chamada, acima.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "As chamadas chegam ao servidor de relay por %@ em vez de diretamente, então ele nunca vê seu IP. Espere mais atraso. É preciso um servidor turns: em Relay da chamada, acima.";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Relay da chamada (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Opcional. As chamadas enviam áudio e vídeo por este servidor, para que seu contato nunca veja seu IP. Um servidor por linha, com o nome de usuário e a senha no endereço.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Cada linha precisa de turns:, turn:, stuns: ou stun: e um host, com uma porta de 1 a 65535 se você informar uma. Servidores do Google não são permitidos.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Cada linha precisa de turns:, turn:, stuns: ou stun: e um host, com uma porta de 1 a 65535 se você informar uma. Servidores do Google não são permitidos. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Nenhum relay definido. As chamadas não conectam até você adicionar um.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "Servidores STUN não retransmitem chamadas. Adicione um servidor turn: ou turns:.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Usado quando as chamadas são diretas. Para encaminhar chamadas pelo Nym ou Tor, adicione também um servidor turns:.";

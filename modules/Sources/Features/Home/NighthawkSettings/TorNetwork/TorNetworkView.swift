@@ -180,14 +180,17 @@ private extension NighthawkSetting.PrivacyNetwork {
 // MARK: - Section 1: Calls through the privacy network
 private struct CallRelayToggle: View {
     let networkName: String
+    /// Direct connections are disabled, which includes the one to the relay.
+    let required: Bool
     @AppStorage(NhCallIceConfig.relayOverNetworkDefaultsKey) private var enabled = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Toggle(isOn: $enabled) {
+            Toggle(isOn: required ? .constant(true) : $enabled) {
                 Text(L10n.Nighthawk.SettingsTab.TorNetwork.callRelayViaNetwork(networkName))
                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 15))
             }
+            .disabled(required)
             Text(L10n.Nighthawk.SettingsTab.TorNetwork.callRelayViaNetworkDesc(networkName))
                 .font(.custom(FontFamily.PulpDisplay.regular.name, size: 12))
                 .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.7))
@@ -198,7 +201,10 @@ private struct CallRelayToggle: View {
 
 private extension TorNetworkView {
     var callRelaySection: some View {
-        CallRelayToggle(networkName: store.privacyNetwork == .tor ? "Tor" : "Nym")
+        CallRelayToggle(
+            networkName: store.privacyNetwork == .tor ? "Tor" : "Nym",
+            required: store.disableDirectConnection
+        )
             .padding(.horizontal, 25)
     }
 }

@@ -790,11 +790,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "Serveur";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "Le serveur lightwalletd depuis lequel le portefeuille se synchronise.";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Acheminer le relais d'appel via %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Les appels joignent le serveur relais via %@ plutôt qu'en direct : il ne voit donc jamais votre IP. Le délai sera plus long. Il faut un serveur turns: ou TURN TCP dans Relais d'appel ci-dessus.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Les appels joignent le serveur relais via %@ plutôt qu'en direct : il ne voit donc jamais votre IP. Le délai sera plus long. Il faut un serveur turns: dans Relais d'appel ci-dessus.";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Relais d'appel (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Facultatif. Les appels envoient l'audio et la vidéo via ce serveur : votre contact ne voit jamais votre IP. Un serveur par ligne, avec le nom d'utilisateur et le mot de passe dans l'adresse.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Chaque ligne doit avoir turns:, turn:, stuns: ou stun: et un hôte, avec un port de 1 à 65535 si vous en indiquez un. Les serveurs Google ne sont pas autorisés.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Chaque ligne doit avoir turns:, turn:, stuns: ou stun: et un hôte, avec un port de 1 à 65535 si vous en indiquez un. Les serveurs Google ne sont pas autorisés. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Aucun relais défini. Les appels ne peuvent pas se connecter tant que vous n'en ajoutez pas un.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "Les serveurs STUN ne peuvent pas relayer les appels. Ajoutez un serveur turn: ou turns:.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Utilisé pour les appels en direct. Pour passer par Nym ou Tor, ajoutez aussi un serveur turns:.";

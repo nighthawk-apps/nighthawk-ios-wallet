@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "Използва се за синхронизация с lightwalletd и излъчване на транзакции. При промяна портфейлът се свързва отново.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Насочи релето за обаждания през %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Обажданията достигат до релейния сървър през %@ вместо директно, затова той никога не вижда IP адреса ви. Очаквайте по-голямо забавяне. Нужен е сървър turns: или TCP TURN в „Реле за обаждания“ по-горе.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Обажданията достигат до релейния сървър през %@ вместо директно, затова той никога не вижда IP адреса ви. Очаквайте по-голямо забавяне. Нужен е сървър turns: в „Реле за обаждания“ по-горе.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym mixnet (препоръчително)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "Смесва пакетите през пет хопа. Чатът използва seed възлите от откритата мрежа през mixnet. Не достига .onion адреси.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Реле за обаждания (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "По избор. Обажданията изпращат аудио и видео през този сървър, затова контактът ви никога не вижда IP адреса ви. По един сървър на ред, с потребителското име и паролата в адреса.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Всеки ред трябва да съдържа turns:, turn:, stuns: или stun: и хост, с порт от 1 до 65535, ако посочите такъв. Сървърите на Google не са позволени.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Всеки ред трябва да съдържа turns:, turn:, stuns: или stun: и хост, с порт от 1 до 65535, ако посочите такъв. Сървърите на Google не са позволени. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Няма зададено реле. Обажданията не могат да се свържат, докато не добавите такова.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN сървърите не могат да ретранслират обаждания. Добавете сървър turn: или turns:.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Използва се, когато обажданията са директни. За насочване през Nym или Tor добавете и сървър turns:.";

@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "Folosit pentru sincronizarea lightwalletd și difuzarea tranzacțiilor. Schimbarea reconectează portofelul.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Dirijează releul de apel prin %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Apelurile ajung la serverul releu prin %@, nu direct, astfel încât acesta nu îți vede niciodată IP-ul. Așteaptă-te la o întârziere mai mare. Ai nevoie de un server turns: sau TURN TCP în Releu de apel, mai sus.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Apelurile ajung la serverul releu prin %@, nu direct, astfel încât acesta nu îți vede niciodată IP-ul. Așteaptă-te la o întârziere mai mare. Ai nevoie de un server turns: în Releu de apel, mai sus.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Mixnet Nym (recomandat)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "Amestecă pachetele pe cinci hopuri. Chatul folosește seed-urile clearnet prin mixnet. Nu poate ajunge la adrese .onion.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Releu de apel (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Opțional. Apelurile trimit audio și video prin acest server, astfel încât contactul nu îți vede niciodată IP-ul. Câte un server pe linie, cu numele de utilizator și parola în adresă.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Fiecare linie trebuie să conțină turns:, turn:, stuns: sau stun: și o gazdă, cu un port de la 1 la 65535 dacă indici unul. Serverele Google nu sunt permise.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Fiecare linie trebuie să conțină turns:, turn:, stuns: sau stun: și o gazdă, cu un port de la 1 la 65535 dacă indici unul. Serverele Google nu sunt permise. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Niciun releu setat. Apelurile nu se pot conecta până nu adaugi unul.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "Serverele STUN nu pot retransmite apelurile. Adaugă un server turn: sau turns:.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Folosit când apelurile merg direct. Pentru a dirija apelurile prin Nym sau Tor, adaugă și un server turns:.";

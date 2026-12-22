@@ -2,326 +2,301 @@
 //  NhRtcMediaController.swift
 //  Home
 //
-//  Live 1:1 WebRTC audio + video controller backed by the isolated
-//  BlackhawkRtc.xcframework (str0m + pure-Rust Opus + VideoToolbox + AVAudioEngine).
+//  Connects the native call engine to the microphone, the speaker, the camera and the screen.
 //
 
 import AVFoundation
 import BlackhawkRtc
-import CoreMedia
-import CoreVideo
 import Foundation
 import UIKit
-import VideoToolbox
-
-public struct NhRtcStartResult: Sendable {
-    public let offerWire: String
-    public let localUfrag: String
-    public let localDtlsFpHex: String
-}
-
-public struct NhRtcAnswerResult: Sendable {
-    public let answerWire: String
-    public let localUfrag: String
-    public let localDtlsFpHex: String
-}
-
-public struct NhRtcPollUpdate: Equatable, Sendable {
-    public let callId: String
-    public let mediaLinked: Bool
-    public let sasCode: String?
-    public let outgoingSignals: [String]
-}
-
-/// Retained for the life of the controller. VideoToolbox callbacks hold this box, never a
-/// raw `CallEngine`, and read the engine weakly so `stop()` cannot leave a dangling pointer.
-final class RtcEngineBox: @unchecked Sendable {
-    private let gate = NSLock()
-    private weak var engine: CallEngine?
-
-    func current() -> CallEngine? {
-        gate.lock()
-        defer { gate.unlock() }
-        return engine
-    }
-
-    func store(_ engine: CallEngine?) {
-        gate.lock()
-        self.engine = engine
-        gate.unlock()
-    }
-}
-
-final class RtcDecodeOwnerBox: @unchecked Sendable {
-    weak var owner: NhRtcMediaController?
-}
 
 public final class NhRtcMediaController: @unchecked Sendable {
     public static let shared = NhRtcMediaController()
 
-    let lock = NSLock()
-    var engine: CallEngine?
-    var activeCallId: String = ""
-    var activeVideo: Bool = false
-    var mediaPumpsStarted: Bool = false
-    #if os(iOS)
-    var callBackgroundTask: UIBackgroundTaskIdentifier = .invalid
-    var wantsBackgroundTask = false
-    #endif
-    var pollTimer: DispatchSourceTimer?
-    var pollContinuation: AsyncStream<NhRtcPollUpdate>.Continuation?
+    /// Everything that belongs to one call and goes away with it.
+    private final class ActiveCall {
+        let callId: String
+        let engine: CallEngine
+        let events: AsyncStream<NhCallEvent>.Continuation
+        var cameraOn = true
+        var media = NhCallMedia()
+        var statusTimer: DispatchSourceTimer?
+        var audio: NhCallAudio?
+        var video: NhCallVideo?
 
-    var audioEngine: AVAudioEngine?
-    var playerNode: AVAudioPlayerNode?
-    var audioPlaybackTimer: DispatchSourceTimer?
-    var pcmRingBuffer: [Int16] = []
+        init(callId: String, engine: CallEngine, events: AsyncStream<NhCallEvent>.Continuation) {
+            self.callId = callId
+            self.engine = engine
+            self.events = events
+        }
+    }
 
-    static let captureQueueToken = DispatchSpecificKey<Void>()
-    static let videoDecodeQueueToken = DispatchSpecificKey<Void>()
-    static let audioPlaybackQueueToken = DispatchSpecificKey<Void>()
-    let engineBox = RtcEngineBox()
-    let decodeOwnerBox = RtcDecodeOwnerBox()
-    var compressionSession: VTCompressionSession?
-    var decompressionSession: VTDecompressionSession?
-    var formatDescription: CMVideoFormatDescription?
-    var cachedSps: Data?
-    var cachedPps: Data?
-    var videoDecodeTimer: DispatchSourceTimer?
-    var captureSession: AVCaptureSession?
-    var cameraOutputOwner: CameraCaptureDelegate?
-    let captureQueue: DispatchQueue = {
-        let queue = DispatchQueue(label: "com.nighthawkapps.rtc.camera", qos: .userInitiated)
-        queue.setSpecific(key: NhRtcMediaController.captureQueueToken, value: ())
-        return queue
-    }()
-    let videoDecodeQueue: DispatchQueue = {
-        let queue = DispatchQueue(label: "com.nighthawkapps.rtc.videodecode", qos: .userInitiated)
-        queue.setSpecific(key: NhRtcMediaController.videoDecodeQueueToken, value: ())
-        return queue
-    }()
-    let audioPlaybackQueue: DispatchQueue = {
-        let queue = DispatchQueue(label: "com.nighthawkapps.rtc.audioplayback", qos: .userInteractive)
-        queue.setSpecific(key: NhRtcMediaController.audioPlaybackQueueToken, value: ())
-        return queue
-    }()
-    var audioInterruptionObserver: NSObjectProtocol?
-    public var onRemoteDecodedFrame: (@Sendable (CVPixelBuffer) -> Void)?
+    private static let statusInterval = DispatchTimeInterval.milliseconds(100)
 
+    /// Everything that touches the engine runs here, one at a time and in order: starting an engine
+    /// looks up the TURN server's name, and a hangup must not overtake the start it follows.
+    private let queue = DispatchQueue(label: "com.nighthawkapps.rtc.call", qos: .userInitiated)
+    private var active: ActiveCall?
+    /// False in tests that connect two calls on a machine without a microphone or camera.
+    private let usesDevices: Bool
+
+    /// Guards the values below, which other threads read.
+    private let lock = NSLock()
+    private var liveCallId: String?
+    private var previewSession: AVCaptureSession?
+    private var remotePictureHandler: (@Sendable (NhRemotePicture) -> Void)?
+
+    @MainActor private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+
+    init(usesDevices: Bool = true) {
+        self.usesDevices = usesDevices
+    }
+
+    /// True from the moment a call is placed or offered until it ends.
     public var hasActiveCall: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return engine != nil
+        lock.withLock { liveCallId != nil }
     }
 
+    /// The running camera, for the preview of our own picture.
     public var localCaptureSession: AVCaptureSession? {
-        lock.lock()
-        defer { lock.unlock() }
-        return captureSession
+        lock.withLock { previewSession }
     }
 
-    private init() {
-        decodeOwnerBox.owner = self
+    /// Receives every decoded picture of the peer, on a background thread.
+    public var onRemotePicture: (@Sendable (NhRemotePicture) -> Void)? {
+        get { lock.withLock { remotePictureHandler } }
+        set { lock.withLock { remotePictureHandler = newValue } }
     }
 
-    public func startOutgoing(
-        callId: String,
-        video: Bool,
-        iceConfig: NhCallIceConfig
-    ) -> (result: NhRtcStartResult, updates: AsyncStream<NhRtcPollUpdate>)? {
-        let nowS = UInt64(Date().timeIntervalSince1970)
-        guard let eng = createEngine(video: video, iceConfig: iceConfig) else {
-            return nil
-        }
-        do {
-            let wire = try eng.startOutgoing(callId: callId, nowUnixS: nowS, video: video)
-            let fingerprint = eng.localDtlsFingerprintHex()
-            let ufrag = eng.localIceUfrag()
-            let stream = installEngine(eng, callId: callId, video: video)
-            return (
-                NhRtcStartResult(offerWire: wire, localUfrag: ufrag, localDtlsFpHex: fingerprint),
-                stream
-            )
-        } catch {
-            return nil
-        }
+    public func startOutgoing(callId: String, video: Bool, iceConfig: NhCallIceConfig) -> AsyncStream<NhCallEvent> {
+        begin(callId: callId, iceConfig: iceConfig) { try $0.startOutgoing(callId: callId, video: video) }
     }
 
-    public func prepareIncomingOffer(
-        callId: String,
-        offerWire: String,
-        video: Bool,
-        iceConfig: NhCallIceConfig
-    ) -> (immediateSignals: [String], updates: AsyncStream<NhRtcPollUpdate>)? {
-        let nowS = UInt64(Date().timeIntervalSince1970)
-        guard let eng = createEngine(video: video, iceConfig: iceConfig) else {
-            return nil
-        }
-        do {
-            let signals = try eng.applySignal(wire: offerWire, nowUnixS: nowS)
-            let stream = installEngine(eng, callId: callId, video: video)
-            return (signals, stream)
-        } catch {
-            return nil
-        }
+    public func receiveOffer(callId: String, offer: String, iceConfig: NhCallIceConfig) -> AsyncStream<NhCallEvent> {
+        begin(callId: callId, iceConfig: iceConfig) { try $0.applySignal(wire: offer) }
     }
 
-    public func acceptIncoming(acceptVideo: Bool) -> NhRtcAnswerResult? {
-        let nowS = UInt64(Date().timeIntervalSince1970)
-        lock.lock()
-        guard let eng = engine else {
-            lock.unlock()
-            return nil
-        }
-        let useVideo = activeVideo && acceptVideo
-        activeVideo = useVideo
-        lock.unlock()
-
-        do {
-            guard let answerWire = try eng.acceptIncoming(nowUnixS: nowS, acceptVideo: acceptVideo) else {
-                return nil
-            }
-            let fingerprint = eng.localDtlsFingerprintHex()
-            let ufrag = eng.localIceUfrag()
-            startMediaPumpsIfNeeded(withVideo: useVideo)
-            return NhRtcAnswerResult(answerWire: answerWire, localUfrag: ufrag, localDtlsFpHex: fingerprint)
-        } catch {
-            return nil
-        }
+    public func accept(video: Bool) {
+        goLive(video: video) { try $0.acceptIncoming(video: video) }
     }
 
-    public func applyRemoteSignal(
-        wire: String,
-        isAnswer: Bool = false,
-        answerHasVideo: Bool = false
-    ) -> [String] {
-        let nowS = UInt64(Date().timeIntervalSince1970)
-        lock.lock()
-        guard let eng = engine else {
-            lock.unlock()
-            return []
-        }
-        if isAnswer {
-            activeVideo = activeVideo && answerHasVideo
-        }
-        let useVideo = activeVideo
-        lock.unlock()
+    public func applyAnswer(_ wire: String, video: Bool) {
+        goLive(video: video) { try $0.applySignal(wire: wire) }
+    }
 
-        let signals = (try? eng.applySignal(wire: wire, nowUnixS: nowS)) ?? []
-        if isAnswer {
-            startMediaPumpsIfNeeded(withVideo: useVideo)
-        }
-        return signals
+    public func applySignal(_ wire: String) {
+        onCall { try? $0.engine.applySignal(wire: wire) }
     }
 
     public func setMuted(_ muted: Bool) {
-        lock.lock()
-        let eng = engine
-        lock.unlock()
-        eng?.setMuted(muted: muted)
+        onCall { $0.engine.setMuted(muted: muted) }
     }
 
-    public func setVideoEnabled(_ enabled: Bool) {
-        lock.lock()
-        let eng = engine
-        let started = mediaPumpsStarted
-        activeVideo = enabled
-        lock.unlock()
-        eng?.setVideoEnabled(enabled: enabled)
-        guard eng != nil, started else { return }
-        if enabled {
-            startVideoDecodeLoopIfNeeded()
-            startCameraCaptureIfAuthorized()
-        } else {
-            stopCameraCapture()
+    public func setCameraOn(_ isOn: Bool) {
+        onCall { call in
+            call.cameraOn = isOn
+            call.engine.setCameraOn(on: isOn)
+            call.video?.setCameraOn(isOn)
         }
     }
 
-    public func regatherIce() -> [String] {
-        lock.lock()
-        let eng = engine
-        lock.unlock()
-        guard let eng else { return [] }
-        let nowS = UInt64(Date().timeIntervalSince1970)
-        return eng.regatherIce(nowUnixS: nowS)
+    public func regatherIce() {
+        onCall { $0.engine.regatherIce() }
     }
 
-    /// Encode a captured `CVPixelBuffer` via `VTCompressionSession` into H.264 Annex-B
-    /// and push it into `CallEngine.pushEncodedVideo`.
-    public func pushCameraPixelBuffer(_ pixelBuffer: CVPixelBuffer, presentationTime: CMTime) {
-        lock.lock()
-        let eng = engine
-        let videoOn = activeVideo
-        lock.unlock()
-        guard let eng, videoOn else { return }
+    public func stop(sayGoodbye: Bool = false) {
+        lock.withLock { liveCallId = nil }
+        queue.async { [self] in
+            if let call = active {
+                close(call, sayGoodbye: sayGoodbye)
+            }
+            DarkircDaemonManager.shared.callDidEnd()
+        }
+    }
 
-        let width = Int32(CVPixelBufferGetWidth(pixelBuffer))
-        let height = Int32(CVPixelBufferGetHeight(pixelBuffer))
-        guard width > 0, height > 0 else { return }
+    // MARK: - On the call queue
 
-        ensureCompressionSession(width: width, height: height, engine: eng)
-        lock.lock()
-        let session = compressionSession
-        lock.unlock()
-        guard let session else { return }
+    private func onCall(_ action: @escaping @Sendable (ActiveCall) -> Void) {
+        queue.async { [self] in
+            if let call = active {
+                action(call)
+            }
+        }
+    }
 
-        VTCompressionSessionEncodeFrame(
-            session,
-            imageBuffer: pixelBuffer,
-            presentationTimeStamp: presentationTime,
-            duration: CMTime(value: 1, timescale: 15),
-            frameProperties: nil,
-            sourceFrameRefcon: nil,
-            infoFlagsOut: nil
+    private func begin(
+        callId: String,
+        iceConfig: NhCallIceConfig,
+        start: @escaping @Sendable (CallEngine) throws -> Void
+    ) -> AsyncStream<NhCallEvent> {
+        stop()
+        lock.withLock { liveCallId = callId }
+        let (stream, events) = AsyncStream<NhCallEvent>.makeStream()
+        queue.async { [self] in
+            do {
+                let engine = try Self.makeEngine(iceConfig)
+                try start(engine)
+                let call = ActiveCall(callId: callId, engine: engine, events: events)
+                active = call
+                events.yield(.ready)
+                watch(call)
+            } catch {
+                forget(callId)
+                events.yield(.failed)
+                events.finish()
+            }
+        }
+        return stream
+    }
+
+    private func goLive(video: Bool, connect: @escaping @Sendable (CallEngine) throws -> Void) {
+        onCall { [self] call in
+            do {
+                try connect(call.engine)
+            } catch {
+                call.events.yield(.failed)
+                return
+            }
+            guard usesDevices else { return }
+            beginBackgroundTask()
+            let engine = call.engine
+            let audio = NhCallAudio(push: { try? engine.pushAudio(pcm: $0) }, pull: { engine.pullAudio() })
+            call.audio = audio
+            audio.start()
+            guard video else { return }
+            let camera = NhCallVideo(
+                push: { try? engine.pushVideo(frame: $0) },
+                pop: { engine.popVideo() },
+                show: { [weak self] in self?.onRemotePicture?($0) },
+                preview: { [weak self] in self?.setPreview($0, callId: call.callId) }
+            )
+            call.video = camera
+            camera.start(cameraOn: call.cameraOn)
+        }
+    }
+
+    private func watch(_ call: ActiveCall) {
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now(), repeating: Self.statusInterval)
+        timer.setEventHandler { [weak self, weak call] in
+            guard let self, let call, active === call else { return }
+            report(call)
+        }
+        call.statusTimer = timer
+        timer.resume()
+    }
+
+    /// Passes on what the engine reports.
+    private func report(_ call: ActiveCall) {
+        let status = call.engine.poll()
+        if !status.outgoingSignals.isEmpty {
+            call.events.yield(.signals(status.outgoingSignals))
+        }
+        if status.state == .ended {
+            call.events.yield(.ended(NhCallEndReason(status.endReason)))
+            forget(call.callId)
+            close(call, sayGoodbye: false)
+            DarkircDaemonManager.shared.callDidEnd()
+            return
+        }
+        call.video?.tuneEncoder(bitrate: Int(status.videoBitrateBps), keyframeWanted: status.keyframeWanted)
+        let media = NhCallMedia(
+            linked: status.mediaLinked,
+            sasCode: status.sasCode,
+            peerMuted: status.peerMuted,
+            peerCameraOn: status.peerCameraOn
         )
-    }
-
-    @discardableResult
-    public func stop(emitEndSignal: Bool = false) -> String? {
-        let nowS = UInt64(Date().timeIntervalSince1970)
-        lock.lock()
-        let retainedEngine = engine
-        let endWire = emitEndSignal ? retainedEngine?.end(nowUnixS: nowS) : nil
-        pollTimer?.cancel()
-        pollTimer = nil
-        pollContinuation?.finish()
-        pollContinuation = nil
-        activeCallId = ""
-        activeVideo = false
-        mediaPumpsStarted = false
-        lock.unlock()
-
-        // Camera and VideoToolbox finish while the engine is still alive.
-        stopCameraCapture()
-        stopAudioEngine()
-        stopVideoToolbox()
-
-        lock.lock()
-        engine = nil
-        lock.unlock()
-        engineBox.store(nil)
-        _ = retainedEngine
-        #if os(iOS)
-        endCallBackgroundTask()
-        #endif
-        DarkircDaemonManager.shared.callDidEnd()
-        return endWire
-    }
-
-    final class CameraCaptureDelegate: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
-        weak var owner: NhRtcMediaController?
-
-        init(owner: NhRtcMediaController) {
-            self.owner = owner
+        if media != call.media {
+            call.media = media
+            call.events.yield(.media(media))
         }
+    }
 
-        func captureOutput(
-            _ output: AVCaptureOutput,
-            didOutput sampleBuffer: CMSampleBuffer,
-            from connection: AVCaptureConnection
-        ) {
-            guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-            let pts = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
-            owner?.pushCameraPixelBuffer(pixelBuffer, presentationTime: pts)
+    private func close(_ call: ActiveCall, sayGoodbye: Bool) {
+        active = nil
+        call.statusTimer?.cancel()
+        call.audio?.stop()
+        call.video?.stop()
+        let goodbye = call.engine.end()
+        if sayGoodbye, let goodbye {
+            call.events.yield(.signals([goodbye]))
+        }
+        call.events.finish()
+        endBackgroundTask()
+    }
+
+    /// Only the call that ended: the user may already have started the next one.
+    private func forget(_ callId: String) {
+        lock.withLock {
+            if liveCallId == callId {
+                liveCallId = nil
+            }
+        }
+    }
+
+    private func setPreview(_ session: AVCaptureSession?, callId: String) {
+        lock.withLock {
+            if session == nil || liveCallId == callId {
+                previewSession = session
+            }
+        }
+    }
+
+    /// Resolves the TURN server's name, so it can take seconds.
+    static func makeEngine(_ iceConfig: NhCallIceConfig) throws -> CallEngine {
+        guard !iceConfig.hasUnsupportedRemoteRelaySocks else {
+            throw RtcEngineError.ConfigError(message: "the relay's SOCKS proxy must be on this device")
+        }
+        let proxyAuth = NhRtcProxyAuth.forRelay(
+            port: iceConfig.relaySocksPort,
+            inProcessProxy: iceConfig.relaySocksUseInProcessAuth
+        )
+        return try CallEngine(config: RtcEngineConfig(
+            icePolicy: iceConfig.requiresTurnRelay ? .turnRelayOnly : .allowDirectWithWarning,
+            iceServers: iceConfig.preferredIceServers(),
+            disableDirectConnection: iceConfig.disableDirectConnection,
+            turnCredentials: nil,
+            relaySocksPort: iceConfig.relaySocksPort,
+            relaySocksUsername: proxyAuth?.username,
+            relaySocksPassword: proxyAuth?.password
+        ))
+    }
+
+    // MARK: - Background time
+
+    private func beginBackgroundTask() {
+        Task { @MainActor in
+            guard hasActiveCall, backgroundTask == .invalid else { return }
+            backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "nighthawk.call") { [weak self] in
+                MainActor.assumeIsolated { self?.endBackgroundTaskOnMain() }
+            }
+        }
+    }
+
+    private func endBackgroundTask() {
+        Task { @MainActor in
+            // A new call may have started meanwhile and still needs it.
+            if !hasActiveCall {
+                endBackgroundTaskOnMain()
+            }
+        }
+    }
+
+    @MainActor
+    private func endBackgroundTaskOnMain() {
+        guard backgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTask)
+        backgroundTask = .invalid
+    }
+}
+
+private extension NhCallEndReason {
+    init(_ reason: RtcCallEndReason?) {
+        switch reason {
+        case .local, .peerHungUp: self = .hungUp
+        case .peerRejected: self = .rejected
+        case .connectionLost, nil: self = .connectionLost
+        case .verificationFailed: self = .verificationFailed
         }
     }
 }

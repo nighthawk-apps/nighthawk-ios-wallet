@@ -62,7 +62,7 @@ public struct Chat {
         case toggleCallVideoTapped
         case dismissCallBannerTapped
         case openCallThreadTapped
-        case callMediaStateUpdated(callId: String, mediaLinked: Bool, sasCode: String?)
+        case callEvent(callId: String, NhCallEvent)
         case sendCallSignalWires(peer: String, wires: [String])
         case queueCallSignal(peer: String, wire: String)
         case sharePubkeyTapped
@@ -90,11 +90,12 @@ public struct Chat {
         }
     }
 
-    enum CancelID { case readLoop, connection, callMedia, incomingRingTimeout, outboxResend }
+    enum CancelID { case readLoop, connection, incomingRingTimeout, outboxResend }
 
     @Dependency(\.userStoredPreferences) var userStoredPreferences
     @Dependency(\.continuousClock) var clock
     @Dependency(\.darkircRuntime) var darkircRuntime
+    @Dependency(\.callMedia) var callMedia
 
     public var body: some ReducerOf<Self> {
         BindingReducer()

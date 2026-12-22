@@ -224,7 +224,8 @@ extension ChatView {
                             .foregroundColor(accentColor)
                             .lineLimit(2)
                         let metaParts: [String] = [
-                            store.callSasCode.map { "Code \($0) · compare with your contact" }
+                            store.callSasCode.map { "Code \($0) · compare with your contact" },
+                            store.callPeerMuted ? L10n.Nighthawk.Calls.peerMuted : nil
                         ].compactMap { $0 }
                         if !metaParts.isEmpty {
                             Text(metaParts.joined(separator: " · "))
@@ -387,7 +388,7 @@ extension ChatView {
 
     @ViewBuilder
     var callVideoStrip: some View {
-        CallVideoStripView(localVideoEnabled: store.callVideoEnabled)
+        CallVideoStripView(localVideoEnabled: store.callVideoEnabled, peerCameraOn: store.callPeerCameraOn)
             .frame(height: 176)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)

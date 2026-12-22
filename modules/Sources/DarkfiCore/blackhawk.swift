@@ -46,6 +46,13 @@ fileprivate extension ForeignBytes {
             data: rawBufferPointer.baseAddress?.assumingMemoryBound(to: UInt8.self)
         )
     }
+
+    init(mutableRawBufferPointer: UnsafeMutableRawBufferPointer) {
+        self.init(
+            len: Int32(mutableRawBufferPointer.count),
+            data: mutableRawBufferPointer.baseAddress?.assumingMemoryBound(to: UInt8.self)
+        )
+    }
 }
 
 // Converter for `&[u8]` / `[ByRef] bytes` arguments.
@@ -84,6 +91,21 @@ fileprivate enum FfiConverterByRefBytes: FfiConverter {
 
     static func write(_ value: Data, into buf: inout [UInt8]) {
         fatalError("ByRef bytes cannot be written to a buffer: zero-copy &[u8] is only supported in argument position, not nested in records/options/etc.")
+    }
+}
+
+// Converter for `&mut [u8]` / `[ByMutRef] bytes` arguments.
+//
+// Zero-copy and foreign -> Rust only, like `FfiConverterByRefBytes`, but the
+// buffer is writable: Rust's writes through the pointer land directly in the
+// caller's `Data`. The scope-bound `lower(_:_body:)` takes the `Data` `inout`
+// and runs the full FFI call inside `withUnsafeMutableBytes`, whose pointer is
+// only valid for the closure's duration.
+fileprivate enum FfiConverterByMutRefBytes {
+    static func lower<R>(_ value: inout Data, _ body: (ForeignBytes) throws -> R) rethrows -> R {
+        return try value.withUnsafeMutableBytes { rawBuf in
+            try body(ForeignBytes(mutableRawBufferPointer: rawBuf))
+        }
     }
 }
 
@@ -1168,7 +1190,7 @@ public func FfiConverterTypeDarkfiWalletHandle_lift(_ handle: UInt64) throws -> 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDarkfiWalletHandle_lower(_ value: DarkfiWalletHandle) -> UInt64 {
+@Sendable public func FfiConverterTypeDarkfiWalletHandle_lower(_ value: DarkfiWalletHandle) -> UInt64 {
     return FfiConverterTypeDarkfiWalletHandle.lower(value)
 }
 
@@ -1252,7 +1274,7 @@ public func FfiConverterTypeContactCardExport_lift(_ buf: RustBuffer) throws -> 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeContactCardExport_lower(_ value: ContactCardExport) -> RustBuffer {
+@Sendable public func FfiConverterTypeContactCardExport_lower(_ value: ContactCardExport) -> RustBuffer {
     return FfiConverterTypeContactCardExport.lower(value)
 }
 
@@ -1306,7 +1328,7 @@ public func FfiConverterTypeDmKeypair_lift(_ buf: RustBuffer) throws -> DmKeypai
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDmKeypair_lower(_ value: DmKeypair) -> RustBuffer {
+@Sendable public func FfiConverterTypeDmKeypair_lower(_ value: DmKeypair) -> RustBuffer {
     return FfiConverterTypeDmKeypair.lower(value)
 }
 
@@ -1438,7 +1460,7 @@ public func FfiConverterTypeDrkBootstrapConfig_lift(_ buf: RustBuffer) throws ->
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDrkBootstrapConfig_lower(_ value: DrkBootstrapConfig) -> RustBuffer {
+@Sendable public func FfiConverterTypeDrkBootstrapConfig_lower(_ value: DrkBootstrapConfig) -> RustBuffer {
     return FfiConverterTypeDrkBootstrapConfig.lower(value)
 }
 
@@ -1536,7 +1558,7 @@ public func FfiConverterTypeDrkDaoProposalDetail_lift(_ buf: RustBuffer) throws 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDrkDaoProposalDetail_lower(_ value: DrkDaoProposalDetail) -> RustBuffer {
+@Sendable public func FfiConverterTypeDrkDaoProposalDetail_lower(_ value: DrkDaoProposalDetail) -> RustBuffer {
     return FfiConverterTypeDrkDaoProposalDetail.lower(value)
 }
 
@@ -1622,7 +1644,7 @@ public func FfiConverterTypeDrkDaoProposalSummary_lift(_ buf: RustBuffer) throws
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDrkDaoProposalSummary_lower(_ value: DrkDaoProposalSummary) -> RustBuffer {
+@Sendable public func FfiConverterTypeDrkDaoProposalSummary_lower(_ value: DrkDaoProposalSummary) -> RustBuffer {
     return FfiConverterTypeDrkDaoProposalSummary.lower(value)
 }
 
@@ -1708,7 +1730,7 @@ public func FfiConverterTypeDrkDaoSummary_lift(_ buf: RustBuffer) throws -> DrkD
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDrkDaoSummary_lower(_ value: DrkDaoSummary) -> RustBuffer {
+@Sendable public func FfiConverterTypeDrkDaoSummary_lower(_ value: DrkDaoSummary) -> RustBuffer {
     return FfiConverterTypeDrkDaoSummary.lower(value)
 }
 
@@ -1798,7 +1820,7 @@ public func FfiConverterTypeDrkLightSyncState_lift(_ buf: RustBuffer) throws -> 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDrkLightSyncState_lower(_ value: DrkLightSyncState) -> RustBuffer {
+@Sendable public func FfiConverterTypeDrkLightSyncState_lower(_ value: DrkLightSyncState) -> RustBuffer {
     return FfiConverterTypeDrkLightSyncState.lower(value)
 }
 
@@ -1856,7 +1878,7 @@ public func FfiConverterTypeDrkMintAuthority_lift(_ buf: RustBuffer) throws -> D
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDrkMintAuthority_lower(_ value: DrkMintAuthority) -> RustBuffer {
+@Sendable public func FfiConverterTypeDrkMintAuthority_lower(_ value: DrkMintAuthority) -> RustBuffer {
     return FfiConverterTypeDrkMintAuthority.lower(value)
 }
 
@@ -1910,7 +1932,7 @@ public func FfiConverterTypeDrkSyncSnapshot_lift(_ buf: RustBuffer) throws -> Dr
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDrkSyncSnapshot_lower(_ value: DrkSyncSnapshot) -> RustBuffer {
+@Sendable public func FfiConverterTypeDrkSyncSnapshot_lower(_ value: DrkSyncSnapshot) -> RustBuffer {
     return FfiConverterTypeDrkSyncSnapshot.lower(value)
 }
 
@@ -1968,7 +1990,7 @@ public func FfiConverterTypeDrkTokenBalance_lift(_ buf: RustBuffer) throws -> Dr
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDrkTokenBalance_lower(_ value: DrkTokenBalance) -> RustBuffer {
+@Sendable public func FfiConverterTypeDrkTokenBalance_lower(_ value: DrkTokenBalance) -> RustBuffer {
     return FfiConverterTypeDrkTokenBalance.lower(value)
 }
 
@@ -2050,7 +2072,7 @@ public func FfiConverterTypeDrkTransactionRecord_lift(_ buf: RustBuffer) throws 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDrkTransactionRecord_lower(_ value: DrkTransactionRecord) -> RustBuffer {
+@Sendable public func FfiConverterTypeDrkTransactionRecord_lower(_ value: DrkTransactionRecord) -> RustBuffer {
     return FfiConverterTypeDrkTransactionRecord.lower(value)
 }
 
@@ -2124,7 +2146,7 @@ public func FfiConverterTypeNhIdentity_lift(_ buf: RustBuffer) throws -> NhIdent
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeNhIdentity_lower(_ value: NhIdentity) -> RustBuffer {
+@Sendable public func FfiConverterTypeNhIdentity_lower(_ value: NhIdentity) -> RustBuffer {
     return FfiConverterTypeNhIdentity.lower(value)
 }
 
@@ -2210,7 +2232,7 @@ public func FfiConverterTypeParsedContactCard_lift(_ buf: RustBuffer) throws -> 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeParsedContactCard_lower(_ value: ParsedContactCard) -> RustBuffer {
+@Sendable public func FfiConverterTypeParsedContactCard_lower(_ value: ParsedContactCard) -> RustBuffer {
     return FfiConverterTypeParsedContactCard.lower(value)
 }
 
@@ -2310,7 +2332,7 @@ public func FfiConverterTypeReorgEvent_lift(_ buf: RustBuffer) throws -> ReorgEv
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeReorgEvent_lower(_ value: ReorgEvent) -> RustBuffer {
+@Sendable public func FfiConverterTypeReorgEvent_lower(_ value: ReorgEvent) -> RustBuffer {
     return FfiConverterTypeReorgEvent.lower(value)
 }
 
@@ -2489,7 +2511,7 @@ public func FfiConverterTypeDarkfiWalletNativeError_lift(_ buf: RustBuffer) thro
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDarkfiWalletNativeError_lower(_ value: DarkfiWalletNativeError) -> RustBuffer {
+@Sendable public func FfiConverterTypeDarkfiWalletNativeError_lower(_ value: DarkfiWalletNativeError) -> RustBuffer {
     return FfiConverterTypeDarkfiWalletNativeError.lower(value)
 }
 
@@ -2561,7 +2583,7 @@ public func FfiConverterTypeDarkircTransport_lift(_ buf: RustBuffer) throws -> D
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeDarkircTransport_lower(_ value: DarkircTransport) -> RustBuffer {
+@Sendable public func FfiConverterTypeDarkircTransport_lower(_ value: DarkircTransport) -> RustBuffer {
     return FfiConverterTypeDarkircTransport.lower(value)
 }
 
@@ -2662,7 +2684,7 @@ public func FfiConverterTypeSyncFallbackReason_lift(_ buf: RustBuffer) throws ->
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeSyncFallbackReason_lower(_ value: SyncFallbackReason) -> RustBuffer {
+@Sendable public func FfiConverterTypeSyncFallbackReason_lower(_ value: SyncFallbackReason) -> RustBuffer {
     return FfiConverterTypeSyncFallbackReason.lower(value)
 }
 
@@ -2735,7 +2757,7 @@ public func FfiConverterTypeSyncMethod_lift(_ buf: RustBuffer) throws -> SyncMet
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeSyncMethod_lower(_ value: SyncMethod) -> RustBuffer {
+@Sendable public func FfiConverterTypeSyncMethod_lower(_ value: SyncMethod) -> RustBuffer {
     return FfiConverterTypeSyncMethod.lower(value)
 }
 
@@ -2785,7 +2807,12 @@ fileprivate struct UniffiCallbackInterfaceDarkircEventCallback {
             uniffiOutReturn: UnsafeMutableRawPointer,
             uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
         ) in
-            let makeCall = {
+            nonisolated(unsafe) let eventId = eventId
+            nonisolated(unsafe) let channel = channel
+            nonisolated(unsafe) let nick = nick
+            nonisolated(unsafe) let message = message
+
+            let makeCall: @Sendable () throws -> () = {
                 () throws -> () in
                 guard let uniffiObj = try? FfiConverterCallbackInterfaceDarkircEventCallback.handleMap.get(handle: uniffiHandle) else {
                     throw UniffiInternalError.unexpectedStaleHandle
@@ -2815,7 +2842,10 @@ fileprivate struct UniffiCallbackInterfaceDarkircEventCallback {
             uniffiOutReturn: UnsafeMutableRawPointer,
             uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
         ) in
-            let makeCall = {
+            nonisolated(unsafe) let channel = channel
+            nonisolated(unsafe) let messageId = messageId
+
+            let makeCall: @Sendable () throws -> () = {
                 () throws -> () in
                 guard let uniffiObj = try? FfiConverterCallbackInterfaceDarkircEventCallback.handleMap.get(handle: uniffiHandle) else {
                     throw UniffiInternalError.unexpectedStaleHandle
@@ -2909,7 +2939,7 @@ public func FfiConverterCallbackInterfaceDarkircEventCallback_lift(_ handle: UIn
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterCallbackInterfaceDarkircEventCallback_lower(_ v: DarkircEventCallback) -> UInt64 {
+@Sendable public func FfiConverterCallbackInterfaceDarkircEventCallback_lower(_ v: DarkircEventCallback) -> UInt64 {
     return FfiConverterCallbackInterfaceDarkircEventCallback.lower(v)
 }
 
@@ -2955,7 +2985,9 @@ fileprivate struct UniffiCallbackInterfaceReorgEventCallback {
             uniffiOutReturn: UnsafeMutableRawPointer,
             uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
         ) in
-            let makeCall = {
+            nonisolated(unsafe) let event = event
+
+            let makeCall: @Sendable () throws -> () = {
                 () throws -> () in
                 guard let uniffiObj = try? FfiConverterCallbackInterfaceReorgEventCallback.handleMap.get(handle: uniffiHandle) else {
                     throw UniffiInternalError.unexpectedStaleHandle
@@ -3048,7 +3080,7 @@ public func FfiConverterCallbackInterfaceReorgEventCallback_lift(_ handle: UInt6
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterCallbackInterfaceReorgEventCallback_lower(_ v: ReorgEventCallback) -> UInt64 {
+@Sendable public func FfiConverterCallbackInterfaceReorgEventCallback_lower(_ v: ReorgEventCallback) -> UInt64 {
     return FfiConverterCallbackInterfaceReorgEventCallback.lower(v)
 }
 
@@ -3745,7 +3777,7 @@ private enum InitializationResult {
 // the code inside is only computed once.
 private let initializationResult: InitializationResult = {
     // Get the bindings contract version from our ComponentInterface
-    let bindings_contract_version = 30
+    let bindings_contract_version = 33
     // Get the scaffolding contract version by calling the into the dylib
     let scaffolding_contract_version = ffi_blackhawk_uniffi_contract_version()
     if bindings_contract_version != scaffolding_contract_version {
@@ -3757,16 +3789,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_func_bridge_version() != 32753) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_chacha_decrypt_dm() != 23625) {
+    if (uniffi_blackhawk_checksum_func_chacha_decrypt_dm() != 17025) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_chacha_encrypt_dm() != 61392) {
+    if (uniffi_blackhawk_checksum_func_chacha_encrypt_dm() != 49341) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_clear_dm_contacts() != 37649) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_configure_darkirc() != 55989) {
+    if (uniffi_blackhawk_checksum_func_configure_darkirc() != 52487) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_darkirc_connection_phase() != 31971) {
@@ -3781,16 +3813,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_func_darkirc_status() != 9837) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_decode_chat_entropy() != 6046) {
+    if (uniffi_blackhawk_checksum_func_decode_chat_entropy() != 4084) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_derive_nh_identity() != 44036) {
+    if (uniffi_blackhawk_checksum_func_derive_nh_identity() != 48021) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_dm_retry_delay_secs() != 62245) {
+    if (uniffi_blackhawk_checksum_func_dm_retry_delay_secs() != 34711) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_format_contact_card() != 54791) {
+    if (uniffi_blackhawk_checksum_func_format_contact_card() != 19406) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_generate_bip39_chat_mnemonic() != 43874) {
@@ -3808,52 +3840,52 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_func_is_nym_running() != 48682) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_lightwallet_chain_tip() != 21233) {
+    if (uniffi_blackhawk_checksum_func_lightwallet_chain_tip() != 10850) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_mesh_clear_pinned_peers() != 36773) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_mesh_pin_peer_key() != 16787) {
+    if (uniffi_blackhawk_checksum_func_mesh_pin_peer_key() != 21085) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_mesh_set_require_pinned_control() != 21512) {
+    if (uniffi_blackhawk_checksum_func_mesh_set_require_pinned_control() != 8829) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_mesh_unpin_peer_key() != 4086) {
+    if (uniffi_blackhawk_checksum_func_mesh_unpin_peer_key() != 61733) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_nhid_root_from_wallet_mnemonic() != 46792) {
+    if (uniffi_blackhawk_checksum_func_nhid_root_from_wallet_mnemonic() != 45941) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_nym_status() != 8093) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_parse_contact_card() != 14676) {
+    if (uniffi_blackhawk_checksum_func_parse_contact_card() != 64972) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_register_dm_contact() != 56961) {
+    if (uniffi_blackhawk_checksum_func_register_dm_contact() != 19523) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_resend_chat_message() != 15630) {
+    if (uniffi_blackhawk_checksum_func_resend_chat_message() != 27374) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_safety_number_for_nhids() != 6386) {
+    if (uniffi_blackhawk_checksum_func_safety_number_for_nhids() != 1510) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_send_chat_message() != 56301) {
+    if (uniffi_blackhawk_checksum_func_send_chat_message() != 21963) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_set_network_storage_dir() != 27872) {
+    if (uniffi_blackhawk_checksum_func_set_network_storage_dir() != 59109) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_start_arti_proxy() != 52349) {
+    if (uniffi_blackhawk_checksum_func_start_arti_proxy() != 8039) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_start_darkirc() != 52849) {
+    if (uniffi_blackhawk_checksum_func_start_darkirc() != 45312) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_start_nym_proxy() != 40567) {
+    if (uniffi_blackhawk_checksum_func_start_nym_proxy() != 56663) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_stop_arti_proxy() != 3993) {
@@ -3883,10 +3915,10 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_func_transport_on_network_changed() != 42293) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_transport_set_direct_disabled() != 29931) {
+    if (uniffi_blackhawk_checksum_func_transport_set_direct_disabled() != 49249) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_transport_set_mesh_enabled() != 18158) {
+    if (uniffi_blackhawk_checksum_func_transport_set_mesh_enabled() != 6488) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_func_transport_snapshot_json() != 26080) {
@@ -3895,55 +3927,55 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_func_transport_socks_auth_json() != 47591) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_unregister_dm_contact() != 30556) {
+    if (uniffi_blackhawk_checksum_func_unregister_dm_contact() != 25065) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_func_validate_darkfi_mnemonic() != 30383) {
+    if (uniffi_blackhawk_checksum_func_validate_darkfi_mnemonic() != 46682) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_broadcast_transfer() != 28819) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_broadcast_transfer() != 49286) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_build_transfer() != 33499) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_build_transfer() != 56920) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_confirmed_balance_atomic() != 57179) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_create() != 53557) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_create() != 18574) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_exec() != 3838) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_exec() != 36936) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_export_role() != 2967) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_export_role() != 56081) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_fund() != 8604) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_fund() != 15345) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_import() != 58462) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_import() != 7100) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_propose_transfer() != 37905) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_propose_transfer() != 62021) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_treasury() != 51830) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_treasury() != 34096) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_vote() != 46777) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_vote() != 61594) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_estimate_transfer_fee() != 39507) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_estimate_transfer_fee() != 37139) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_generate_new_address() != 41436) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_get_proposal() != 19420) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_get_proposal() != 1573) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_handle_reorg_recovery() != 25622) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_handle_reorg_recovery() != 43002) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_light_sync_snapshot() != 21294) {
@@ -3958,7 +3990,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_list_mint_authorities() != 59622) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_list_proposals() != 12136) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_list_proposals() != 45169) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_list_token_balances() != 35591) {
@@ -3970,10 +4002,10 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_primary_deposit_address() != 16707) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback() != 25726) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback() != 3054) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_set_strict_omr_only() != 39409) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_set_strict_omr_only() != 11321) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_strict_omr_only() != 31802) {
@@ -3982,31 +4014,31 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_sync_snapshot() != 4326) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_token_freeze() != 38379) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_token_freeze() != 58476) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_token_generate() != 51967) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_token_generate() != 37207) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_token_mint() != 7620) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_token_mint() != 62963) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_transaction_payment_memo() != 12026) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_transaction_payment_memo() != 62333) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_transaction_recipient() != 57272) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_transaction_recipient() != 23097) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_constructor_darkfiwallethandle_new() != 28963) {
+    if (uniffi_blackhawk_checksum_constructor_darkfiwallethandle_new() != 13693) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkirceventcallback_on_message() != 41091) {
+    if (uniffi_blackhawk_checksum_method_darkirceventcallback_on_message() != 12996) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkirceventcallback_on_delivered() != 26480) {
+    if (uniffi_blackhawk_checksum_method_darkirceventcallback_on_delivered() != 33730) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_reorgeventcallback_on_reorg() != 45537) {
+    if (uniffi_blackhawk_checksum_method_reorgeventcallback_on_reorg() != 2164) {
         return InitializationResult.apiChecksumMismatch
     }
 

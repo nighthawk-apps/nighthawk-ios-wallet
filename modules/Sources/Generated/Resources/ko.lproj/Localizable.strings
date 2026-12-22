@@ -784,11 +784,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "서버";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "지갑이 동기화하는 lightwalletd 서버입니다.";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "통화 중계를 %@(으)로 경유";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "통화가 직접 연결 대신 %@(으)로 중계 서버에 도착하므로 서버는 IP를 볼 수 없습니다. 지연이 더 생깁니다. 위의 통화 중계에 turns: 또는 TCP TURN 서버가 필요합니다.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "통화가 직접 연결 대신 %@(으)로 중계 서버에 도착하므로 서버는 IP를 볼 수 없습니다. 지연이 더 생깁니다. 위의 통화 중계에 turns: 서버가 필요합니다.";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "통화 중계 (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "선택 사항입니다. 통화의 음성과 영상이 이 서버를 거치므로 상대방은 IP를 볼 수 없습니다. 한 줄에 서버 하나씩, 주소에 사용자 이름과 비밀번호를 넣으세요.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "각 줄에는 turns:, turn:, stuns: 또는 stun:과 호스트가 필요합니다. 포트를 쓰면 1에서 65535 사이여야 합니다. Google 서버는 사용할 수 없습니다.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "각 줄에는 turns:, turn:, stuns: 또는 stun:과 호스트가 필요합니다. 포트를 쓰면 1에서 65535 사이여야 합니다. Google 서버는 사용할 수 없습니다. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "중계 서버가 없습니다. 추가하기 전에는 통화가 연결되지 않습니다.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN 서버는 통화를 중계할 수 없습니다. turn: 또는 turns: 서버를 추가하세요.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "통화가 직접 연결될 때 사용합니다. Nym 또는 Tor로 경유하려면 turns: 서버도 추가하세요.";

@@ -764,11 +764,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "Server";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "Server lightwalletd yang dipakai dompet untuk sinkron.";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Arahkan relai panggilan melalui %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Panggilan mencapai server relai melalui %@, bukan secara langsung, sehingga IP Anda tidak pernah terlihat. Jeda akan lebih lama. Perlu server turns: atau TCP TURN di Relai panggilan di atas.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Panggilan mencapai server relai melalui %@, bukan secara langsung, sehingga IP Anda tidak pernah terlihat. Jeda akan lebih lama. Perlu server turns: di Relai panggilan di atas.";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Relai panggilan (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Opsional. Panggilan mengirim audio dan video melalui server ini, sehingga kontak tidak melihat IP Anda. Satu server per baris, dengan nama pengguna dan kata sandi di alamat.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Setiap baris perlu turns:, turn:, stuns:, atau stun: dan host, dengan port dari 1 sampai 65535 jika diisi. Server Google tidak diizinkan.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Setiap baris perlu turns:, turn:, stuns:, atau stun: dan host, dengan port dari 1 sampai 65535 jika diisi. Server Google tidak diizinkan. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Belum ada relai. Panggilan tidak dapat tersambung sebelum Anda menambahkan satu.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "Server STUN tidak dapat merelai panggilan. Tambahkan server turn: atau turns:.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Dipakai saat panggilan langsung. Untuk mengarahkan panggilan melalui Nym atau Tor, tambahkan juga server turns:.";

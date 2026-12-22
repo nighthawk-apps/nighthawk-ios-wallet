@@ -764,11 +764,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "Servidor";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "O servidor lightwalletd a partir do qual a carteira sincroniza.";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Encaminhar a retransmissão de chamadas através de %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "As chamadas chegam ao servidor de retransmissão através de %@, e não diretamente, pelo que ele nunca vê o seu IP. É de esperar mais atraso. É necessário um servidor turns: ou TURN por TCP em Retransmissão de chamadas, acima.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "As chamadas chegam ao servidor de retransmissão através de %@, e não diretamente, pelo que ele nunca vê o seu IP. É de esperar mais atraso. É necessário um servidor turns: em Retransmissão de chamadas, acima.";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Retransmissão de chamadas (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Opcional. As chamadas enviam áudio e vídeo através deste servidor, para que o seu contacto nunca veja o seu IP. Um servidor por linha, com o nome de utilizador e a palavra-passe no endereço.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Cada linha precisa de turns:, turn:, stuns: ou stun: e de um anfitrião, com uma porta de 1 a 65535 se indicar uma. Os servidores Google não são permitidos.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Cada linha precisa de turns:, turn:, stuns: ou stun: e de um anfitrião, com uma porta de 1 a 65535 se indicar uma. Os servidores Google não são permitidos. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Nenhum servidor de retransmissão definido. As chamadas não conseguem ligar até adicionar um.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "Os servidores STUN não retransmitem chamadas. Adicione um servidor turn: ou turns:.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Usado quando as chamadas são diretas. Para encaminhar chamadas através de Nym ou Tor, adicione também um servidor turns:.";

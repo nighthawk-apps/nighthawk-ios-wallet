@@ -46,6 +46,13 @@ fileprivate extension ForeignBytes {
             data: rawBufferPointer.baseAddress?.assumingMemoryBound(to: UInt8.self)
         )
     }
+
+    init(mutableRawBufferPointer: UnsafeMutableRawBufferPointer) {
+        self.init(
+            len: Int32(mutableRawBufferPointer.count),
+            data: mutableRawBufferPointer.baseAddress?.assumingMemoryBound(to: UInt8.self)
+        )
+    }
 }
 
 // Converter for `&[u8]` / `[ByRef] bytes` arguments.
@@ -84,6 +91,21 @@ fileprivate enum FfiConverterByRefBytes: FfiConverter {
 
     static func write(_ value: Data, into buf: inout [UInt8]) {
         fatalError("ByRef bytes cannot be written to a buffer: zero-copy &[u8] is only supported in argument position, not nested in records/options/etc.")
+    }
+}
+
+// Converter for `&mut [u8]` / `[ByMutRef] bytes` arguments.
+//
+// Zero-copy and foreign -> Rust only, like `FfiConverterByRefBytes`, but the
+// buffer is writable: Rust's writes through the pointer land directly in the
+// caller's `Data`. The scope-bound `lower(_:_body:)` takes the `Data` `inout`
+// and runs the full FFI call inside `withUnsafeMutableBytes`, whose pointer is
+// only valid for the closure's duration.
+fileprivate enum FfiConverterByMutRefBytes {
+    static func lower<R>(_ value: inout Data, _ body: (ForeignBytes) throws -> R) rethrows -> R {
+        return try value.withUnsafeMutableBytes { rawBuf in
+            try body(ForeignBytes(mutableRawBufferPointer: rawBuf))
+        }
     }
 }
 
@@ -481,22 +503,6 @@ fileprivate struct FfiConverterUInt16: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterInt16: FfiConverterPrimitive {
-    typealias FfiType = Int16
-    typealias SwiftType = Int16
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Int16 {
-        return try lift(readInt(&buf))
-    }
-
-    public static func write(_ value: Int16, into buf: inout [UInt8]) {
-        writeInt(&buf, lower(value))
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
 fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
     typealias FfiType = UInt32
     typealias SwiftType = UInt32
@@ -619,33 +625,29 @@ fileprivate struct FfiConverterData: FfiConverterRustBuffer {
 
 public protocol CallEngineProtocol: AnyObject, Sendable {
     
-    func acceptIncoming(nowUnixS: UInt64, acceptVideo: Bool) throws  -> String?
+    func acceptIncoming(video: Bool) throws 
     
-    func applySignal(wire: String, nowUnixS: UInt64) throws  -> [String]
+    func applySignal(wire: String) throws 
     
-    func end(nowUnixS: UInt64)  -> String?
+    func end()  -> String?
     
-    func localDtlsFingerprintHex()  -> String
+    func poll()  -> RtcCallStatus
     
-    func localIceUfrag()  -> String
+    func popVideo()  -> RtcVideoFrame?
     
-    func poll(nowUnixS: UInt64)  -> RtcPollResult
+    func pullAudio()  -> Data?
     
-    func popEncodedVideo()  -> RtcVideoFrame?
+    func pushAudio(pcm: Data) throws 
     
-    func popPcm20ms()  -> [Int16]?
+    func pushVideo(frame: RtcVideoFrame) throws 
     
-    func pushEncodedVideo(frame: RtcVideoFrame) throws 
+    func regatherIce() 
     
-    func pushPcm20ms(samples: [Int16], timestampMs: UInt64) throws 
-    
-    func regatherIce(nowUnixS: UInt64)  -> [String]
+    func setCameraOn(on: Bool) 
     
     func setMuted(muted: Bool) 
     
-    func setVideoEnabled(enabled: Bool) 
-    
-    func startOutgoing(callId: String, nowUnixS: UInt64, video: Bool) throws  -> String
+    func startOutgoing(callId: String, video: Bool) throws 
     
 }
 open class CallEngine: CallEngineProtocol, @unchecked Sendable {
@@ -710,111 +712,93 @@ public convenience init(config: RtcEngineConfig)throws  {
     
 
     
-open func acceptIncoming(nowUnixS: UInt64, acceptVideo: Bool)throws  -> String?  {
-    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeRtcEngineError_lift) {
+open func acceptIncoming(video: Bool)throws   {try rustCallWithError(FfiConverterTypeRtcEngineError_lift) {
         uniffiCallStatus in
     uniffi_blackhawk_rtc_fn_method_callengine_accept_incoming(
             self.uniffiCloneHandle(),
-        FfiConverterUInt64.lower(nowUnixS),
-        FfiConverterBool.lower(acceptVideo),uniffiCallStatus
+        FfiConverterBool.lower(video),uniffiCallStatus
     )
-})
+}
 }
     
-open func applySignal(wire: String, nowUnixS: UInt64)throws  -> [String]  {
-    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeRtcEngineError_lift) {
+open func applySignal(wire: String)throws   {try rustCallWithError(FfiConverterTypeRtcEngineError_lift) {
         uniffiCallStatus in
     uniffi_blackhawk_rtc_fn_method_callengine_apply_signal(
             self.uniffiCloneHandle(),
-        FfiConverterString.lower(wire),
-        FfiConverterUInt64.lower(nowUnixS),uniffiCallStatus
+        FfiConverterString.lower(wire),uniffiCallStatus
     )
-})
+}
 }
     
-open func end(nowUnixS: UInt64) -> String?  {
+open func end() -> String?  {
     return try!  FfiConverterOptionString.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_blackhawk_rtc_fn_method_callengine_end(
-            self.uniffiCloneHandle(),
-        FfiConverterUInt64.lower(nowUnixS),uniffiCallStatus
-    )
-})
-}
-    
-open func localDtlsFingerprintHex() -> String  {
-    return try!  FfiConverterString.lift(try! rustCall() {
-        uniffiCallStatus in
-    uniffi_blackhawk_rtc_fn_method_callengine_local_dtls_fingerprint_hex(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
     
-open func localIceUfrag() -> String  {
-    return try!  FfiConverterString.lift(try! rustCall() {
-        uniffiCallStatus in
-    uniffi_blackhawk_rtc_fn_method_callengine_local_ice_ufrag(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-open func poll(nowUnixS: UInt64) -> RtcPollResult  {
-    return try!  FfiConverterTypeRtcPollResult_lift(try! rustCall() {
+open func poll() -> RtcCallStatus  {
+    return try!  FfiConverterTypeRtcCallStatus_lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_blackhawk_rtc_fn_method_callengine_poll(
-            self.uniffiCloneHandle(),
-        FfiConverterUInt64.lower(nowUnixS),uniffiCallStatus
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
     
-open func popEncodedVideo() -> RtcVideoFrame?  {
+open func popVideo() -> RtcVideoFrame?  {
     return try!  FfiConverterOptionTypeRtcVideoFrame.lift(try! rustCall() {
         uniffiCallStatus in
-    uniffi_blackhawk_rtc_fn_method_callengine_pop_encoded_video(
+    uniffi_blackhawk_rtc_fn_method_callengine_pop_video(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
     
-open func popPcm20ms() -> [Int16]?  {
-    return try!  FfiConverterOptionSequenceInt16.lift(try! rustCall() {
+open func pullAudio() -> Data?  {
+    return try!  FfiConverterOptionData.lift(try! rustCall() {
         uniffiCallStatus in
-    uniffi_blackhawk_rtc_fn_method_callengine_pop_pcm_20ms(
+    uniffi_blackhawk_rtc_fn_method_callengine_pull_audio(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
     
-open func pushEncodedVideo(frame: RtcVideoFrame)throws   {try rustCallWithError(FfiConverterTypeRtcEngineError_lift) {
+open func pushAudio(pcm: Data)throws   {try rustCallWithError(FfiConverterTypeRtcEngineError_lift) {
         uniffiCallStatus in
-    uniffi_blackhawk_rtc_fn_method_callengine_push_encoded_video(
+    uniffi_blackhawk_rtc_fn_method_callengine_push_audio(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(pcm),uniffiCallStatus
+    )
+}
+}
+    
+open func pushVideo(frame: RtcVideoFrame)throws   {try rustCallWithError(FfiConverterTypeRtcEngineError_lift) {
+        uniffiCallStatus in
+    uniffi_blackhawk_rtc_fn_method_callengine_push_video(
             self.uniffiCloneHandle(),
         FfiConverterTypeRtcVideoFrame_lower(frame),uniffiCallStatus
     )
 }
 }
     
-open func pushPcm20ms(samples: [Int16], timestampMs: UInt64)throws   {try rustCallWithError(FfiConverterTypeRtcEngineError_lift) {
+open func regatherIce()  {try! rustCall() {
         uniffiCallStatus in
-    uniffi_blackhawk_rtc_fn_method_callengine_push_pcm_20ms(
-            self.uniffiCloneHandle(),
-        FfiConverterSequenceInt16.lower(samples),
-        FfiConverterUInt64.lower(timestampMs),uniffiCallStatus
+    uniffi_blackhawk_rtc_fn_method_callengine_regather_ice(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
 }
     
-open func regatherIce(nowUnixS: UInt64) -> [String]  {
-    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+open func setCameraOn(on: Bool)  {try! rustCall() {
         uniffiCallStatus in
-    uniffi_blackhawk_rtc_fn_method_callengine_regather_ice(
+    uniffi_blackhawk_rtc_fn_method_callengine_set_camera_on(
             self.uniffiCloneHandle(),
-        FfiConverterUInt64.lower(nowUnixS),uniffiCallStatus
+        FfiConverterBool.lower(on),uniffiCallStatus
     )
-})
+}
 }
     
 open func setMuted(muted: Bool)  {try! rustCall() {
@@ -826,25 +810,14 @@ open func setMuted(muted: Bool)  {try! rustCall() {
 }
 }
     
-open func setVideoEnabled(enabled: Bool)  {try! rustCall() {
-        uniffiCallStatus in
-    uniffi_blackhawk_rtc_fn_method_callengine_set_video_enabled(
-            self.uniffiCloneHandle(),
-        FfiConverterBool.lower(enabled),uniffiCallStatus
-    )
-}
-}
-    
-open func startOutgoing(callId: String, nowUnixS: UInt64, video: Bool)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeRtcEngineError_lift) {
+open func startOutgoing(callId: String, video: Bool)throws   {try rustCallWithError(FfiConverterTypeRtcEngineError_lift) {
         uniffiCallStatus in
     uniffi_blackhawk_rtc_fn_method_callengine_start_outgoing(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(callId),
-        FfiConverterUInt64.lower(nowUnixS),
         FfiConverterBool.lower(video),uniffiCallStatus
     )
-})
+}
 }
     
 
@@ -888,27 +861,107 @@ public func FfiConverterTypeCallEngine_lift(_ handle: UInt64) throws -> CallEngi
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeCallEngine_lower(_ value: CallEngine) -> UInt64 {
+@Sendable public func FfiConverterTypeCallEngine_lower(_ value: CallEngine) -> UInt64 {
     return FfiConverterTypeCallEngine.lower(value)
 }
 
 
 
 
+public struct RtcCallStatus: Equatable, Hashable {
+    public var state: RtcEngineCallState
+    public var endReason: RtcCallEndReason?
+    public var mediaLinked: Bool
+    public var sasCode: String?
+    public var peerMuted: Bool
+    public var peerCameraOn: Bool
+    public var keyframeWanted: Bool
+    public var videoBitrateBps: UInt32
+    public var outgoingSignals: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(state: RtcEngineCallState, endReason: RtcCallEndReason?, mediaLinked: Bool, sasCode: String?, peerMuted: Bool, peerCameraOn: Bool, keyframeWanted: Bool, videoBitrateBps: UInt32, outgoingSignals: [String]) {
+        self.state = state
+        self.endReason = endReason
+        self.mediaLinked = mediaLinked
+        self.sasCode = sasCode
+        self.peerMuted = peerMuted
+        self.peerCameraOn = peerCameraOn
+        self.keyframeWanted = keyframeWanted
+        self.videoBitrateBps = videoBitrateBps
+        self.outgoingSignals = outgoingSignals
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RtcCallStatus: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRtcCallStatus: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RtcCallStatus {
+        return
+            try RtcCallStatus(
+                state: FfiConverterTypeRtcEngineCallState.read(from: &buf), 
+                endReason: FfiConverterOptionTypeRtcCallEndReason.read(from: &buf), 
+                mediaLinked: FfiConverterBool.read(from: &buf), 
+                sasCode: FfiConverterOptionString.read(from: &buf), 
+                peerMuted: FfiConverterBool.read(from: &buf), 
+                peerCameraOn: FfiConverterBool.read(from: &buf), 
+                keyframeWanted: FfiConverterBool.read(from: &buf), 
+                videoBitrateBps: FfiConverterUInt32.read(from: &buf), 
+                outgoingSignals: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RtcCallStatus, into buf: inout [UInt8]) {
+        FfiConverterTypeRtcEngineCallState.write(value.state, into: &buf)
+        FfiConverterOptionTypeRtcCallEndReason.write(value.endReason, into: &buf)
+        FfiConverterBool.write(value.mediaLinked, into: &buf)
+        FfiConverterOptionString.write(value.sasCode, into: &buf)
+        FfiConverterBool.write(value.peerMuted, into: &buf)
+        FfiConverterBool.write(value.peerCameraOn, into: &buf)
+        FfiConverterBool.write(value.keyframeWanted, into: &buf)
+        FfiConverterUInt32.write(value.videoBitrateBps, into: &buf)
+        FfiConverterSequenceString.write(value.outgoingSignals, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRtcCallStatus_lift(_ buf: RustBuffer) throws -> RtcCallStatus {
+    return try FfiConverterTypeRtcCallStatus.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeRtcCallStatus_lower(_ value: RtcCallStatus) -> RustBuffer {
+    return FfiConverterTypeRtcCallStatus.lower(value)
+}
+
+
 public struct RtcEngineConfig: Equatable, Hashable {
-    public var video: Bool
     public var icePolicy: RtcEngineIcePolicy
     public var iceServers: [String]
     public var disableDirectConnection: Bool
     public var turnCredentials: RtcTurnCredentials?
     public var relaySocksPort: UInt16?
-    public var relaySocksUsername: String?
-    public var relaySocksPassword: String?
+    public var relaySocksUsername: SecretString?
+    public var relaySocksPassword: SecretString?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(video: Bool, icePolicy: RtcEngineIcePolicy, iceServers: [String], disableDirectConnection: Bool, turnCredentials: RtcTurnCredentials?, relaySocksPort: UInt16?, relaySocksUsername: String? = nil, relaySocksPassword: String? = nil) {
-        self.video = video
+    public init(icePolicy: RtcEngineIcePolicy, iceServers: [String], disableDirectConnection: Bool, turnCredentials: RtcTurnCredentials?, relaySocksPort: UInt16?, relaySocksUsername: SecretString? = nil, relaySocksPassword: SecretString? = nil) {
         self.icePolicy = icePolicy
         self.iceServers = iceServers
         self.disableDirectConnection = disableDirectConnection
@@ -934,26 +987,24 @@ public struct FfiConverterTypeRtcEngineConfig: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RtcEngineConfig {
         return
             try RtcEngineConfig(
-                video: FfiConverterBool.read(from: &buf), 
                 icePolicy: FfiConverterTypeRtcEngineIcePolicy.read(from: &buf), 
                 iceServers: FfiConverterSequenceString.read(from: &buf), 
                 disableDirectConnection: FfiConverterBool.read(from: &buf), 
                 turnCredentials: FfiConverterOptionTypeRtcTurnCredentials.read(from: &buf), 
                 relaySocksPort: FfiConverterOptionUInt16.read(from: &buf), 
-                relaySocksUsername: FfiConverterOptionString.read(from: &buf), 
-                relaySocksPassword: FfiConverterOptionString.read(from: &buf)
+                relaySocksUsername: FfiConverterOptionTypeSecretString.read(from: &buf), 
+                relaySocksPassword: FfiConverterOptionTypeSecretString.read(from: &buf)
         )
     }
 
     public static func write(_ value: RtcEngineConfig, into buf: inout [UInt8]) {
-        FfiConverterBool.write(value.video, into: &buf)
         FfiConverterTypeRtcEngineIcePolicy.write(value.icePolicy, into: &buf)
         FfiConverterSequenceString.write(value.iceServers, into: &buf)
         FfiConverterBool.write(value.disableDirectConnection, into: &buf)
         FfiConverterOptionTypeRtcTurnCredentials.write(value.turnCredentials, into: &buf)
         FfiConverterOptionUInt16.write(value.relaySocksPort, into: &buf)
-        FfiConverterOptionString.write(value.relaySocksUsername, into: &buf)
-        FfiConverterOptionString.write(value.relaySocksPassword, into: &buf)
+        FfiConverterOptionTypeSecretString.write(value.relaySocksUsername, into: &buf)
+        FfiConverterOptionTypeSecretString.write(value.relaySocksPassword, into: &buf)
     }
 }
 
@@ -968,112 +1019,20 @@ public func FfiConverterTypeRtcEngineConfig_lift(_ buf: RustBuffer) throws -> Rt
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeRtcEngineConfig_lower(_ value: RtcEngineConfig) -> RustBuffer {
+@Sendable public func FfiConverterTypeRtcEngineConfig_lower(_ value: RtcEngineConfig) -> RustBuffer {
     return FfiConverterTypeRtcEngineConfig.lower(value)
-}
-
-
-public struct RtcPollResult: Equatable, Hashable {
-    public var state: RtcEngineCallState
-    public var mediaLinked: Bool
-    public var outgoingSignals: [String]
-    public var sasCode: String?
-    public var remoteUfrag: String
-    public var remoteDtlsFpHex: String
-    public var remoteCandidateCount: UInt32
-    public var audioTxFrames: UInt64
-    public var audioRxFrames: UInt64
-    public var videoTxFrames: UInt64
-    public var videoRxFrames: UInt64
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(state: RtcEngineCallState, mediaLinked: Bool, outgoingSignals: [String], sasCode: String?, remoteUfrag: String, remoteDtlsFpHex: String, remoteCandidateCount: UInt32, audioTxFrames: UInt64, audioRxFrames: UInt64, videoTxFrames: UInt64, videoRxFrames: UInt64) {
-        self.state = state
-        self.mediaLinked = mediaLinked
-        self.outgoingSignals = outgoingSignals
-        self.sasCode = sasCode
-        self.remoteUfrag = remoteUfrag
-        self.remoteDtlsFpHex = remoteDtlsFpHex
-        self.remoteCandidateCount = remoteCandidateCount
-        self.audioTxFrames = audioTxFrames
-        self.audioRxFrames = audioRxFrames
-        self.videoTxFrames = videoTxFrames
-        self.videoRxFrames = videoRxFrames
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension RtcPollResult: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeRtcPollResult: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RtcPollResult {
-        return
-            try RtcPollResult(
-                state: FfiConverterTypeRtcEngineCallState.read(from: &buf), 
-                mediaLinked: FfiConverterBool.read(from: &buf), 
-                outgoingSignals: FfiConverterSequenceString.read(from: &buf), 
-                sasCode: FfiConverterOptionString.read(from: &buf), 
-                remoteUfrag: FfiConverterString.read(from: &buf), 
-                remoteDtlsFpHex: FfiConverterString.read(from: &buf), 
-                remoteCandidateCount: FfiConverterUInt32.read(from: &buf), 
-                audioTxFrames: FfiConverterUInt64.read(from: &buf), 
-                audioRxFrames: FfiConverterUInt64.read(from: &buf), 
-                videoTxFrames: FfiConverterUInt64.read(from: &buf), 
-                videoRxFrames: FfiConverterUInt64.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: RtcPollResult, into buf: inout [UInt8]) {
-        FfiConverterTypeRtcEngineCallState.write(value.state, into: &buf)
-        FfiConverterBool.write(value.mediaLinked, into: &buf)
-        FfiConverterSequenceString.write(value.outgoingSignals, into: &buf)
-        FfiConverterOptionString.write(value.sasCode, into: &buf)
-        FfiConverterString.write(value.remoteUfrag, into: &buf)
-        FfiConverterString.write(value.remoteDtlsFpHex, into: &buf)
-        FfiConverterUInt32.write(value.remoteCandidateCount, into: &buf)
-        FfiConverterUInt64.write(value.audioTxFrames, into: &buf)
-        FfiConverterUInt64.write(value.audioRxFrames, into: &buf)
-        FfiConverterUInt64.write(value.videoTxFrames, into: &buf)
-        FfiConverterUInt64.write(value.videoRxFrames, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeRtcPollResult_lift(_ buf: RustBuffer) throws -> RtcPollResult {
-    return try FfiConverterTypeRtcPollResult.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeRtcPollResult_lower(_ value: RtcPollResult) -> RustBuffer {
-    return FfiConverterTypeRtcPollResult.lower(value)
 }
 
 
 public struct RtcTurnCredentials: Equatable, Hashable {
     public var username: SecretString
     public var credential: SecretString
-    public var ttlS: UInt64
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(username: SecretString, credential: SecretString, ttlS: UInt64) {
+    public init(username: SecretString, credential: SecretString) {
         self.username = username
         self.credential = credential
-        self.ttlS = ttlS
     }
 
     
@@ -1093,15 +1052,13 @@ public struct FfiConverterTypeRtcTurnCredentials: FfiConverterRustBuffer {
         return
             try RtcTurnCredentials(
                 username: FfiConverterTypeSecretString.read(from: &buf), 
-                credential: FfiConverterTypeSecretString.read(from: &buf), 
-                ttlS: FfiConverterUInt64.read(from: &buf)
+                credential: FfiConverterTypeSecretString.read(from: &buf)
         )
     }
 
     public static func write(_ value: RtcTurnCredentials, into buf: inout [UInt8]) {
         FfiConverterTypeSecretString.write(value.username, into: &buf)
         FfiConverterTypeSecretString.write(value.credential, into: &buf)
-        FfiConverterUInt64.write(value.ttlS, into: &buf)
     }
 }
 
@@ -1116,23 +1073,23 @@ public func FfiConverterTypeRtcTurnCredentials_lift(_ buf: RustBuffer) throws ->
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeRtcTurnCredentials_lower(_ value: RtcTurnCredentials) -> RustBuffer {
+@Sendable public func FfiConverterTypeRtcTurnCredentials_lower(_ value: RtcTurnCredentials) -> RustBuffer {
     return FfiConverterTypeRtcTurnCredentials.lower(value)
 }
 
 
 public struct RtcVideoFrame: Equatable, Hashable {
-    public var codec: RtcVideoCodec
     public var keyframe: Bool
-    public var timestamp90khz: UInt32
+    public var timestampUs: UInt64
+    public var rotation: RtcVideoRotation
     public var payload: Data
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(codec: RtcVideoCodec, keyframe: Bool, timestamp90khz: UInt32, payload: Data) {
-        self.codec = codec
+    public init(keyframe: Bool, timestampUs: UInt64, rotation: RtcVideoRotation, payload: Data) {
         self.keyframe = keyframe
-        self.timestamp90khz = timestamp90khz
+        self.timestampUs = timestampUs
+        self.rotation = rotation
         self.payload = payload
     }
 
@@ -1152,17 +1109,17 @@ public struct FfiConverterTypeRtcVideoFrame: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RtcVideoFrame {
         return
             try RtcVideoFrame(
-                codec: FfiConverterTypeRtcVideoCodec.read(from: &buf), 
                 keyframe: FfiConverterBool.read(from: &buf), 
-                timestamp90khz: FfiConverterUInt32.read(from: &buf), 
+                timestampUs: FfiConverterUInt64.read(from: &buf), 
+                rotation: FfiConverterTypeRtcVideoRotation.read(from: &buf), 
                 payload: FfiConverterData.read(from: &buf)
         )
     }
 
     public static func write(_ value: RtcVideoFrame, into buf: inout [UInt8]) {
-        FfiConverterTypeRtcVideoCodec.write(value.codec, into: &buf)
         FfiConverterBool.write(value.keyframe, into: &buf)
-        FfiConverterUInt32.write(value.timestamp90khz, into: &buf)
+        FfiConverterUInt64.write(value.timestampUs, into: &buf)
+        FfiConverterTypeRtcVideoRotation.write(value.rotation, into: &buf)
         FfiConverterData.write(value.payload, into: &buf)
     }
 }
@@ -1178,9 +1135,96 @@ public func FfiConverterTypeRtcVideoFrame_lift(_ buf: RustBuffer) throws -> RtcV
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeRtcVideoFrame_lower(_ value: RtcVideoFrame) -> RustBuffer {
+@Sendable public func FfiConverterTypeRtcVideoFrame_lower(_ value: RtcVideoFrame) -> RustBuffer {
     return FfiConverterTypeRtcVideoFrame.lower(value)
 }
+
+
+
+public enum RtcCallEndReason: Equatable, Hashable {
+    
+    case local
+    case peerHungUp
+    case peerRejected
+    case connectionLost
+    case verificationFailed
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension RtcCallEndReason: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRtcCallEndReason: FfiConverterRustBuffer {
+    typealias SwiftType = RtcCallEndReason
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RtcCallEndReason {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .local
+        
+        case 2: return .peerHungUp
+        
+        case 3: return .peerRejected
+        
+        case 4: return .connectionLost
+        
+        case 5: return .verificationFailed
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: RtcCallEndReason, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .local:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .peerHungUp:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .peerRejected:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .connectionLost:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .verificationFailed:
+            writeInt(&buf, Int32(5))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRtcCallEndReason_lift(_ buf: RustBuffer) throws -> RtcCallEndReason {
+    return try FfiConverterTypeRtcCallEndReason.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeRtcCallEndReason_lower(_ value: RtcCallEndReason) -> RustBuffer {
+    return FfiConverterTypeRtcCallEndReason.lower(value)
+}
+
 
 
 
@@ -1271,7 +1315,7 @@ public func FfiConverterTypeRtcEngineCallState_lift(_ buf: RustBuffer) throws ->
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeRtcEngineCallState_lower(_ value: RtcEngineCallState) -> RustBuffer {
+@Sendable public func FfiConverterTypeRtcEngineCallState_lower(_ value: RtcEngineCallState) -> RustBuffer {
     return FfiConverterTypeRtcEngineCallState.lower(value)
 }
 
@@ -1379,7 +1423,7 @@ public func FfiConverterTypeRtcEngineError_lift(_ buf: RustBuffer) throws -> Rtc
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeRtcEngineError_lower(_ value: RtcEngineError) -> RustBuffer {
+@Sendable public func FfiConverterTypeRtcEngineError_lower(_ value: RtcEngineError) -> RustBuffer {
     return FfiConverterTypeRtcEngineError.lower(value)
 }
 
@@ -1444,16 +1488,19 @@ public func FfiConverterTypeRtcEngineIcePolicy_lift(_ buf: RustBuffer) throws ->
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeRtcEngineIcePolicy_lower(_ value: RtcEngineIcePolicy) -> RustBuffer {
+@Sendable public func FfiConverterTypeRtcEngineIcePolicy_lower(_ value: RtcEngineIcePolicy) -> RustBuffer {
     return FfiConverterTypeRtcEngineIcePolicy.lower(value)
 }
 
 
 
 
-public enum RtcVideoCodec: Equatable, Hashable {
+public enum RtcVideoRotation: Equatable, Hashable {
     
-    case h264
+    case deg0
+    case deg90
+    case deg180
+    case deg270
 
 
 
@@ -1462,31 +1509,49 @@ public enum RtcVideoCodec: Equatable, Hashable {
 }
 
 #if compiler(>=6)
-extension RtcVideoCodec: Sendable {}
+extension RtcVideoRotation: Sendable {}
 #endif
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public struct FfiConverterTypeRtcVideoCodec: FfiConverterRustBuffer {
-    typealias SwiftType = RtcVideoCodec
+public struct FfiConverterTypeRtcVideoRotation: FfiConverterRustBuffer {
+    typealias SwiftType = RtcVideoRotation
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RtcVideoCodec {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RtcVideoRotation {
         let variant: Int32 = try readInt(&buf)
         switch variant {
         
-        case 1: return .h264
+        case 1: return .deg0
+        
+        case 2: return .deg90
+        
+        case 3: return .deg180
+        
+        case 4: return .deg270
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
 
-    public static func write(_ value: RtcVideoCodec, into buf: inout [UInt8]) {
+    public static func write(_ value: RtcVideoRotation, into buf: inout [UInt8]) {
         switch value {
         
         
-        case .h264:
+        case .deg0:
             writeInt(&buf, Int32(1))
+        
+        
+        case .deg90:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .deg180:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .deg270:
+            writeInt(&buf, Int32(4))
         
         }
     }
@@ -1496,15 +1561,15 @@ public struct FfiConverterTypeRtcVideoCodec: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeRtcVideoCodec_lift(_ buf: RustBuffer) throws -> RtcVideoCodec {
-    return try FfiConverterTypeRtcVideoCodec.lift(buf)
+public func FfiConverterTypeRtcVideoRotation_lift(_ buf: RustBuffer) throws -> RtcVideoRotation {
+    return try FfiConverterTypeRtcVideoRotation.lift(buf)
 }
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeRtcVideoCodec_lower(_ value: RtcVideoCodec) -> RustBuffer {
-    return FfiConverterTypeRtcVideoCodec.lower(value)
+@Sendable public func FfiConverterTypeRtcVideoRotation_lower(_ value: RtcVideoRotation) -> RustBuffer {
+    return FfiConverterTypeRtcVideoRotation.lower(value)
 }
 
 
@@ -1551,6 +1616,30 @@ fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterString.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionData: FfiConverterRustBuffer {
+    typealias SwiftType = Data?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterData.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterData.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -1607,8 +1696,8 @@ fileprivate struct FfiConverterOptionTypeRtcVideoFrame: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterOptionSequenceInt16: FfiConverterRustBuffer {
-    typealias SwiftType = [Int16]?
+fileprivate struct FfiConverterOptionTypeRtcCallEndReason: FfiConverterRustBuffer {
+    typealias SwiftType = RtcCallEndReason?
 
     public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
         guard let value = value else {
@@ -1616,13 +1705,13 @@ fileprivate struct FfiConverterOptionSequenceInt16: FfiConverterRustBuffer {
             return
         }
         writeInt(&buf, Int8(1))
-        FfiConverterSequenceInt16.write(value, into: &buf)
+        FfiConverterTypeRtcCallEndReason.write(value, into: &buf)
     }
 
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
-        case 1: return try FfiConverterSequenceInt16.read(from: &buf)
+        case 1: return try FfiConverterTypeRtcCallEndReason.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -1631,25 +1720,24 @@ fileprivate struct FfiConverterOptionSequenceInt16: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterSequenceInt16: FfiConverterRustBuffer {
-    typealias SwiftType = [Int16]
+fileprivate struct FfiConverterOptionTypeSecretString: FfiConverterRustBuffer {
+    typealias SwiftType = SecretString?
 
-    public static func write(_ value: [Int16], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterInt16.write(item, into: &buf)
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
         }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeSecretString.write(value, into: &buf)
     }
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Int16] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [Int16]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterInt16.read(from: &buf))
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeSecretString.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
         }
-        return seq
     }
 }
 
@@ -1713,20 +1801,10 @@ public func FfiConverterTypeSecretString_lift(_ value: RustBuffer) throws -> Sec
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeSecretString_lower(_ value: SecretString) -> RustBuffer {
+@Sendable public func FfiConverterTypeSecretString_lower(_ value: SecretString) -> RustBuffer {
     return FfiConverterTypeSecretString.lower(value)
 }
 
-public func deriveCallSas(callId: String, fpA: String, fpB: String) -> String?  {
-    return try!  FfiConverterOptionString.lift(try! rustCall() {
-        uniffiCallStatus in
-    uniffi_blackhawk_rtc_fn_func_derive_call_sas(
-        FfiConverterString.lower(callId),
-        FfiConverterString.lower(fpA),
-        FfiConverterString.lower(fpB),uniffiCallStatus
-    )
-})
-}
 public func rtcEngineVersion() -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
         uniffiCallStatus in
@@ -1744,61 +1822,52 @@ private enum InitializationResult {
 // the code inside is only computed once.
 private let initializationResult: InitializationResult = {
     // Get the bindings contract version from our ComponentInterface
-    let bindings_contract_version = 30
+    let bindings_contract_version = 33
     // Get the scaffolding contract version by calling the into the dylib
     let scaffolding_contract_version = ffi_blackhawk_rtc_uniffi_contract_version()
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_func_derive_call_sas() != 22279) {
-        return InitializationResult.apiChecksumMismatch
-    }
     if (uniffi_blackhawk_rtc_checksum_func_rtc_engine_version() != 21921) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_accept_incoming() != 46616) {
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_accept_incoming() != 5084) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_apply_signal() != 5402) {
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_apply_signal() != 22232) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_end() != 27221) {
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_end() != 5405) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_local_dtls_fingerprint_hex() != 24178) {
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_poll() != 50493) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_local_ice_ufrag() != 25247) {
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_pop_video() != 8586) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_poll() != 55752) {
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_pull_audio() != 14497) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_pop_encoded_video() != 51160) {
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_push_audio() != 57130) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_pop_pcm_20ms() != 58052) {
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_push_video() != 11116) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_push_encoded_video() != 55448) {
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_regather_ice() != 51561) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_push_pcm_20ms() != 45748) {
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_set_camera_on() != 13002) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_regather_ice() != 54863) {
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_set_muted() != 37403) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_set_muted() != 64646) {
+    if (uniffi_blackhawk_rtc_checksum_method_callengine_start_outgoing() != 24483) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_set_video_enabled() != 51150) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_blackhawk_rtc_checksum_method_callengine_start_outgoing() != 33450) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_blackhawk_rtc_checksum_constructor_callengine_new() != 36802) {
+    if (uniffi_blackhawk_rtc_checksum_constructor_callengine_new() != 33100) {
         return InitializationResult.apiChecksumMismatch
     }
 

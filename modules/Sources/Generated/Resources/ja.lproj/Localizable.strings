@@ -790,11 +790,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "サーバー";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "ウォレットが同期するlightwalletdサーバーです。";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "%@経由で通話リレー";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "通話は直接ではなく%@経由でリレーサーバーに届くため、サーバーからIPは見えません。遅延が増えます。上の通話リレーにturns:またはTCPのTURNサーバーが必要です。";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "通話は直接ではなく%@経由でリレーサーバーに届くため、サーバーからIPは見えません。遅延が増えます。上の通話リレーにturns:サーバーが必要です。";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "通話リレー (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "任意。通話の音声と映像はこのサーバーを通るため、相手にIPは見えません。1行に1サーバー。ユーザー名とパスワードはアドレスに含めます。";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "各行にはturns:、turn:、stuns:、stun:のいずれかとホストが必要です。ポートを指定する場合は1〜65535です。Googleのサーバーは使えません。";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "各行にはturns:、turn:、stuns:、stun:のいずれかとホストが必要です。ポートを指定する場合は1〜65535です。Googleのサーバーは使えません。 TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "リレーが未設定です。追加するまで通話は接続できません。";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUNサーバーでは通話をリレーできません。turn:またはturns:のサーバーを追加してください。";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "直接通話のときに使います。NymまたはTor経由にするには、turns:サーバーも追加してください。";

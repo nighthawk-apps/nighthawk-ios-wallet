@@ -765,11 +765,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "服务器";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "钱包用于同步的 lightwalletd 服务器。";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "通过 %@ 路由通话中继";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "通话经由 %@ 到达中继服务器，而不是直接连接，因此服务器看不到你的 IP。延迟会更高。需要在上方的通话中继中配置 turns: 或 TCP TURN 服务器。";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "通话经由 %@ 到达中继服务器，而不是直接连接，因此服务器看不到你的 IP。延迟会更高。需要在上方的通话中继中配置 turns: 服务器。";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "通话中继 (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "可选。通话的音频和视频经此服务器传输，因此联系人看不到你的 IP。每行一个服务器，用户名和密码写在地址中。";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "每行须包含 turns:、turn:、stuns: 或 stun: 以及主机；若填写端口，范围为 1 到 65535。不允许使用 Google 服务器。";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "每行须包含 turns:、turn:、stuns: 或 stun: 以及主机；若填写端口，范围为 1 到 65535。不允许使用 Google 服务器。 TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "未设置中继。添加后才能接通通话。";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN 服务器无法中继通话。请添加 turn: 或 turns: 服务器。";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "用于直连通话。若要经由 Nym 或 Tor 路由通话，还需添加 turns: 服务器。";

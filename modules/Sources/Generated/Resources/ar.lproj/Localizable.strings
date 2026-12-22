@@ -765,11 +765,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "الخادم";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "خادم lightwalletd الذي تتزامن منه المحفظة.";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "توجيه ترحيل المكالمات عبر %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "تصل المكالمات إلى خادم الترحيل عبر %@ لا مباشرة، لذلك لا يرى عنوان IP الخاص بك أبدًا. توقّع مزيدًا من التأخير. يلزم خادم turns: أو TCP TURN في ترحيل المكالمات أعلاه.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "تصل المكالمات إلى خادم الترحيل عبر %@ لا مباشرة، لذلك لا يرى عنوان IP الخاص بك أبدًا. توقّع مزيدًا من التأخير. يلزم خادم turns: في ترحيل المكالمات أعلاه.";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "ترحيل المكالمات (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "اختياري. تمر المكالمات بالصوت والفيديو عبر هذا الخادم، فلا ترى جهة الاتصال عنوان IP الخاص بك. خادم واحد في كل سطر، مع اسم المستخدم وكلمة المرور في العنوان.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "يحتاج كل سطر إلى turns: أو turn: أو stuns: أو stun: ومضيف، مع منفذ من 1 إلى 65535 إن حددت واحدًا. خوادم Google غير مسموحة.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "يحتاج كل سطر إلى turns: أو turn: أو stuns: أو stun: ومضيف، مع منفذ من 1 إلى 65535 إن حددت واحدًا. خوادم Google غير مسموحة. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "لم يُضبط خادم ترحيل. لن تتصل المكالمات حتى تضيف واحدًا.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "خوادم STUN لا ترحّل المكالمات. أضف خادم turn: أو turns:.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "يُستخدم عند الاتصال المباشر. لتوجيه المكالمات عبر Nym أو Tor، أضف أيضًا خادم turns:.";

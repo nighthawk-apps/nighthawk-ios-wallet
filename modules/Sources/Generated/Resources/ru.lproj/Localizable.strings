@@ -764,11 +764,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "Сервер";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "Сервер lightwalletd, с которого синхронизируется кошелёк.";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Направлять ретрансляцию звонков через %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Звонки доходят до сервера ретрансляции через %@, а не напрямую, поэтому он не видит ваш IP. Задержка будет больше. В разделе «Ретрансляция звонков» выше нужен сервер turns: или TCP TURN.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Звонки доходят до сервера ретрансляции через %@, а не напрямую, поэтому он не видит ваш IP. Задержка будет больше. В разделе «Ретрансляция звонков» выше нужен сервер turns:.";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Ретрансляция звонков (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Необязательно. Звонки передают аудио и видео через этот сервер, поэтому собеседник не видит ваш IP. Один сервер на строку, имя пользователя и пароль — в адресе.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "В каждой строке нужны turns:, turn:, stuns: или stun: и хост, а если указываете порт — от 1 до 65535. Серверы Google запрещены.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "В каждой строке нужны turns:, turn:, stuns: или stun: и хост, а если указываете порт — от 1 до 65535. Серверы Google запрещены. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Сервер ретрансляции не задан. Звонки не соединятся, пока вы его не добавите.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "Серверы STUN не ретранслируют звонки. Добавьте сервер turn: или turns:.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Для прямых звонков. Чтобы направлять звонки через Nym или Tor, также добавьте сервер turns:.";

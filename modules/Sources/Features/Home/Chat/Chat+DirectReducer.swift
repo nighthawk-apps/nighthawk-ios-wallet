@@ -82,9 +82,7 @@ extension Chat {
             return answerCall(withVideo: nil, state: &state)
         case .answerCallAudioOnlyTapped:
             return answerCall(withVideo: false, state: &state)
-        case .declineCallTapped:
-            return declineCall(state: &state)
-        case .endCallTapped:
+        case .declineCallTapped, .endCallTapped:
             return endCall(state: &state)
         default:
             return nil
@@ -96,13 +94,13 @@ extension Chat {
         case .toggleCallMuteTapped:
             if state.callPhase == .active || state.callPhase == .outgoing {
                 state.callMuted.toggle()
-                NhRtcMediaController.shared.setMuted(state.callMuted)
+                callMedia.setMuted(state.callMuted)
             }
             return .none
         case .toggleCallVideoTapped:
             if state.callPhase == .active || state.callPhase == .outgoing {
                 state.callVideoEnabled.toggle()
-                NhRtcMediaController.shared.setVideoEnabled(state.callVideoEnabled)
+                callMedia.setCameraOn(state.callVideoEnabled)
             }
             return .none
         default:
@@ -133,7 +131,6 @@ extension Chat {
         state.callPeerRinging = false
         state.callMuted = false
         state.callVideoEnabled = false
-        state.callRemoteCandidates = []
         state.callSasCode = nil
         state.callMediaLinked = false
     }
@@ -156,36 +153,15 @@ extension Chat {
 
     private func routeCallSignals(_ state: inout State, _ action: Action) -> Effect<Action>? {
         switch action {
-        case let .callMediaStateUpdated(callId, mediaLinked, sasCode):
-            applyCallMedia(callId: callId, mediaLinked: mediaLinked, sasCode: sasCode, state: &state)
-            return .none
+        case let .callEvent(callId, event):
+            return handleCallEvent(event, callId: callId, state: &state)
         case let .sendCallSignalWires(peer, wires):
-            let contact = state.dmContacts.first {
-                $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
-            }
-            return dispatchCallSignals(peer: peer, contact: contact, wires: wires, state: &state)
+            return dispatchCallSignals(peer: peer, wires: wires, state: &state)
         case let .queueCallSignal(peer, wire):
             enqueuePendingCallSignal(peer: peer, wire: wire, state: &state)
             return .none
         default:
             return nil
-        }
-    }
-
-    private func applyCallMedia(
-        callId: String,
-        mediaLinked: Bool,
-        sasCode: String?,
-        state: inout State
-    ) {
-        if mediaLinked {
-            NighthawkSounds.stopRing()
-            ChatNotificationRouter.cancelCallAlert()
-        }
-        guard state.callId == callId, state.callPhase != nil, state.callPhase != .ended else { return }
-        state.callMediaLinked = mediaLinked
-        if let sasCode, !sasCode.isEmpty {
-            state.callSasCode = sasCode
         }
     }
 }

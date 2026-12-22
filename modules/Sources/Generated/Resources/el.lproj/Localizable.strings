@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "Χρησιμοποιείται για συγχρονισμό lightwalletd και μετάδοση συναλλαγών. Η αλλαγή επανασυνδέει το πορτοφόλι.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "Δρομολόγηση αναμετάδοσης κλήσης μέσω %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Οι κλήσεις φτάνουν στον διακομιστή αναμετάδοσης μέσω %@ αντί απευθείας, ώστε να μη βλέπει ποτέ την IP σας. Αναμένετε μεγαλύτερη καθυστέρηση. Χρειάζεται διακομιστής turns: ή TCP TURN στην Αναμετάδοση κλήσης παραπάνω.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "Οι κλήσεις φτάνουν στον διακομιστή αναμετάδοσης μέσω %@ αντί απευθείας, ώστε να μη βλέπει ποτέ την IP σας. Αναμένετε μεγαλύτερη καθυστέρηση. Χρειάζεται διακομιστής turns: στην Αναμετάδοση κλήσης παραπάνω.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym mixnet (προτείνεται)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "Αναμειγνύει πακέτα σε πέντε άλματα. Η συνομιλία χρησιμοποιεί τα seed του clearnet μέσω του mixnet. Δεν φτάνει διευθύνσεις .onion.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "Αναμετάδοση κλήσης (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "Προαιρετικό. Οι κλήσεις στέλνουν ήχο και βίντεο μέσω αυτού του διακομιστή, ώστε η επαφή σας να μη βλέπει ποτέ την IP σας. Ένας διακομιστής ανά γραμμή, με το όνομα χρήστη και τον κωδικό στη διεύθυνση.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Κάθε γραμμή χρειάζεται turns:, turn:, stuns: ή stun: και έναν host, με θύρα από 1 έως 65535 αν δώσετε μία. Δεν επιτρέπονται διακομιστές Google.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "Κάθε γραμμή χρειάζεται turns:, turn:, stuns: ή stun: και έναν host, με θύρα από 1 έως 65535 αν δώσετε μία. Δεν επιτρέπονται διακομιστές Google. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "Δεν έχει οριστεί αναμεταδότης. Οι κλήσεις δεν συνδέονται μέχρι να προσθέσετε έναν.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "Οι διακομιστές STUN δεν μπορούν να αναμεταδώσουν κλήσεις. Προσθέστε διακομιστή turn: ή turns:.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "Ισχύει όταν οι κλήσεις γίνονται απευθείας. Για δρομολόγηση μέσω Nym ή Tor, προσθέστε και διακομιστή turns:.";

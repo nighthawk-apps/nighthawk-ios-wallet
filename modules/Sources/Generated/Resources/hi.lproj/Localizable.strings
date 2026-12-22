@@ -790,11 +790,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "सर्वर";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "lightwalletd सर्वर जिससे वॉलेट सिंक होता है।";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "कॉल रिले को %@ के ज़रिए रूट करें";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "कॉल सीधे जाने के बजाय %@ के ज़रिए रिले सर्वर तक पहुँचती हैं, इसलिए सर्वर को आपका IP नहीं दिखता। देरी ज़्यादा हो सकती है। ऊपर कॉल रिले में turns: या TCP TURN सर्वर चाहिए।";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "कॉल सीधे जाने के बजाय %@ के ज़रिए रिले सर्वर तक पहुँचती हैं, इसलिए सर्वर को आपका IP नहीं दिखता। देरी ज़्यादा हो सकती है। ऊपर कॉल रिले में turns: सर्वर चाहिए।";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "कॉल रिले (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "वैकल्पिक। कॉल का ऑडियो और वीडियो इस सर्वर से जाता है, इसलिए आपके संपर्क को आपका IP नहीं दिखता। हर पंक्ति में एक सर्वर, पते में उपयोगकर्ता नाम और पासवर्ड के साथ।";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "हर पंक्ति में turns:, turn:, stuns: या stun: और एक होस्ट होना चाहिए। पोर्ट दें, तो वह 1 से 65535 के बीच हो। Google सर्वर की अनुमति नहीं है।";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "हर पंक्ति में turns:, turn:, stuns: या stun: और एक होस्ट होना चाहिए। पोर्ट दें, तो वह 1 से 65535 के बीच हो। Google सर्वर की अनुमति नहीं है। TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "कोई रिले सेट नहीं। रिले जोड़े बिना कॉल कनेक्ट नहीं होंगी।";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN सर्वर कॉल रिले नहीं कर सकते। turn: या turns: सर्वर जोड़ें।";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "सीधी कॉल पर इसका उपयोग होता है। Nym या Tor के ज़रिए कॉल रूट करने के लिए turns: सर्वर भी जोड़ें।";

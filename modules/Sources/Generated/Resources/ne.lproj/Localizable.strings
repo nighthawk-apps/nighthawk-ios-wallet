@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "lightwalletd सिंक र कारोबार प्रसारणका लागि प्रयोग हुन्छ। बदल्दा वालेट पुनः जडान हुन्छ।";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "%@ मार्फत कल रिले";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "कल सिधै नभई %@ मार्फत रिले सर्भरमा पुग्छ, त्यसैले त्यसले तपाईंको IP देख्दैन। ढिलाइ बढी हुन सक्छ। माथिको कल रिलेमा turns: वा TCP TURN सर्भर चाहिन्छ।";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "कल सिधै नभई %@ मार्फत रिले सर्भरमा पुग्छ, त्यसैले त्यसले तपाईंको IP देख्दैन। ढिलाइ बढी हुन सक्छ। माथिको कल रिलेमा turns: सर्भर चाहिन्छ।";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym मिक्सनेट (सिफारिस)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "पाँच हपमा प्याकेट मिसाउँछ। च्याट मिक्सनेटमार्फत क्लियरनेट सीड प्रयोग गर्छ। .onion ठेगानामा पुग्न सक्दैन।";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "कल रिले (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "वैकल्पिक। कलको अडियो र भिडियो यो सर्भर हुँदै जान्छ, त्यसैले सम्पर्कले तपाईंको IP देख्दैन। हरेक लाइनमा एउटा सर्भर, ठेगानाभित्र प्रयोगकर्ता नाम र पासवर्ड।";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "हरेक लाइनमा turns:, turn:, stuns: वा stun: र होस्ट चाहिन्छ। पोर्ट दिए 1 देखि 65535 सम्म। Google सर्भर मान्य छैनन्।";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "हरेक लाइनमा turns:, turn:, stuns: वा stun: र होस्ट चाहिन्छ। पोर्ट दिए 1 देखि 65535 सम्म। Google सर्भर मान्य छैनन्। TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "रिले सेट छैन। एउटा नथपेसम्म कल जोडिँदैन।";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN सर्भरले कल रिले गर्न सक्दैन। turn: वा turns: सर्भर थप्नुहोस्।";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "सिधा कलमा यो प्रयोग हुन्छ। Nym वा Tor मार्फत पठाउन turns: सर्भर पनि थप्नुहोस्।";

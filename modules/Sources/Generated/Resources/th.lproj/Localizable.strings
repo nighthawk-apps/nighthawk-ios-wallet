@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "ใช้สำหรับซิงค์ lightwalletd และการบรอดแคสต์ธุรกรรม การเปลี่ยนค่าจะเชื่อมต่อกระเป๋าใหม่";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "ส่งรีเลย์สายผ่าน %@";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "สายไปถึงเซิร์ฟเวอร์รีเลย์ผ่าน %@ แทนการเชื่อมตรง ดังนั้นเซิร์ฟเวอร์จะไม่เห็น IP ของคุณ คาดว่าจะหน่วงกว่าปกติ ต้องมีเซิร์ฟเวอร์ turns: หรือ TCP TURN ในรีเลย์สายด้านบน";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "สายไปถึงเซิร์ฟเวอร์รีเลย์ผ่าน %@ แทนการเชื่อมตรง ดังนั้นเซิร์ฟเวอร์จะไม่เห็น IP ของคุณ คาดว่าจะหน่วงกว่าปกติ ต้องมีเซิร์ฟเวอร์ turns: ในรีเลย์สายด้านบน";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "มิกซ์เน็ต Nym (แนะนำ)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "ผสมแพ็กเก็ตข้ามห้าฮอป แชทใช้ซีดเคลียร์เน็ตผ่าน mixnet เข้าถึงที่อยู่ .onion ไม่ได้";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "รีเลย์สาย (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "ไม่บังคับ สายจะส่งเสียงและวิดีโอผ่านเซิร์ฟเวอร์นี้ ผู้ติดต่อจึงไม่เห็น IP ของคุณ หนึ่งเซิร์ฟเวอร์ต่อบรรทัด พร้อมชื่อผู้ใช้และรหัสผ่านในที่อยู่";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "แต่ละบรรทัดต้องมี turns:, turn:, stuns: หรือ stun: และโฮสต์ หากระบุพอร์ต ต้องเป็นเลข 1 ถึง 65535 ไม่อนุญาตเซิร์ฟเวอร์ของ Google";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "แต่ละบรรทัดต้องมี turns:, turn:, stuns: หรือ stun: และโฮสต์ หากระบุพอร์ต ต้องเป็นเลข 1 ถึง 65535 ไม่อนุญาตเซิร์ฟเวอร์ของ Google TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "ยังไม่ได้ตั้งรีเลย์ สายจะเชื่อมต่อไม่ได้จนกว่าคุณจะเพิ่ม";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "เซิร์ฟเวอร์ STUN รีเลย์สายไม่ได้ เพิ่มเซิร์ฟเวอร์ turn: หรือ turns:";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "ใช้เมื่อสายเชื่อมตรง หากต้องการส่งสายผ่าน Nym หรือ Tor ให้เพิ่มเซิร์ฟเวอร์ turns: ด้วย";

@@ -2,7 +2,7 @@
 //  Chat+CallFrames.swift
 //  Home
 //
-//  Inbound NHCALL1 frame handling. A public channel line and an unknown
+//  Inbound NHCALL2 frame handling. A public channel line and an unknown
 //  contact are absorbed without ringing. Later frames must match the peer
 //  already attached to the live call.
 //
@@ -13,74 +13,36 @@ import Generated
 import Models
 
 extension Chat {
-    private struct InboundCall {
-        var message: State.Message
-        var contactId: String?
-        var peer: String
-        var nowUnixS: UInt64
-        var iceConfig: NhCallIceConfig
-        var unsupportedRemoteSocks: Bool
-    }
-
+    /// Handles `message` if it is a call frame. Those never show as chat: candidates hold IP addresses.
     func absorbCallFrame(
         _ message: State.Message,
         contactId: String? = nil,
         state: inout State
     ) -> (absorbed: Bool, effect: Effect<Action>) {
-        guard NhCallSignal.isCall(message.content) else {
-            return (false, .none)
-        }
-        let trimmedChannel = message.channel.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmedChannel.hasPrefix("#") {
+        guard NhCallSignal.isCall(message.content) else { return (false, .none) }
+        let channel = message.channel.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !message.isOutgoing, !channel.hasPrefix("#"),
+              let contact = callContact(contactId: contactId, channel: channel, state: state) else {
             return (true, .none)
         }
-        guard let matched = callContact(contactId: contactId, channel: trimmedChannel, state: state) else {
+        let peer = contact.contactLabel
+        guard let frame = currentCallFrame(message.content) else {
+            noteForeignOffer(message.content, contact: contact, state: &state)
             return (true, .none)
         }
-        let torHost = userStoredPreferences.torSocksHost()
-        let relaySocks = NhCallIceConfig.resolveRelaySocks(
-            network: state.privacyNetwork,
-            torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050,
-            torHost: torHost,
-            useEmbeddedTor: userStoredPreferences.useEmbeddedTor()
-        )
-        let relayPort: UInt16?
-        let inProcessAuth: Bool
-        let unsupportedRemoteSocks: Bool
-        switch relaySocks {
-        case .direct:
-            relayPort = nil
-            inProcessAuth = true
-            unsupportedRemoteSocks = false
-        case let .loopback(port, auth):
-            relayPort = port
-            inProcessAuth = auth
-            unsupportedRemoteSocks = false
-        case .unsupportedRemoteHost:
-            relayPort = nil
-            inProcessAuth = false
-            unsupportedRemoteSocks = true
+        switch frame.kind {
+        case .offer:
+            return (true, absorbOffer(frame, wire: message.content, contact: contact, state: &state))
+        case .candidate:
+            absorbCandidate(frame, wire: message.content, peer: peer, state: &state)
+        case .ringing:
+            absorbRinging(frame, contact: contact, state: &state)
+        case .answer:
+            absorbAnswer(frame, wire: message.content, contact: contact, state: &state)
+        case .hangup, .reject:
+            absorbTerminal(frame, contact: contact, state: &state)
         }
-        let ctx = InboundCall(
-            message: message,
-            contactId: contactId,
-            peer: matched.contactLabel,
-            nowUnixS: UInt64(Date().timeIntervalSince1970),
-            iceConfig: NhCallIceConfig.current(
-                disableDirectConnection: userStoredPreferences.disableDirectConnection(),
-                relaySocksPort: relayPort,
-                relaySocksUseInProcessAuth: inProcessAuth,
-                relaySocksHost: torHost
-            ),
-            unsupportedRemoteSocks: unsupportedRemoteSocks
-        )
-        if let cand = NhCallSignal.decodeCandidate(message.content, nowUnixS: ctx.nowUnixS) {
-            return absorbCandidate(cand, ctx: ctx, state: &state)
-        }
-        guard let frame = NhCallSignal.decode(message.content, nowUnixS: ctx.nowUnixS) else {
-            return (true, .none)
-        }
-        return absorbDecodedFrame(frame, ctx: ctx, state: &state)
+        return (true, .none)
     }
 
     private func callContact(contactId: String?, channel: String, state: State) -> DmContact? {
@@ -92,292 +54,153 @@ extension Chat {
         }
     }
 
-    private func absorbDecodedFrame(
-        _ frame: NhCallFrame,
-        ctx: InboundCall,
-        state: inout State
-    ) -> (absorbed: Bool, effect: Effect<Action>) {
-        switch frame.kind {
-        case .offer:
-            return absorbOffer(frame, ctx: ctx, state: &state)
-        case .ringing:
-            return absorbRinging(frame, ctx: ctx, state: &state)
-        case .answer:
-            return absorbAnswer(frame, ctx: ctx, state: &state)
-        case .hangup:
-            return absorbTerminal(frame, ctx: ctx, endedLabel: L10n.Nighthawk.Calls.ended, state: &state)
-        case .reject:
-            return absorbTerminal(frame, ctx: ctx, endedLabel: L10n.Nighthawk.Calls.declined, state: &state)
+    /// Says once that a contact with another version of the app tried to call.
+    private func noteForeignOffer(_ wire: String, contact: DmContact, state: inout State) {
+        let peer = contact.contactLabel
+        let nowUnixS = UInt64(Date().timeIntervalSince1970)
+        guard let callId = NhCallSignal.callIdOfForeignOffer(wire, nowUnixS: nowUnixS),
+              !isTerminatedCall(peer: peer, callId: callId, state: state) else {
+            return
         }
+        rememberTerminatedCall(peer: peer, callId: callId, state: &state)
+        appendDmSystemMessage(L10n.Nighthawk.Calls.missedUpdateNeeded, contactId: contact.id, peerLabel: peer, state: &state)
     }
 
-    private func absorbCandidate(
-        _ cand: NhCallIceCandidate,
-        ctx: InboundCall,
-        state: inout State
-    ) -> (absorbed: Bool, effect: Effect<Action>) {
-        guard !ctx.unsupportedRemoteSocks else { return (true, .none) }
-        if let activePeer = state.callPeer, ctx.peer.caseInsensitiveCompare(activePeer) != .orderedSame {
-            return (true, .none)
-        }
-        if activeCandidate(cand, ctx: ctx, state: state) {
-            return applyActiveCandidate(cand, ctx: ctx, state: &state)
-        }
-        if earlyCandidate(cand, ctx: ctx, state: state) {
-            state.earlyCallCandidates.hold(peer: ctx.peer, callId: cand.callId, wire: ctx.message.content)
-        }
-        return (true, .none)
-    }
+    // MARK: - Offer
 
-    private func activeCandidate(_ cand: NhCallIceCandidate, ctx: InboundCall, state: State) -> Bool {
-        !ctx.message.isOutgoing
-            && state.callId == cand.callId
-            && state.callPhase != nil
-            && state.callPhase != .ended
-            && ctx.iceConfig.allowsCandidate(cand.candidateType)
-    }
-
-    private func earlyCandidate(_ cand: NhCallIceCandidate, ctx: InboundCall, state: State) -> Bool {
-        !ctx.message.isOutgoing
-            && state.callId != cand.callId
-            && !state.terminatedCallIds.contains(cand.callId)
-    }
-
-    private func applyActiveCandidate(
-        _ cand: NhCallIceCandidate,
-        ctx: InboundCall,
-        state: inout State
-    ) -> (absorbed: Bool, effect: Effect<Action>) {
-        if !alreadyHaveCandidate(cand, state: state) {
-            if ctx.iceConfig.prefersTurnRelay && cand.candidateType == .relay {
-                state.callRemoteCandidates.insert(cand, at: 0)
-            } else {
-                state.callRemoteCandidates.append(cand)
-            }
-        }
-        let extra = NhRtcMediaController.shared.applyRemoteSignal(wire: ctx.message.content)
-        guard !extra.isEmpty else { return (true, .none) }
-        return (
-            true,
-            dispatchCallSignals(
-                peer: ctx.peer,
-                contact: contactMatching(id: ctx.contactId, peer: ctx.peer, state: state),
-                wires: extra,
-                state: &state
-            )
-        )
-    }
-
-    private func alreadyHaveCandidate(_ cand: NhCallIceCandidate, state: State) -> Bool {
-        state.callRemoteCandidates.contains { existing in
-            existing.address == cand.address
-                && existing.port == cand.port
-                && existing.transport == cand.transport
-                && existing.candidateType == cand.candidateType
-        }
-    }
-
+    /// Hands the offer to the engine. It rings only once the engine takes it, so a forged or broken
+    /// one stays silent.
     private func absorbOffer(
         _ frame: NhCallFrame,
-        ctx: InboundCall,
+        wire: String,
+        contact: DmContact,
         state: inout State
-    ) -> (absorbed: Bool, effect: Effect<Action>) {
-        if ctx.message.isOutgoing || state.terminatedCallIds.contains(frame.callId) {
-            return (true, .none)
+    ) -> Effect<Action> {
+        let peer = contact.contactLabel
+        guard !isInCall(state), state.incomingOffer == nil,
+              !isTerminatedCall(peer: peer, callId: frame.callId, state: state) else {
+            return .none
         }
-        guard state.callPhase == nil || state.callPhase == .ended else {
-            return (true, .none)
-        }
-        guard !ctx.unsupportedRemoteSocks else {
-            state.diagnosticDetail = NhCallIceConfig.unsupportedRemoteSocksError
-            return (true, .none)
-        }
-        state.callPhase = .incoming
-        state.callPeer = ctx.peer
-        state.callId = frame.callId
-        state.callVideo = frame.video
-        state.callPeerRinging = false
-        state.callMuted = false
-        state.callVideoEnabled = frame.video
-        state.callLocalDtlsFpHex = ""
-        state.callRemoteUfrag = frame.iceUfrag
-        state.callRemoteDtlsFpHex = frame.dtlsFpHex
-        state.callRemoteCandidates = []
-        state.callSasCode = nil
-        state.callIcePolicySummary = ctx.iceConfig.policySummary()
-        state.callMediaLinked = false
-        let banner = frame.video ? L10n.Nighthawk.Calls.incomingVideo : L10n.Nighthawk.Calls.incomingAudio
-        appendDmSystemMessage(banner, contactId: ctx.contactId, peerLabel: ctx.peer, state: &state)
-        let prepared = NhRtcMediaController.shared.prepareIncomingOffer(
+        let iceConfig = callIceConfig(state)
+        let offer = State.IncomingOffer(
+            peer: peer,
+            contactId: contact.id,
             callId: frame.callId,
-            offerWire: ctx.message.content,
             video: frame.video,
-            iceConfig: ctx.iceConfig
+            icePolicySummary: iceConfig?.policySummary() ?? NhCallIceConfig.unsupportedRemoteSocksError
         )
-        let earlyWires = applyEarlyCallCandidates(
-            peer: ctx.peer,
-            callId: frame.callId,
-            iceConfig: ctx.iceConfig,
-            nowUnixS: ctx.nowUnixS,
-            state: &state
-        )
-        let ringingWires = offerRingingWires(
-            prepared: prepared,
-            frame: frame,
-            early: earlyWires,
-            nowUnixS: ctx.nowUnixS
-        )
-        let sendFx = dispatchCallSignals(
-            peer: ctx.peer,
-            contact: contactMatching(id: ctx.contactId, peer: ctx.peer, state: state),
-            wires: ringingWires,
-            state: &state
-        )
-        startCallFeedback(video: frame.video, notify: true, peer: ctx.peer)
-        let ringCallId = frame.callId
-        let ringTimeout: Effect<Action> = .run { [clock] send in
+        guard let iceConfig else {
+            state.diagnosticDetail = NhCallIceConfig.unsupportedRemoteSocksError
+            missed(offer, reason: NhCallIceConfig.unsupportedRemoteSocksError, state: &state)
+            return .none
+        }
+        state.incomingOffer = offer
+        let events = callMedia.receiveOffer(frame.callId, wire, iceConfig)
+        for early in state.earlyCallCandidates.take(peer: peer, callId: frame.callId) {
+            callMedia.applySignal(early)
+        }
+        return callEventsEffect(peer: peer, callId: frame.callId, events: events)
+    }
+
+    /// Reports about an offer that does not ring yet.
+    func handleOfferEvent(_ event: NhCallEvent, offer: State.IncomingOffer, state: inout State) -> Effect<Action> {
+        switch event {
+        case .ready:
+            return ring(offer, state: &state)
+        case .failed, .ended:
+            missed(offer, reason: callSetupProblem(policySummary: offer.icePolicySummary), state: &state)
+            return .none
+        case .signals, .media:
+            return .none
+        }
+    }
+
+    private func ring(_ offer: State.IncomingOffer, state: inout State) -> Effect<Action> {
+        state.incomingOffer = nil
+        beginCall(.incoming, peer: offer.peer, callId: offer.callId, video: offer.video, state: &state)
+        state.callIcePolicySummary = offer.icePolicySummary
+        let banner = offer.video ? L10n.Nighthawk.Calls.incomingVideo : L10n.Nighthawk.Calls.incomingAudio
+        appendDmSystemMessage(banner, contactId: offer.contactId, peerLabel: offer.peer, state: &state)
+        startCallFeedback(video: offer.video, notify: true, peer: offer.peer)
+        let timeout: Effect<Action> = .run { [clock] send in
             try await clock.sleep(for: .seconds(Self.incomingRingTimeoutSeconds))
-            await send(.incomingRingTimedOut(callId: ringCallId))
+            await send(.incomingRingTimedOut(callId: offer.callId))
         }
         .cancellable(id: CancelID.incomingRingTimeout, cancelInFlight: true)
-        var offerFx: Effect<Action> = .merge(sendFx, ringTimeout)
-        offerFx = mergePreparedMedia(offerFx, prepared: prepared, peer: ctx.peer)
-        return (true, mergePendingNotificationAnswer(offerFx, state: &state))
+        return .merge(timeout, pendingNotificationAnswer(state: &state))
     }
 
-    private func offerRingingWires(
-        prepared: (immediateSignals: [String], updates: AsyncStream<NhRtcPollUpdate>)?,
-        frame: NhCallFrame,
-        early: [String],
-        nowUnixS: UInt64
-    ) -> [String] {
-        var ringing: [String]
-        if let prepared, !prepared.immediateSignals.isEmpty {
-            ringing = prepared.immediateSignals
-        } else if let fallback = ringingFallback(frame, nowUnixS: nowUnixS) {
-            ringing = [fallback]
-        } else {
-            ringing = []
-        }
-        ringing.append(contentsOf: early)
-        return ringing
-    }
-
-    private func ringingFallback(_ frame: NhCallFrame, nowUnixS: UInt64) -> String? {
-        NhCallSignal.encode(
-            NhCallFrame(kind: .ringing, callId: frame.callId, unixS: nowUnixS, video: frame.video)
+    private func missed(_ offer: State.IncomingOffer, reason: String, state: inout State) {
+        state.incomingOffer = nil
+        rememberTerminatedCall(peer: offer.peer, callId: offer.callId, state: &state)
+        appendDmSystemMessage(
+            L10n.Nighthawk.Calls.missedReason(reason),
+            contactId: offer.contactId,
+            peerLabel: offer.peer,
+            state: &state
         )
     }
 
-    private func mergePreparedMedia(
-        _ effect: Effect<Action>,
-        prepared: (immediateSignals: [String], updates: AsyncStream<NhRtcPollUpdate>)?,
-        peer: String
-    ) -> Effect<Action> {
-        guard let updates = prepared?.updates else { return effect }
-        return .merge(effect, callMediaPollEffect(peer: peer, updates: updates))
-    }
-
-    private func mergePendingNotificationAnswer(
-        _ effect: Effect<Action>,
-        state: inout State
-    ) -> Effect<Action> {
-        guard let queuedAt = state.pendingNotificationAnswerAt else { return effect }
+    /// The user tapped Answer in the notification before the offer was here.
+    private func pendingNotificationAnswer(state: inout State) -> Effect<Action> {
+        guard let queuedAt = state.pendingNotificationAnswerAt else { return .none }
         state.pendingNotificationAnswerAt = nil
-        guard !ChatNotificationPolicy.appLocked() else { return effect }
-        guard Date().timeIntervalSince(queuedAt) < Self.pendingNotificationAnswerTtl else { return effect }
-        return .merge(effect, answerCall(withVideo: nil, state: &state))
+        guard !ChatNotificationPolicy.appLocked(),
+              Date().timeIntervalSince(queuedAt) < Self.pendingNotificationAnswerTtl else {
+            return .none
+        }
+        return answerCall(withVideo: nil, state: &state)
     }
 
-    private func absorbRinging(
-        _ frame: NhCallFrame,
-        ctx: InboundCall,
-        state: inout State
-    ) -> (absorbed: Bool, effect: Effect<Action>) {
-        let accept = !ctx.message.isOutgoing
-            && state.callId == frame.callId
-            && state.callPhase == .outgoing
-            && !state.callPeerRinging
-            && sameCallPeer(ctx.peer, state: state)
-        guard accept else { return (true, .none) }
+    // MARK: - Later frames
+
+    private func absorbCandidate(_ frame: NhCallFrame, wire: String, peer: String, state: inout State) {
+        let isOffered = state.incomingOffer?.callId == frame.callId && state.incomingOffer?.peer == peer
+        if isOffered || isLiveCall(frame, peer: peer, state: state) {
+            callMedia.applySignal(wire)
+        } else if !isTerminatedCall(peer: peer, callId: frame.callId, state: state) {
+            // DarkIRC can hand us a candidate just before its offer.
+            state.earlyCallCandidates.hold(peer: peer, callId: frame.callId, wire: wire)
+        }
+    }
+
+    private func absorbRinging(_ frame: NhCallFrame, contact: DmContact, state: inout State) {
+        guard state.callPhase == .outgoing, !state.callPeerRinging,
+              isLiveCall(frame, peer: contact.contactLabel, state: state) else {
+            return
+        }
         state.callPeerRinging = true
-        _ = NhRtcMediaController.shared.applyRemoteSignal(wire: ctx.message.content)
-        appendDmSystemMessage(L10n.Nighthawk.Calls.ringing, contactId: ctx.contactId, peerLabel: ctx.peer, state: &state)
-        return (true, .none)
+        appendDmSystemMessage(L10n.Nighthawk.Calls.ringing, contactId: contact.id, peerLabel: contact.contactLabel, state: &state)
     }
 
-    private func absorbAnswer(
-        _ frame: NhCallFrame,
-        ctx: InboundCall,
-        state: inout State
-    ) -> (absorbed: Bool, effect: Effect<Action>) {
-        let accept = !ctx.message.isOutgoing
-            && state.callId == frame.callId
-            && state.callPhase == .outgoing
-            && sameCallPeer(ctx.peer, state: state)
-        guard accept else { return (true, .none) }
+    private func absorbAnswer(_ frame: NhCallFrame, wire: String, contact: DmContact, state: inout State) {
+        guard state.callPhase == .outgoing, isLiveCall(frame, peer: contact.contactLabel, state: state) else { return }
         stopCallFeedback()
         state.callPhase = .active
         state.callPeerRinging = false
         state.callVideo = state.callVideo && frame.video
-        state.callVideoEnabled = state.callVideo
-        state.callRemoteUfrag = frame.iceUfrag
-        state.callRemoteDtlsFpHex = frame.dtlsFpHex
-        state.callSasCode = NhCallSignal.deriveSas(
-            callId: frame.callId,
-            fpA: state.callLocalDtlsFpHex,
-            fpB: frame.dtlsFpHex
-        )
-        appendDmSystemMessage(L10n.Nighthawk.Calls.answered, contactId: ctx.contactId, peerLabel: ctx.peer, state: &state)
-        let outgoing = NhRtcMediaController.shared.applyRemoteSignal(
-            wire: ctx.message.content,
-            isAnswer: true,
-            answerHasVideo: frame.video
-        )
-        guard !outgoing.isEmpty else { return (true, .none) }
-        return (
-            true,
-            dispatchCallSignals(
-                peer: ctx.peer,
-                contact: contactMatching(id: ctx.contactId, peer: ctx.peer, state: state),
-                wires: outgoing,
-                state: &state
-            )
-        )
+        state.callVideoEnabled = state.callVideoEnabled && state.callVideo
+        callMedia.applyAnswer(wire, state.callVideo)
+        appendDmSystemMessage(L10n.Nighthawk.Calls.answered, contactId: contact.id, peerLabel: contact.contactLabel, state: &state)
     }
 
-    private func absorbTerminal(
-        _ frame: NhCallFrame,
-        ctx: InboundCall,
-        endedLabel: String,
-        state: inout State
-    ) -> (absorbed: Bool, effect: Effect<Action>) {
-        rememberTerminatedCallId(frame.callId, state: &state)
-        guard terminalApplies(frame, ctx: ctx, state: state) else { return (true, .none) }
-        stopCallFeedback()
-        NhRtcMediaController.shared.stop(emitEndSignal: false)
-        state.callPhase = .ended
-        state.callPeerRinging = false
-        state.callMediaLinked = false
-        appendDmSystemMessage(endedLabel, contactId: ctx.contactId, peerLabel: ctx.peer, state: &state)
-        return (true, .cancel(id: CancelID.callMedia))
-    }
-
-    private func terminalApplies(_ frame: NhCallFrame, ctx: InboundCall, state: State) -> Bool {
-        !ctx.message.isOutgoing
-            && state.callId == frame.callId
-            && state.callPhase != nil
-            && state.callPhase != .ended
-            && sameCallPeer(ctx.peer, state: state)
-    }
-
-    private func sameCallPeer(_ peer: String, state: State) -> Bool {
-        peer.caseInsensitiveCompare(state.callPeer ?? "") == .orderedSame
-    }
-
-    private func contactMatching(id: String?, peer: String, state: State) -> DmContact? {
-        state.dmContacts.first {
-            $0.id == id || $0.contactLabel.caseInsensitiveCompare(peer) == .orderedSame
+    private func absorbTerminal(_ frame: NhCallFrame, contact: DmContact, state: inout State) {
+        let peer = contact.contactLabel
+        if let offer = state.incomingOffer, offer.callId == frame.callId, offer.peer == peer {
+            callMedia.stop(false)
+            state.incomingOffer = nil
+            appendDmSystemMessage(L10n.Nighthawk.Calls.missed, contactId: contact.id, peerLabel: peer, state: &state)
+        } else if isLiveCall(frame, peer: peer, state: state) {
+            callMedia.stop(false)
+            let label = frame.kind == .reject ? L10n.Nighthawk.Calls.declined : L10n.Nighthawk.Calls.ended
+            callEnded(logLabel: label, state: &state)
         }
+        rememberTerminatedCall(peer: peer, callId: frame.callId, state: &state)
+    }
+
+    private func isLiveCall(_ frame: NhCallFrame, peer: String, state: State) -> Bool {
+        isInCall(state)
+            && state.callId == frame.callId
+            && peer.caseInsensitiveCompare(state.callPeer ?? "") == .orderedSame
     }
 }

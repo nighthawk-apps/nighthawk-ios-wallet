@@ -662,7 +662,7 @@
 "nighthawk.settingsTab.torNetwork.walletNetworkSubtitle" = "lightwalletd ماسقەدەملەش ۋە سودا تارقىتىشقا ئىشلىتىلىدۇ. ئۆزگەرتكەندە ھەميان قايتا ئۇلىنىدۇ.";
 "nighthawk.settingsTab.torNetwork.nymStatus" = "Nym: %@";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "چاقىرىق يۆتكەشنى %@ ئارقىلىق يوللاش";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "چاقىرىقلار يۆتكەش مۇلازىمېتىرىغا بىۋاسىتە ئەمەس، %@ ئارقىلىق يېتىدۇ، شۇڭا ئۇ IP ئىڭىزنى كۆرمەيدۇ. كېچىكىش ئاشىدۇ. يۇقىرىدىكى چاقىرىق يۆتكەشتە turns: ياكى TCP TURN مۇلازىمېتىرى كېرەك.";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "چاقىرىقلار يۆتكەش مۇلازىمېتىرىغا بىۋاسىتە ئەمەس، %@ ئارقىلىق يېتىدۇ، شۇڭا ئۇ IP ئىڭىزنى كۆرمەيدۇ. كېچىكىش ئاشىدۇ. يۇقىرىدىكى چاقىرىق يۆتكەشتە turns: مۇلازىمېتىرى كېرەك.";
 "nighthawk.settingsTab.torNetwork.nymTitle" = "Nym mixnet (تەۋسىيە قىلىنىدۇ)";
 "nighthawk.settingsTab.torNetwork.nymSubtitle" = "بوغچىلارنى بەش ھالقىدا ئارىلاشتۇرىدۇ. پاراڭ mixnet ئارقىلىق ئوچۇق تور ئۇرۇق تۈگۈنلىرىنى ئىشلىتىدۇ. .onion ئادرېسلىرىغا يېتەلمەيدۇ.";
 "nighthawk.settingsTab.torNetwork.torTitle" = "Tor";
@@ -692,7 +692,7 @@
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "چاقىرىق يۆتكەش (TURN)";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "ئىختىيارى. چاقىرىق ئاۋاز ۋە سىننى بۇ مۇلازىمېتىر ئارقىلىق يوللايدۇ، شۇڭا قارشى تەرەپ IP ئىڭىزنى كۆرمەيدۇ. ھەر قۇردا بىر مۇلازىمېتىر، ئىشلەتكۈچى نامى ۋە پارول ئادرېستا بولىدۇ.";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "ھەر بىر قۇردا turns:، turn:، stuns: ياكى stun: ۋە مۇلازىمېتىر نامى بولۇشى كېرەك. پورت بەرسىڭىز 1 دىن 65535 گىچە بولسۇن. Google مۇلازىمېتىرلىرى رۇخسەت قىلىنمايدۇ.";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "ھەر بىر قۇردا turns:، turn:، stuns: ياكى stun: ۋە مۇلازىمېتىر نامى بولۇشى كېرەك. پورت بەرسىڭىز 1 دىن 65535 گىچە بولسۇن. Google مۇلازىمېتىرلىرى رۇخسەت قىلىنمايدۇ. TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "يۆتكەش بەلگىلەنمىگەن. قوشمىغۇچە چاقىرىق ئۇلانمايدۇ.";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN مۇلازىمېتىرلىرى چاقىرىق يۆتكىيەلمەيدۇ. turn: ياكى turns: مۇلازىمېتىرى قوشۇڭ.";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "چاقىرىق بىۋاسىتە بارغاندا ئىشلىتىلىدۇ. چاقىرىقنى Nym ياكى Tor ئارقىلىق يوللاش ئۈچۈن turns: مۇلازىمېتىرىنىمۇ قوشۇڭ.";

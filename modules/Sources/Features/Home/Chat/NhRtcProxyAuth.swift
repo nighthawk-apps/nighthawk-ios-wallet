@@ -7,6 +7,7 @@
 
 import DarkfiCore
 import Foundation
+import Generated
 import Models
 
 /// Blackhawk's in-process Tor and Nym proxies refuse unauthenticated SOCKS, so a
@@ -50,8 +51,7 @@ public extension NhCallIceConfig {
         case unsupportedRemoteHost(String)
     }
 
-    static let unsupportedRemoteSocksError =
-        "Calls through Tor require a local (loopback) SOCKS proxy (127.0.0.1). Use built-in Tor or a local SOCKS host."
+    static let unsupportedRemoteSocksError = L10n.Nighthawk.Calls.remoteProxyUnsupported
 
     /// True when an external Tor SOCKS proxy points to a host the RTC engine cannot dial
     /// (anything other than IPv4 loopback `127.0.0.1` / `localhost`, including IPv6 `::1`).
@@ -65,20 +65,23 @@ public extension NhCallIceConfig {
         return !TorDarkfidEndpoint.isIPv4LoopbackHost(host)
     }
 
-    /// Resolves the call relay's SOCKS proxy and fails closed when external Tor is configured
-    /// with a remote or IPv6 (`::1`) host, because the RTC engine only dials `127.0.0.1:<port>`.
+    /// Resolves the call relay's SOCKS proxy: plain UDP TURN only when direct connections are
+    /// allowed, and the setting is off or chat runs Direct. Fails closed when external Tor is
+    /// configured with a remote or IPv6 (`::1`) host, because the RTC engine only dials
+    /// `127.0.0.1:<port>`.
     static func resolveRelaySocks(
         network: NighthawkSetting.PrivacyNetwork,
         torPort: UInt16,
         torHost: String?,
         useEmbeddedTor: Bool,
+        disableDirectConnection: Bool,
         relayOverNetwork: Bool = UserDefaults.standard.bool(forKey: relayOverNetworkDefaultsKey)
     ) -> RelaySocksResolution {
-        guard relayOverNetwork else { return .direct }
+        guard relayOverNetwork || disableDirectConnection else { return .direct }
         switch network {
-        case .direct:
+        case .direct where !disableDirectConnection:
             return .direct
-        case .nym:
+        case .direct, .nym:
             return .loopback(port: NighthawkSetting.PrivacyNetwork.nymSocksPort, inProcessAuth: true)
         case .tor:
             if useEmbeddedTor {
@@ -90,26 +93,5 @@ public extension NhCallIceConfig {
             }
             return .unsupportedRemoteHost(trimmed)
         }
-    }
-
-    /// Local SOCKS port the call relay goes through, or nil for plain UDP TURN: the setting
-    /// is off, or chat runs Direct. Nym (the default network) and built-in Arti both listen
-    /// on this device.
-    static func relaySocksPort(network: NighthawkSetting.PrivacyNetwork, torPort: UInt16) -> UInt16? {
-        guard UserDefaults.standard.bool(forKey: relayOverNetworkDefaultsKey) else { return nil }
-        switch network {
-        case .nym: return NighthawkSetting.PrivacyNetwork.nymSocksPort
-        case .tor: return torPort
-        case .direct: return nil
-        }
-    }
-
-    /// Whether the SOCKS port from `relaySocksPort` is blackhawk's own proxy: Nym always is,
-    /// Tor only when it runs embedded.
-    static func relayUsesInProcessAuth(
-        network: NighthawkSetting.PrivacyNetwork,
-        useEmbeddedTor: Bool
-    ) -> Bool {
-        network != .tor || useEmbeddedTor
     }
 }

@@ -790,11 +790,11 @@
 "nighthawk.settingsTab.torNetwork.serverTitle" = "伺服器";
 "nighthawk.settingsTab.torNetwork.serverSubtitle" = "錢包用來同步的 lightwalletd 伺服器。";
 "nighthawk.settingsTab.torNetwork.callRelayViaNetwork" = "透過 %@ 轉接通話中繼";
-"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "通話經由 %@ 連至中繼伺服器，而非直接連線，因此中繼伺服器看不到你的 IP。延遲會增加。需在上方的通話中繼填入 turns: 或 TCP TURN 伺服器。";
+"nighthawk.settingsTab.torNetwork.callRelayViaNetworkDesc" = "通話經由 %@ 連至中繼伺服器，而非直接連線，因此中繼伺服器看不到你的 IP。延遲會增加。需在上方的通話中繼填入 turns: 伺服器。";
 "nighthawk.settingsTab.torNetwork.callRelaySection" = "通話中繼（TURN）";
 "nighthawk.settingsTab.torNetwork.callRelayBody" = "選填。通話的音訊與視訊會經由此伺服器傳送，聯絡人因此看不到你的 IP。每行一個伺服器，使用者名稱與密碼寫在位址中。";
 "nighthawk.settingsTab.torNetwork.callRelayPlaceholder" = "turns:user:password@turn.example.com:443?transport=tcp";
-"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "每一行須含 turns:、turn:、stuns: 或 stun: 以及主機；若指定連接埠，須為 1 到 65535。不允許使用 Google 伺服器。";
+"nighthawk.settingsTab.torNetwork.callRelayInvalid" = "每一行須含 turns:、turn:、stuns: 或 stun: 以及主機；若指定連接埠，須為 1 到 65535。不允許使用 Google 伺服器。 TCP: turns:";
 "nighthawk.settingsTab.torNetwork.callRelayNone" = "尚未設定中繼。加入之前，通話無法連線。";
 "nighthawk.settingsTab.torNetwork.callRelayStunOnly" = "STUN 伺服器無法中繼通話。請加入 turn: 或 turns: 伺服器。";
 "nighthawk.settingsTab.torNetwork.callRelayDirectOnly" = "用於直接通話。若要經由 Nym 或 Tor 轉接，請另外加入 turns: 伺服器。";
