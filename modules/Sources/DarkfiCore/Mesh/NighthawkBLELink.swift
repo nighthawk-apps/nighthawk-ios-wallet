@@ -390,8 +390,11 @@ extension NighthawkBLELink: CBPeripheralManagerDelegate {
     }
 
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
+        guard let first = requests.first else { return }
+        var matchedAny = false
         for request in requests {
             guard request.characteristic.uuid == characteristicUUID else { continue }
+            matchedAny = true
             let id = linkID(central: request.central)
             if subscribed[request.central.identifier] == nil {
                 admitConnected(id)
@@ -401,8 +404,8 @@ extension NighthawkBLELink: CBPeripheralManagerDelegate {
             if let value = request.value, !value.isEmpty {
                 onBytes?(id, value)
             }
-            peripheral.respond(to: request, withResult: .success)
         }
+        peripheral.respond(to: first, withResult: matchedAny ? .success : .attributeNotFound)
     }
 
     func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) {

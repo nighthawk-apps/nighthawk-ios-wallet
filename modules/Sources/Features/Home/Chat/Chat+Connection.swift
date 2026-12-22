@@ -65,6 +65,7 @@ extension Chat {
         }
 
         func onDelivered(channel: String, messageId: String) {
+            ChatDeliveryStore.markDelivered(messageId)
             continuation.yield(.delivered(messageId: messageId))
         }
     }
@@ -343,54 +344,128 @@ extension Chat {
         nick: String,
         send: Send<Action>,
         outbox: ChatOutboxStore = .shared,
+        sendMessage: (_ channel: String, _ nick: String, _ text: String) throws -> String = {
+            try sendChatMessage(channel: $0, nick: $1, message: $2)
+        },
         resend: (_ channel: String, _ nick: String, _ text: String, _ deliveryId: String) throws -> Void = {
             try resendChatMessage(channel: $0, nick: $1, message: $2, messageId: $3)
         }
     ) async {
         let now = Date()
         for record in await outbox.loadEvicted() {
+            guard !Task.isCancelled else { return }
             await send(.markOutgoingFailed(id: record.id, channel: record.channel))
+            guard !Task.isCancelled else { return }
             await outbox.remove(id: record.id)
         }
-        for record in await outbox.loadAll() where record.delivery != "failed" {
-            if let deliveryId = record.deliveryId {
-                guard (record.nextAttemptAt ?? .distantPast) <= now else { continue }
-                let attempt = (record.attempts ?? 0) + 1
-                do {
-                    try resend(record.channel, nick, record.text, deliveryId)
-                } catch {
-                    continue // Try this one again on the next tick; the others still go out.
-                }
-                if let delay = dmRetryDelaySecs(attempt: UInt32(attempt)) {
-                    await outbox.update(id: record.id) {
-                        $0.attempts = attempt
-                        $0.nextAttemptAt = now.addingTimeInterval(TimeInterval(delay))
-                    }
-                } else {
-                    await outbox.updateDelivery(id: record.id, delivery: "failed")
-                    await send(.markOutgoingFailed(id: outboxRowId(record), channel: record.channel))
-                }
-                continue
+        for record in await outbox.loadAll() where record.delivery != "failed" && record.delivery != "sending" {
+            guard !Task.isCancelled else { return }
+            if let deliveryId = record.deliveryId, !deliveryId.isEmpty {
+                await flushAwaitingAckRecord(
+                    record,
+                    deliveryId: deliveryId,
+                    nick: nick,
+                    now: now,
+                    send: send,
+                    outbox: outbox,
+                    resend: resend
+                )
+            } else {
+                await flushQueuedRecord(
+                    record,
+                    nick: nick,
+                    send: send,
+                    outbox: outbox,
+                    sendMessage: sendMessage
+                )
             }
-            await outbox.updateDelivery(id: record.id, delivery: "sending")
-            do {
-                let deliveryId = try sendChatMessage(channel: record.channel, nick: nick, message: record.text)
-                if deliveryId.isEmpty {
-                    await outbox.remove(id: record.id)
-                } else {
-                    await trackAwaitingAck(
-                        id: record.id,
-                        channel: record.channel,
-                        text: record.text,
-                        deliveryId: deliveryId,
-                        outbox: outbox
-                    )
-                }
-                await send(.markOutgoingSent(id: record.id, channel: record.channel))
-            } catch {
-                await outbox.updateDelivery(id: record.id, delivery: "failed")
-                await send(.markOutgoingFailed(id: record.id, channel: record.channel))
+        }
+    }
+
+    private static func isAlreadyDelivered(_ deliveryId: String, outbox: ChatOutboxStore) async -> Bool {
+        if ChatDeliveryStore.isDelivered(deliveryId) { return true }
+        return await outbox.isDeliveryAcknowledged(deliveryId)
+    }
+
+    // Extracted from `flushOutbox` with explicit record, clock, store, and resend hooks for deterministic testing.
+    // swiftlint:disable:next function_parameter_count
+    private static func flushAwaitingAckRecord(
+        _ record: ChatOutboxStore.Record,
+        deliveryId: String,
+        nick: String,
+        now: Date,
+        send: Send<Action>,
+        outbox: ChatOutboxStore,
+        resend: (_ channel: String, _ nick: String, _ text: String, _ deliveryId: String) throws -> Void
+    ) async {
+        guard !Task.isCancelled else { return }
+        if await isAlreadyDelivered(deliveryId, outbox: outbox) {
+            await outbox.removeByDeliveryId(deliveryId)
+            return
+        }
+        guard let claimed = await outbox.claimForResend(id: record.id, now: now) else { return }
+        if Task.isCancelled {
+            await outbox.updateDelivery(id: claimed.id, delivery: "awaiting_ack")
+            return
+        }
+        let attempt = (claimed.attempts ?? 0) + 1
+        do {
+            try resend(claimed.channel, nick, claimed.text, deliveryId)
+        } catch {
+            await outbox.updateDelivery(id: claimed.id, delivery: "awaiting_ack")
+            return // Try this one again on the next tick; the others still go out.
+        }
+        if await isAlreadyDelivered(deliveryId, outbox: outbox) {
+            await outbox.removeByDeliveryId(deliveryId)
+            return
+        }
+        if let delay = dmRetryDelaySecs(attempt: UInt32(attempt)) {
+            await outbox.update(id: claimed.id) {
+                $0.delivery = "awaiting_ack"
+                $0.attempts = attempt
+                $0.nextAttemptAt = now.addingTimeInterval(TimeInterval(delay))
             }
+        } else {
+            await outbox.updateDelivery(id: claimed.id, delivery: "failed")
+            await send(.markOutgoingFailed(id: outboxRowId(claimed), channel: claimed.channel))
+        }
+    }
+
+    private static func flushQueuedRecord(
+        _ record: ChatOutboxStore.Record,
+        nick: String,
+        send: Send<Action>,
+        outbox: ChatOutboxStore,
+        sendMessage: (_ channel: String, _ nick: String, _ text: String) throws -> String
+    ) async {
+        guard !Task.isCancelled else { return }
+        guard await outbox.claimForSend(id: record.id) else { return }
+        if Task.isCancelled {
+            await outbox.updateDelivery(id: record.id, delivery: "queued")
+            return
+        }
+        do {
+            let deliveryId = try sendMessage(record.channel, nick, record.text)
+            if deliveryId.isEmpty {
+                await outbox.remove(id: record.id)
+            } else {
+                await trackAwaitingAck(
+                    id: record.id,
+                    channel: record.channel,
+                    text: record.text,
+                    deliveryId: deliveryId,
+                    outbox: outbox
+                )
+            }
+            await send(.markOutgoingSent(id: record.id, channel: record.channel))
+        } catch {
+            if Task.isCancelled {
+                let restored = (record.deliveryId?.isEmpty == false) ? "awaiting_ack" : "queued"
+                await outbox.updateDelivery(id: record.id, delivery: restored)
+                return
+            }
+            await outbox.updateDelivery(id: record.id, delivery: "failed")
+            await send(.markOutgoingFailed(id: record.id, channel: record.channel))
         }
     }
 
@@ -402,6 +477,11 @@ extension Chat {
         deliveryId: String,
         outbox: ChatOutboxStore = .shared
     ) async {
+        if await isAlreadyDelivered(deliveryId, outbox: outbox) {
+            await outbox.remove(id: id)
+            await outbox.removeByDeliveryId(deliveryId)
+            return
+        }
         let delay = TimeInterval(dmRetryDelaySecs(attempt: 0) ?? 30)
         await outbox.trackAwaitingAck(
             id: id,

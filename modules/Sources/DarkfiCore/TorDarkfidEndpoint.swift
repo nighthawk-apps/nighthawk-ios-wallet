@@ -14,14 +14,20 @@ public enum TorDarkfidEndpoint {
     public static let defaultSocksHost = "127.0.0.1"
     public static let defaultSocksPort: UInt16 = 9050
 
-    /// Whether `host` is loopback (direct dial even when Tor is enabled).
-    public static func isLocalLoopbackHost(_ host: String) -> Bool {
+    /// Whether `host` is an IPv4-compatible loopback host (`127.0.0.1` or `localhost`),
+    /// explicitly excluding IPv6 `::1` for dialers that only connect to `127.0.0.1`.
+    public static func isIPv4LoopbackHost(_ host: String) -> Bool {
         let h = host.trimmingCharacters(in: .whitespacesAndNewlines)
         let resolved = h.isEmpty ? defaultSocksHost : h
         return resolved == "127.0.0.1"
             || resolved.caseInsensitiveCompare("localhost") == .orderedSame
-            || resolved == "::1"
             || resolved == defaultSocksHost
+    }
+
+    /// Whether `host` is loopback (direct dial even when Tor is enabled).
+    public static func isLocalLoopbackHost(_ host: String) -> Bool {
+        let h = host.trimmingCharacters(in: .whitespacesAndNewlines)
+        return isIPv4LoopbackHost(h) || h == "::1" || h == "[::1]"
     }
 
     /// Plain URL when Tor is off or host is loopback; otherwise DarkFi

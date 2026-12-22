@@ -78,6 +78,7 @@ public final class NhRtcMediaController: @unchecked Sendable {
 
     static let captureQueueToken = DispatchSpecificKey<Void>()
     static let videoDecodeQueueToken = DispatchSpecificKey<Void>()
+    static let audioPlaybackQueueToken = DispatchSpecificKey<Void>()
     let engineBox = RtcEngineBox()
     let decodeOwnerBox = RtcDecodeOwnerBox()
     var compressionSession: VTCompressionSession?
@@ -96,6 +97,11 @@ public final class NhRtcMediaController: @unchecked Sendable {
     let videoDecodeQueue: DispatchQueue = {
         let queue = DispatchQueue(label: "com.nighthawkapps.rtc.videodecode", qos: .userInitiated)
         queue.setSpecific(key: NhRtcMediaController.videoDecodeQueueToken, value: ())
+        return queue
+    }()
+    let audioPlaybackQueue: DispatchQueue = {
+        let queue = DispatchQueue(label: "com.nighthawkapps.rtc.audioplayback", qos: .userInteractive)
+        queue.setSpecific(key: NhRtcMediaController.audioPlaybackQueueToken, value: ())
         return queue
     }()
     var audioInterruptionObserver: NSObjectProtocol?

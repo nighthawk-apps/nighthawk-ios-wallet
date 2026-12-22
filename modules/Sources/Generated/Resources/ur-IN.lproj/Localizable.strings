@@ -243,7 +243,7 @@
 "nighthawk.settingsTab.security.enableValidationReason" = "Authenticate to enable %@";
 
 // MARK: - Home Screen - Settings tab - Change server
-"nighthawk.settingsTab.changeServer.default" = "Default";
+"nighthawk.settingsTab.changeServer.default" = "Default (%@)";
 "nighthawk.settingsTab.changeServer.asiaOceania" = "Asia & Oceania";
 "nighthawk.settingsTab.changeServer.europeAfrica" = "Europe & Africa";
 "nighthawk.settingsTab.changeServer.northAmerica" = "North America";

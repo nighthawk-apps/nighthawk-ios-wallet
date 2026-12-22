@@ -279,11 +279,12 @@ public actor DarkircCryptoStore {
                     unregisterDmContact(nick: contact.contactLabel)
                     registeredRustLabels.remove(contact.contactLabel)
                     if registerInRust(replaced) { registeredRustLabels.insert(replaced.contactLabel) }
-                } else {
-                    _ = registerInRust(replaced)
+                } else if !registerInRust(replaced) {
+                    registeredRustLabels.remove(contact.contactLabel)
                 }
             } else {
                 unregisterDmContact(nick: contact.contactLabel)
+                registeredRustLabels.remove(contact.contactLabel)
             }
             throw KeychainWriteError.status(status)
         }

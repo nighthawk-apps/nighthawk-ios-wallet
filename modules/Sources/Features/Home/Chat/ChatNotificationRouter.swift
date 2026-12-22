@@ -129,13 +129,21 @@ public enum ChatNotificationRouter {
         ContactCardHandoff.clear()
     }
 
-    struct NotificationEvent {
+    struct NotificationEvent: Sendable {
         let nick: String
         let body: String
         let thread: String
         let isOutgoing: Bool
         let timestamp: Date
         let ownNick: String
+    }
+
+    private static func onMain(_ work: @escaping @MainActor () -> Void) {
+        if Thread.isMainThread {
+            MainActor.assumeIsolated { work() }
+        } else {
+            DispatchQueue.main.async { work() }
+        }
     }
 
     static func maybeNotify(_ event: NotificationEvent) {
@@ -145,25 +153,27 @@ public enum ChatNotificationRouter {
             nick: event.nick,
             timestamp: event.timestamp
         ) else { return }
-        if UIApplication.shared.applicationState == .active {
-            if !ChatNotificationPolicy.appLocked() {
-                NighthawkSounds.play(.chat)
+        onMain {
+            if UIApplication.shared.applicationState == .active {
+                if !ChatNotificationPolicy.appLocked() {
+                    NighthawkSounds.play(.chat)
+                }
+                return
             }
-            return
+            let content = UNMutableNotificationContent()
+            content.title = L10n.Nighthawk.Notifications.title
+            content.body = ChatNotificationPolicy.lockscreenText
+            content.userInfo = ["nighthawk_chat_thread": event.thread]
+            if NighthawkSounds.isEnabled {
+                content.sound = UNNotificationSound(named: UNNotificationSoundName(NighthawkSound.chat.filename))
+            }
+            let request = UNNotificationRequest(
+                identifier: "chat-\(event.thread)-\(Int(event.timestamp.timeIntervalSince1970))",
+                content: content,
+                trigger: nil
+            )
+            UNUserNotificationCenter.current().add(request)
         }
-        let content = UNMutableNotificationContent()
-        content.title = L10n.Nighthawk.Notifications.title
-        content.body = ChatNotificationPolicy.lockscreenText
-        content.userInfo = ["nighthawk_chat_thread": event.thread]
-        if NighthawkSounds.isEnabled {
-            content.sound = UNNotificationSound(named: UNNotificationSoundName(NighthawkSound.chat.filename))
-        }
-        let request = UNNotificationRequest(
-            identifier: "chat-\(event.thread)-\(Int(event.timestamp.timeIntervalSince1970))",
-            content: content,
-            trigger: nil
-        )
-        UNUserNotificationCenter.current().add(request)
     }
 
     public static let callAlertId = "nighthawk-incoming-call"
@@ -172,26 +182,24 @@ public enum ChatNotificationRouter {
     public static func notifyIncomingCall(video: Bool, peer: String? = nil) {
         setCallAlertActive(true)
         let cleanPeer = peer?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
-        let content = UNMutableNotificationContent()
-        // Lock-screen safe like chat alerts: never show the contact name; peer stays in userInfo.
-        content.title = L10n.Nighthawk.Notifications.title
-        content.body = video ? L10n.Nighthawk.Calls.incomingVideo : L10n.Nighthawk.Calls.incomingAudio
-        content.categoryIdentifier = callCategoryId
-        if let cleanPeer {
-            content.userInfo = ["nighthawk_call_peer": cleanPeer, "nighthawk_chat_thread": cleanPeer]
-        }
-        // In foreground, NighthawkSounds.ring loops the Kenney ringer; keep notification silent there.
-        let isForeground: Bool = {
-            if Thread.isMainThread {
-                return MainActor.assumeIsolated { UIApplication.shared.applicationState == .active }
+        onMain {
+            guard isCallAlertActive else { return }
+            let content = UNMutableNotificationContent()
+            // Lock-screen safe like chat alerts: never show the contact name; peer stays in userInfo.
+            content.title = L10n.Nighthawk.Notifications.title
+            content.body = video ? L10n.Nighthawk.Calls.incomingVideo : L10n.Nighthawk.Calls.incomingAudio
+            content.categoryIdentifier = callCategoryId
+            if let cleanPeer {
+                content.userInfo = ["nighthawk_call_peer": cleanPeer, "nighthawk_chat_thread": cleanPeer]
             }
-            return false
-        }()
-        if !isForeground, NighthawkSounds.isEnabled {
-            content.sound = UNNotificationSound.default
+            // In foreground, NighthawkSounds.ring loops the Kenney ringer; keep notification silent there.
+            let isForeground = UIApplication.shared.applicationState == .active
+            if !isForeground, NighthawkSounds.isEnabled {
+                content.sound = UNNotificationSound.default
+            }
+            let request = UNNotificationRequest(identifier: callAlertId, content: content, trigger: nil)
+            UNUserNotificationCenter.current().add(request)
         }
-        let request = UNNotificationRequest(identifier: callAlertId, content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request)
     }
 
     public static func cancelCallAlert() {

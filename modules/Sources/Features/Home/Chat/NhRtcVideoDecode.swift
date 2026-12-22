@@ -34,9 +34,15 @@ extension NhRtcMediaController {
             guard let first = nal.first else { continue }
             let nalType = first & 0x1F
             if nalType == 7 {
-                cachedSps = nal
+                if cachedSps != nal {
+                    cachedSps = nal
+                    formatDescription = nil
+                }
             } else if nalType == 8 {
-                cachedPps = nal
+                if cachedPps != nal {
+                    cachedPps = nal
+                    formatDescription = nil
+                }
             } else {
                 appendAvccLengthPrefixed(&avccData, nal)
             }
@@ -78,7 +84,15 @@ extension NhRtcMediaController {
     }
 
     func ensureDecompressionSession() {
-        guard decompressionSession == nil, let fmt = formatDescription else { return }
+        guard let fmt = formatDescription else { return }
+        if let existing = decompressionSession {
+            if VTDecompressionSessionCanAcceptFormatDescription(existing, formatDescription: fmt) {
+                return
+            }
+            decompressionSession = nil
+            VTDecompressionSessionWaitForAsynchronousFrames(existing)
+            VTDecompressionSessionInvalidate(existing)
+        }
         var sess: VTDecompressionSession?
         let attrs: [CFString: Any] = [
             kCVPixelBufferPixelFormatTypeKey: kCVPixelFormatType_32BGRA

@@ -99,19 +99,24 @@ public struct NhCallIceConfig: Equatable, Sendable {
     /// RFC 1929 credentials. An external Tor proxy (Orbot, `useEmbeddedTor` off) must not
     /// get them: it may accept no-auth only, and a random username keeps its circuit isolation.
     public var relaySocksUseInProcessAuth: Bool
+    /// External SOCKS host configured by the user when `relaySocksUseInProcessAuth` is false.
+    /// `BlackhawkRtc` only dials loopback `127.0.0.1:<port>`, so a non-loopback host fails closed.
+    public var relaySocksHost: String?
 
     public init(
         icePolicy: IcePolicy = .turnRelayOnly,
         iceServers: [String] = [],
         disableDirectConnection: Bool = false,
         relaySocksPort: UInt16? = nil,
-        relaySocksUseInProcessAuth: Bool = true
+        relaySocksUseInProcessAuth: Bool = true,
+        relaySocksHost: String? = nil
     ) {
         self.icePolicy = icePolicy
         self.iceServers = iceServers
         self.disableDirectConnection = disableDirectConnection
         self.relaySocksPort = relaySocksPort
         self.relaySocksUseInProcessAuth = relaySocksUseInProcessAuth
+        self.relaySocksHost = relaySocksHost
     }
 
     public var requiresTurnRelay: Bool {
@@ -134,13 +139,21 @@ public struct NhCallIceConfig: Equatable, Sendable {
         uriLower.hasPrefix("turns:") || (uriLower.hasPrefix("turn:") && !isPlainUdpTurn(uriLower))
     }
 
-    /// `turn:` without `transport=tcp` or `transport=tls`. The `#fragment` is dropped before the query is read.
+    /// `turn:` without `transport=tcp` or `transport=tls`. Both `#fragment` and `userinfo@`
+    /// are stripped before reading the query so a `?` inside TURN credentials cannot hide `?transport=tcp`.
     static func isPlainUdpTurn(_ uriLower: String) -> Bool {
         guard uriLower.hasPrefix("turn:") else { return false }
         let beforeFragment = String(uriLower.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+        let rest = afterScheme(beforeFragment)
+        let afterUserinfo: Substring
+        if let at = rest.lastIndex(of: "@") {
+            afterUserinfo = rest[rest.index(after: at)...]
+        } else {
+            afterUserinfo = rest[...]
+        }
         let query: String
-        if let queryIdx = beforeFragment.firstIndex(of: "?") {
-            query = String(beforeFragment[beforeFragment.index(after: queryIdx)...])
+        if let queryIdx = afterUserinfo.firstIndex(of: "?") {
+            query = String(afterUserinfo[afterUserinfo.index(after: queryIdx)...])
         } else {
             query = ""
         }
@@ -250,7 +263,8 @@ public struct NhCallIceConfig: Equatable, Sendable {
     public static func current(
         disableDirectConnection: Bool,
         relaySocksPort: UInt16? = nil,
-        relaySocksUseInProcessAuth: Bool = true
+        relaySocksUseInProcessAuth: Bool = true,
+        relaySocksHost: String? = nil
     ) -> NhCallIceConfig {
         let allowDirect = !disableDirectConnection && UserDefaults.standard.bool(forKey: allowDirectDefaultsKey)
         return NhCallIceConfig(
@@ -258,7 +272,8 @@ public struct NhCallIceConfig: Equatable, Sendable {
             iceServers: storedServers(),
             disableDirectConnection: disableDirectConnection,
             relaySocksPort: relaySocksPort,
-            relaySocksUseInProcessAuth: relaySocksUseInProcessAuth
+            relaySocksUseInProcessAuth: relaySocksUseInProcessAuth,
+            relaySocksHost: relaySocksHost
         )
     }
 
@@ -337,11 +352,12 @@ public struct NhCallIceConfig: Equatable, Sendable {
         }
         return portText.isEmpty ? nil : String(portText)
     }
+}
 
-    // MARK: Chat settings relay field
-
+// MARK: - Chat settings relay field
+public extension NhCallIceConfig {
     /// Which calls the configured servers can relay (shown under the server field in Chat settings).
-    public enum RelayCoverage: Equatable, Sendable {
+    enum RelayCoverage: Equatable, Sendable {
         /// No server entered.
         case noServer
         /// Only `stun:`/`stuns:`, which cannot relay media.
@@ -357,7 +373,7 @@ public struct NhCallIceConfig: Equatable, Sendable {
     private static let serverSchemes = ["turns:", "turn:", "stuns:", "stun:"]
 
     /// Server entries from the settings field: one per line (commas also split, as stored).
-    public static func parseServerList(_ text: String) -> [String] {
+    static func parseServerList(_ text: String) -> [String] {
         text
             .split { $0 == "\n" || $0 == "," }
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -367,7 +383,7 @@ public struct NhCallIceConfig: Equatable, Sendable {
     /// A `turns:`, `turn:`, `stuns:` or `stun:` URI the call engine can dial: a host, an optional
     /// numeric port, and no Google host. Credentials go in the URI, as
     /// `turns:user:password@host:443?transport=tcp`.
-    public static func isSupportedServerUri(_ raw: String) -> Bool {
+    static func isSupportedServerUri(_ raw: String) -> Bool {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !trimmed.contains(where: \.isWhitespace) else { return false }
         let lower = trimmed.lowercased()
@@ -379,7 +395,7 @@ public struct NhCallIceConfig: Equatable, Sendable {
         return (1...65535).contains(value)
     }
 
-    public static func relayCoverage(_ servers: [String]) -> RelayCoverage {
+    static func relayCoverage(_ servers: [String]) -> RelayCoverage {
         let usable = servers
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
             .filter { isSupportedServerUri($0) }
@@ -391,30 +407,6 @@ public struct NhCallIceConfig: Equatable, Sendable {
         case (false, true): return .privacyNetworkOnly
         case (false, false): return usable.isEmpty ? .noServer : .stunOnly
         }
-    }
-}
-
-/// Which local SOCKS proxy the call relay uses, and whether it is blackhawk's own.
-public extension NhCallIceConfig {
-    /// Local SOCKS port the call relay goes through, or nil for plain UDP TURN: the setting
-    /// is off, or chat runs Direct. Nym (the default network) and built-in Arti both listen
-    /// on this device.
-    static func relaySocksPort(network: NighthawkSetting.PrivacyNetwork, torPort: UInt16) -> UInt16? {
-        guard UserDefaults.standard.bool(forKey: relayOverNetworkDefaultsKey) else { return nil }
-        switch network {
-        case .nym: return NighthawkSetting.PrivacyNetwork.nymSocksPort
-        case .tor: return torPort
-        case .direct: return nil
-        }
-    }
-
-    /// Whether the SOCKS port from `relaySocksPort` is blackhawk's own proxy: Nym always is,
-    /// Tor only when it runs embedded.
-    static func relayUsesInProcessAuth(
-        network: NighthawkSetting.PrivacyNetwork,
-        useEmbeddedTor: Bool
-    ) -> Bool {
-        network != .tor || useEmbeddedTor
     }
 }
 

@@ -89,6 +89,12 @@ extension NhRtcMediaController {
     #endif
 
     func startAudioEngine() {
+        // The call can end before this runs. Never open the microphone for an ended call.
+        lock.lock()
+        let callIsActive = engine != nil && mediaPumpsStarted
+        lock.unlock()
+        guard callIsActive else { return }
+
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetooth])
@@ -124,25 +130,53 @@ extension NhRtcMediaController {
             player.play()
         } catch {
             // Headless Simulator without audio hardware still pumps poll/DTLS cleanly.
+            inputNode.removeTap(onBus: 0)
             return
         }
 
-        let playbackTimer = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .userInteractive))
+        _ = installAudioPlayback(
+            avEngine: avEngine,
+            player: player,
+            inputNode: inputNode,
+            targetFormat: targetFormat
+        )
+    }
+
+    /// Commits a started `AVAudioEngine` into active state, or tears it down if the call
+    /// ended mid-startup. The `DispatchSourceTimer` is created only after the guard so no
+    /// path ever cancels or releases an unresumed timer (which traps in libdispatch).
+    @discardableResult
+    func installAudioPlayback(
+        avEngine: AVAudioEngine,
+        player: AVAudioPlayerNode,
+        inputNode: AVAudioInputNode?,
+        targetFormat: AVAudioFormat
+    ) -> Bool {
+        lock.lock()
+        guard engine != nil, mediaPumpsStarted else {
+            lock.unlock()
+            inputNode?.removeTap(onBus: 0)
+            player.stop()
+            avEngine.stop()
+            #if os(iOS)
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            #endif
+            return false
+        }
+        let playbackTimer = DispatchSource.makeTimerSource(queue: audioPlaybackQueue)
         playbackTimer.schedule(deadline: .now() + .milliseconds(20), repeating: .milliseconds(20))
         playbackTimer.setEventHandler { [weak self] in
             self?.pumpAudioPlayback(player: player, format: targetFormat)
         }
-        playbackTimer.resume()
-
-        lock.lock()
+        let oldTimer = audioPlaybackTimer
+        let oldEngine = audioEngine
+        let oldPlayer = playerNode
+        let oldObs = audioInterruptionObserver
         audioEngine = avEngine
         playerNode = player
         audioPlaybackTimer = playbackTimer
         pcmRingBuffer.removeAll()
-        if let oldObs = audioInterruptionObserver {
-            NotificationCenter.default.removeObserver(oldObs)
-            audioInterruptionObserver = nil
-        }
+        audioInterruptionObserver = nil
         #if os(iOS)
         audioInterruptionObserver = NotificationCenter.default.addObserver(
             forName: AVAudioSession.interruptionNotification,
@@ -153,6 +187,21 @@ extension NhRtcMediaController {
         }
         #endif
         lock.unlock()
+
+        if let oldObs {
+            NotificationCenter.default.removeObserver(oldObs)
+        }
+        oldTimer?.cancel()
+        if oldEngine != nil || oldPlayer != nil {
+            if DispatchQueue.getSpecific(key: Self.audioPlaybackQueueToken) == nil {
+                audioPlaybackQueue.sync {}
+            }
+            oldEngine?.inputNode.removeTap(onBus: 0)
+            oldPlayer?.stop()
+            oldEngine?.stop()
+        }
+        playbackTimer.resume()
+        return true
     }
 
     #if os(iOS)
@@ -224,7 +273,7 @@ extension NhRtcMediaController {
 
     func pumpAudioPlayback(player: AVAudioPlayerNode, format: AVAudioFormat) {
         lock.lock()
-        let eng = engine
+        let eng = (audioEngine != nil && playerNode === player) ? engine : nil
         lock.unlock()
         guard let samples = eng?.popPcm20ms(), samples.count == 960 else { return }
         guard let buf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 960),
@@ -254,6 +303,9 @@ extension NhRtcMediaController {
             NotificationCenter.default.removeObserver(obs)
         }
         timer?.cancel()
+        if DispatchQueue.getSpecific(key: Self.audioPlaybackQueueToken) == nil {
+            audioPlaybackQueue.sync {}
+        }
         eng?.inputNode.removeTap(onBus: 0)
         player?.stop()
         eng?.stop()

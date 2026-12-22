@@ -24,9 +24,68 @@ enum ChatEncryptedFileStore {
         qos: .utility
     )
 
+    enum LoadOutcome: Equatable {
+        case missing
+        case unavailable
+        case corrupt
+        case loaded(Data)
+    }
+
     /// Load decrypted JSON bytes from `encryptedURL`.
     static func load(encryptedURL: URL) -> Data? {
         diskQueue.sync { loadUnlocked(encryptedURL: encryptedURL) }
+    }
+
+    /// Distinguishes a missing file, a transient lock/read failure (Keychain or file protection),
+    /// confirmed ciphertext corruption (file readable and key available), and decrypted bytes,
+    /// serialized on `diskQueue` behind any pending writes.
+    static func loadOutcome(encryptedURL: URL) -> LoadOutcome {
+        diskQueue.sync {
+            guard FileManager.default.fileExists(atPath: encryptedURL.path) else {
+                return .missing
+            }
+            guard let sealedData = try? Data(contentsOf: encryptedURL),
+                  let key = loadOrCreateKey() else {
+                return .unavailable
+            }
+            guard let plaintext = decrypt(sealedData, with: key) else {
+                return .corrupt
+            }
+            return .loaded(plaintext)
+        }
+    }
+
+    /// Moves a confirmed-corrupt encrypted file aside so persistence can recover without
+    /// overwriting the original bytes in place. Serialized on `diskQueue`.
+    @discardableResult
+    static func quarantine(encryptedURL: URL) -> URL? {
+        diskQueue.sync {
+            let fileManager = FileManager.default
+            guard fileManager.fileExists(atPath: encryptedURL.path) else { return nil }
+            let quarantineURL = encryptedURL
+                .deletingLastPathComponent()
+                .appendingPathComponent("\(encryptedURL.lastPathComponent).quarantine-\(UUID().uuidString)")
+            do {
+                try fileManager.moveItem(at: encryptedURL, to: quarantineURL)
+                excludeFromBackup(quarantineURL)
+                return quarantineURL
+            } catch {
+                return nil
+            }
+        }
+    }
+
+    /// Overwrites and removes any quarantined copies associated with `encryptedURL`.
+    static func removeQuarantined(for encryptedURL: URL) {
+        diskQueue.sync {
+            let fileManager = FileManager.default
+            let dir = encryptedURL.deletingLastPathComponent()
+            let prefix = "\(encryptedURL.lastPathComponent).quarantine-"
+            guard let items = try? fileManager.contentsOfDirectory(atPath: dir.path) else { return }
+            for name in items where name.hasPrefix(prefix) {
+                scrubAndRemove(dir.appendingPathComponent(name))
+            }
+        }
     }
 
     /// Encrypt and atomically write JSON bytes to `encryptedURL` off the main thread.

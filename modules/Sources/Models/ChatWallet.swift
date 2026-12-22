@@ -475,16 +475,29 @@ public enum ChatDeliveryLabel {
 public enum ChatDeliveryStore {
     private static let key = "nighthawk.chat.deliveredIds"
     private static let maxIds = 2_000
+    private static let lock = NSLock()
 
     public static func load() -> Set<String> {
-        Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+        lock.lock()
+        defer { lock.unlock() }
+        return Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+    }
+
+    public static func isDelivered(_ deliveryId: String) -> Bool {
+        guard !deliveryId.isEmpty else { return false }
+        return load().contains(deliveryId)
     }
 
     public static func clearAll() {
+        lock.lock()
+        defer { lock.unlock() }
         UserDefaults.standard.removeObject(forKey: key)
     }
 
     public static func markDelivered(_ deliveryId: String) {
+        guard !deliveryId.isEmpty else { return }
+        lock.lock()
+        defer { lock.unlock() }
         var ids = UserDefaults.standard.stringArray(forKey: key) ?? []
         guard !ids.contains(deliveryId) else { return }
         ids.append(deliveryId)

@@ -164,8 +164,8 @@ extension Chat {
                 return handleRetryOutgoing(channel: channel, text: text, state: &state)
             case let .messageDelivered(deliveryId):
                 state.deliveredMessageIds.insert(deliveryId)
+                ChatDeliveryStore.markDelivered(deliveryId)
                 return .run { _ in
-                    ChatDeliveryStore.markDelivered(deliveryId)
                     await ChatOutboxStore.shared.removeByDeliveryId(deliveryId)
                 }
             case let .markOutgoingSent(id, channel):
@@ -216,6 +216,7 @@ extension Chat {
             }
             dmState.myDmEpoch = secure.dmEpoch
             dmState.myNickname = state.nickname
+            dmState.myContactCard = NewDmConversation.signedContactCard(nhidRoot: secure.nhidRoot, state: dmState)
             state.newDmConversation = dmState
             return .none
         case let .openContactCard(raw):
@@ -229,6 +230,7 @@ extension Chat {
             }
             dmState.myDmEpoch = secure.dmEpoch
             dmState.myNickname = state.nickname
+            dmState.myContactCard = NewDmConversation.signedContactCard(nhidRoot: secure.nhidRoot, state: dmState)
             state.newDmConversation = dmState
             return loadDmContactsEffect()
         case .newDmConversation(.presented(.dismiss)):

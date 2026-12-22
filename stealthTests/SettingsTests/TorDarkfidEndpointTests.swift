@@ -48,4 +48,17 @@ final class TorDarkfidEndpointTests: XCTestCase {
         )
         XCTAssertEqual(url, "socks5://127.0.0.1:9050/node.dark.fi:9067")
     }
+
+    func testLoopbackDistinguishesIPv4FromIPv6() {
+        XCTAssertTrue(TorDarkfidEndpoint.isIPv4LoopbackHost("127.0.0.1"))
+        XCTAssertTrue(TorDarkfidEndpoint.isIPv4LoopbackHost("localhost"))
+        XCTAssertTrue(TorDarkfidEndpoint.isIPv4LoopbackHost(""))
+        XCTAssertFalse(TorDarkfidEndpoint.isIPv4LoopbackHost("::1"))
+        XCTAssertFalse(TorDarkfidEndpoint.isIPv4LoopbackHost("[::1]"))
+        XCTAssertFalse(TorDarkfidEndpoint.isIPv4LoopbackHost("10.0.0.5"))
+
+        XCTAssertTrue(TorDarkfidEndpoint.isLocalLoopbackHost("::1"))
+        XCTAssertTrue(TorDarkfidEndpoint.isLocalLoopbackHost("[::1]"))
+        XCTAssertTrue(TorDarkfidEndpoint.isLocalLoopbackHost("127.0.0.1"))
+    }
 }

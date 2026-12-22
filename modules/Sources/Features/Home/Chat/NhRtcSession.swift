@@ -18,6 +18,7 @@ extension NhRtcMediaController {
     // MARK: - Private Setup & Poll Loop
 
     func createEngine(video: Bool, iceConfig: NhCallIceConfig) -> CallEngine? {
+        guard !iceConfig.hasUnsupportedRemoteRelaySocks else { return nil }
         let policy: RtcEngineIcePolicy = iceConfig.requiresTurnRelay
             ? .turnRelayOnly
             : .allowDirectWithWarning

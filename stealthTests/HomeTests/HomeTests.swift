@@ -92,11 +92,14 @@ final class HomeTests: XCTestCase {
         let queuedId = await outbox1.enqueue(id: "queued-123", channel: "#nighthawk", text: "offline hello")
         XCTAssertEqual(queuedId, "queued-123")
         await outbox1.updateDelivery(id: queuedId, delivery: "sending")
+        let inProcess = await outbox1.loadAll()
+        XCTAssertEqual(inProcess.first?.delivery, "sending")
 
+        // Stale in-flight "sending" claims reset to "queued" on restart so they are never stranded.
         let outbox2 = ChatOutboxStore(fileURL: fileURL)
         let loaded = await outbox2.loadAll()
         XCTAssertEqual(loaded.count, 1)
-        XCTAssertEqual(loaded.first?.delivery, "sending")
+        XCTAssertEqual(loaded.first?.delivery, "queued")
         await outbox2.remove(id: queuedId)
         let afterRemove = await outbox2.loadAll()
         XCTAssertTrue(afterRemove.isEmpty)
@@ -131,13 +134,14 @@ final class HomeTests: XCTestCase {
         XCTAssertTrue(failedMsg.id.hasPrefix("failed-"))
         XCTAssertEqual(chatStore.state.messages.last?.id, failedMsg.id)
 
-        // Retrying a failed message removes the old failed bubble in-place before resending.
+        // Retrying a failed message removes the old failed bubble in-place and resends directly
+        // without clobbering the composer draft.
         await chatStore.send(.retryOutgoing(channel: channel.name, text: "queued msg"))
-        await chatStore.receive(.sendMessage)
         let remainingFailed = (chatStore.state.channelMessages[channel.name] ?? [])
             .filter { $0.id.hasPrefix("failed-") }
         XCTAssertTrue(remainingFailed.isEmpty)
         XCTAssertEqual(chatStore.state.channelMessages[channel.name]?.count, 1)
+        XCTAssertEqual(chatStore.state.composedMessage, "")
 
         await chatStore.send(.newDmTapped)
         XCTAssertNotNil(chatStore.state.newDmConversation)

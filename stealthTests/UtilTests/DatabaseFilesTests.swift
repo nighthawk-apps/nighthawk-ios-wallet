@@ -46,6 +46,10 @@ class DatabaseFilesTests: XCTestCase {
             "DatabaseError(sqlite)",
             "Drk::new: disk I/O error (sqlite)",
             "database or disk is full",
+            "database is locked",
+            "database table is locked",
+            "sqlite_busy",
+            "sqlite_locked",
             "wrong passphrase opening sqlite",
             "hmac check failed",
             "file is not a database: wrong key",
@@ -57,15 +61,12 @@ class DatabaseFilesTests: XCTestCase {
         }
     }
 
-    func testWalletRecoveryQuarantinesConfirmedDamageAndLock() {
+    func testWalletRecoveryQuarantinesConfirmedDamage() {
         let messages = [
             "file is not a database",
             "database disk image is malformed",
             "Error code sqlite_corrupt",
-            "database is locked",
-            "database table is locked",
-            "sqlite_busy",
-            "sqlite_locked",
+            "sqlite_notadb",
             "malformed database",
             "could not acquire lock: file is not a database"
         ]

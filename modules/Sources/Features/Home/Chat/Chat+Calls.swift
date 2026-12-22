@@ -209,10 +209,7 @@ extension Chat {
 
     func rememberTerminatedCallId(_ callId: String, state: inout State) {
         guard !callId.isEmpty else { return }
-        if state.terminatedCallIds.count >= 256 {
-            state.terminatedCallIds.removeFirst()
-        }
-        state.terminatedCallIds.insert(callId)
+        state.terminatedCallIds.insert(callId, maxCount: State.maxTerminatedCallIds)
     }
 
     func placeCall(video: Bool, state: inout State) -> Effect<Action> {
@@ -222,19 +219,34 @@ extension Chat {
             state.diagnosticDetail = L10n.Nighthawk.Calls.chatOffline
             return .none
         }
+        let torHost = userStoredPreferences.torSocksHost()
+        let relaySocks = NhCallIceConfig.resolveRelaySocks(
+            network: state.privacyNetwork,
+            torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050,
+            torHost: torHost,
+            useEmbeddedTor: userStoredPreferences.useEmbeddedTor()
+        )
+        let relayPort: UInt16?
+        let inProcessAuth: Bool
+        switch relaySocks {
+        case .direct:
+            relayPort = nil
+            inProcessAuth = true
+        case let .loopback(port, auth):
+            relayPort = port
+            inProcessAuth = auth
+        case .unsupportedRemoteHost:
+            state.diagnosticDetail = NhCallIceConfig.unsupportedRemoteSocksError
+            return .none
+        }
         var bytes = [UInt8](repeating: 0, count: 8)
         _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
         let callId = bytes.map { String(format: "%02x", $0) }.joined()
         let iceConfig = NhCallIceConfig.current(
             disableDirectConnection: userStoredPreferences.disableDirectConnection(),
-            relaySocksPort: NhCallIceConfig.relaySocksPort(
-                network: state.privacyNetwork,
-                torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050
-            ),
-            relaySocksUseInProcessAuth: NhCallIceConfig.relayUsesInProcessAuth(
-                network: state.privacyNetwork,
-                useEmbeddedTor: userStoredPreferences.useEmbeddedTor()
-            )
+            relaySocksPort: relayPort,
+            relaySocksUseInProcessAuth: inProcessAuth,
+            relaySocksHost: torHost
         )
         let started = NhRtcMediaController.shared.startOutgoing(
             callId: callId,

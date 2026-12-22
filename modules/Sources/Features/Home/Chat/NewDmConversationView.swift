@@ -38,21 +38,15 @@ public struct NewDmConversation {
         public var myNhid: String?
         public var myDmEpoch: UInt64 = 0
         public var myNickname: String = ""
+        /// Signed `nighthawk://card` cached by the reducer so SwiftUI redraws never hit Keychain/FFI.
+        public var myContactCard: String?
         public var isBusy: Bool = false
         public var showPasteConfirm: Bool = false
         public var copiedNotice: Bool = false
         public var errorMessage: String?
 
         public var myContactCardUri: String {
-            let uri = NighthawkIdentityBridge.formatContactCard(
-                nhidRoot: ChatSecureStorage().nhidRoot,
-                nhid: myNhid,
-                dmPublicKeyB58: myPublicKey,
-                dmEpoch: myDmEpoch,
-                nickname: myNickname.isEmpty ? nil : myNickname,
-                capabilities: NighthawkIdentityBridge.defaultCapabilities
-            )
-            if !uri.isEmpty { return uri }
+            if let card = myContactCard, !card.isEmpty { return card }
             if !myPublicKey.isEmpty {
                 return DarkircDmPubkeyParser.formatForSharing(myPublicKey)
             }
@@ -154,6 +148,7 @@ public struct NewDmConversation {
                     state.myDmEpoch = derived.dmEpoch
                     state.myPublicKey = derived.dmPublicKeyB58
                     state.mySecretKey = derived.dmSecretKeyB58
+                    state.myContactCard = Self.signedContactCard(nhidRoot: root, state: state)
                     return .none
                 }
                 if state.myPublicKey.isEmpty || state.mySecretKey.isEmpty {
@@ -162,6 +157,7 @@ public struct NewDmConversation {
                     if !storedPub.isEmpty && !storedSec.isEmpty {
                         state.myPublicKey = storedPub
                         state.mySecretKey = storedSec
+                        state.myContactCard = Self.signedContactCard(nhidRoot: secure.nhidRoot, state: state)
                         return .none
                     }
                     return .run { send in
@@ -170,6 +166,7 @@ public struct NewDmConversation {
                         }
                     }
                 }
+                state.myContactCard = Self.signedContactCard(nhidRoot: secure.nhidRoot, state: state)
                 return .none
 
             case .generateKeysTapped:
@@ -188,6 +185,7 @@ public struct NewDmConversation {
                 state.myPublicKey = publicKey
                 userStoredPreferences.setDmSecretKey(secret)
                 userStoredPreferences.setDmPublicKey(publicKey)
+                state.myContactCard = Self.signedContactCard(nhidRoot: ChatSecureStorage().nhidRoot, state: state)
                 return .none
 
             case .keyGenerationFailed:
@@ -292,6 +290,21 @@ public struct NewDmConversation {
 
     public init(cryptoStore: DarkircCryptoStore = .shared) {
         self.cryptoStore = cryptoStore
+    }
+}
+
+extension NewDmConversation {
+    static func signedContactCard(nhidRoot: Data?, state: State) -> String? {
+        guard let root = nhidRoot, !root.isEmpty, !state.myPublicKey.isEmpty else { return nil }
+        let card = NighthawkIdentityBridge.formatContactCard(
+            nhidRoot: root,
+            nhid: state.myNhid,
+            dmPublicKeyB58: state.myPublicKey,
+            dmEpoch: state.myDmEpoch,
+            nickname: state.myNickname.isEmpty ? nil : state.myNickname,
+            capabilities: NighthawkIdentityBridge.defaultCapabilities
+        )
+        return card.hasPrefix("nighthawk://card?") ? card : nil
     }
 }
 

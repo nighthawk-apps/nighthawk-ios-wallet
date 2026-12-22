@@ -410,13 +410,16 @@ class ChatTests: XCTestCase {
         let queuedId = await outbox1.enqueue(id: "queued-123", channel: "#nighthawk", text: "offline hello")
         XCTAssertEqual(queuedId, "queued-123")
         await outbox1.updateDelivery(id: queuedId, delivery: "sending")
+        let inProcess = await outbox1.loadAll()
+        XCTAssertEqual(inProcess.first?.delivery, "sending")
 
-        // Reload from disk in a fresh instance to verify encrypted persistence & no plaintext leak
+        // Reload from disk in a fresh instance: in-flight "sending" claims reset to "queued"
+        // across process restart while encrypted persistence is preserved with no plaintext leak.
         let outbox2 = ChatOutboxStore(fileURL: encryptedURL)
         let loaded = await outbox2.loadAll()
         XCTAssertEqual(loaded.count, 1)
         XCTAssertEqual(loaded.first?.id, "queued-123")
-        XCTAssertEqual(loaded.first?.delivery, "sending")
+        XCTAssertEqual(loaded.first?.delivery, "queued")
         XCTAssertTrue(FileManager.default.fileExists(atPath: encryptedURL.path))
         let diskBytes = try Data(contentsOf: encryptedURL)
         XCTAssertNil(String(data: diskBytes, encoding: .utf8)?.range(of: "offline hello"))

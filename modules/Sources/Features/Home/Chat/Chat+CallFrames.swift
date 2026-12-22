@@ -10,6 +10,7 @@
 import ComposableArchitecture
 import Foundation
 import Generated
+import Models
 
 extension Chat {
     private struct InboundCall {
@@ -18,6 +19,7 @@ extension Chat {
         var peer: String
         var nowUnixS: UInt64
         var iceConfig: NhCallIceConfig
+        var unsupportedRemoteSocks: Bool
     }
 
     func absorbCallFrame(
@@ -35,6 +37,30 @@ extension Chat {
         guard let matched = callContact(contactId: contactId, channel: trimmedChannel, state: state) else {
             return (true, .none)
         }
+        let torHost = userStoredPreferences.torSocksHost()
+        let relaySocks = NhCallIceConfig.resolveRelaySocks(
+            network: state.privacyNetwork,
+            torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050,
+            torHost: torHost,
+            useEmbeddedTor: userStoredPreferences.useEmbeddedTor()
+        )
+        let relayPort: UInt16?
+        let inProcessAuth: Bool
+        let unsupportedRemoteSocks: Bool
+        switch relaySocks {
+        case .direct:
+            relayPort = nil
+            inProcessAuth = true
+            unsupportedRemoteSocks = false
+        case let .loopback(port, auth):
+            relayPort = port
+            inProcessAuth = auth
+            unsupportedRemoteSocks = false
+        case .unsupportedRemoteHost:
+            relayPort = nil
+            inProcessAuth = false
+            unsupportedRemoteSocks = true
+        }
         let ctx = InboundCall(
             message: message,
             contactId: contactId,
@@ -42,15 +68,11 @@ extension Chat {
             nowUnixS: UInt64(Date().timeIntervalSince1970),
             iceConfig: NhCallIceConfig.current(
                 disableDirectConnection: userStoredPreferences.disableDirectConnection(),
-                relaySocksPort: NhCallIceConfig.relaySocksPort(
-                    network: state.privacyNetwork,
-                    torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050
-                ),
-                relaySocksUseInProcessAuth: NhCallIceConfig.relayUsesInProcessAuth(
-                    network: state.privacyNetwork,
-                    useEmbeddedTor: userStoredPreferences.useEmbeddedTor()
-                )
-            )
+                relaySocksPort: relayPort,
+                relaySocksUseInProcessAuth: inProcessAuth,
+                relaySocksHost: torHost
+            ),
+            unsupportedRemoteSocks: unsupportedRemoteSocks
         )
         if let cand = NhCallSignal.decodeCandidate(message.content, nowUnixS: ctx.nowUnixS) {
             return absorbCandidate(cand, ctx: ctx, state: &state)
@@ -94,6 +116,7 @@ extension Chat {
         ctx: InboundCall,
         state: inout State
     ) -> (absorbed: Bool, effect: Effect<Action>) {
+        guard !ctx.unsupportedRemoteSocks else { return (true, .none) }
         if let activePeer = state.callPeer, ctx.peer.caseInsensitiveCompare(activePeer) != .orderedSame {
             return (true, .none)
         }
@@ -163,6 +186,10 @@ extension Chat {
             return (true, .none)
         }
         guard state.callPhase == nil || state.callPhase == .ended else {
+            return (true, .none)
+        }
+        guard !ctx.unsupportedRemoteSocks else {
+            state.diagnosticDetail = NhCallIceConfig.unsupportedRemoteSocksError
             return (true, .none)
         }
         state.callPhase = .incoming
@@ -257,6 +284,7 @@ extension Chat {
     ) -> Effect<Action> {
         guard let queuedAt = state.pendingNotificationAnswerAt else { return effect }
         state.pendingNotificationAnswerAt = nil
+        guard !ChatNotificationPolicy.appLocked() else { return effect }
         guard Date().timeIntervalSince(queuedAt) < Self.pendingNotificationAnswerTtl else { return effect }
         return .merge(effect, answerCall(withVideo: nil, state: &state))
     }

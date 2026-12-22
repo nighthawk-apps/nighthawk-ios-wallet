@@ -7,6 +7,7 @@
 
 import ComposableArchitecture
 import Foundation
+import Models
 import SubsonicClient
 
 extension Chat {
@@ -139,6 +140,10 @@ extension Chat {
 
     private func routeNotification(_ state: inout State, _ action: Action) -> Effect<Action>? {
         guard case .answerCallFromNotification = action else { return nil }
+        guard !ChatNotificationPolicy.appLocked() else {
+            state.pendingNotificationAnswerAt = nil
+            return .none
+        }
         if state.callPhase == .incoming {
             state.pendingNotificationAnswerAt = nil
             return answerCall(withVideo: nil, state: &state)

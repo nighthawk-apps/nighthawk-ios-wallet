@@ -9,6 +9,7 @@ import Addresses
 import AlertToast
 import ComposableArchitecture
 import Generated
+import Models
 import Receive
 import SendFlow
 import SwiftUI
@@ -150,9 +151,10 @@ public struct HomeView: View {
         store.send(.chat(.openNotifiedThread(thread)))
     }
 
-    private func handlePendingCallAction() {
+    func handlePendingCallAction() {
         guard let pending = ChatNotificationRouter.takePendingCallAction() else { return }
-        switch pending.action {
+        let action = ChatNotificationRouter.resolvedPendingCallAction(pending.action)
+        switch action {
         case .answer:
             store.send(.tabSelected(.chat))
             if let peer = pending.peer, !peer.isEmpty {

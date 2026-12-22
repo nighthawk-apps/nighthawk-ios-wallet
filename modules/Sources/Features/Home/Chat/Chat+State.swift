@@ -17,6 +17,63 @@ import UserPreferencesStorage
 import Utils
 import WalletStorage
 
+/// Insertion-ordered string set with O(1) lookup and FIFO eviction.
+public struct FifoIdSet: Equatable, Sendable, ExpressibleByArrayLiteral {
+    private var members: Set<String> = []
+    private var order: [String] = []
+
+    public init() {}
+
+    public init(arrayLiteral elements: String...) {
+        for element in elements {
+            insert(element)
+        }
+    }
+
+    public var count: Int { members.count }
+    public var isEmpty: Bool { members.isEmpty }
+
+    public func contains(_ id: String) -> Bool {
+        members.contains(id)
+    }
+
+    @discardableResult
+    public mutating func insert(_ id: String) -> Bool {
+        guard members.insert(id).inserted else { return false }
+        order.append(id)
+        return true
+    }
+
+    public mutating func insert(_ id: String, maxCount: Int) {
+        insert(id)
+        evictOldest(to: maxCount)
+    }
+
+    public mutating func formUnion<S: Sequence>(_ sequence: S) where S.Element == String {
+        for item in sequence {
+            insert(item)
+        }
+    }
+
+    @discardableResult
+    public mutating func remove(_ id: String) -> String? {
+        guard let removed = members.remove(id) else { return nil }
+        if let idx = order.firstIndex(of: id) {
+            order.remove(at: idx)
+        }
+        return removed
+    }
+
+    public mutating func evictOldest(to maxCount: Int) {
+        guard maxCount >= 0, order.count > maxCount else { return }
+        let dropCount = order.count - maxCount
+        for id in order.prefix(dropCount) {
+            members.remove(id)
+        }
+        order.removeFirst(dropCount)
+    }
+}
+
 extension Chat {
     @ObservableState
     public struct State: Equatable {
@@ -180,9 +237,12 @@ extension Chat {
         public var privacyNetwork: NighthawkSetting.PrivacyNetwork = .default
         public var dagSyncCount: Int = 0
         public var dagSyncProgress: String?
+        public static let maxSeenEventIds = 10_000
+        public static let maxTerminatedCallIds = 256
+
         /// Ready BLE mesh links (0 when mesh is off). Feeds the flow-sync wave like Android.
         public var meshPeerCount: Int = 0
-        public var seenEventIds: Set<String> = []
+        public var seenEventIds: FifoIdSet = []
         /// Delivery ids contacts acknowledged; outgoing `nhmsg:<id>` bubbles show "delivered".
         public var deliveredMessageIds: Set<String> = ChatDeliveryStore.load()
 
@@ -214,7 +274,7 @@ extension Chat {
         public var callRemoteCandidates: [NhCallIceCandidate] = []
         public var callSasCode: String?
         public var callIcePolicySummary: String = NhCallIceConfig.relayMissingSummary
-        public var terminatedCallIds: Set<String> = []
+        public var terminatedCallIds: FifoIdSet = []
         /// Remote ICE candidates that arrived before their offer (DAG order is not send order).
         public var earlyCallCandidates = EarlyCallCandidateBuffer()
         /// Reflects live `BlackhawkRtc.CallEngine` DTLS-SRTP media link state.

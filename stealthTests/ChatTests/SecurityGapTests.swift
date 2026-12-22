@@ -5,7 +5,9 @@
 //  The nine call, identity, and session gaps from the iOS security pass.
 //
 
+import AVFoundation
 import ComposableArchitecture
+import CoreMedia
 import DarkfiCore
 import Generated
 import Models
@@ -627,6 +629,871 @@ final class RelayProxyAuthTests: XCTestCase {
         for text in [String(describing: auth), String(reflecting: auth), "\(auth)"] {
             XCTAssertFalse(text.contains("p-456"), text)
             XCTAssertFalse(text.contains("u-123"), text)
+        }
+    }
+}
+
+/// Regression tests for the December 2026 iOS audit findings (IOS-01 through IOS-09).
+@MainActor
+final class AuditRegressionTests: XCTestCase {
+    private let sampleKey = "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
+
+    override func tearDown() {
+        NhRtcMediaController.shared.stop()
+        super.tearDown()
+    }
+
+    // MARK: - IOS-01: Fast-ACK race must not requeue or resend delivered DMs
+
+    func testFastAckRaceDoesNotRequeueOrResendDeliveredDm() async throws {
+        let previousDelivered = UserDefaults.standard.object(forKey: "nighthawk.chat.deliveredIds")
+        defer {
+            if let previousDelivered {
+                UserDefaults.standard.set(previousDelivered, forKey: "nighthawk.chat.deliveredIds")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "nighthawk.chat.deliveredIds")
+            }
+        }
+        ChatDeliveryStore.clearAll()
+
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("outbox-fast-ack-\(UUID().uuidString).enc")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let outbox = ChatOutboxStore(fileURL: url)
+
+        // 1. Offline queued DM sent and ACKed via ChatDeliveryStore before trackAwaitingAck runs.
+        _ = await outbox.enqueue(id: "queued-fast-1", channel: "alice", text: "fast ack")
+        ChatDeliveryStore.markDelivered("deliv-fast-1")
+        await Chat.trackAwaitingAck(
+            id: "queued-fast-1",
+            channel: "alice",
+            text: "fast ack",
+            deliveryId: "deliv-fast-1",
+            outbox: outbox
+        )
+        let afterStoreAck = await outbox.loadAll()
+        XCTAssertTrue(afterStoreAck.isEmpty, "Fast-ACKed DM must not stay queued or awaiting_ack")
+
+        // 2. removeByDeliveryId arrived in the actor before trackAwaitingAck ran (even before UserDefaults).
+        await outbox.removeByDeliveryId("deliv-fast-2")
+        await outbox.trackAwaitingAck(
+            id: "local-fast-2",
+            channel: "alice",
+            text: "actor race",
+            deliveryId: "deliv-fast-2",
+            nextAttemptAt: .distantPast
+        )
+        let afterActorAck = await outbox.loadAll()
+        XCTAssertTrue(afterActorAck.isEmpty, "In-actor acknowledged deliveryId must not be re-inserted")
+
+        // 3. flushOutbox must skip and purge a due record whose deliveryId was already acknowledged.
+        await outbox.trackAwaitingAck(
+            id: "local-due-3",
+            channel: "alice",
+            text: "already delivered",
+            deliveryId: "deliv-due-3",
+            nextAttemptAt: .distantPast
+        )
+        ChatDeliveryStore.markDelivered("deliv-due-3")
+        let resent = LockIsolated<[String]>([])
+        await Chat.flushOutbox(nick: "me", send: Send<Chat.Action> { _ in }, outbox: outbox) { _, _, _, deliveryId in
+            resent.withValue { $0.append(deliveryId) }
+        }
+        XCTAssertTrue(resent.value.isEmpty, "Delivered DM must never be resent")
+        let afterFlush = await outbox.loadAll()
+        XCTAssertTrue(afterFlush.isEmpty, "Delivered DM must be removed from outbox during flush")
+    }
+
+    // MARK: - IOS-03: Locked app blocks pending notification call Answer at all 3 gates
+
+    func testLockedAppBlocksPendingNotificationCallAnswerAtAllThreeGates() async throws {
+        let defaults = UserDefaults.standard
+        let callKey = "nighthawk.pendingCallAction"
+        let peerKey = "nighthawk.pendingCallPeer"
+        let previousLock = ChatNotificationPolicy.isAppLocked
+        let previousCall = defaults.object(forKey: callKey)
+        let previousPeer = defaults.object(forKey: peerKey)
+        defer {
+            ChatNotificationPolicy.isAppLocked = previousLock
+            restore(callKey, previousCall)
+            restore(peerKey, previousPeer)
+        }
+
+        let alice = contact(id: "alice-id", label: "alice")
+        ChatNotificationPolicy.isAppLocked = { true }
+
+        // Gate 1: HomeView.handlePendingCallAction downgrades `.answer` to `.open` when locked.
+        defaults.set(ChatNotificationRouter.PendingCallAction.answer.rawValue, forKey: callKey)
+        defaults.set("alice", forKey: peerKey)
+        var homeState = HomeTestSupport.makeState()
+        homeState.selectedTab = .wallet
+        homeState.chat.dmContacts = [alice]
+        let homeStore = Store(initialState: homeState) {
+            Home()
+        } withDependencies: {
+            HomeTestSupport.configureDependencies(&$0)
+        }
+        let homeView = HomeView(store: homeStore)
+        homeView.handlePendingCallAction()
+        XCTAssertEqual(homeStore.selectedTab, .chat)
+        XCTAssertNil(homeStore.chat.pendingNotificationAnswerAt, "Locked HomeView must not queue call Answer")
+        XCTAssertNil(homeStore.chat.callPhase)
+
+        // Gate 2: Chat+DirectReducer.routeNotification blocks `.answerCallFromNotification` while locked.
+        var reducerState = Chat.State()
+        reducerState.dmContacts = [alice]
+        let store1 = TestStore(initialState: reducerState, reducer: Chat.init) {
+            $0.continuousClock = TestClock()
+        }
+        await store1.send(.answerCallFromNotification)
+        XCTAssertNil(store1.state.pendingNotificationAnswerAt)
+
+        var incomingState = Chat.State()
+        incomingState.dmContacts = [alice]
+        incomingState.callPhase = .incoming
+        incomingState.callPeer = "alice"
+        incomingState.callId = "1122334455667788"
+        let store2 = TestStore(initialState: incomingState, reducer: Chat.init) {
+            $0.continuousClock = TestClock()
+        }
+        await store2.send(.answerCallFromNotification)
+        XCTAssertEqual(store2.state.callPhase, .incoming)
+        XCTAssertNil(store2.state.pendingNotificationAnswerAt)
+
+        // Gate 3: Chat+CallFrames.mergePendingNotificationAnswer drops pending answer if app locked.
+        var queuedState = Chat.State()
+        queuedState.selectedTab = .direct
+        queuedState.dmContacts = [alice]
+        queuedState.selectedDmContact = alice
+        queuedState.pendingNotificationAnswerAt = Date()
+        let store3 = TestStore(initialState: queuedState, reducer: Chat.init) {
+            $0.userStoredPreferences.disableDirectConnection = { false }
+            $0.userStoredPreferences.torSocksPort = { nil }
+            $0.userStoredPreferences.torSocksHost = { nil }
+            $0.userStoredPreferences.useEmbeddedTor = { true }
+            $0.continuousClock = TestClock()
+        }
+        store3.exhaustivity = .off
+
+        let nowS = UInt64(Date().timeIntervalSince1970)
+        let offer = callWire(kind: .offer, callId: "2233445566778899", nowS: nowS)
+        await store3.send(.dmMessageReceived(alice.id, message(id: "offer-locked", content: offer, channel: "alice")))
+        XCTAssertNil(store3.state.pendingNotificationAnswerAt, "Locked offer merge must drop pendingNotificationAnswerAt")
+        XCTAssertEqual(store3.state.callPhase, .incoming, "Locked offer must remain incoming, not auto-answer")
+    }
+
+    // MARK: - IOS-04 / M3 / L5: Unavailable outbox preserved, late load persists, corrupt quarantined
+
+    func testUnreadableOutboxFileIsNeverOverwritten() async throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("outbox-unreadable-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let url = dir.appendingPathComponent("chat_outbox_v1.enc")
+        let sentinel = Data("locked-keychain-outbox-bytes".utf8)
+        try sentinel.write(to: url)
+
+        // 1. OS file-protection / permission failure reports .unavailable (not .corrupt).
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: url.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path) }
+        XCTAssertEqual(ChatEncryptedFileStore.loadOutcome(encryptedURL: url), .unavailable)
+
+        let unreadableOutbox = ChatOutboxStore(fileURL: url)
+        let initial = await unreadableOutbox.loadAll()
+        XCTAssertTrue(initial.isEmpty)
+        _ = await unreadableOutbox.enqueue(id: "queued-1", channel: "alice", text: "new message")
+        await unreadableOutbox.updateDelivery(id: "queued-1", delivery: "failed")
+        await unreadableOutbox.trackAwaitingAck(
+            id: "local-2",
+            channel: "alice",
+            text: "second",
+            deliveryId: "d-2",
+            nextAttemptAt: Date()
+        )
+        await unreadableOutbox.remove(id: "queued-1")
+        ChatEncryptedFileStore.diskQueue.sync {}
+
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        let diskAfter = try Data(contentsOf: url)
+        XCTAssertEqual(diskAfter, sentinel, "Mutations while outbox is unavailable must not overwrite existing file")
+        let quarantineFiles = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+            .filter { $0.contains(".quarantine-") }
+        XCTAssertTrue(quarantineFiles.isEmpty, "Transient unavailability must not quarantine the outbox file")
+    }
+
+    func testLateOutboxLoadMergesInMemoryMutationsAndPersistsImmediately() async throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("outbox-late-load-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("chat_outbox_v1.enc")
+
+        // Seed an encrypted outbox on disk first.
+        let seeded = ChatOutboxStore(fileURL: url)
+        _ = await seeded.enqueue(id: "disk-1", channel: "alice", text: "from disk")
+        ChatEncryptedFileStore.diskQueue.sync {}
+
+        // Simulate Keychain initially locked (.unavailable), then unlocking on a subsequent read-only loadAll().
+        let unlocked = LockIsolated(false)
+        let outbox = ChatOutboxStore(fileURL: url) { target in
+            if unlocked.value {
+                return ChatEncryptedFileStore.loadOutcome(encryptedURL: target)
+            }
+            return .unavailable
+        }
+        _ = await outbox.enqueue(id: "mem-1", channel: "bob", text: "queued while locked")
+        ChatEncryptedFileStore.diskQueue.sync {}
+
+        unlocked.setValue(true)
+        let merged = await outbox.loadAll()
+        XCTAssertEqual(Set(merged.map(\.id)), ["disk-1", "mem-1"])
+        ChatEncryptedFileStore.diskQueue.sync {}
+
+        // Fresh store must see both records without any further mutation after loadAll().
+        let reopened = ChatOutboxStore(fileURL: url)
+        let persisted = await reopened.loadAll()
+        XCTAssertEqual(Set(persisted.map(\.id)), ["disk-1", "mem-1"])
+    }
+
+    func testCorruptOutboxCiphertextAndJsonAreQuarantinedAndRecover() async throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("outbox-corrupt-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        // 1. Corrupt ciphertext when Keychain key is available.
+        let cipherURL = dir.appendingPathComponent("chat_outbox_cipher.enc")
+        let garbage = Data("not-valid-aes-gcm-ciphertext".utf8)
+        try garbage.write(to: cipherURL)
+        XCTAssertEqual(ChatEncryptedFileStore.loadOutcome(encryptedURL: cipherURL), .corrupt)
+
+        let cipherStore = ChatOutboxStore(fileURL: cipherURL)
+        let loadedAfterCorrupt = await cipherStore.loadAll()
+        XCTAssertTrue(loadedAfterCorrupt.isEmpty)
+        let cipherQuarantines = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+            .filter { $0.hasPrefix("chat_outbox_cipher.enc.quarantine-") }
+        XCTAssertEqual(cipherQuarantines.count, 1)
+        let quarantinedBytes = try Data(contentsOf: dir.appendingPathComponent(try XCTUnwrap(cipherQuarantines.first)))
+        XCTAssertEqual(quarantinedBytes, garbage)
+
+        _ = await cipherStore.enqueue(id: "recovered-1", channel: "alice", text: "fresh start")
+        ChatEncryptedFileStore.diskQueue.sync {}
+        let reopenedCipher = ChatOutboxStore(fileURL: cipherURL)
+        let recoveredRecords = await reopenedCipher.loadAll()
+        XCTAssertEqual(recoveredRecords.map(\.id), ["recovered-1"])
+
+        // 2. Valid AES-GCM ciphertext wrapping corrupt JSON.
+        let jsonURL = dir.appendingPathComponent("chat_outbox_json.enc")
+        ChatEncryptedFileStore.saveAsync(Data("{bad-json".utf8), encryptedURL: jsonURL)
+        ChatEncryptedFileStore.diskQueue.sync {}
+
+        let jsonStore = ChatOutboxStore(fileURL: jsonURL)
+        _ = await jsonStore.enqueue(id: "recovered-json", channel: "bob", text: "after bad json")
+        ChatEncryptedFileStore.diskQueue.sync {}
+        let jsonQuarantines = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+            .filter { $0.hasPrefix("chat_outbox_json.enc.quarantine-") }
+        XCTAssertEqual(jsonQuarantines.count, 1)
+        let reopenedJson = ChatOutboxStore(fileURL: jsonURL)
+        let recoveredJson = await reopenedJson.loadAll()
+        XCTAssertEqual(recoveredJson.map(\.id), ["recovered-json"])
+
+        // 3. Wallet wipe clears both the active file and quarantined copies.
+        await reopenedCipher.clearAll()
+        await reopenedJson.clearAll()
+        let remaining = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+        XCTAssertTrue(remaining.isEmpty, "clearAll must scrub and remove active and quarantined outbox files")
+    }
+
+    // MARK: - IOS-05: handleRetryOutgoing sends directly to target channel without mutating composedMessage
+
+    func testRetryOutgoingSendsDirectlyToChannelWithoutMutatingComposer() async throws {
+        let alice = contact(id: "alice-id", label: "alice")
+        var initial = Chat.State()
+        initial.connectionState = .disconnected
+        initial.selectedTab = .channels
+        initial.selectedChannel = initial.channels.first
+        initial.composedMessage = "draft in channel composer"
+        initial.dmContacts = [alice]
+        initial.dmMessages[alice.id] = [
+            Chat.State.Message(
+                id: "failed-local-dm-1",
+                sender: initial.nickname,
+                content: "private retry payload",
+                channel: "alice",
+                isOutgoing: true
+            )
+        ]
+
+        let store = TestStore(initialState: initial, reducer: Chat.init)
+        store.exhaustivity = .off
+
+        // Retry a failed DM while viewing Channels tab: must route to DM and keep composer draft intact.
+        await store.send(.retryOutgoing(channel: "alice", text: "private retry payload"))
+        XCTAssertEqual(store.state.composedMessage, "draft in channel composer")
+        XCTAssertTrue((store.state.channelMessages["#nighthawk"] ?? []).isEmpty, "DM retry must never leak to public channel")
+        let dmBucket = store.state.dmMessages[alice.id] ?? []
+        XCTAssertEqual(dmBucket.count, 1)
+        XCTAssertEqual(dmBucket.first?.content, "private retry payload")
+        XCTAssertTrue(dmBucket.first?.id.hasPrefix("queued-") == true)
+
+        // Retry a failed public channel message while viewing Direct tab with a DM draft.
+        var initial2 = Chat.State()
+        initial2.connectionState = .disconnected
+        initial2.selectedTab = .direct
+        initial2.dmContacts = [alice]
+        initial2.selectedDmContact = alice
+        initial2.composedMessage = "draft in dm composer"
+        initial2.channelMessages["#nighthawk"] = [
+            Chat.State.Message(
+                id: "failed-local-ch-1",
+                sender: initial2.nickname,
+                content: "public retry payload",
+                channel: "#nighthawk",
+                isOutgoing: true
+            )
+        ]
+
+        let store2 = TestStore(initialState: initial2, reducer: Chat.init)
+        store2.exhaustivity = .off
+
+        await store2.send(.retryOutgoing(channel: "#nighthawk", text: "public retry payload"))
+        XCTAssertEqual(store2.state.composedMessage, "draft in dm composer")
+        XCTAssertTrue((store2.state.dmMessages[alice.id] ?? []).isEmpty, "Channel retry must never leak to DM")
+        let chBucket = store2.state.channelMessages["#nighthawk"] ?? []
+        XCTAssertEqual(chBucket.count, 1)
+        XCTAssertEqual(chBucket.first?.content, "public retry payload")
+        XCTAssertTrue(chBucket.first?.id.hasPrefix("queued-") == true)
+
+        // Unknown DM contact fails closed: neither leaks to public channel nor mutates composer.
+        await store2.send(.retryOutgoing(channel: "deleted-contact", text: "secret orphan"))
+        XCTAssertEqual(store2.state.composedMessage, "draft in dm composer")
+        XCTAssertEqual(store2.state.channelMessages["#nighthawk"]?.count, 1)
+
+        ChatHistoryStore.clearAll()
+        await ChatOutboxStore.shared.clearAll()
+    }
+
+    // MARK: - IOS-06: Overlapping outbox flushes skip "sending" and transmit once
+
+    func testOverlappingOutboxFlushesSendAndResendOnlyOnce() async {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("outbox-overlap-\(UUID().uuidString).enc")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let outbox = ChatOutboxStore(fileURL: url)
+
+        _ = await outbox.enqueue(id: "queued-once", channel: "alice", text: "hello once")
+        _ = await outbox.enqueue(id: "already-sending", channel: "bob", text: "in flight")
+        await outbox.updateDelivery(id: "already-sending", delivery: "sending")
+        await outbox.trackAwaitingAck(
+            id: "ack-once",
+            channel: "alice",
+            text: "resend once",
+            deliveryId: "d-once",
+            nextAttemptAt: .distantPast
+        )
+
+        let sentIds = LockIsolated<[String]>([])
+        let resentIds = LockIsolated<[String]>([])
+        let sendAction = Send<Chat.Action> { _ in }
+
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0..<2 {
+                group.addTask {
+                    await Chat.flushOutbox(
+                        nick: "me",
+                        send: sendAction,
+                        outbox: outbox,
+                        sendMessage: { channel, _, text in
+                            Thread.sleep(forTimeInterval: 0.05)
+                            sentIds.withValue { $0.append("\(channel):\(text)") }
+                            return ""
+                        },
+                        resend: { _, _, _, deliveryId in
+                            Thread.sleep(forTimeInterval: 0.05)
+                            resentIds.withValue { $0.append(deliveryId) }
+                        }
+                    )
+                }
+            }
+        }
+
+        XCTAssertEqual(sentIds.value, ["alice:hello once"], "Overlapping flushes must send queued record once and skip 'sending'")
+        XCTAssertEqual(resentIds.value, ["d-once"], "Overlapping flushes must resend awaiting_ack record once")
+    }
+
+    // MARK: - IOS-07: Non-loopback external SOCKS host fails closed in call setup
+
+    func testRemoteExternalSocksFailsClosedInCallSetup() async {
+        let defaults = UserDefaults.standard
+        let relayKey = NhCallIceConfig.relayOverNetworkDefaultsKey
+        let previousRelay = defaults.object(forKey: relayKey)
+        defer { restore(relayKey, previousRelay) }
+        defaults.set(true, forKey: relayKey)
+
+        XCTAssertEqual(
+            NhCallIceConfig.resolveRelaySocks(
+                network: .tor,
+                torPort: 9150,
+                torHost: "10.0.0.5",
+                useEmbeddedTor: false
+            ),
+            .unsupportedRemoteHost("10.0.0.5")
+        )
+        XCTAssertEqual(
+            NhCallIceConfig.resolveRelaySocks(
+                network: .tor,
+                torPort: 9150,
+                torHost: "::1",
+                useEmbeddedTor: false
+            ),
+            .unsupportedRemoteHost("::1")
+        )
+        XCTAssertEqual(
+            NhCallIceConfig.resolveRelaySocks(
+                network: .tor,
+                torPort: 9150,
+                torHost: "[::1]",
+                useEmbeddedTor: false
+            ),
+            .unsupportedRemoteHost("[::1]")
+        )
+        XCTAssertEqual(
+            NhCallIceConfig.resolveRelaySocks(
+                network: .tor,
+                torPort: 9150,
+                torHost: "127.0.0.1",
+                useEmbeddedTor: false
+            ),
+            .loopback(port: 9150, inProcessAuth: false)
+        )
+        XCTAssertEqual(
+            NhCallIceConfig.resolveRelaySocks(
+                network: .tor,
+                torPort: 9150,
+                torHost: "10.0.0.5",
+                useEmbeddedTor: true
+            ),
+            .loopback(port: 9150, inProcessAuth: true)
+        )
+        XCTAssertEqual(
+            NhCallIceConfig.resolveRelaySocks(
+                network: .tor,
+                torPort: 9150,
+                torHost: "10.0.0.5",
+                useEmbeddedTor: false,
+                relayOverNetwork: false
+            ),
+            .direct
+        )
+
+        let remoteConfig = NhCallIceConfig(
+            relaySocksPort: 9150,
+            relaySocksUseInProcessAuth: false,
+            relaySocksHost: "10.0.0.5"
+        )
+        XCTAssertTrue(remoteConfig.hasUnsupportedRemoteRelaySocks)
+        XCTAssertNil(NhRtcMediaController.shared.createEngine(video: false, iceConfig: remoteConfig))
+
+        let ipv6Config = NhCallIceConfig(
+            relaySocksPort: 9150,
+            relaySocksUseInProcessAuth: false,
+            relaySocksHost: "::1"
+        )
+        XCTAssertTrue(ipv6Config.hasUnsupportedRemoteRelaySocks)
+        XCTAssertNil(NhRtcMediaController.shared.createEngine(video: false, iceConfig: ipv6Config))
+
+        let alice = contact(id: "alice-id", label: "alice")
+        var initial = Chat.State()
+        initial.connectionState = .connectedViaTor
+        initial.privacyNetwork = .tor
+        initial.selectedTab = .direct
+        initial.dmContacts = [alice]
+        initial.selectedDmContact = alice
+
+        let store = TestStore(initialState: initial, reducer: Chat.init) {
+            $0.userStoredPreferences.disableDirectConnection = { false }
+            $0.userStoredPreferences.useEmbeddedTor = { false }
+            $0.userStoredPreferences.torSocksHost = { "10.0.0.5" }
+            $0.userStoredPreferences.torSocksPort = { "9150" }
+            $0.continuousClock = TestClock()
+        }
+        store.exhaustivity = .off
+
+        // Outgoing call fails closed with clear error instead of dialing 127.0.0.1:9150.
+        await store.send(.audioCallTapped)
+        XCTAssertNil(store.state.callPhase)
+        XCTAssertEqual(store.state.diagnosticDetail, NhCallIceConfig.unsupportedRemoteSocksError)
+        XCTAssertFalse(NhRtcMediaController.shared.hasActiveCall)
+
+        // Incoming offer fails closed too.
+        let nowS = UInt64(Date().timeIntervalSince1970)
+        let offer = callWire(kind: .offer, callId: "3344556677889900", nowS: nowS)
+        await store.send(.dmMessageReceived(alice.id, message(id: "offer-remote-socks", content: offer, channel: "alice")))
+        XCTAssertNil(store.state.callPhase)
+        XCTAssertEqual(store.state.diagnosticDetail, NhCallIceConfig.unsupportedRemoteSocksError)
+        XCTAssertFalse(NhRtcMediaController.shared.hasActiveCall)
+    }
+
+    // MARK: - IOS-09: Targeted hardening regressions
+
+    func testSeenEventIdsAndTerminatedCallIdsEvictOldestFifo() {
+        var seen = FifoIdSet()
+        for index in 0..<10_005 {
+            seen.insert("ev-\(index)", maxCount: Chat.State.maxSeenEventIds)
+        }
+        XCTAssertEqual(seen.count, Chat.State.maxSeenEventIds)
+        XCTAssertFalse(seen.contains("ev-0"))
+        XCTAssertFalse(seen.contains("ev-4"))
+        XCTAssertTrue(seen.contains("ev-5"))
+        XCTAssertTrue(seen.contains("ev-10004"))
+
+        var terminated = FifoIdSet()
+        for index in 0..<257 {
+            terminated.insert("call-\(index)", maxCount: Chat.State.maxTerminatedCallIds)
+        }
+        XCTAssertEqual(terminated.count, 256)
+        XCTAssertFalse(terminated.contains("call-0"))
+        XCTAssertTrue(terminated.contains("call-1"))
+        XCTAssertTrue(terminated.contains("call-256"))
+        // Re-inserting an existing id must not evict call-1.
+        terminated.insert("call-100", maxCount: Chat.State.maxTerminatedCallIds)
+        XCTAssertTrue(terminated.contains("call-1"))
+    }
+
+    func testIncomingEchoRemovesOnlyOneMatchingOptimisticBubble() async {
+        let alice = contact(id: "alice-id", label: "alice")
+        var initial = Chat.State()
+        initial.nickname = "me"
+        initial.selectedTab = .channels
+        let chan = initial.channels[0]
+        initial.selectedChannel = chan
+        let opt1 = Chat.State.Message(id: "local-1", sender: "me", content: "ok", channel: chan.name, isOutgoing: true)
+        let opt2 = Chat.State.Message(id: "local-2", sender: "me", content: "ok", channel: chan.name, isOutgoing: true)
+        initial.channelMessages[chan.name] = [opt1, opt2]
+        initial.messages = [opt1, opt2]
+        initial.seenEventIds.insert(opt1.id)
+        initial.seenEventIds.insert(opt2.id)
+
+        let store = TestStore(initialState: initial, reducer: Chat.init)
+        store.exhaustivity = .off
+
+        let echo = Chat.State.Message(id: "ev-echo-1", sender: "me", content: "ok", channel: chan.name, isOutgoing: true)
+        await store.send(.messageReceived(echo))
+        let chIds = (store.state.channelMessages[chan.name] ?? []).map(\.id)
+        XCTAssertEqual(chIds, ["local-2", "ev-echo-1"])
+        XCTAssertEqual(store.state.messages.map(\.id), ["local-2", "ev-echo-1"])
+
+        // Same invariant for DMs.
+        var dmState = Chat.State()
+        dmState.nickname = "me"
+        dmState.selectedTab = .direct
+        dmState.dmContacts = [alice]
+        dmState.selectedDmContact = alice
+        let dmOpt1 = Chat.State.Message(id: "local-dm-1", sender: "me", content: "ok", channel: "alice", isOutgoing: true)
+        let dmOpt2 = Chat.State.Message(id: "local-dm-2", sender: "me", content: "ok", channel: "alice", isOutgoing: true)
+        dmState.dmMessages[alice.id] = [dmOpt1, dmOpt2]
+        dmState.messages = [dmOpt1, dmOpt2]
+
+        let dmStore = TestStore(initialState: dmState, reducer: Chat.init)
+        dmStore.exhaustivity = .off
+
+        let dmEcho = Chat.State.Message(id: "nhmsg:echo-1", sender: "me", content: "ok", channel: "alice", isOutgoing: true)
+        await dmStore.send(.dmMessageReceived(alice.id, dmEcho))
+        let dmIds = (dmStore.state.dmMessages[alice.id] ?? []).map(\.id)
+        XCTAssertEqual(dmIds, ["local-dm-2", "nhmsg:echo-1"])
+        XCTAssertEqual(dmStore.state.messages.map(\.id), ["local-dm-2", "nhmsg:echo-1"])
+        ChatHistoryStore.clearAll()
+    }
+
+    func testIsPlainUdpTurnStripsUserinfoBeforeQuerySplit() {
+        XCTAssertFalse(NhCallIceConfig.isPlainUdpTurn("turn:user:p?ass@relay.example:3478?transport=tcp"))
+        XCTAssertFalse(NhCallIceConfig.isPlainUdpTurn("turn:user:p@ss?w@relay.example:3478?transport=tls"))
+        XCTAssertTrue(NhCallIceConfig.isPlainUdpTurn("turn:user:p?transport=tcp@relay.example:3478"))
+        XCTAssertTrue(NhCallIceConfig.isStreamTurn("turn:user:p?ass@relay.example:3478?transport=tcp"))
+    }
+
+    func testVideoDecodeResetsFormatDescriptionWhenSpsChanges() throws {
+        let controller = NhRtcMediaController.shared
+        defer { controller.stopVideoToolbox() }
+
+        let sps320 = Data([0x67, 0x42, 0xC0, 0x1E, 0xF4, 0x0A, 0x0F, 0xC8])
+        let sps640 = Data([0x67, 0x42, 0xC0, 0x1E, 0xF4, 0x05, 0x01, 0xEC, 0x80])
+        let pps = Data([0x68, 0xCE, 0x3C, 0x80])
+
+        _ = controller.ingestParameterSets([sps320, pps])
+        controller.ensureH264FormatDescription()
+        let firstFmt = try XCTUnwrap(controller.formatDescription)
+        let firstDims = CMVideoFormatDescriptionGetDimensions(firstFmt)
+        XCTAssertEqual(firstDims.width, 320)
+        XCTAssertEqual(firstDims.height, 240)
+
+        _ = controller.ingestParameterSets([sps640, pps])
+        XCTAssertNil(controller.formatDescription, "Changing SPS bytes must invalidate cached formatDescription")
+        controller.ensureH264FormatDescription()
+        let secondFmt = try XCTUnwrap(controller.formatDescription)
+        let secondDims = CMVideoFormatDescriptionGetDimensions(secondFmt)
+        XCTAssertEqual(secondDims.width, 640)
+        XCTAssertEqual(secondDims.height, 480)
+    }
+
+    func testNewDmContactCardUriUsesCachedCard() throws {
+        let root = Data(repeating: 5, count: 32)
+        let identity = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root, dmEpoch: 1))
+        var state = NewDmConversation.State()
+        state.myPublicKey = identity.dmPublicKeyB58
+        state.myNhid = identity.nhid
+        state.myDmEpoch = 1
+        state.myNickname = "me"
+
+        // Without cached myContactCard, falls back purely to DM key without hitting Keychain.
+        XCTAssertEqual(state.myContactCardUri, DarkircDmPubkeyParser.formatForSharing(identity.dmPublicKeyB58))
+
+        state.myContactCard = NewDmConversation.signedContactCard(nhidRoot: root, state: state)
+        XCTAssertTrue(state.myContactCardUri.hasPrefix("nighthawk://card?"))
+    }
+
+    // MARK: - H1: Claimed "sending" records recover on restart and flush once
+
+    func testPersistedSendingClaimsRecoverAcrossRestartAndFlushOnce() async throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("outbox-h1-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("chat_outbox_v1.enc")
+
+        // Process 1: claim both a queued message and a due awaiting_ack DM, then "crash" mid-send.
+        let beforeCrash = ChatOutboxStore(fileURL: url)
+        _ = await beforeCrash.enqueue(id: "queued-crash", channel: "#nighthawk", text: "survives restart")
+        await beforeCrash.trackAwaitingAck(
+            id: "ack-crash",
+            channel: "alice",
+            text: "dm survives restart",
+            deliveryId: "d-crash",
+            nextAttemptAt: .distantPast
+        )
+        let claimedQueued = await beforeCrash.claimForSend(id: "queued-crash")
+        XCTAssertTrue(claimedQueued)
+        let claimedResend = await beforeCrash.claimForResend(id: "ack-crash", now: Date())
+        XCTAssertNotNil(claimedResend)
+        ChatEncryptedFileStore.diskQueue.sync {}
+
+        // Process 2: reload from disk; stale "sending" claims must reset to "queued" / "awaiting_ack".
+        let afterRestart = ChatOutboxStore(fileURL: url)
+        let recovered = await afterRestart.loadAll()
+        let queuedRecord = try XCTUnwrap(recovered.first { $0.id == "queued-crash" })
+        let ackRecord = try XCTUnwrap(recovered.first { $0.id == "ack-crash" })
+        XCTAssertEqual(queuedRecord.delivery, "queued")
+        XCTAssertEqual(ackRecord.delivery, "awaiting_ack")
+
+        // Flushing twice transmits each recovered record exactly once.
+        let sent = LockIsolated<[String]>([])
+        let resent = LockIsolated<[String]>([])
+        let sendAction = Send<Chat.Action> { _ in }
+        for _ in 0..<2 {
+            await Chat.flushOutbox(
+                nick: "me",
+                send: sendAction,
+                outbox: afterRestart,
+                sendMessage: { channel, _, text in
+                    sent.withValue { $0.append("\(channel):\(text)") }
+                    return ""
+                },
+                resend: { _, _, _, deliveryId in
+                    resent.withValue { $0.append(deliveryId) }
+                }
+            )
+        }
+        XCTAssertEqual(sent.value, ["#nighthawk:survives restart"])
+        XCTAssertEqual(resent.value, ["d-crash"])
+        let remaining = await afterRestart.loadAll()
+        XCTAssertFalse(remaining.contains { $0.id == "queued-crash" })
+        XCTAssertEqual(remaining.first { $0.id == "ack-crash" }?.delivery, "awaiting_ack")
+    }
+
+    // MARK: - M1: Disconnect / cancellation mid-flush stops cleanly and requeues
+
+    func testCancelledOutboxFlushStopsCleanlyAndRequeuesInsteadOfFailing() async throws {
+        struct DisconnectError: Error {}
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("outbox-m1-\(UUID().uuidString).enc")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let outbox = ChatOutboxStore(fileURL: url)
+
+        _ = await outbox.enqueue(id: "queued-1", channel: "#nighthawk", text: "first")
+        _ = await outbox.enqueue(id: "queued-2", channel: "#nighthawk", text: "second")
+        await outbox.trackAwaitingAck(
+            id: "ack-1",
+            channel: "alice",
+            text: "third",
+            deliveryId: "d-1",
+            nextAttemptAt: .distantPast
+        )
+
+        let attempted = LockIsolated<[String]>([])
+        let failedActions = LockIsolated<[String]>([])
+        let sendAction = Send<Chat.Action> { action in
+            if case let .markOutgoingFailed(id, _) = action {
+                failedActions.withValue { $0.append(id) }
+            }
+        }
+
+        let started = DispatchSemaphore(value: 0)
+        let releaseThrow = DispatchSemaphore(value: 0)
+        let flushTask = Task {
+            await Chat.flushOutbox(
+                nick: "me",
+                send: sendAction,
+                outbox: outbox,
+                sendMessage: { _, _, text in
+                    attempted.withValue { $0.append(text) }
+                    started.signal()
+                    releaseThrow.wait()
+                    throw DisconnectError()
+                },
+                resend: { _, _, _, deliveryId in
+                    attempted.withValue { $0.append("resend:\(deliveryId)") }
+                }
+            )
+        }
+        await Task.detached { started.wait() }.value
+        flushTask.cancel()
+        releaseThrow.signal()
+        await flushTask.value
+
+        XCTAssertEqual(attempted.value, ["first"], "Cancelled flush must stop before attempting remaining records")
+        XCTAssertTrue(failedActions.value.isEmpty, "Disconnect cancellation must not mark messages failed")
+        let afterCancel = await outbox.loadAll()
+        XCTAssertEqual(afterCancel.first { $0.id == "queued-1" }?.delivery, "queued")
+        XCTAssertEqual(afterCancel.first { $0.id == "queued-2" }?.delivery, "queued")
+        XCTAssertEqual(afterCancel.first { $0.id == "ack-1" }?.delivery, "awaiting_ack")
+
+        // Next flush after reconnect transmits every record.
+        let sentOnReconnect = LockIsolated<[String]>([])
+        let resentOnReconnect = LockIsolated<[String]>([])
+        await Chat.flushOutbox(
+            nick: "me",
+            send: sendAction,
+            outbox: outbox,
+            sendMessage: { _, _, text in
+                sentOnReconnect.withValue { $0.append(text) }
+                return ""
+            },
+            resend: { _, _, _, deliveryId in
+                resentOnReconnect.withValue { $0.append(deliveryId) }
+            }
+        )
+        XCTAssertEqual(sentOnReconnect.value, ["first", "second"])
+        XCTAssertEqual(resentOnReconnect.value, ["d-1"])
+
+        // An uncancelled send failure still marks the record failed.
+        _ = await outbox.enqueue(id: "queued-real-fail", channel: "#nighthawk", text: "boom")
+        await Chat.flushOutbox(
+            nick: "me",
+            send: sendAction,
+            outbox: outbox,
+            sendMessage: { _, _, _ in throw DisconnectError() }
+        )
+        let afterRealFail = await outbox.loadAll()
+        XCTAssertEqual(afterRealFail.first { $0.id == "queued-real-fail" }?.delivery, "failed")
+        XCTAssertEqual(failedActions.value, ["queued-real-fail"])
+    }
+
+    // MARK: - M2: Audio playback abort and teardown never release an unresumed timer
+
+    func testAudioPlaybackAbortAndTeardownNeverTrapLibdispatch() throws {
+        let controller = NhRtcMediaController.shared
+        controller.stop()
+        defer { controller.stop() }
+
+        let targetFormat = try XCTUnwrap(
+            AVAudioFormat(
+                commonFormat: .pcmFormatInt16,
+                sampleRate: 48_000,
+                channels: 1,
+                interleaved: true
+            )
+        )
+        let avEngine = AVAudioEngine()
+        let player = AVAudioPlayerNode()
+        avEngine.attach(player)
+        avEngine.connect(player, to: avEngine.mainMixerNode, format: targetFormat)
+
+        // When engine == nil / mediaPumpsStarted == false (stop raced startup),
+        // installAudioPlayback aborts cleanly without creating/cancelling an unresumed timer.
+        let installedWhileStopped = controller.installAudioPlayback(
+            avEngine: avEngine,
+            player: player,
+            inputNode: nil,
+            targetFormat: targetFormat
+        )
+        XCTAssertFalse(installedWhileStopped)
+        XCTAssertNil(controller.audioPlaybackTimer)
+        XCTAssertNil(controller.audioEngine)
+        XCTAssertNil(controller.playerNode)
+
+        // Full entry point when stopped also returns cleanly without crashing.
+        controller.startAudioEngine()
+        XCTAssertNil(controller.audioPlaybackTimer)
+
+        // When a call engine is active, install creates and resumes the timer and stop() tears it down.
+        let config = NhCallIceConfig(icePolicy: .allowDirectWithWarning, iceServers: [], disableDirectConnection: false)
+        if let started = controller.startOutgoing(callId: "0011223344556677", video: false, iceConfig: config) {
+            _ = started
+            controller.lock.lock()
+            controller.mediaPumpsStarted = true
+            controller.lock.unlock()
+            let activeEngine = AVAudioEngine()
+            let activePlayer = AVAudioPlayerNode()
+            activeEngine.attach(activePlayer)
+            activeEngine.connect(activePlayer, to: activeEngine.mainMixerNode, format: targetFormat)
+            let installedWhileActive = controller.installAudioPlayback(
+                avEngine: activeEngine,
+                player: activePlayer,
+                inputNode: nil,
+                targetFormat: targetFormat
+            )
+            XCTAssertTrue(installedWhileActive)
+            XCTAssertNotNil(controller.audioPlaybackTimer)
+            controller.stop()
+            XCTAssertNil(controller.audioPlaybackTimer)
+            XCTAssertNil(controller.audioEngine)
+            XCTAssertNil(controller.playerNode)
+        }
+    }
+
+    private func contact(id: String, label: String) -> DmContact {
+        DmContact(
+            id: id,
+            contactLabel: label,
+            theirPublicB58: sampleKey,
+            mySecretB58: sampleKey,
+            myPublicB58: sampleKey
+        )
+    }
+
+    private func message(id: String, content: String, channel: String) -> Chat.State.Message {
+        Chat.State.Message(id: id, sender: channel, content: content, channel: channel, isOutgoing: false)
+    }
+
+    private func callWire(kind: NhCallKind, callId: String, nowS: UInt64) -> String {
+        NhCallSignal.encode(
+            NhCallFrame(
+                kind: kind,
+                callId: callId,
+                unixS: nowS,
+                video: false,
+                iceUfrag: "Peer1234",
+                dtlsFpHex: String(repeating: "ab", count: 32)
+            )
+        ) ?? ""
+    }
+
+    private func restore(_ key: String, _ previous: Any?) {
+        if let previous {
+            UserDefaults.standard.set(previous, forKey: key)
+        } else {
+            UserDefaults.standard.removeObject(forKey: key)
         }
     }
 }

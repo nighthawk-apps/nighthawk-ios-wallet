@@ -236,19 +236,15 @@ extension Chat {
     }
 
     private func connectedOutboxEffect(nick: String) -> Effect<Action> {
-        .merge(
-            .run { send in
-                await DarkircCryptoStore.shared.registerAllWithRust()
+        .run { send in
+            await DarkircCryptoStore.shared.registerAllWithRust()
+            while !Task.isCancelled {
                 await Self.flushOutbox(nick: nick, send: send)
-            },
-            .run { send in
-                while !Task.isCancelled {
-                    try await Task.sleep(nanoseconds: Self.resendTickNanos)
-                    await Self.flushOutbox(nick: nick, send: send)
-                }
+                guard !Task.isCancelled else { break }
+                try await Task.sleep(nanoseconds: Self.resendTickNanos)
             }
-            .cancellable(id: CancelID.outboxResend, cancelInFlight: true)
-        )
+        }
+        .cancellable(id: CancelID.outboxResend, cancelInFlight: true)
     }
 
     private func callFlushEffects(_ flushWires: [CallFlushWire], nick: String) -> [Effect<Action>] {

@@ -68,12 +68,8 @@ enum WalletDbRecovery {
             "database disk image is malformed",
             "file is not a database",
             "malformed database",
-            "database is locked",
-            "database table is locked",
             "sqlite_corrupt",
-            "sqlite_notadb",
-            "sqlite_busy",
-            "sqlite_locked"
+            "sqlite_notadb"
         ]
         return markers.contains { lower.contains($0) }
     }

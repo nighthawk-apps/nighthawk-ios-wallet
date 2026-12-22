@@ -31,39 +31,58 @@ extension Chat {
             return handleChannelSlashCommand(text: text, channel: channel, state: &state)
         }
 
+        return sendPublicChannelMessage(
+            channelName: channel.name,
+            text: text,
+            notifyOffline: true,
+            state: &state
+        )
+    }
+
+    private func sendPublicChannelMessage(
+        channelName: String,
+        text: String,
+        notifyOffline: Bool,
+        state: inout State
+    ) -> Effect<Action> {
         let offline = !state.connectionState.isConnected
         let message = State.Message(
             id: offline ? "queued-\(UUID().uuidString)" : "local-\(UUID().uuidString)",
             sender: state.nickname,
             content: text,
-            channel: channel.name,
+            channel: channelName,
             isOutgoing: true
         )
-        state.messages.append(message)
-        state.channelMessages[channel.name, default: []].append(message)
-        state.seenEventIds.insert(message.id)
+        state.channelMessages[channelName, default: []].append(message)
+        if state.selectedTab == .channels && state.selectedChannel?.name == channelName {
+            state.messages.append(message)
+        }
+        state.seenEventIds.insert(message.id, maxCount: State.maxSeenEventIds)
         ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
 
-        let channelTarget = channel.name
         let nick = state.nickname
         let optimisticId = message.id
         if offline {
             return .run { send in
-                _ = await ChatOutboxStore.shared.enqueue(id: optimisticId, channel: channelTarget, text: text)
-                await send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.offlineWillSend))
+                _ = await ChatOutboxStore.shared.enqueue(id: optimisticId, channel: channelName, text: text)
+                if notifyOffline {
+                    await send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.offlineWillSend))
+                }
             }
         }
         return .run { send in
             do {
-                _ = try sendChatMessage(channel: channelTarget, nick: nick, message: text)
+                _ = try sendChatMessage(channel: channelName, nick: nick, message: text)
             } catch {
                 _ = await ChatOutboxStore.shared.enqueue(
                     id: ChatDeliveryLabel.failedOutboxId(optimisticId),
-                    channel: channelTarget,
+                    channel: channelName,
                     text: text
                 )
-                await send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageQueued))
-                await send(.markOutgoingFailed(id: optimisticId, channel: channelTarget))
+                if notifyOffline {
+                    await send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageQueued))
+                }
+                await send(.markOutgoingFailed(id: optimisticId, channel: channelName))
             }
         }
     }
@@ -190,7 +209,7 @@ extension Chat {
         )
         state.messages.append(message)
         state.channelMessages[channelName, default: []].append(message)
-        state.seenEventIds.insert(message.id)
+        state.seenEventIds.insert(message.id, maxCount: State.maxSeenEventIds)
         let nick = state.nickname
         let optimisticId = message.id
         return .run { send in
@@ -225,7 +244,7 @@ extension Chat {
         guard !state.seenEventIds.contains(message.id) else {
             return .none
         }
-        state.seenEventIds.insert(message.id)
+        state.seenEventIds.insert(message.id, maxCount: State.maxSeenEventIds)
 
         let callHandled = absorbCallFrame(message, contactId: nil, state: &state)
         if callHandled.absorbed {
@@ -243,10 +262,6 @@ extension Chat {
             }
         }
 
-        if state.seenEventIds.count > 10_000 {
-            state.seenEventIds = []
-        }
-
         let isOptimisticLocal: (State.Message) -> Bool = { local in
             local.isOutgoing &&
                 local.sender == message.sender &&
@@ -256,16 +271,24 @@ extension Chat {
         }
 
         var bucket = state.channelMessages[message.channel] ?? []
-        let removedIds = Set(bucket.filter(isOptimisticLocal).map(\.id))
-        bucket.removeAll(where: isOptimisticLocal)
+        let removedId: String?
+        if let idx = bucket.firstIndex(where: isOptimisticLocal) {
+            removedId = bucket.remove(at: idx).id
+        } else {
+            removedId = nil
+        }
         bucket.append(message)
         state.channelMessages[message.channel] = bucket
-        for removed in removedIds {
-            state.seenEventIds.remove(removed)
+        if let removedId {
+            state.seenEventIds.remove(removedId)
         }
 
         if state.selectedChannel?.name == message.channel {
-            state.messages.removeAll(where: isOptimisticLocal)
+            if let removedId {
+                state.messages.remove(id: removedId)
+            } else if let msgIdx = state.messages.firstIndex(where: isOptimisticLocal) {
+                state.messages.remove(at: msgIdx)
+            }
             state.messages.append(message)
         } else if let idx = state.channels.firstIndex(where: { $0.name == message.channel }) {
             state.channels[idx].unreadCount += 1
@@ -297,59 +320,68 @@ extension Chat {
         }
         let targetChannel = (target?.isEmpty == false ? target : nil) ?? state.selectedChannel?.name
         guard let channelName = targetChannel, !channelName.isEmpty else { return .none }
-        let offline = !state.connectionState.isConnected
-        let message = State.Message(
-            id: offline ? "queued-\(UUID().uuidString)" : "local-\(UUID().uuidString)",
-            sender: state.nickname,
-            content: encoded,
-            channel: channelName,
-            isOutgoing: true
+        return sendPublicChannelMessage(
+            channelName: channelName,
+            text: encoded,
+            notifyOffline: false,
+            state: &state
         )
-        state.channelMessages[channelName, default: []].append(message)
-        if state.selectedTab == .channels && state.selectedChannel?.name == channelName {
-            state.messages.append(message)
-        }
-        state.seenEventIds.insert(message.id)
-        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
-        let nick = state.nickname
-        let optimisticId = message.id
-        if offline {
-            return .run { _ in
-                _ = await ChatOutboxStore.shared.enqueue(id: optimisticId, channel: channelName, text: encoded)
-            }
-        }
-        return .run { send in
-            do {
-                _ = try sendChatMessage(channel: channelName, nick: nick, message: encoded)
-            } catch {
-                _ = await ChatOutboxStore.shared.enqueue(
-                    id: ChatDeliveryLabel.failedOutboxId(optimisticId),
-                    channel: channelName,
-                    text: encoded
-                )
-                await send(.markOutgoingFailed(id: optimisticId, channel: channelName))
-            }
-        }
     }
 
     func handleRetryOutgoing(channel: String, text: String, state: inout State) -> Effect<Action> {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !body.isEmpty else { return .none }
-        var removedIds: [String] = []
-        if var bucket = state.channelMessages[channel] {
-            for msg in bucket where msg.id.hasPrefix("failed-") && msg.content == body {
-                removedIds.append(msg.id)
-            }
-            bucket.removeAll { msg in removedIds.contains(msg.id) }
-            state.channelMessages[channel] = bucket
+        let targetChannel = channel.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !body.isEmpty, !targetChannel.isEmpty else { return .none }
+        let targetContact = targetChannel.hasPrefix("#") ? nil : state.dmContacts.first {
+            $0.contactLabel.caseInsensitiveCompare(targetChannel) == .orderedSame
         }
-        if let contact = state.dmContacts.first(where: {
-            $0.contactLabel.caseInsensitiveCompare(channel) == .orderedSame
-        }), var bucket = state.dmMessages[contact.id] {
-            for msg in bucket where msg.id.hasPrefix("failed-") && msg.content == body {
-                removedIds.append(msg.id)
+        let removedIds = removeFailedBubbles(
+            targetChannel: targetChannel,
+            targetContact: targetContact,
+            body: body,
+            state: &state
+        )
+        let outboxIdsToClear = removedIds.flatMap { id -> [String] in
+            let stripped = id.hasPrefix("failed-") ? String(id.dropFirst("failed-".count)) : id
+            return id == stripped ? [id] : [id, stripped]
+        }
+        let clearFx: Effect<Action> = outboxIdsToClear.isEmpty
+            ? .none
+            : .run { _ in
+                for oid in outboxIdsToClear {
+                    await ChatOutboxStore.shared.remove(id: oid)
+                }
             }
-            bucket.removeAll { msg in removedIds.contains(msg.id) }
+        let sendFx: Effect<Action>
+        if let contact = targetContact {
+            sendFx = sendDirectMessage(state: &state, text: body, targetContact: contact)
+        } else if targetChannel.hasPrefix("#") {
+            sendFx = sendPublicChannelMessage(
+                channelName: targetChannel,
+                text: body,
+                notifyOffline: false,
+                state: &state
+            )
+        } else {
+            sendFx = .none
+        }
+        return .merge(clearFx, sendFx)
+    }
+
+    private func removeFailedBubbles(
+        targetChannel: String,
+        targetContact: DmContact?,
+        body: String,
+        state: inout State
+    ) -> [String] {
+        var removedIds: [String] = []
+        if targetChannel.hasPrefix("#"), var bucket = state.channelMessages[targetChannel] {
+            removedIds = bucket.filter { $0.id.hasPrefix("failed-") && $0.content == body }.map(\.id)
+            bucket.removeAll { removedIds.contains($0.id) }
+            state.channelMessages[targetChannel] = bucket
+        } else if let contact = targetContact, var bucket = state.dmMessages[contact.id] {
+            removedIds = bucket.filter { $0.id.hasPrefix("failed-") && $0.content == body }.map(\.id)
+            bucket.removeAll { removedIds.contains($0.id) }
             state.dmMessages[contact.id] = bucket
         }
         for rid in removedIds {
@@ -359,19 +391,7 @@ extension Chat {
         if !removedIds.isEmpty {
             ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
         }
-        let outboxIdsToClear = removedIds.flatMap { id -> [String] in
-            let stripped = id.hasPrefix("failed-") ? String(id.dropFirst("failed-".count)) : id
-            return id == stripped ? [id] : [id, stripped]
-        }
-        state.composedMessage = body
-        return .merge(
-            .run { _ in
-                for oid in outboxIdsToClear {
-                    await ChatOutboxStore.shared.remove(id: oid)
-                }
-            },
-            .send(.sendMessage)
-        )
+        return removedIds
     }
 
     func handleDmMessageReceived(contactId: String, message: State.Message, state: inout State) -> Effect<Action> {
@@ -389,11 +409,25 @@ extension Chat {
                 local.id != message.id &&
                 isChatDeliveryId(local.id)
         }
-        state.dmMessages[contactId, default: []].removeAll(where: isOptimisticLocal)
-        state.dmMessages[contactId, default: []].append(message)
+        var dmBucket = state.dmMessages[contactId, default: []]
+        let removedId: String?
+        if let idx = dmBucket.firstIndex(where: isOptimisticLocal) {
+            removedId = dmBucket.remove(at: idx).id
+        } else {
+            removedId = nil
+        }
+        dmBucket.append(message)
+        state.dmMessages[contactId] = dmBucket
+        if let removedId {
+            state.seenEventIds.remove(removedId)
+        }
         let viewing = state.selectedTab == .direct && state.selectedDmContact?.id == contactId
         if viewing {
-            state.messages.removeAll(where: isOptimisticLocal)
+            if let removedId {
+                state.messages.remove(id: removedId)
+            } else if let msgIdx = state.messages.firstIndex(where: isOptimisticLocal) {
+                state.messages.remove(at: msgIdx)
+            }
             state.messages.append(message)
         }
         if let idx = state.dmConversations.firstIndex(where: { $0.id == contactId }) {
