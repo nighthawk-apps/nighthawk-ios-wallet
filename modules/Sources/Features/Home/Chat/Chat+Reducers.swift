@@ -93,10 +93,6 @@ extension Chat {
                 return handleSendMessage(state: &state)
             case let .messageReceived(message):
                 return handleMessageReceived(message, state: &state)
-            case let .removeOptimisticMessage(id, channel):
-                return handleRemoveOptimistic(id: id, channel: channel, contactId: nil, state: &state)
-            case let .removeOptimisticDm(id, contactId):
-                return handleRemoveOptimistic(id: id, channel: nil, contactId: contactId, state: &state)
             case let .dagSyncStatusUpdate(progress):
                 state.dagSyncProgress = progress
                 return .none
@@ -121,28 +117,6 @@ extension Chat {
         state.moveComposer(from: previous)
         if let idx = state.channels.index(id: channel.id) {
             state.channels[idx].unreadCount = 0
-        }
-        return .none
-    }
-
-    func handleRemoveOptimistic(
-        id: String,
-        channel: String?,
-        contactId: String?,
-        state: inout State
-    ) -> Effect<Action> {
-        state.seenEventIds.remove(id)
-        if let channel {
-            state.channelMessages[channel]?.removeAll { $0.id == id }
-            if state.selectedChannel?.name == channel {
-                state.messages.removeAll { $0.id == id }
-            }
-        }
-        if let contactId {
-            state.dmMessages[contactId]?.removeAll { $0.id == id }
-            if state.selectedDmContact?.id == contactId {
-                state.messages.removeAll { $0.id == id }
-            }
         }
         return .none
     }

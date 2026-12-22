@@ -100,15 +100,15 @@ extension Chat {
 
             public var label: String {
                 switch self {
-                case .disconnected: return "Offline"
-                case .connecting: return "Connecting…"
-                case .startingDaemon: return "Starting chat…"
-                case .waitingForDagSync: return "Syncing messages…"
-                case .connectedDirect: return "Connected (direct)"
-                case .connectedViaTor: return "Connected (Tor)"
-                case .connectedViaNym: return "Connected (Nym)"
-                case .degraded: return "Connection unstable"
-                case .error: return "Not connected · tap Retry"
+                case .disconnected: return L10n.Nighthawk.Chat.routeOffline
+                case .connecting: return L10n.Nighthawk.Chat.Status.connecting
+                case .startingDaemon: return L10n.Nighthawk.Chat.Status.starting
+                case .waitingForDagSync: return L10n.Nighthawk.Chat.Status.syncingMessages
+                case .connectedDirect: return L10n.Nighthawk.Chat.Status.connectedDirect
+                case .connectedViaTor: return L10n.Nighthawk.Chat.Status.connectedTor
+                case .connectedViaNym: return L10n.Nighthawk.Chat.Status.connectedNym
+                case .degraded: return L10n.Nighthawk.Chat.routeDegraded
+                case .error: return L10n.Nighthawk.Chat.Status.notConnected
                 }
             }
 
@@ -125,22 +125,18 @@ extension Chat {
         public enum EmbeddedNodeStatus: Equatable {
             case notUsed
             case starting
-            case running
             case waitingForPeers
             case syncingDag
             case ready
-            case missingBinary
             case failed
 
             public var label: String {
                 switch self {
-                case .notUsed: return "Not used"
-                case .starting: return "Starting…"
-                case .running: return "Running"
-                case .waitingForPeers: return "Finding peers…"
+                case .notUsed: return L10n.Nighthawk.Chat.routeOffline
+                case .starting: return L10n.Nighthawk.Chat.Status.starting
+                case .waitingForPeers: return L10n.Nighthawk.Chat.Status.lookingForPeers
                 case .syncingDag: return L10n.Nighthawk.Chat.Status.syncingMessages
                 case .ready: return L10n.Nighthawk.Chat.Status.ready
-                case .missingBinary: return L10n.Nighthawk.Chat.Status.missingBinary
                 case .failed: return L10n.Nighthawk.Chat.Status.failedShort
                 }
             }

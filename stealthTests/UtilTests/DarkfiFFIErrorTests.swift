@@ -80,6 +80,21 @@ final class DarkfiFFIErrorTests: XCTestCase {
         }
     }
 
+    /// A phone that takes nothing cannot fill the memory, and a dropped frame never leaves a part behind.
+    func testMeshSendQueueIsBoundedAndDropsWholeFrames() {
+        var queue = NighthawkMeshSendQueue()
+        XCTAssertTrue(queue.append([Data([1]), Data([2, 3])]))
+        let huge = [Data(count: NighthawkMeshSendQueue.maxBytes - 3), Data(count: 1)]
+        XCTAssertFalse(queue.append(huge))
+        XCTAssertEqual(queue.first, Data([1]))
+        queue.removeFirst()
+        XCTAssertEqual(queue.first, Data([2, 3]))
+        queue.removeFirst()
+        XCTAssertTrue(queue.isEmpty)
+        // The room of sent chunks is free again.
+        XCTAssertTrue(queue.append(huge))
+    }
+
     /// Verify `nh_mesh_*` C ABI bindings link and handle idle or invalid inputs safely.
     func testMeshParityCAbiBindingsLinkAndHandleIdleState() {
         XCTAssertNil(NighthawkMeshController.popInboundEvent())

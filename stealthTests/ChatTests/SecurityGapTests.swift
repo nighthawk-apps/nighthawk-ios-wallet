@@ -273,10 +273,7 @@ final class SecurityGapTests: XCTestCase {
         dialog.theirSignatureVerified = true
         var initial = ChatSettings.State()
         initial.addContactDialog = dialog
-        let saved = LockIsolated(false)
-        let store = TestStore(initialState: initial, reducer: ChatSettings.init) {
-            $0.userStoredPreferences.setEncryptedContactsJSON = { _ in saved.setValue(true) }
-        }
+        let store = TestStore(initialState: initial, reducer: ChatSettings.init)
         await store.send(.addContactDialog(.presented(.addTapped))) {
             $0.addContactDialog?.isSaving = true
         }
@@ -285,7 +282,44 @@ final class SecurityGapTests: XCTestCase {
             $0.addContactDialog?.errorMessage = L10n.Nighthawk.Chat.NewDm.errorSaveKeychain
         }
         XCTAssertTrue(store.state.encryptedContacts.isEmpty)
-        XCTAssertFalse(saved.value)
+    }
+
+    /// The wait after wrong PINs is shown in the phone's language and never rounded down.
+    func testPinLockoutCountdownFollowsTheLanguage() {
+        let german = Locale(identifier: "de_DE")
+        let english = Locale(identifier: "en_US")
+        XCTAssertEqual(SecurityPinStore.lockoutCountdown(seconds: 1, locale: english), "1 second")
+        XCTAssertEqual(SecurityPinStore.lockoutCountdown(seconds: 61, locale: english), "2 minutes")
+        XCTAssertEqual(SecurityPinStore.lockoutCountdown(seconds: 45, locale: german), "45 Sekunden")
+        XCTAssertEqual(SecurityPinStore.lockoutCountdown(seconds: 3600, locale: german), "60 Minuten")
+    }
+
+    /// The chat's store holds the contacts. A contact deleted in the chat leaves the settings too.
+    func testSettingsListTheContactsTheChatHas() async {
+        let kept = DmContact(
+            id: "alice-id",
+            contactLabel: "Alice",
+            theirPublicB58: sampleKey,
+            mySecretB58: sampleKey,
+            myPublicB58: sampleKey
+        )
+        let deleted = DmContact(
+            id: "bob-id",
+            contactLabel: "Bob",
+            theirPublicB58: sampleKey,
+            mySecretB58: sampleKey,
+            myPublicB58: sampleKey
+        )
+        var initial = ChatSettings.State()
+        initial.encryptedContacts = [.init(deleted)]
+        let oldCopyDeleted = LockIsolated(false)
+        let store = TestStore(initialState: initial, reducer: ChatSettings.init) {
+            $0.userStoredPreferences.deleteOldContactsCopy = { oldCopyDeleted.setValue(true) }
+        }
+        await store.send(.syncDmContacts([kept])) {
+            $0.encryptedContacts = [.init(kept)]
+        }
+        XCTAssertTrue(oldCopyDeleted.value)
     }
 
     /// A second Add tap while the first save runs starts no second save.
@@ -297,9 +331,7 @@ final class SecurityGapTests: XCTestCase {
         dialog.isSaving = true
         var initial = ChatSettings.State()
         initial.addContactDialog = dialog
-        let store = TestStore(initialState: initial, reducer: ChatSettings.init) {
-            $0.userStoredPreferences.setEncryptedContactsJSON = { _ in XCTFail("a busy dialog must not save") }
-        }
+        let store = TestStore(initialState: initial, reducer: ChatSettings.init)
         // No state change and no effect: TestStore fails on either.
         await store.send(.addContactDialog(.presented(.addTapped)))
     }

@@ -24,7 +24,7 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
     private var characteristics: [UUID: CBCharacteristic] = [:]
     private var advertisedIDs: [UUID: Data] = [:]
     private var subscribed: [UUID: CBCentral] = [:]
-    private var pending: [String: [Data]] = [:]
+    private var pending: [String: NighthawkMeshSendQueue] = [:]
     private var peers = NighthawkMeshPeerTable()
     private var dutyTimer: DispatchSourceTimer?
     private var dutyGeneration = 0
@@ -94,11 +94,18 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
 
     func write(linkID: String, frame: Data) {
         queue.async {
+            guard self.isOpen(linkID) else { return }
             let cap = self.payloadCap(linkID)
             let chunks = NighthawkMeshFraming.chunks(frame: frame, attPayload: cap)
-            self.pending[linkID, default: []].append(contentsOf: chunks)
+            self.pending[linkID, default: NighthawkMeshSendQueue()].append(chunks)
             self.drain(linkID)
         }
+    }
+
+    /// Nothing drains or forgets the queue of a link that is already gone.
+    private func isOpen(_ linkID: String) -> Bool {
+        guard let uuid = UUID(uuidString: String(linkID.dropFirst(2))) else { return false }
+        return linkID.hasPrefix("p:") ? peripherals[uuid] != nil : subscribed[uuid] != nil
     }
 
     private func payloadCap(_ linkID: String) -> Int {
@@ -249,10 +256,9 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
            let peripheral = peripherals[uuid],
            let characteristic = characteristics[uuid] {
             // Send as many ATT chunks as the peripheral will accept this turn.
-            while !queue.isEmpty {
-                guard peripheral.canSendWriteWithoutResponse else { break }
-                let chunk = queue.removeFirst()
+            while let chunk = queue.first, peripheral.canSendWriteWithoutResponse {
                 peripheral.writeValue(chunk, for: characteristic, type: .withoutResponse)
+                queue.removeFirst()
             }
             pending[linkID] = queue
             return
@@ -261,13 +267,9 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
            let uuid = UUID(uuidString: String(linkID.dropFirst(2))),
            let central = subscribed[uuid],
            let characteristic = meshCharacteristic {
-            while !queue.isEmpty {
-                let chunk = queue.removeFirst()
-                let sent = peripheral?.updateValue(chunk, for: characteristic, onSubscribedCentrals: [central]) ?? false
-                if !sent {
-                    queue.insert(chunk, at: 0)
-                    break
-                }
+            while let chunk = queue.first,
+                  peripheral?.updateValue(chunk, for: characteristic, onSubscribedCentrals: [central]) == true {
+                queue.removeFirst()
             }
             pending[linkID] = queue
         }

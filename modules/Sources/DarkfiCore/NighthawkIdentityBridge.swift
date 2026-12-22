@@ -154,33 +154,26 @@ public enum NighthawkIdentityBridge {
         return isDmPublicKey(effectiveDm) ? effectiveDm : ""
     }
 
-    /// Explains why a pasted contact card was rejected, or returns `nil` if valid for DM setup.
-    public static func diagnoseCardError(_ raw: String) -> String? {
+    /// Why pasted text cannot start a DM. The screen that shows it has the words.
+    public enum CardError: Equatable {
+        case notAContact
+        case signatureInvalid
+    }
+
+    /// Returns `nil` for empty text and for a contact that can start a DM.
+    public static func diagnoseCardError(_ raw: String) -> CardError? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         if let parsed = parseContactCard(trimmed) {
-            return parsed.dmPublicKeyB58.isEmpty ? "Contact card is missing a DM public key." : nil
+            return parsed.dmPublicKeyB58.isEmpty ? .notAContact : nil
         }
-        let lower = trimmed.lowercased()
         if let uri = extractUri(in: trimmed, prefixLower: "nighthawk://card?") {
-            if URLComponents(string: uri)?.queryItems?.contains(where: { $0.name.caseInsensitiveCompare("sig") == .orderedSame }) == true {
-                return "Contact card signature verification failed. Ask your contact for a fresh card."
-            }
-            return "Invalid Nighthawk contact card URI."
+            let hasSignature = URLComponents(string: uri)?.queryItems?
+                .contains { $0.name.caseInsensitiveCompare("sig") == .orderedSame } == true
+            return hasSignature ? .signatureInvalid : .notAContact
         }
-        if lower.hasPrefix("nighthawk://card") {
-            return "Incomplete Nighthawk contact card URI."
-        }
-        if lower.contains("nighthawk://contact") {
-            return "Unsigned contact links carry no verified identity. Ask your contact for a signed card or their DM key."
-        }
-        if trimmed.hasPrefix("{") && trimmed.hasSuffix("}") {
-            if trimmed.contains("\"sig\"") {
-                return "Contact card JSON signature verification failed."
-            }
-            return "Invalid Nighthawk contact card JSON."
-        }
-        return "Paste a valid Nighthawk contact card (nighthawk://card?...) or 32-byte base58 DM public key."
+        let isSignedJson = trimmed.hasPrefix("{") && trimmed.hasSuffix("}") && trimmed.contains("\"sig\"")
+        return isSignedJson ? .signatureInvalid : .notAContact
     }
 
     /// Parses a contact. Every input goes through blackhawk's `parseContactCard`:

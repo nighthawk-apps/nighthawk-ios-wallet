@@ -71,10 +71,7 @@ public struct UserPreferencesStorageClient {
     public var setDmPublicKey: (String?) -> Void
     public var dmSecretKey: () -> String?
     public var setDmSecretKey: (String?) -> Void
-    public var encryptedChannelsJSON: () -> String?
-    public var setEncryptedChannelsJSON: (String?) -> Void
-    public var encryptedContactsJSON: () -> String?
-    public var setEncryptedContactsJSON: (String?) -> Void
+    public var deleteOldContactsCopy: () -> Void
 
     public var removeAll: () -> Void
 }
@@ -128,10 +125,7 @@ extension UserPreferencesStorageClient: DependencyKey {
         setDmPublicKey: UserPreferencesStorage.live.setDmPublicKey(_:),
         dmSecretKey: { UserPreferencesStorage.live.dmSecretKey },
         setDmSecretKey: UserPreferencesStorage.live.setDmSecretKey(_:),
-        encryptedChannelsJSON: { UserPreferencesStorage.live.encryptedChannelsJSON },
-        setEncryptedChannelsJSON: UserPreferencesStorage.live.setEncryptedChannelsJSON(_:),
-        encryptedContactsJSON: { UserPreferencesStorage.live.encryptedContactsJSON },
-        setEncryptedContactsJSON: UserPreferencesStorage.live.setEncryptedContactsJSON(_:),
+        deleteOldContactsCopy: UserPreferencesStorage.live.deleteOldContactsCopy,
         removeAll: UserPreferencesStorage.live.removeAll
     )
 }

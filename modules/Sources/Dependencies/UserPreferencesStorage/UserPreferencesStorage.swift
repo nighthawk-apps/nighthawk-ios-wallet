@@ -331,20 +331,9 @@ extension UserPreferencesStorage {
         chatSecure.setDmSecretKey(key)
     }
 
-    public var encryptedChannelsJSON: String? {
-        chatSecure.encryptedChannelsJSON
-    }
-
-    public func setEncryptedChannelsJSON(_ json: String?) {
-        chatSecure.setEncryptedChannelsJSON(json)
-    }
-
-    public var encryptedContactsJSON: String? {
-        chatSecure.encryptedContactsJSON
-    }
-
-    public func setEncryptedContactsJSON(_ json: String?) {
-        chatSecure.setEncryptedContactsJSON(json)
+    /// Older versions kept a second copy of the chat contacts here.
+    public func deleteOldContactsCopy() {
+        chatSecure.deleteOldContactsCopy()
     }
 }
 

@@ -19,6 +19,7 @@ public struct AdvancedView: View {
     @Bindable var store: StoreOf<Advanced>
     @ObservedObject private var mesh = NighthawkMeshController.shared
     @AppStorage(NighthawkSounds.enabledKey) private var soundsEnabled = true
+    @AppStorage(WalletSyncPrivacy.strictOmrKey) private var strictOmrOnly = false
 
     public init(store: StoreOf<Advanced>) {
         self.store = store
@@ -165,7 +166,7 @@ private extension AdvancedView {
     var experimentalOmrSection: some View {
         Toggle(
             isOn: Binding(
-                get: { WalletSyncPrivacy.strictOmrOnly },
+                get: { strictOmrOnly },
                 set: { WalletSyncPrivacy.setStrictOmrOnly($0) }
             )
         ) {

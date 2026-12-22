@@ -94,40 +94,11 @@ public struct ChatSecureStorage {
         }
     }
 
-    // MARK: - Encrypted Channels JSON
+    // MARK: - Data of older versions
 
-    public var encryptedChannelsJSON: String? {
-        keychain.get(Keys.encryptedChannelsJSON)
-    }
-
-    public func setEncryptedChannelsJSON(_ json: String?) {
-        if let json {
-            keychain.set(
-                json,
-                forKey: Keys.encryptedChannelsJSON,
-                withAccess: .accessibleWhenUnlockedThisDeviceOnly
-            )
-        } else {
-            keychain.delete(Keys.encryptedChannelsJSON)
-        }
-    }
-
-    // MARK: - Encrypted Contacts JSON
-
-    public var encryptedContactsJSON: String? {
-        keychain.get(Keys.encryptedContactsJSON)
-    }
-
-    public func setEncryptedContactsJSON(_ json: String?) {
-        if let json {
-            keychain.set(
-                json,
-                forKey: Keys.encryptedContactsJSON,
-                withAccess: .accessibleWhenUnlockedThisDeviceOnly
-            )
-        } else {
-            keychain.delete(Keys.encryptedContactsJSON)
-        }
+    /// The contacts live in `DarkircCryptoStore`; the copy here also held their secret keys.
+    public func deleteOldContactsCopy() {
+        keychain.delete(Keys.encryptedContactsJSON)
     }
 
     // MARK: - NH Identity (Scheme B)

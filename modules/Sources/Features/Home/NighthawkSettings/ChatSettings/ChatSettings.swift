@@ -26,21 +26,16 @@ public struct ChatSettings {
         public var dagHistoryHours: Int = 8
         public var fastSyncMode: Bool = false
 
-        // E2E encrypted channels
-        public struct EncryptedChannel: Equatable, Identifiable, Codable {
-            public let id: String
-            public var name: String  // e.g. "#dev"
-            public var sharedSecret: String  // base58
-            public var topic: String
-        }
-        public var encryptedChannels: [EncryptedChannel] = []
-
         // E2E encrypted contacts (DM)
-        public struct EncryptedContact: Equatable, Identifiable, Codable {
+        // Shown from `DarkircCryptoStore`, which holds the keys.
+        public struct EncryptedContact: Equatable, Identifiable {
             public let id: String
             public var nick: String
-            public var mySecretKey: String  // base58
-            public var theirPublicKey: String  // base58
+
+            init(_ contact: DmContact) {
+                id = contact.id
+                nick = contact.contactLabel
+            }
         }
         public var encryptedContacts: [EncryptedContact] = []
 
@@ -66,7 +61,6 @@ public struct ChatSettings {
         }
 
         // Alerts
-        @Presents public var addChannelDialog: AddChannelDialog.State?
         @Presents public var addContactDialog: AddContactDialog.State?
 
         public init() {}
@@ -81,11 +75,6 @@ public struct ChatSettings {
         case setDagHistoryHours(Int)
         case toggleFastSync(Bool)
         case applyAndReconnect
-
-        // E2E channels
-        case addChannelTapped
-        case removeChannel(String)
-        case addChannelDialog(PresentationAction<AddChannelDialog.Action>)
 
         // E2E contacts
         case addContactTapped
@@ -127,23 +116,9 @@ public struct ChatSettings {
                     await send(.walletAddressLoaded(address))
                 }
             case let .syncDmContacts(dmContacts):
-                var changed = false
-                for contact in dmContacts where !state.encryptedContacts.contains(where: {
-                    $0.nick.caseInsensitiveCompare(contact.contactLabel) == .orderedSame
-                }) {
-                    state.encryptedContacts.append(
-                        State.EncryptedContact(
-                            id: contact.id,
-                            nick: contact.contactLabel,
-                            mySecretKey: contact.mySecretB58,
-                            theirPublicKey: contact.theirPublicB58
-                        )
-                    )
-                    changed = true
-                }
-                if changed {
-                    persistContacts(state.encryptedContacts)
-                }
+                state.encryptedContacts = dmContacts.map(State.EncryptedContact.init)
+                // Older versions kept a second copy of the contacts, with their secret keys.
+                userStoredPreferences.deleteOldContactsCopy()
                 return .none
             case let .toggleEmbeddedDarkirc(enabled):
                 state.useEmbeddedDarkirc = enabled
@@ -162,31 +137,6 @@ public struct ChatSettings {
                 return .run { _ in
                     DarkircDaemonManager.shared.stop()
                 }
-            case .addChannelTapped:
-                state.addChannelDialog = AddChannelDialog.State()
-                return .none
-            case let .removeChannel(id):
-                state.encryptedChannels.removeAll { $0.id == id }
-                persistChannels(state.encryptedChannels)
-                return .none
-            case .addChannelDialog(.presented(.addTapped)):
-                if let dialog = state.addChannelDialog {
-                    let channel = State.EncryptedChannel(
-                        id: UUID().uuidString,
-                        name: dialog.channelName,
-                        sharedSecret: dialog.sharedSecret,
-                        topic: dialog.topic
-                    )
-                    state.encryptedChannels.append(channel)
-                    persistChannels(state.encryptedChannels)
-                }
-                state.addChannelDialog = nil
-                return .none
-            case .addChannelDialog(.presented(.cancelTapped)):
-                state.addChannelDialog = nil
-                return .none
-            case .addChannelDialog:
-                return .none
             case .addContactTapped:
                 var dialog = AddContactDialog.State()
                 dialog.mySecretKey = userStoredPreferences.dmSecretKey() ?? ""
@@ -196,7 +146,6 @@ public struct ChatSettings {
             case let .removeContact(id):
                 let removed = state.encryptedContacts.first { $0.id == id }
                 state.encryptedContacts.removeAll { $0.id == id }
-                persistContacts(state.encryptedContacts)
                 return .run { _ in
                     if let removed {
                         await DarkircCryptoStore.shared.removeContact(id: removed.id)
@@ -215,7 +164,6 @@ public struct ChatSettings {
                     $0.nick.caseInsensitiveCompare(contact.nick) == .orderedSame
                 }
                 state.encryptedContacts.append(contact)
-                persistContacts(state.encryptedContacts)
                 state.addContactDialog = nil
                 return .none
             case .contactSaveFailed:
@@ -265,9 +213,6 @@ public struct ChatSettings {
                 return .none
             }
         }
-        .ifLet(\.$addChannelDialog, action: \.addChannelDialog) {
-            AddChannelDialog()
-        }
         .ifLet(\.$addContactDialog, action: \.addContactDialog) {
             AddContactDialog()
         }
@@ -278,43 +223,6 @@ public struct ChatSettings {
 
 // MARK: - Dialog Reducers
 public extension ChatSettings {
-    @Reducer
-    struct AddChannelDialog {
-        @ObservableState
-        public struct State: Equatable {
-            public var channelName: String = ""
-            public var sharedSecret: String = ""
-            public var topic: String = ""
-            public init() {}
-        }
-
-        public enum Action: BindableAction, Equatable {
-            case binding(BindingAction<State>)
-            case addTapped
-            case generateSecretTapped
-            case secretGenerated(String)
-            case cancelTapped
-        }
-
-        public var body: some ReducerOf<Self> {
-            BindingReducer()
-            Reduce { state, action in
-                switch action {
-                case .binding, .addTapped, .cancelTapped:
-                    return .none
-                case .generateSecretTapped:
-                    return .run { send in
-                        let keypair = generateDmKeypair()
-                        await send(.secretGenerated(keypair.secretB58))
-                    }
-                case let .secretGenerated(secret):
-                    state.sharedSecret = secret
-                    return .none
-                }
-            }
-        }
-    }
-
     @Reducer
     struct AddContactDialog {
         @ObservableState
@@ -499,14 +407,7 @@ private extension ChatSettings {
                     )
                 }
                 await send(
-                    .contactSaved(
-                        State.EncryptedContact(
-                            id: saved.id,
-                            nick: saved.contactLabel,
-                            mySecretKey: saved.mySecretB58,
-                            theirPublicKey: saved.theirPublicB58
-                        )
-                    )
+                    .contactSaved(State.EncryptedContact(saved))
                 )
             }
         } else if !walletAddr.isEmpty {
@@ -538,39 +439,11 @@ private extension ChatSettings {
         let nhid = chatSecure.nhidDisplay?.trimmingCharacters(in: .whitespacesAndNewlines)
         state.myNhid = (nhid?.isEmpty == false) ? nhid : nil
         state.dmEpoch = chatSecure.dmEpoch
-        state.encryptedChannels = decodeJSON(
-            userStoredPreferences.encryptedChannelsJSON(),
-            as: [State.EncryptedChannel].self
-        ) ?? []
-        state.encryptedContacts = decodeJSON(
-            userStoredPreferences.encryptedContactsJSON(),
-            as: [State.EncryptedContact].self
-        ) ?? []
     }
 
     func savePreferences(from state: State) {
         userStoredPreferences.setRunEmbeddedDarkirc(state.useEmbeddedDarkirc)
         userStoredPreferences.setDarkircDagsCount(state.dagHistoryHours)
         userStoredPreferences.setDarkircFastMode(state.fastSyncMode)
-        persistChannels(state.encryptedChannels)
-        persistContacts(state.encryptedContacts)
-    }
-
-    func persistChannels(_ channels: [State.EncryptedChannel]) {
-        userStoredPreferences.setEncryptedChannelsJSON(encodeJSON(channels))
-    }
-
-    func persistContacts(_ contacts: [State.EncryptedContact]) {
-        userStoredPreferences.setEncryptedContactsJSON(encodeJSON(contacts))
-    }
-
-    func encodeJSON<T: Encodable>(_ value: T) -> String? {
-        guard let data = try? JSONEncoder().encode(value) else { return nil }
-        return String(data: data, encoding: .utf8)
-    }
-
-    func decodeJSON<T: Decodable>(_ json: String?, as type: T.Type) -> T? {
-        guard let json, let data = json.data(using: .utf8) else { return nil }
-        return try? JSONDecoder().decode(type, from: data)
     }
 }

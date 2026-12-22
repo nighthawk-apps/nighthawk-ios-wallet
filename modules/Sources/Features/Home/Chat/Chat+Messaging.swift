@@ -200,44 +200,33 @@ extension Chat {
             appendSystemMessage(L10n.Nighthawk.Chat.Slash.usageMe, to: channelName, state: &state)
             return .none
         }
-        let actionText = "* \(state.nickname) \(arg)"
-        let message = State.Message(
-            sender: state.nickname,
-            content: actionText,
-            channel: channelName,
-            isOutgoing: true
+        return sendPublicChannelMessage(
+            channelName: channelName,
+            text: "* \(state.nickname) \(arg)",
+            notifyOffline: true,
+            state: &state
         )
-        state.messages.append(message)
-        state.channelMessages[channelName, default: []].append(message)
-        state.seenEventIds.insert(message.id, maxCount: State.maxSeenEventIds)
-        let nick = state.nickname
-        let optimisticId = message.id
-        return .run { send in
-            do {
-                _ = try sendChatMessage(channel: channelName, nick: nick, message: actionText)
-            } catch {
-                await send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageNotSent))
-                await send(.removeOptimisticMessage(id: optimisticId, channel: channelName))
-            }
-        }
     }
 
+    /// Goes the same way as a typed message, so it is shown, waits for the connection and is resent.
     private func handleSlashMsg(arg: String, channelName: String, state: inout State) -> Effect<Action> {
-        let msgParts = arg.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true)
+        let msgParts = arg.split(maxSplits: 1, omittingEmptySubsequences: true, whereSeparator: \.isWhitespace)
         guard msgParts.count == 2 else {
             appendSystemMessage(L10n.Nighthawk.Chat.Slash.usageMsg, to: channelName, state: &state)
             return .none
         }
-        let target = String(msgParts[0]).trimmingCharacters(in: .whitespacesAndNewlines)
-        let msgContent = String(msgParts[1]).trimmingCharacters(in: .whitespacesAndNewlines)
-        let nick = state.nickname
-        return .run { send in
-            do {
-                _ = try sendChatMessage(channel: target, nick: nick, message: msgContent)
-            } catch {
-                await send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageNotSent))
-            }
+        let target = String(msgParts[0])
+        let content = msgParts[1].trimmingCharacters(in: .whitespacesAndNewlines)
+        if target.hasPrefix("#") {
+            return sendPublicChannelMessage(channelName: target, text: content, notifyOffline: true, state: &state)
         }
+        guard let contact = state.dmContacts.first(where: {
+            $0.contactLabel.caseInsensitiveCompare(target) == .orderedSame
+        }) else {
+            // Only a saved contact has a key to encrypt with.
+            return .send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageNotSent))
+        }
+        return sendDirectMessage(state: &state, text: content, targetContact: contact)
     }
 
     func handleMessageReceived(_ message: State.Message, state: inout State) -> Effect<Action> {

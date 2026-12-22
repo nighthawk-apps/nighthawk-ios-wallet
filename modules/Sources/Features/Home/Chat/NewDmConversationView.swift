@@ -93,7 +93,7 @@ public struct NewDmConversation {
                 theirCapabilities = []
                 theirSignatureVerified = false
                 theirPqPublicB64 = nil
-                errorMessage = NighthawkIdentityBridge.diagnoseCardError(trimmed)
+                errorMessage = NighthawkIdentityBridge.diagnoseCardError(trimmed)?.message
             }
         }
     }
@@ -227,7 +227,7 @@ public struct NewDmConversation {
 
             case .startDmTapped:
                 guard let peer = state.peerForSave() else {
-                    state.errorMessage = NighthawkIdentityBridge.diagnoseCardError(state.theirPublicKey)
+                    state.errorMessage = NighthawkIdentityBridge.diagnoseCardError(state.theirPublicKey)?.message
                         ?? L10n.Nighthawk.Chat.NewDm.errorInvalidClipboard
                     return .none
                 }
@@ -648,5 +648,14 @@ extension NewDmConversation.State {
             pqPublicB64: nil,
             signatureVerified: false
         )
+    }
+}
+
+private extension NighthawkIdentityBridge.CardError {
+    var message: String {
+        switch self {
+        case .notAContact: return L10n.Nighthawk.SettingsTab.ChatSettings.errorInvalidInvite
+        case .signatureInvalid: return L10n.Nighthawk.Chat.NewDm.errorSignatureInvalid
+        }
     }
 }

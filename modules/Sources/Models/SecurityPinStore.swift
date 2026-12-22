@@ -115,20 +115,18 @@ public enum SecurityPinStore {
         }
     }
 
-    /// Short countdown fragment for the lockout error already shown by Splash and Security.
-    public static func lockoutCountdown(seconds: Int) -> String {
+    /// The remaining lockout in the phone's language ("45 seconds", "2 minutes"), rounded up.
+    public static func lockoutCountdown(seconds: Int, locale: Locale = .current) -> String {
         let bounded = max(seconds, 1)
-        if bounded == 1 {
-            return "1 second"
-        }
-        if bounded < 60 {
-            return "\(bounded) seconds"
-        }
-        let minutes = (bounded + 59) / 60
-        if minutes == 1 {
-            return "1 minute"
-        }
-        return "\(minutes) minutes"
+        let showsMinutes = bounded >= 60
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        let formatter = DateComponentsFormatter()
+        formatter.calendar = calendar
+        formatter.unitsStyle = .full
+        formatter.allowedUnits = showsMinutes ? [.minute] : [.second]
+        let rounded = showsMinutes ? (bounded + 59) / 60 * 60 : bounded
+        return formatter.string(from: TimeInterval(rounded)) ?? "\(rounded)"
     }
 
     public static func clearPin(

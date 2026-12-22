@@ -157,7 +157,9 @@ final class PaymentRequestUriFindTests: XCTestCase {
         let v1Card =
             "nighthawk://card?id=\(rustNhid)&k=\(rustDmPub)&e=1&cap=dm,dr,rtc-audio,rtc-video&ts=1700000000&sig=\(v1Sig)&n=Alice"
         XCTAssertNil(NighthawkIdentityBridge.parseContactCard(v1Card))
-        XCTAssertNotNil(NighthawkIdentityBridge.diagnoseCardError(v1Card))
+        XCTAssertEqual(NighthawkIdentityBridge.diagnoseCardError(v1Card), .signatureInvalid)
+        XCTAssertEqual(NighthawkIdentityBridge.diagnoseCardError("nighthawk://card?id=\(rustNhid)"), .notAContact)
+        XCTAssertNil(NighthawkIdentityBridge.diagnoseCardError(rustDmPub))
 
         // A fresh card signs the ML-KEM key; it round-trips verified, embedded or not.
         let root = Data(repeating: 7, count: 32)

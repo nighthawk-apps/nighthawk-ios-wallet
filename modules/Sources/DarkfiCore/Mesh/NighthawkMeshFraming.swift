@@ -81,3 +81,30 @@ final class NighthawkAttAssembler {
         }
     }
 }
+
+/// The chunks that wait for one Bluetooth link, in order. A phone that stays connected but takes
+/// nothing must not fill the memory: once `maxBytes` wait, new frames are dropped whole, because a
+/// part of a frame would garble the length-prefixed stream.
+struct NighthawkMeshSendQueue {
+    /// Room for the largest frame and what usually waits next to it.
+    static let maxBytes = 4 * NighthawkMeshFraming.maxFrameBytes
+
+    private var chunks: [Data] = []
+    private var bytes = 0
+
+    var isEmpty: Bool { chunks.isEmpty }
+    var first: Data? { chunks.first }
+
+    @discardableResult
+    mutating func append(_ frame: [Data]) -> Bool {
+        let size = frame.reduce(0) { $0 + $1.count }
+        guard bytes + size <= Self.maxBytes else { return false }
+        chunks.append(contentsOf: frame)
+        bytes += size
+        return true
+    }
+
+    mutating func removeFirst() {
+        bytes -= chunks.removeFirst().count
+    }
+}

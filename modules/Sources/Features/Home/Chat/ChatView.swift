@@ -434,7 +434,7 @@ extension ChatView {
     var dagStreamActive: Bool {
         if store.connectionState == .error { return false }
         switch store.embeddedNodeStatus {
-        case .failed, .missingBinary:
+        case .failed:
             return false
         default:
             break
@@ -475,10 +475,10 @@ extension ChatView {
 
     func embeddedNodeColor(for status: Chat.State.EmbeddedNodeStatus) -> Color {
         switch status {
-        case .running, .ready: return StealthTheme.Colors.statusSuccess
+        case .ready: return StealthTheme.Colors.statusSuccess
         case .starting, .waitingForPeers, .syncingDag: return StealthTheme.Colors.statusWarning
         case .notUsed: return Asset.Colors.Nighthawk.parmaviolet.color
-        case .missingBinary, .failed: return StealthTheme.Colors.statusDanger
+        case .failed: return StealthTheme.Colors.statusDanger
         }
     }
 }

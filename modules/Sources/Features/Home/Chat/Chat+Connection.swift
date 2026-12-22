@@ -247,7 +247,7 @@ extension Chat {
             if let uri {
                 do {
                     _ = try FudOfferInbox.queue(uri: uri)
-                    state.fudNotice = "Queued \(uri.displayName). The offer is saved on this phone; the file is not downloaded yet."
+                    state.fudNotice = L10n.Nighthawk.Chat.Errors.fudQueued(uri.displayName)
                 } catch {
                     state.fudNotice = L10n.Nighthawk.Chat.Errors.fudQueueFailed
                 }
@@ -257,7 +257,7 @@ extension Chat {
         case .needsPrivateTransport:
             state.fudNotice = L10n.Nighthawk.Chat.Errors.fudNeedsTransport
         case .invalid:
-            state.fudNotice = "That file offer is not a valid fud:// link."
+            state.fudNotice = L10n.Nighthawk.Chat.Errors.fudInvalid
         }
         return .none
     }

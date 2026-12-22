@@ -115,18 +115,16 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(Chat.State.ConnectionState.connectedDirect.label, "Connected (direct)")
         XCTAssertEqual(Chat.State.ConnectionState.connectedViaTor.label, "Connected (Tor)")
         XCTAssertEqual(Chat.State.ConnectionState.connectedViaNym.label, "Connected (Nym)")
-        XCTAssertEqual(Chat.State.ConnectionState.degraded.label, "Connection unstable")
-        XCTAssertEqual(Chat.State.ConnectionState.error.label, "Not connected · tap Retry")
+        XCTAssertEqual(Chat.State.ConnectionState.degraded.label, "Degraded")
+        XCTAssertEqual(Chat.State.ConnectionState.error.label, "Not connected")
     }
     
     func testEmbeddedNodeStatus_Labels() {
-        XCTAssertEqual(Chat.State.EmbeddedNodeStatus.notUsed.label, "Not used")
-        XCTAssertEqual(Chat.State.EmbeddedNodeStatus.starting.label, "Starting…")
-        XCTAssertEqual(Chat.State.EmbeddedNodeStatus.running.label, "Running")
-        XCTAssertEqual(Chat.State.EmbeddedNodeStatus.waitingForPeers.label, "Finding peers…")
+        XCTAssertEqual(Chat.State.EmbeddedNodeStatus.notUsed.label, "Offline")
+        XCTAssertEqual(Chat.State.EmbeddedNodeStatus.starting.label, "Starting chat…")
+        XCTAssertEqual(Chat.State.EmbeddedNodeStatus.waitingForPeers.label, "Looking for peers…")
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.syncingDag.label, "Syncing messages…")
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.ready.label, "Ready")
-        XCTAssertEqual(Chat.State.EmbeddedNodeStatus.missingBinary.label, "Chat component missing")
         XCTAssertEqual(Chat.State.EmbeddedNodeStatus.failed.label, "Failed")
     }
     
@@ -140,8 +138,8 @@ class ChatTests: XCTestCase {
             state.embeddedNodeStatus = .starting
         }
         
-        await store.send(.embeddedNodeStatusChanged(.running)) { state in
-            state.embeddedNodeStatus = .running
+        await store.send(.embeddedNodeStatusChanged(.ready)) { state in
+            state.embeddedNodeStatus = .ready
         }
     }
     
@@ -214,6 +212,35 @@ class ChatTests: XCTestCase {
         XCTAssertTrue(store.state.messages.first?.content.contains("/nick") ?? false)
     }
     
+    func testSlashMsgAndSlashMe_AreShownAndWaitForTheConnection() async throws {
+        await ChatOutboxStore.shared.clearAll()
+        var state = Chat.State()
+        state.nickname = "me"
+        let channel = try XCTUnwrap(state.channels.first)
+        state.selectedChannel = channel
+        state.dmContacts = [
+            DmContact(id: "alice-id", contactLabel: "Alice", theirPublicB58: "peer", mySecretB58: "secret", myPublicB58: "mine")
+        ]
+        let store = TestStore(initialState: state, reducer: Chat.init)
+        store.exhaustivity = .off
+
+        await store.send(.binding(.set(\.composedMessage, "/msg alice /clear is just text")))
+        await store.send(.sendMessage)
+        await store.send(.binding(.set(\.composedMessage, "/me waves")))
+        await store.send(.sendMessage)
+        await store.finish()
+
+        let direct = try XCTUnwrap(store.state.dmMessages["alice-id"]?.last)
+        XCTAssertEqual(direct.content, "/clear is just text")
+        XCTAssertTrue(direct.isOutgoing)
+        let action = try XCTUnwrap(store.state.channelMessages[channel.name]?.last)
+        XCTAssertEqual(action.content, "* me waves")
+        let queued = await ChatOutboxStore.shared.loadAll()
+        XCTAssertEqual(queued.map(\.channel), ["Alice", channel.name])
+        XCTAssertEqual(queued.map(\.text), ["/clear is just text", "* me waves"])
+        await ChatOutboxStore.shared.clearAll()
+    }
+
     func testSendMessage_EmptyText_DoesNothing() async throws {
         var initialState = Chat.State()
         initialState.connectionState = .connectedDirect
