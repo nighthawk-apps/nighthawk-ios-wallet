@@ -17,6 +17,9 @@ env:
   # libraries are not in git, so the unit tests link a simulator build of it.
   BLACKHAWK_PIN: 1a7cee6eb16d749ec9681836cc5b0f9e4b5b4aaa
 
+permissions:
+  contents: read
+
 jobs:
   macos:
     name: Lint, privacy checks, and unit tests
@@ -24,7 +27,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Install SwiftLint
         run: brew install swiftlint
@@ -39,7 +42,7 @@ jobs:
         run: find modules/Sources/Generated/Resources -name 'Localizable.strings' -print0 | xargs -0 -n1 plutil -lint
 
       - name: Check out blackhawk
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: nighthawk-apps/blackhawk
           ref: ${{ env.BLACKHAWK_PIN }}
@@ -49,7 +52,7 @@ jobs:
       - name: Link blackhawk where the build scripts expect it
         run: ln -sfn "$GITHUB_WORKSPACE/blackhawk" "$(dirname "$GITHUB_WORKSPACE")/blackhawk"
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: aarch64-apple-ios-sim
 

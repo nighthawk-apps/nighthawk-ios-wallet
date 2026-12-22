@@ -1,0 +1,8 @@
+# Require owner review for security-critical paths, CI, lint config, and scripts.
+/.github/                                      @nighthawk24 @tw0po1nt
+/modules/Sources/Features/Home/Chat/           @nighthawk24 @tw0po1nt
+/modules/Sources/DarkfiCore/                   @nighthawk24 @tw0po1nt
+/modules/Sources/Dependencies/SDKSynchronizer/ @nighthawk24 @tw0po1nt
+/.swiftlint.yml                                @nighthawk24 @tw0po1nt
+/scripts/                                      @nighthawk24 @tw0po1nt
+/SECURITY.md                                   @nighthawk24 @tw0po1nt

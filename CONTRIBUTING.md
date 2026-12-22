@@ -20,7 +20,7 @@ label.
 
 ## Reporting Security Issues
 
-If you have discovered an issue with this code that could present a security hazard or wish to discuss a sensitive issue with our security team, please use [GitHub Security Advisories](https://github.com/nighthawk-apps/nighthawk-ios-wallet/security) or contact `nighthawkwallet@protonmail.com`.
+If you have discovered an issue with this code that could present a security hazard or wish to discuss a sensitive issue with our security team, email `nighthawkwallet@protonmail.com`. See [`SECURITY.md`](SECURITY.md) for the PGP fingerprint and what to include.
 
 ## Reporting Non Security Issues
 
