@@ -10,8 +10,8 @@ extension SubsonicClient: DependencyKey {
     )
 }
 
-/// Kenney Interface Sounds, CC0. Chat is glass, connect and send are confirmations, receive is switch 003.
-/// Audio rings use question 002; video rings use glass 004.
+/// Own sounds, CC0, made by scripts/make-sounds.py in nighthawk-desktop.
+/// Each one is a part of the same four notes. A video call adds a second voice.
 public enum NighthawkSound: String {
     case chat = "sound_chat"
     case connected = "sound_connected"
@@ -46,7 +46,7 @@ public enum NighthawkSounds {
         SoundEffectPlayer.shared.ringingVideo
     }
 
-    /// Loops a Kenney ring while a call is outgoing or incoming.
+    /// Loops the ring while a call is outgoing or incoming.
     public static func ring(video: Bool) {
         guard isEnabled else {
             SoundEffectPlayer.shared.stopRing()

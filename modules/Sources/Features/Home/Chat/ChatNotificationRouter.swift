@@ -192,7 +192,7 @@ public enum ChatNotificationRouter {
             if let cleanPeer {
                 content.userInfo = ["nighthawk_call_peer": cleanPeer, "nighthawk_chat_thread": cleanPeer]
             }
-            // In foreground, NighthawkSounds.ring loops the Kenney ringer; keep notification silent there.
+            // In foreground, NighthawkSounds.ring loops the ringer; keep notification silent there.
             let isForeground = UIApplication.shared.applicationState == .active
             if !isForeground, NighthawkSounds.isEnabled {
                 content.sound = UNNotificationSound.default
