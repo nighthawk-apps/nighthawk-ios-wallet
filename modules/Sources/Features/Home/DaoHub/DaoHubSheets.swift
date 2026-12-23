@@ -35,8 +35,9 @@ struct ImportGroupSheet: View {
                     .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
                 Text(L10n.Nighthawk.DaoHub.importHint)
                     .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                // A DAO file is long. It scrolls inside, so the button stays on screen.
                 NighthawkTextEditor(placeholder: L10n.Nighthawk.DaoHub.importToml, text: $toml)
-                    .frame(minHeight: 180)
+                    .frame(height: 180)
 
                 Button(L10n.Nighthawk.DaoHub.importDao) {
                     onSubmit(name, toml)
@@ -46,6 +47,7 @@ struct ImportGroupSheet: View {
             }
             .padding(25)
         }
+        .scrollDismissesKeyboard(.interactively)
         .nighthawkTopBar(leading: .close, title: L10n.Nighthawk.DaoHub.importDao) {
             dismiss()
         }
