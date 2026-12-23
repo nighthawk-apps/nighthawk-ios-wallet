@@ -209,14 +209,31 @@ extension Chat {
     }
 
     /// Goes the same way as a typed message, so it is shown, waits for the connection and is resent.
+    /// The target and the text of `/msg`. A contact's name may have spaces: the longest name in
+    /// `contactNames` that `arg` starts with is the target. Any other target is one word, or in quotes.
+    static func splitMessageTarget(_ arg: String, contactNames: [String]) -> (target: String, text: String) {
+        let input = arg.trimmingCharacters(in: .whitespacesAndNewlines)
+        if input.hasPrefix("\""), let end = input.dropFirst().firstIndex(of: "\"") {
+            let name = input[input.index(after: input.startIndex)..<end]
+            return (String(name), input[input.index(after: end)...].trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+        let words = input.split(maxSplits: 1, whereSeparator: \.isWhitespace)
+        var target = words.first.map(String.init) ?? ""
+        for name in contactNames where name.count > target.count {
+            guard let match = input.range(of: name, options: [.caseInsensitive, .anchored]) else { continue }
+            if match.upperBound == input.endIndex || input[match.upperBound].isWhitespace {
+                target = String(input[match])
+            }
+        }
+        return (target, input.dropFirst(target.count).trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
     private func handleSlashMsg(arg: String, channelName: String, state: inout State) -> Effect<Action> {
-        let msgParts = arg.split(maxSplits: 1, omittingEmptySubsequences: true, whereSeparator: \.isWhitespace)
-        guard msgParts.count == 2 else {
+        let (target, content) = Self.splitMessageTarget(arg, contactNames: state.dmContacts.map(\.contactLabel))
+        guard !target.isEmpty, !content.isEmpty else {
             appendSystemMessage(L10n.Nighthawk.Chat.Slash.usageMsg, to: channelName, state: &state)
             return .none
         }
-        let target = String(msgParts[0])
-        let content = msgParts[1].trimmingCharacters(in: .whitespacesAndNewlines)
         if target.hasPrefix("#") {
             return sendPublicChannelMessage(channelName: target, text: content, notifyOffline: true, state: &state)
         }

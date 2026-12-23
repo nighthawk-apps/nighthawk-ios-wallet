@@ -241,6 +241,22 @@ class ChatTests: XCTestCase {
         await ChatOutboxStore.shared.clearAll()
     }
 
+    func testSlashMsg_FindsAContactWhoseNameHasSpaces() {
+        for (arg, target, text) in [
+            ("Friend B via msg", "Friend B", "via msg"),
+            ("\"Friend B\" via msg", "Friend B", "via msg"),
+            ("friend b\nvia msg", "friend b", "via msg"),
+            ("Friend Bob hi", "Friend", "Bob hi"),
+            ("#dev  two  words", "#dev", "two  words"),
+            ("Friend B", "Friend B", ""),
+            ("  ", "", "")
+        ] {
+            let split = Chat.splitMessageTarget(arg, contactNames: ["Friend", "Friend B", ""])
+            XCTAssertEqual(split.target, target, arg)
+            XCTAssertEqual(split.text, text, arg)
+        }
+    }
+
     func testSendMessage_EmptyText_DoesNothing() async throws {
         var initialState = Chat.State()
         initialState.connectionState = .connectedDirect
