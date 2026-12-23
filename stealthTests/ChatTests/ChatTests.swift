@@ -351,7 +351,7 @@ class ChatTests: XCTestCase {
             keychainService: "com.nighthawkapps.darkfi.test.\(UUID().uuidString)",
             keychainAccount: "test_contacts"
         )
-        _ = try await store.addContact(
+        let first = try await store.addContact(
             contactLabel: "Bob",
             theirPublicB58: parsed.dmPublicKeyB58,
             mySecretB58: mine.secretB58,
@@ -382,6 +382,8 @@ class ChatTests: XCTestCase {
         )
         XCTAssertNil(rekeyed.pqPublicB64)
         XCTAssertNil(rekeyed.nhId)
+        // The messages belong to the id.
+        XCTAssertEqual([resaved.id, rekeyed.id], [first.id, first.id])
         await store.clearAll()
     }
 

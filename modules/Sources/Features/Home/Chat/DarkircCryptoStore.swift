@@ -230,7 +230,9 @@ public actor DarkircCryptoStore {
             !signatureVerified && previous.signatureVerified && previous.theirPublicB58 == theirPublicB58
                 ? previous : nil
         }
+        // The messages belong to the id, so a contact that changed keys keeps it.
         let contact = DmContact(
+            id: replaced?.id ?? UUID().uuidString,
             contactLabel: cleanLabel,
             theirPublicB58: theirPublicB58,
             mySecretB58: mySecretB58,
@@ -250,8 +252,14 @@ public actor DarkircCryptoStore {
         conversations.removeAll { removedIds.contains($0.id) }
         contacts.append(contact)
 
-        // Auto-create conversation entry
-        let convo = DmConversation(id: contact.id, contactLabel: contact.contactLabel)
+        let before = previousConversations.first { $0.id == contact.id }
+        let convo = DmConversation(
+            id: contact.id,
+            contactLabel: contact.contactLabel,
+            lastMessageText: before?.lastMessageText,
+            lastMessageAt: before?.lastMessageAt,
+            unreadCount: before?.unreadCount ?? 0
+        )
         conversations.append(convo)
 
         // Case-only rename: the old label is a distinct Rust registration; drop it first.
