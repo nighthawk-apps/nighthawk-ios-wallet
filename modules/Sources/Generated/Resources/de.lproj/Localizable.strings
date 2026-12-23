@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "Neues Wallet kann nicht erstellt werden. Fehler: %@ (Code: %@)";
 "nighthawk.welcome.carousel.title1" = "Standardmäßig privat";
 "nighthawk.welcome.carousel.body1" = "Alle Transaktionen sind vollständig privat. Keine transparenten Adressen, keine Metadatenlecks. Dein Finanzleben bleibt deins.";
-"nighthawk.welcome.carousel.title2" = "Peer-to-Peer-Netzwerk";
-"nighthawk.welcome.carousel.body2" = "Verbinde dich über Tor direkt mit dem DarkFi-Netzwerk. Keine zwischengeschalteten Server. Keine Endpunkte, denen du vertrauen musst.";
+"nighthawk.welcome.carousel.title2" = "Private Verbindung";
+"nighthawk.welcome.carousel.body2" = "Die Wallet verbindet sich über Nym oder Tor. Ein Server liefert die Blöcke. Deine Schlüssel zum Ausgeben verlassen dein Telefon nie.";
 "nighthawk.welcome.carousel.title3" = "Verschlüsselter Chat";
 "nighthawk.welcome.carousel.body3" = "Sende Ende-zu-Ende verschlüsselte Nachrichten über DarkIRC. Private Kommunikation direkt in deinem Wallet.";
 

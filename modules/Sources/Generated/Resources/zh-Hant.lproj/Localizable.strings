@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "無法建立新錢包。錯誤：%@（代碼：%@）";
 "nighthawk.welcome.carousel.title1" = "預設即私密";
 "nighthawk.welcome.carousel.body1" = "所有交易完全私密。沒有透明地址，也不會洩漏中繼資料。你的財務生活仍屬於你。";
-"nighthawk.welcome.carousel.title2" = "點對點網路";
-"nighthawk.welcome.carousel.body2" = "透過 Tor 直接連接 DarkFi 網路。沒有中介伺服器。沒有需要信任的端點。";
+"nighthawk.welcome.carousel.title2" = "私密連線";
+"nighthawk.welcome.carousel.body2" = "錢包透過 Nym 或 Tor 連線。伺服器負責傳送區塊。你的支出金鑰永遠不會離開手機。";
 "nighthawk.welcome.carousel.title3" = "加密聊天";
 "nighthawk.welcome.carousel.body3" = "透過 DarkIRC 傳送端對端加密訊息。私人通訊內建於錢包。";
 

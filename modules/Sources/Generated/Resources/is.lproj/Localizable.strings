@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "Einkað sjálfgefið";
 "nighthawk.welcome.carousel.body1" = "Allar færslur eru fullkomlega einkamál. Engin gagnsæ vistföng, enginn lýsigagnaleki. Fjármálalíf þitt helst þitt.";
-"nighthawk.welcome.carousel.title2" = "Jafningjanet";
-"nighthawk.welcome.carousel.body2" = "Tengstu beint við DarkFi-netið í gegnum Tor. Engir milliliðaþjónar. Engir endapunktar til að treysta.";
+"nighthawk.welcome.carousel.title2" = "Einkatenging";
+"nighthawk.welcome.carousel.body2" = "Veskið tengist í gegnum Nym eða Tor. Þjónn afhendir blokkirnar. Eyðslulyklarnir þínir fara aldrei úr símanum.";
 "nighthawk.welcome.carousel.title3" = "Dulritað spjall";
 "nighthawk.welcome.carousel.body3" = "Sendu enda-til-enda dulrituð skilaboð í gegnum DarkIRC. Einkasamskipti innbyggð í veskið þitt.";
 "nighthawk.homeScreen.dex" = "DEX";

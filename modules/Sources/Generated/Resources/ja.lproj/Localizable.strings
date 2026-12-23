@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "新しいウォレットを作成できません。エラー: %@（コード: %@）";
 "nighthawk.welcome.carousel.title1" = "最初からプライベート";
 "nighthawk.welcome.carousel.body1" = "取引はすべてプライベートです。透過アドレスはなく、メタデータも漏れません。お金のことは、あなたのままです。";
-"nighthawk.welcome.carousel.title2" = "ピアツーピアネットワーク";
-"nighthawk.welcome.carousel.body2" = "Tor 経由で DarkFi ネットワークに直接つながります。中間のサーバーはなく、信じるべきエンドポイントもありません。";
+"nighthawk.welcome.carousel.title2" = "プライベートな接続";
+"nighthawk.welcome.carousel.body2" = "ウォレットは Nym または Tor を通じて接続します。ブロックはサーバーが届けます。支払い用の鍵が端末の外に出ることはありません。";
 "nighthawk.welcome.carousel.title3" = "暗号化チャット";
 "nighthawk.welcome.carousel.body3" = "DarkIRC で、エンドツーエンド暗号化のメッセージを送れます。ウォレットに入った、プライベートな通信です。";
 

@@ -141,7 +141,8 @@ final class DaoVisualsTests: XCTestCase {
     }
 
     func testAmount_KeepsToTheDecimalsOfTheChain() {
-        XCTAssertEqual(DaoDecimalInput.normalizedPositive("0,00000001"), "0.00000001")
+        XCTAssertEqual(DaoDecimalInput.normalizedPositive("0,00000001", separator: ","), "0.00000001")
+        XCTAssertNil(DaoDecimalInput.normalizedPositive("1,000", separator: "."), "a thousands separator")
         XCTAssertNil(DaoDecimalInput.normalizedPositive("0.000000015"))
     }
 

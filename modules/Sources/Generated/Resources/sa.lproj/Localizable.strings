@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "स्वभावतः गोपनीयम्";
 "nighthawk.welcome.carousel.body1" = "सर्वे व्यवहाराः पूर्णतया गोपनीयाः। न पारदर्शि-सङ्केताः, न अधिदत्तांश-स्रावः। भवतः आर्थिकं जीवनं भवतः एव तिष्ठति।";
-"nighthawk.welcome.carousel.title2" = "समवय-प्रति-समवय जालम्";
-"nighthawk.welcome.carousel.body2" = "Tor द्वारा DarkFi-जालं प्रत्यक्षं संयोजयतु। न मध्यस्थसेवकाः। न विश्वसनीया अन्त्यबिन्दवः।";
+"nighthawk.welcome.carousel.title2" = "निजसंयोगः";
+"nighthawk.welcome.carousel.body2" = "कोषः Nym अथवा Tor द्वारा संयुज्यते। सेवकः खण्डान् ददाति। तव व्ययकुञ्चिकाः कदापि दूरभाषात् बहिः न गच्छन्ति।";
 "nighthawk.welcome.carousel.title3" = "गुप्तीकृतं सम्भाषणम्";
 "nighthawk.welcome.carousel.body3" = "DarkIRC द्वारा अन्तान्त-गुप्तीकृतान् सन्देशान् प्रेषयतु। निजीसञ्चारः कोषे एव निर्मितः।";
 "nighthawk.homeScreen.dex" = "DEX";

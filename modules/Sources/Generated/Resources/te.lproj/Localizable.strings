@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "డిఫాల్ట్‌గా గోప్యం";
 "nighthawk.welcome.carousel.body1" = "అన్ని లావాదేవీలు పూర్తిగా గోప్యం. పారదర్శక చిరునామాలు లేవు, మెటాడేటా లీక్‌లు లేవు. మీ ఆర్థిక జీవితం మీదే.";
-"nighthawk.welcome.carousel.title2" = "పీర్-టు-పీర్ నెట్‌వర్క్";
-"nighthawk.welcome.carousel.body2" = "Tor ద్వారా DarkFi నెట్‌వర్క్‌కు నేరుగా కనెక్ట్ అవ్వండి. మధ్యవర్తి సర్వర్‌లు లేవు. నమ్మాల్సిన ఎండ్‌పాయింట్‌లు లేవు.";
+"nighthawk.welcome.carousel.title2" = "ప్రైవేట్ కనెక్షన్";
+"nighthawk.welcome.carousel.body2" = "వాలెట్ Nym లేదా Tor ద్వారా కనెక్ట్ అవుతుంది. ఒక సర్వర్ బ్లాక్‌లను అందిస్తుంది. మీ ఖర్చు కీలు ఎప్పుడూ మీ ఫోన్‌ను దాటి వెళ్లవు.";
 "nighthawk.welcome.carousel.title3" = "ఎన్‌క్రిప్టెడ్ చాట్";
 "nighthawk.welcome.carousel.body3" = "DarkIRC ద్వారా ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్టెడ్ సందేశాలు పంపండి. ప్రైవేట్ సంభాషణ మీ వాలెట్‌లోనే.";
 "nighthawk.homeScreen.dex" = "DEX";

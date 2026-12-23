@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "Не удаётся создать кошелёк. Ошибка: %@ (код: %@)";
 "nighthawk.welcome.carousel.title1" = "Приватность по умолчанию";
 "nighthawk.welcome.carousel.body1" = "Все транзакции полностью приватны. Нет прозрачных адресов и утечек метаданных. Ваши финансы остаются вашими.";
-"nighthawk.welcome.carousel.title2" = "Одноранговая сеть";
-"nighthawk.welcome.carousel.body2" = "Подключайтесь к сети DarkFi напрямую через Tor. Без промежуточных серверов. Без узлов, которым нужно доверять.";
+"nighthawk.welcome.carousel.title2" = "Приватное подключение";
+"nighthawk.welcome.carousel.body2" = "Кошелёк подключается через Nym или Tor. Блоки присылает сервер. Ключи для трат никогда не покидают ваш телефон.";
 "nighthawk.welcome.carousel.title3" = "Зашифрованный чат";
 "nighthawk.welcome.carousel.body3" = "Отправляйте сообщения со сквозным шифрованием через DarkIRC. Приватное общение встроено в кошелёк.";
 

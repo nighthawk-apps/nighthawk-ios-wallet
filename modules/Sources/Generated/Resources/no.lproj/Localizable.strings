@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "Privat som standard";
 "nighthawk.welcome.carousel.body1" = "Alle transaksjoner er helt private. Ingen transparente adresser, ingen metadatalekkasjer. Økonomien din forblir din.";
-"nighthawk.welcome.carousel.title2" = "Node-til-node-nettverk";
-"nighthawk.welcome.carousel.body2" = "Koble direkte til DarkFi-nettverket via Tor. Ingen mellomservere. Ingen endepunkter å stole på.";
+"nighthawk.welcome.carousel.title2" = "Privat tilkobling";
+"nighthawk.welcome.carousel.body2" = "Lommeboken kobler til via Nym eller Tor. En server leverer blokkene. Forbruksnøklene dine forlater aldri telefonen.";
 "nighthawk.welcome.carousel.title3" = "Kryptert chat";
 "nighthawk.welcome.carousel.body3" = "Send ende-til-ende-krypterte meldinger via DarkIRC. Privat kommunikasjon innebygd i lommeboken.";
 "nighthawk.homeScreen.dex" = "DEX";

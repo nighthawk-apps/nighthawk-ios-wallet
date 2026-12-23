@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "Ιδιωτικό από προεπιλογή";
 "nighthawk.welcome.carousel.body1" = "Όλες οι συναλλαγές είναι πλήρως ιδιωτικές. Χωρίς διαφανείς διευθύνσεις, χωρίς διαρροές μεταδεδομένων. Η οικονομική σας ζωή μένει δική σας.";
-"nighthawk.welcome.carousel.title2" = "Ομότιμο δίκτυο";
-"nighthawk.welcome.carousel.body2" = "Συνδεθείτε απευθείας στο δίκτυο DarkFi μέσω Tor. Χωρίς ενδιάμεσους διακομιστές. Χωρίς σημεία που πρέπει να εμπιστευτείτε.";
+"nighthawk.welcome.carousel.title2" = "Ιδιωτική σύνδεση";
+"nighthawk.welcome.carousel.body2" = "Το πορτοφόλι συνδέεται μέσω Nym ή Tor. Ένας διακομιστής παραδίδει τα μπλοκ. Τα κλειδιά δαπάνης δεν φεύγουν ποτέ από το τηλέφωνό σας.";
 "nighthawk.welcome.carousel.title3" = "Κρυπτογραφημένη συνομιλία";
 "nighthawk.welcome.carousel.body3" = "Στείλτε μηνύματα κρυπτογραφημένα από άκρο σε άκρο μέσω DarkIRC. Ιδιωτική επικοινωνία ενσωματωμένη στο πορτοφόλι σας.";
 "nighthawk.homeScreen.dex" = "DEX";

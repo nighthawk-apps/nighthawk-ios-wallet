@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "Não foi possível criar a carteira. Erro: %@ (código: %@)";
 "nighthawk.welcome.carousel.title1" = "Privada por padrão";
 "nighthawk.welcome.carousel.body1" = "Todas as transações são totalmente privadas. Sem endereços transparentes e sem vazamento de metadados. Sua vida financeira continua só sua.";
-"nighthawk.welcome.carousel.title2" = "Rede ponto a ponto";
-"nighthawk.welcome.carousel.body2" = "Conecte direto à rede DarkFi pelo Tor. Sem servidores no meio. Sem endpoints em que precisar confiar.";
+"nighthawk.welcome.carousel.title2" = "Ligação privada";
+"nighthawk.welcome.carousel.body2" = "A carteira liga-se através do Nym ou do Tor. Um servidor entrega os blocos. As suas chaves de gasto nunca saem do telemóvel.";
 "nighthawk.welcome.carousel.title3" = "Chat criptografado";
 "nighthawk.welcome.carousel.body3" = "Envie mensagens com criptografia de ponta a ponta pelo DarkIRC. Comunicação privada dentro da carteira.";
 

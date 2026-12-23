@@ -41,9 +41,12 @@ extension DrkAmount {
         separator: String = Locale.current.decimalSeparator ?? "."
     ) -> DrkAmount? {
         guard let plain = plainDecimal(string, separator: separator), let decimal = Decimal(string: plain) else { return nil }
-        let atomic = decimal * pow(10, decimals)
-        guard atomic <= Decimal(Int64.max) else { return nil }
-        return NSDecimalNumber(decimal: atomic).int64Value
+        let atomic = NSDecimalNumber(decimal: decimal * pow(10, decimals))
+        // Too large for the chain, or more decimals than it stores.
+        guard atomic.decimalValue <= Decimal(Int64.max),
+              Decimal(atomic.int64Value) == atomic.decimalValue
+        else { return nil }
+        return atomic.int64Value
     }
 
     /// The number with ASCII digits and a dot. The keypad types the decimal

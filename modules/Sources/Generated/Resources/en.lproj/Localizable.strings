@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "Can't create new wallet. Error: %@ (code: %@)";
 "nighthawk.welcome.carousel.title1" = "Private by Default";
 "nighthawk.welcome.carousel.body1" = "All transactions are fully private. No transparent addresses, no metadata leaks. Your financial life stays yours.";
-"nighthawk.welcome.carousel.title2" = "Peer-to-Peer Network";
-"nighthawk.welcome.carousel.body2" = "Connect directly to the DarkFi network via Tor. No intermediary servers. No endpoints to trust.";
+"nighthawk.welcome.carousel.title2" = "Private Connection";
+"nighthawk.welcome.carousel.body2" = "The wallet connects through Nym or Tor. A server delivers the blocks. Your spending keys never leave your phone.";
 "nighthawk.welcome.carousel.title3" = "Encrypted Chat";
 "nighthawk.welcome.carousel.body3" = "Send end-to-end encrypted messages via DarkIRC. Private communication built into your wallet.";
 

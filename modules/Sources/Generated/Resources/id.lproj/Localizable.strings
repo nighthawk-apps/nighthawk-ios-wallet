@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "Tidak dapat membuat dompet baru. Kesalahan: %@ (kode: %@)";
 "nighthawk.welcome.carousel.title1" = "Privat secara Bawaan";
 "nighthawk.welcome.carousel.body1" = "Semua transaksi sepenuhnya privat. Tanpa alamat transparent, tanpa kebocoran metadata. Keuangan Anda tetap milik Anda.";
-"nighthawk.welcome.carousel.title2" = "Jaringan peer-to-peer";
-"nighthawk.welcome.carousel.body2" = "Terhubung langsung ke jaringan DarkFi lewat Tor. Tanpa server perantara. Tanpa endpoint yang harus dipercaya.";
+"nighthawk.welcome.carousel.title2" = "Koneksi Privat";
+"nighthawk.welcome.carousel.body2" = "Dompet terhubung lewat Nym atau Tor. Sebuah server mengirim blok. Kunci belanja Anda tidak pernah keluar dari ponsel.";
 "nighthawk.welcome.carousel.title3" = "Obrolan Terenkripsi";
 "nighthawk.welcome.carousel.body3" = "Kirim pesan terenkripsi ujung ke ujung lewat DarkIRC. Komunikasi privat yang ada di dalam dompet.";
 

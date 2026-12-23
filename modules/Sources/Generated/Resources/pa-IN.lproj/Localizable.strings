@@ -297,8 +297,8 @@
 
 "nighthawk.welcome.carousel.title1" = "ਡਿਫਾਲਟ ਵਜੋਂ ਨਿੱਜੀ";
 "nighthawk.welcome.carousel.body1" = "ਸਾਰੇ ਲੈਣ-ਦੇਣ ਪੂਰੀ ਤਰ੍ਹਾਂ ਨਿੱਜੀ ਹਨ। ਕੋਈ ਪਾਰਦਰਸ਼ੀ ਪਤਾ ਨਹੀਂ, ਕੋਈ ਮੈਟਾਡਾਟਾ ਲੀਕ ਨਹੀਂ। ਤੁਹਾਡਾ ਵਿੱਤੀ ਜੀਵਨ ਤੁਹਾਡਾ ਹੀ ਰਹਿੰਦਾ ਹੈ।";
-"nighthawk.welcome.carousel.title2" = "ਪੀਅਰ-ਟੂ-ਪੀਅਰ ਨੈੱਟਵਰਕ";
-"nighthawk.welcome.carousel.body2" = "Tor ਰਾਹੀਂ DarkFi ਨੈੱਟਵਰਕ ਨਾਲ ਸਿੱਧਾ ਜੁੜੋ। ਕੋਈ ਵਿਚਕਾਰਲਾ ਸਰਵਰ ਨਹੀਂ। ਭਰੋਸਾ ਕਰਨ ਲਈ ਕੋਈ ਐਂਡਪੁਆਇੰਟ ਨਹੀਂ।";
+"nighthawk.welcome.carousel.title2" = "ਨਿੱਜੀ ਕਨੈਕਸ਼ਨ";
+"nighthawk.welcome.carousel.body2" = "ਵਾਲਿਟ Nym ਜਾਂ Tor ਰਾਹੀਂ ਜੁੜਦਾ ਹੈ। ਇੱਕ ਸਰਵਰ ਬਲਾਕ ਪਹੁੰਚਾਉਂਦਾ ਹੈ। ਤੁਹਾਡੀਆਂ ਖਰਚ ਕਰਨ ਵਾਲੀਆਂ ਕੁੰਜੀਆਂ ਕਦੇ ਫ਼ੋਨ ਤੋਂ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ।";
 "nighthawk.welcome.carousel.title3" = "ਇਨਕ੍ਰਿਪਟਡ ਚੈਟ";
 "nighthawk.welcome.carousel.body3" = "DarkIRC ਰਾਹੀਂ ਸਿਰੇ-ਤੋਂ-ਸਿਰੇ ਇਨਕ੍ਰਿਪਟਡ ਸੁਨੇਹੇ ਭੇਜੋ। ਨਿੱਜੀ ਗੱਲਬਾਤ ਤੁਹਾਡੇ ਵਾਲਿਟ ਵਿੱਚ ਹੀ ਬਣੀ ਹੈ।";
 "nighthawk.homeScreen.dex" = "DEX";

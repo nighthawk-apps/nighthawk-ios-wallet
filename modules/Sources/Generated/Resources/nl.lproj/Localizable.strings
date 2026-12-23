@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "Kan geen nieuwe wallet maken. Fout: %@ (code: %@)";
 "nighthawk.welcome.carousel.title1" = "Standaard privé";
 "nighthawk.welcome.carousel.body1" = "Alle transacties zijn volledig privé. Geen transparante adressen, geen lekken van metadata. Je financiële leven blijft van jou.";
-"nighthawk.welcome.carousel.title2" = "Peer-to-peernetwerk";
-"nighthawk.welcome.carousel.body2" = "Maak via Tor rechtstreeks verbinding met het DarkFi-netwerk. Geen tussenservers. Geen eindpunten die je moet vertrouwen.";
+"nighthawk.welcome.carousel.title2" = "Privéverbinding";
+"nighthawk.welcome.carousel.body2" = "De wallet maakt verbinding via Nym of Tor. Een server levert de blokken. Je uitgavesleutels verlaten je telefoon nooit.";
 "nighthawk.welcome.carousel.title3" = "Versleutelde chat";
 "nighthawk.welcome.carousel.body3" = "Stuur end-to-end versleutelde berichten via DarkIRC. Privécommunicatie, ingebouwd in je wallet.";
 

@@ -174,6 +174,10 @@ extension TransactionState {
         let signedAmount: DrkAmount = overview.isSending
             ? -abs(overview.totalAtomicValue)
             : abs(overview.totalAtomicValue)
+        let isMined = (overview.minedHeight ?? 0) > 0
+        let status: Status = overview.isSending
+            ? (isMined ? .paid(success: true) : .sending)
+            : (isMined ? .received : .receiving)
         self.init(
             memos: memos,
             minedHeight: overview.minedHeight,
@@ -181,7 +185,7 @@ extension TransactionState {
             address: overview.recipientAddress,
             fee: overview.fee,
             id: overview.rawId,
-            status: overview.isSending ? .paid(success: true) : .received,
+            status: status,
             timestamp: overview.timestampEpochSeconds,
             drkAmount: signedAmount
         )

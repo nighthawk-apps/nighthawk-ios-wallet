@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "طے شدہ طور پر نجی";
 "nighthawk.welcome.carousel.body1" = "تمام ٹرانزیکشنز مکمل نجی ہیں۔ کوئی شفاف پتے نہیں، میٹا ڈیٹا نہیں لیک ہوتا۔ آپ کی مالی زندگی آپ کی رہتی ہے۔";
-"nighthawk.welcome.carousel.title2" = "پیئر ٹو پیئر نیٹ ورک";
-"nighthawk.welcome.carousel.body2" = "Tor کے ذریعے DarkFi نیٹ ورک سے براہِ راست جڑیں۔ کوئی درمیانی سرور نہیں۔ بھروسے کے لیے کوئی اینڈ پوائنٹ نہیں۔";
+"nighthawk.welcome.carousel.title2" = "نجی کنکشن";
+"nighthawk.welcome.carousel.body2" = "والٹ Nym یا Tor کے ذریعے جڑتا ہے۔ ایک سرور بلاک پہنچاتا ہے۔ آپ کی خرچ کی کلیدیں کبھی آپ کے فون سے باہر نہیں جاتیں۔";
 "nighthawk.welcome.carousel.title3" = "خفیہ چیٹ";
 "nighthawk.welcome.carousel.body3" = "DarkIRC کے ذریعے اینڈ ٹو اینڈ خفیہ پیغامات بھیجیں۔ نجی رابطہ آپ کے والیٹ میں شامل ہے۔";
 "nighthawk.homeScreen.dex" = "DEX";

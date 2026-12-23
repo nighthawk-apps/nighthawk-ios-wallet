@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "无法创建新钱包。错误：%@（代码：%@）";
 "nighthawk.welcome.carousel.title1" = "默认即隐私";
 "nighthawk.welcome.carousel.body1" = "所有交易完全隐私。没有透明地址，没有元数据泄露。你的财务生活只属于你。";
-"nighthawk.welcome.carousel.title2" = "点对点网络";
-"nighthawk.welcome.carousel.body2" = "通过 Tor 直接连接 DarkFi 网络。没有中间服务器。没有需要信任的端点。";
+"nighthawk.welcome.carousel.title2" = "私密连接";
+"nighthawk.welcome.carousel.body2" = "钱包通过 Nym 或 Tor 连接。服务器负责传送区块。你的支出密钥永远不会离开手机。";
 "nighthawk.welcome.carousel.title3" = "加密聊天";
 "nighthawk.welcome.carousel.body3" = "通过 DarkIRC 发送端到端加密消息。隐私通信内置在钱包里。";
 

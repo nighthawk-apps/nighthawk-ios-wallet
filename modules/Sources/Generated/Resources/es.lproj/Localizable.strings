@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "No se puede crear una cartera nueva. Error: %@ (código: %@)";
 "nighthawk.welcome.carousel.title1" = "Privada por defecto";
 "nighthawk.welcome.carousel.body1" = "Todas las transacciones son totalmente privadas. Sin direcciones transparentes ni fugas de metadatos. Tu vida financiera sigue siendo tuya.";
-"nighthawk.welcome.carousel.title2" = "Red entre pares";
-"nighthawk.welcome.carousel.body2" = "Conéctate directamente a la red DarkFi mediante Tor. Sin servidores intermediarios. Sin endpoints en los que tengas que confiar.";
+"nighthawk.welcome.carousel.title2" = "Conexión privada";
+"nighthawk.welcome.carousel.body2" = "El monedero se conecta mediante Nym o Tor. Un servidor entrega los bloques. Tus claves de gasto nunca salen de tu teléfono.";
 "nighthawk.welcome.carousel.title3" = "Chat cifrado";
 "nighthawk.welcome.carousel.body3" = "Envía mensajes cifrados de extremo a extremo por DarkIRC. Comunicación privada integrada en tu cartera.";
 

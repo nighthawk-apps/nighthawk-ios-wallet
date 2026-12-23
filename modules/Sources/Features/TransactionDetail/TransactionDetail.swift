@@ -90,6 +90,7 @@ public struct TransactionDetail {
         case delegate(Delegate)
         case onAppear
         case memoLoaded(String?)
+        case mined(TransactionState)
         case recipientLoaded(String?)
         case sendAgainTapped
         case synchronizerStateChanged(SynchronizerState)
@@ -175,6 +176,9 @@ public struct TransactionDetail {
             case let .memoLoaded(memo):
                 state.decryptedMemo = memo
                 return .none
+            case let .mined(transaction):
+                state.walletEvent = WalletEvent(transaction: transaction)
+                return .none
             case let .recipientLoaded(recipient):
                 state.recipientAddress = recipient
                 return .none
@@ -187,11 +191,18 @@ public struct TransactionDetail {
                 let amount = max(abs(state.drkAmount) - state.fee, 0)
                 return .send(.delegate(.sendAgain(recipient: recipient, amount: amount)))
             case .synchronizerStateChanged(let latestState):
-                if latestState.syncStatus == .upToDate {
-                    state.isLoaded = sdkSynchronizer.latestState().syncStatus.isSynced
-                    state.latestMinedHeight = sdkSynchronizer.latestState().latestBlockHeight
+                guard latestState.syncStatus == .upToDate else { return .none }
+                let isNewBlock = state.latestMinedHeight != latestState.latestBlockHeight
+                state.isLoaded = true
+                state.latestMinedHeight = latestState.latestBlockHeight
+                guard isNewBlock, state.minedHeight == nil else { return .none }
+                // The screen opens right after sending. Show the block once it is there.
+                return .run { [id = state.id] send in
+                    let overviews = (try? await sdkSynchronizer.getAllTransactions()) ?? []
+                    if let mined = overviews.first(where: { $0.rawId == id && $0.minedHeight != nil }) {
+                        await send(.mined(TransactionState(from: mined)))
+                    }
                 }
-                return .none
             case .warnBeforeLeavingApp(let blockExplorerURL):
                 state.alert = AlertState.warnBeforeLeavingApp(blockExplorerURL)
                 return .none

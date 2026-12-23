@@ -505,39 +505,14 @@ extension DaoHub {
 }
 
 enum DaoDecimalInput {
-    /// Positive finite amount. `.` and `,` are both decimal separators.
-    /// Returns a dot-decimal string, or nil when the text is empty or not positive.
-    static func normalizedPositive(_ raw: String) -> String? {
+    /// The amount with a dot, or nil when it is not a positive number with at
+    /// most 8 decimals.
+    static func normalizedPositive(
+        _ raw: String,
+        separator: String = Locale.current.decimalSeparator ?? "."
+    ) -> String? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let normalized = normalizeSeparators(trimmed) else { return nil }
-        guard let value = Double(normalized), value > 0, value.isFinite else { return nil }
-        // The chain stores 8 decimals. More would not be sent as entered.
-        let decimals = normalized.split(separator: ".").dropFirst().first?.count ?? 0
-        return decimals <= 8 ? normalized : nil
-    }
-
-    private static func normalizeSeparators(_ trimmed: String) -> String? {
-        var working = trimmed
-        if working.contains(","), working.contains(".") {
-            guard let lastComma = working.lastIndex(of: ","),
-                  let lastDot = working.lastIndex(of: ".")
-            else { return nil }
-            if lastComma > lastDot {
-                working = working.replacingOccurrences(of: ".", with: "")
-                working = working.replacingOccurrences(of: ",", with: ".")
-            } else {
-                working = working.replacingOccurrences(of: ",", with: "")
-            }
-        } else if working.contains(",") {
-            guard working.filter({ $0 == "," }).count == 1 else { return nil }
-            working = working.replacingOccurrences(of: ",", with: ".")
-        } else if working.filter({ $0 == "." }).count > 1 {
-            return nil
-        }
-
-        let parts = working.split(separator: ".", omittingEmptySubsequences: false)
-        guard parts.count == 1 || parts.count == 2 else { return nil }
-        guard parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isNumber) }) else { return nil }
-        return working
+        guard let amount = DrkAmount.fromDecimalString(trimmed, separator: separator), amount > 0 else { return nil }
+        return amount.inputDecimalString()
     }
 }

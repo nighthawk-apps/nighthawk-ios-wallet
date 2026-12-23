@@ -2097,6 +2097,7 @@ public struct DrkTransactionRecord: Equatable, Hashable {
     public var txHash: String
     public var status: String
     public var blockHeight: Int64
+    public var timestampUnix: UInt64?
     public var feeAtomic: Int64
     public var isSent: Bool
     public var netValueAtomic: Int64
@@ -2106,10 +2107,11 @@ public struct DrkTransactionRecord: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(txHash: String, status: String, blockHeight: Int64, feeAtomic: Int64, isSent: Bool, netValueAtomic: Int64, contractSummary: String, recipientAddress: String?, syncMethod: SyncMethod) {
+    public init(txHash: String, status: String, blockHeight: Int64, timestampUnix: UInt64?, feeAtomic: Int64, isSent: Bool, netValueAtomic: Int64, contractSummary: String, recipientAddress: String?, syncMethod: SyncMethod) {
         self.txHash = txHash
         self.status = status
         self.blockHeight = blockHeight
+        self.timestampUnix = timestampUnix
         self.feeAtomic = feeAtomic
         self.isSent = isSent
         self.netValueAtomic = netValueAtomic
@@ -2137,6 +2139,7 @@ public struct FfiConverterTypeDrkTransactionRecord: FfiConverterRustBuffer {
                 txHash: FfiConverterString.read(from: &buf), 
                 status: FfiConverterString.read(from: &buf), 
                 blockHeight: FfiConverterInt64.read(from: &buf), 
+                timestampUnix: FfiConverterOptionUInt64.read(from: &buf), 
                 feeAtomic: FfiConverterInt64.read(from: &buf), 
                 isSent: FfiConverterBool.read(from: &buf), 
                 netValueAtomic: FfiConverterInt64.read(from: &buf), 
@@ -2150,6 +2153,7 @@ public struct FfiConverterTypeDrkTransactionRecord: FfiConverterRustBuffer {
         FfiConverterString.write(value.txHash, into: &buf)
         FfiConverterString.write(value.status, into: &buf)
         FfiConverterInt64.write(value.blockHeight, into: &buf)
+        FfiConverterOptionUInt64.write(value.timestampUnix, into: &buf)
         FfiConverterInt64.write(value.feeAtomic, into: &buf)
         FfiConverterBool.write(value.isSent, into: &buf)
         FfiConverterInt64.write(value.netValueAtomic, into: &buf)

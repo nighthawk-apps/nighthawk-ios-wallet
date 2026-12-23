@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "سۈكۈتتە مەخپىي";
 "nighthawk.welcome.carousel.body1" = "بارلىق سودا تولۇق مەخپىي. سۈزۈك ئادرېس يوق، مېتا سانلىق ئاشكارىلانمايدۇ. مالىيە ھاياتىڭىز ئۆزىڭىزدە قالىدۇ.";
-"nighthawk.welcome.carousel.title2" = "تەڭدىن-تەڭ تور";
-"nighthawk.welcome.carousel.body2" = "Tor ئارقىلىق DarkFi تورىغا بىۋاسىتە ئۇلىنىڭ. ئارا مۇلازىمېتىر يوق. ئىشەنگۈدەك ئۇچ نۇقتا يوق.";
+"nighthawk.welcome.carousel.title2" = "شەخسىي ئۇلىنىش";
+"nighthawk.welcome.carousel.body2" = "ھەميان Nym ياكى Tor ئارقىلىق ئۇلىنىدۇ. بىر مۇلازىمېتىر بۆلەكلەرنى يەتكۈزىدۇ. چىقىم ئاچقۇچلىرىڭىز ھەرگىز تېلېفونىڭىزدىن چىقمايدۇ.";
 "nighthawk.welcome.carousel.title3" = "شىفىرلانغان پاراڭ";
 "nighthawk.welcome.carousel.body3" = "DarkIRC ئارقىلىق ئۇچتىن-ئۇچقا شىفىرلانغان ئۇچۇر ئەۋەتىڭ. ھەميانىڭىزغا سېلىنغان شەخسىي ئالاقە.";
 "nighthawk.homeScreen.dex" = "DEX";

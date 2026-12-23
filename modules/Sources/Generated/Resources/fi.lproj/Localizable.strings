@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "Yksityinen oletuksena";
 "nighthawk.welcome.carousel.body1" = "Kaikki tapahtumat ovat täysin yksityisiä. Ei läpinäkyviä osoitteita, ei metatietovuotoja. Taloutesi pysyy omana asianasi.";
-"nighthawk.welcome.carousel.title2" = "Vertaisverkko";
-"nighthawk.welcome.carousel.body2" = "Yhdistä suoraan DarkFi-verkkoon Torin kautta. Ei välityspalvelimia. Ei päätepisteitä, joihin tarvitsee luottaa.";
+"nighthawk.welcome.carousel.title2" = "Yksityinen yhteys";
+"nighthawk.welcome.carousel.body2" = "Lompakko yhdistää Nymin tai Torin kautta. Palvelin toimittaa lohkot. Kulutusavaimesi eivät koskaan poistu puhelimestasi.";
 "nighthawk.welcome.carousel.title3" = "Salattu keskustelu";
 "nighthawk.welcome.carousel.body3" = "Lähetä päästä päähän salattuja viestejä DarkIRC:n kautta. Yksityinen viestintä sisäänrakennettuna lompakkoosi.";
 "nighthawk.homeScreen.dex" = "DEX";

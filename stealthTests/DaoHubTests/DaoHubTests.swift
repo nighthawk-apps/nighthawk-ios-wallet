@@ -505,7 +505,7 @@ final class DaoTxFlowTests: XCTestCase {
         }
 
         await store.send(.continueTapped)
-        await store.send(.binding(.set(\.amountInput, "2,5"))) { $0.amountInput = "2,5" }
+        await store.send(.binding(.set(\.amountInput, "2.50"))) { $0.amountInput = "2.50" }
         await store.send(.continueTapped) { $0.step = .recipient }
 
         await store.send(.binding(.set(\.recipient, "bad"))) { $0.recipient = "bad" }

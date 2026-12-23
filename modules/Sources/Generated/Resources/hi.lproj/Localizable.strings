@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "नया वॉलेट नहीं बन सका। त्रुटि: %@ (कोड: %@)";
 "nighthawk.welcome.carousel.title1" = "डिफ़ॉल्ट रूप से निजी";
 "nighthawk.welcome.carousel.body1" = "सभी लेनदेन पूरी तरह निजी हैं। न पारदर्शी पते, न मेटाडेटा लीक। आपका वित्तीय जीवन आपका ही रहता है।";
-"nighthawk.welcome.carousel.title2" = "पीयर-टू-पीयर नेटवर्क";
-"nighthawk.welcome.carousel.body2" = "Tor के ज़रिए सीधे DarkFi नेटवर्क से जुड़ें। कोई बीच का सर्वर नहीं। भरोसा करने के लिए कोई एंडपॉइंट नहीं।";
+"nighthawk.welcome.carousel.title2" = "निजी कनेक्शन";
+"nighthawk.welcome.carousel.body2" = "वॉलेट Nym या Tor के ज़रिए जुड़ता है। एक सर्वर ब्लॉक पहुँचाता है। आपकी खर्च करने की कुंजियाँ कभी आपके फ़ोन से बाहर नहीं जातीं।";
 "nighthawk.welcome.carousel.title3" = "एन्क्रिप्टेड चैट";
 "nighthawk.welcome.carousel.body3" = "DarkIRC के ज़रिए एंड-टू-एंड एन्क्रिप्टेड संदेश भेजें। निजी बातचीत आपके वॉलेट में बनी है।";
 

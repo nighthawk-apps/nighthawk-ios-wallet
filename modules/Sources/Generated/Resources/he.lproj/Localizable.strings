@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "פרטי כברירת מחדל";
 "nighthawk.welcome.carousel.body1" = "כל העסקאות פרטיות לגמרי. בלי כתובות שקופות, בלי דליפת מטא-נתונים. החיים הפיננסיים שלך נשארים שלך.";
-"nighthawk.welcome.carousel.title2" = "רשת עמית לעמית";
-"nighthawk.welcome.carousel.body2" = "התחבר ישירות לרשת DarkFi דרך Tor. בלי שרתי ביניים. בלי נקודות קצה לסמוך עליהן.";
+"nighthawk.welcome.carousel.title2" = "חיבור פרטי";
+"nighthawk.welcome.carousel.body2" = "הארנק מתחבר דרך Nym או Tor. שרת מספק את הבלוקים. מפתחות ההוצאה שלך לעולם לא יוצאים מהטלפון.";
 "nighthawk.welcome.carousel.title3" = "צ'אט מוצפן";
 "nighthawk.welcome.carousel.body3" = "שלח הודעות מוצפנות מקצה לקצה דרך DarkIRC. תקשורת פרטית שמובנית בארנק.";
 "nighthawk.homeScreen.dex" = "DEX";

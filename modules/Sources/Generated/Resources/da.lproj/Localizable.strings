@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "Privat som standard";
 "nighthawk.welcome.carousel.body1" = "Alle transaktioner er fuldt private. Ingen transparente adresser, ingen læk af metadata. Dit økonomiske liv forbliver dit.";
-"nighthawk.welcome.carousel.title2" = "Peer-to-peer-netværk";
-"nighthawk.welcome.carousel.body2" = "Forbind direkte til DarkFi-netværket via Tor. Ingen mellemservere. Ingen endepunkter at stole på.";
+"nighthawk.welcome.carousel.title2" = "Privat forbindelse";
+"nighthawk.welcome.carousel.body2" = "Tegnebogen forbinder via Nym eller Tor. En server leverer blokkene. Dine forbrugsnøgler forlader aldrig din telefon.";
 "nighthawk.welcome.carousel.title3" = "Krypteret chat";
 "nighthawk.welcome.carousel.body3" = "Send end-to-end-krypterede beskeder via DarkIRC. Privat kommunikation bygget ind i din tegnebog.";
 "nighthawk.homeScreen.dex" = "DEX";

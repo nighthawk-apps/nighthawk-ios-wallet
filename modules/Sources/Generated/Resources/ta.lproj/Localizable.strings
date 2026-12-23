@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "இயல்பாகவே தனிப்பட்டது";
 "nighthawk.welcome.carousel.body1" = "அனைத்து பரிவர்த்தனைகளும் முழுமையாகத் தனிப்பட்டவை. வெளிப்படையான முகவரிகள் இல்லை, மெட்டாடேட்டா கசிவு இல்லை. உங்கள் நிதி வாழ்க்கை உங்களுடையதே.";
-"nighthawk.welcome.carousel.title2" = "பியர்-டு-பியர் நெட்வொர்க்";
-"nighthawk.welcome.carousel.body2" = "Tor வழியாக DarkFi நெட்வொர்க்குடன் நேரடியாக இணையுங்கள். இடைத்தரப்பு சேவையகங்கள் இல்லை. நம்ப வேண்டிய முனைப்புள்ளிகள் இல்லை.";
+"nighthawk.welcome.carousel.title2" = "தனிப்பட்ட இணைப்பு";
+"nighthawk.welcome.carousel.body2" = "பணப்பை Nym அல்லது Tor வழியாக இணைகிறது. ஒரு சேவையகம் தொகுதிகளை வழங்குகிறது. உங்கள் செலவுச் சாவிகள் ஒருபோதும் தொலைபேசியை விட்டு வெளியேறாது.";
 "nighthawk.welcome.carousel.title3" = "மறைகுறியாக்க அரட்டை";
 "nighthawk.welcome.carousel.body3" = "DarkIRC வழியாக முனை-முனை மறைகுறியாக்கச் செய்திகளை அனுப்புங்கள். வாலட்டில் அமைந்த தனிப்பட்ட தொடர்பு.";
 "nighthawk.homeScreen.dex" = "DEX";

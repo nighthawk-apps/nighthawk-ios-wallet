@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "Privat implicit";
 "nighthawk.welcome.carousel.body1" = "Toate tranzacțiile sunt complet private. Fără adrese transparente, fără scurgeri de metadate. Viața ta financiară rămâne a ta.";
-"nighthawk.welcome.carousel.title2" = "Rețea peer-to-peer";
-"nighthawk.welcome.carousel.body2" = "Conectează-te direct la rețeaua DarkFi prin Tor. Fără servere intermediare. Fără endpointuri în care să ai încredere.";
+"nighthawk.welcome.carousel.title2" = "Conexiune privată";
+"nighthawk.welcome.carousel.body2" = "Portofelul se conectează prin Nym sau Tor. Un server livrează blocurile. Cheile tale de cheltuire nu părăsesc niciodată telefonul.";
 "nighthawk.welcome.carousel.title3" = "Chat criptat";
 "nighthawk.welcome.carousel.body3" = "Trimite mesaje criptate capăt-la-capăt prin DarkIRC. Comunicare privată integrată în portofel.";
 "nighthawk.homeScreen.dex" = "DEX";

@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "डीफॉल्टने खाजगी";
 "nighthawk.welcome.carousel.body1" = "सर्व व्यवहार पूर्णपणे खाजगी आहेत. पारदर्शक पत्ते नाहीत, मेटाडेटा गळती नाही. तुमचे आर्थिक जीवन तुमचेच राहते.";
-"nighthawk.welcome.carousel.title2" = "पीअर-टू-पीअर नेटवर्क";
-"nighthawk.welcome.carousel.body2" = "Tor द्वारे DarkFi नेटवर्कशी थेट कनेक्ट व्हा. मध्यस्थ सर्व्हर नाहीत. विश्वास ठेवायचे एंडपॉइंट नाहीत.";
+"nighthawk.welcome.carousel.title2" = "खाजगी कनेक्शन";
+"nighthawk.welcome.carousel.body2" = "वॉलेट Nym किंवा Tor द्वारे जोडले जाते. एक सर्व्हर ब्लॉक पोहोचवतो. तुमच्या खर्चाच्या कळा कधीही तुमच्या फोनबाहेर जात नाहीत.";
 "nighthawk.welcome.carousel.title3" = "एनक्रिप्टेड चॅट";
 "nighthawk.welcome.carousel.body3" = "DarkIRC द्वारे एंड-टू-एंड एनक्रिप्टेड संदेश पाठवा. खाजगी संवाद तुमच्या वॉलेटमध्येच.";
 "nighthawk.homeScreen.dex" = "DEX";

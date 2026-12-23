@@ -39,7 +39,7 @@ final class DrkAmountTests: XCTestCase {
         }
         XCTAssertEqual(DrkAmount.fromDecimalString("0,5", separator: ","), 50_000_000)
         XCTAssertEqual(DrkAmount.fromDecimalString("7,", separator: ","), 700_000_000)
-        for wrong in ["1.000,5", "1,2,3", "12abc", "-1", "1e3", "", ",", "99999999999999999"] {
+        for wrong in ["1.000,5", "1,2,3", "12abc", "-1", "1e3", "", ",", "99999999999999999", "0,000000015"] {
             XCTAssertNil(DrkAmount.fromDecimalString(wrong, separator: ","), wrong)
         }
         // A thousands separator is not a decimal separator.

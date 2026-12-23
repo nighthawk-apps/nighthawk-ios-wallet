@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "ส่วนตัวเป็นค่าเริ่มต้น";
 "nighthawk.welcome.carousel.body1" = "ทุกธุรกรรมเป็นส่วนตัวทั้งหมด ไม่มีที่อยู่โปร่งใส ไม่มีเมตาดาต้ารั่วไหล ชีวิตการเงินของคุณยังเป็นของคุณ";
-"nighthawk.welcome.carousel.title2" = "เครือข่ายเพียร์ทูเพียร์";
-"nighthawk.welcome.carousel.body2" = "เชื่อมต่อตรงกับเครือข่าย DarkFi ผ่าน Tor ไม่มีเซิร์ฟเวอร์ตัวกลาง ไม่มีปลายทางที่ต้องไว้วางใจ";
+"nighthawk.welcome.carousel.title2" = "การเชื่อมต่อส่วนตัว";
+"nighthawk.welcome.carousel.body2" = "กระเป๋าเงินเชื่อมต่อผ่าน Nym หรือ Tor เซิร์ฟเวอร์เป็นผู้ส่งบล็อก กุญแจสำหรับใช้จ่ายไม่ออกจากโทรศัพท์ของคุณ";
 "nighthawk.welcome.carousel.title3" = "แชทเข้ารหัส";
 "nighthawk.welcome.carousel.body3" = "ส่งข้อความเข้ารหัสแบบต้นทางถึงปลายทางผ่าน DarkIRC การสื่อสารส่วนตัวที่อยู่ในกระเป๋า";
 "nighthawk.homeScreen.dex" = "DEX";

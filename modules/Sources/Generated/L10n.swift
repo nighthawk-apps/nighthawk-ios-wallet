@@ -2045,14 +2045,14 @@ public enum L10n {
       public enum Carousel {
         /// All transactions are fully private. No transparent addresses, no metadata leaks. Your financial life stays yours.
         public static let body1 = L10n.tr("Localizable", "nighthawk.welcome.carousel.body1", fallback: "All transactions are fully private. No transparent addresses, no metadata leaks. Your financial life stays yours.")
-        /// Connect directly to the DarkFi network via Tor. No intermediary servers. No endpoints to trust.
-        public static let body2 = L10n.tr("Localizable", "nighthawk.welcome.carousel.body2", fallback: "Connect directly to the DarkFi network via Tor. No intermediary servers. No endpoints to trust.")
+        /// The wallet connects through Nym or Tor. A server delivers the blocks. Your spending keys never leave your phone.
+        public static let body2 = L10n.tr("Localizable", "nighthawk.welcome.carousel.body2", fallback: "The wallet connects through Nym or Tor. A server delivers the blocks. Your spending keys never leave your phone.")
         /// Send end-to-end encrypted messages via DarkIRC. Private communication built into your wallet.
         public static let body3 = L10n.tr("Localizable", "nighthawk.welcome.carousel.body3", fallback: "Send end-to-end encrypted messages via DarkIRC. Private communication built into your wallet.")
         /// Private by Default
         public static let title1 = L10n.tr("Localizable", "nighthawk.welcome.carousel.title1", fallback: "Private by Default")
-        /// Peer-to-Peer Network
-        public static let title2 = L10n.tr("Localizable", "nighthawk.welcome.carousel.title2", fallback: "Peer-to-Peer Network")
+        /// Private Connection
+        public static let title2 = L10n.tr("Localizable", "nighthawk.welcome.carousel.title2", fallback: "Private Connection")
         /// Encrypted Chat
         public static let title3 = L10n.tr("Localizable", "nighthawk.welcome.carousel.title3", fallback: "Encrypted Chat")
       }

@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "Поверително по подразбиране";
 "nighthawk.welcome.carousel.body1" = "Всички трансакции са напълно поверителни. Без прозрачни адреси, без изтичане на метаданни. Финансовият ти живот остава твой.";
-"nighthawk.welcome.carousel.title2" = "P2P мрежа";
-"nighthawk.welcome.carousel.body2" = "Свържи се директно с мрежата на DarkFi чрез Tor. Без посреднически сървъри. Без крайни точки, на които да се доверяваш.";
+"nighthawk.welcome.carousel.title2" = "Поверителна връзка";
+"nighthawk.welcome.carousel.body2" = "Портфейлът се свързва чрез Nym или Tor. Сървър доставя блоковете. Ключовете ти за харчене никога не напускат телефона.";
 "nighthawk.welcome.carousel.title3" = "Криптиран чат";
 "nighthawk.welcome.carousel.body3" = "Изпращай съобщения с криптиране от край до край чрез DarkIRC. Поверителна комуникация, вградена в портфейла.";
 "nighthawk.homeScreen.dex" = "DEX";

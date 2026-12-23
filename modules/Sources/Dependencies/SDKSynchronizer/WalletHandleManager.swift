@@ -36,8 +36,6 @@ public final class WalletHandleManager: @unchecked Sendable {
 
     /// Default testnet lightwalletd (Cloudflare Tunnel, port 443).
     static let defaultDarkfidEndpoint = "https://testnet.lightwalletd.com"
-    /// UserDefaults key for custom server endpoint (set by ChangeServer feature).
-    static let serverEndpointKey = "darkfi_server_endpoint"
 
     private let lock = NSLock()
     private let stateLock = NSLock()
@@ -245,7 +243,7 @@ public final class WalletHandleManager: @unchecked Sendable {
         stopPolling()
         lock.lock()
         defer { lock.unlock() }
-        BlockTimestampIndex.reset()
+        SentTransactionTimes.reset()
         _handle = nil
         zeroizeSeedLocked()
         updateState(.zero)
@@ -257,7 +255,7 @@ public final class WalletHandleManager: @unchecked Sendable {
         stopPolling()
         lock.lock()
         defer { lock.unlock() }
-        BlockTimestampIndex.reset()
+        SentTransactionTimes.reset()
         _handle = nil
         zeroizeSeedLocked()
         updateState(.zero)

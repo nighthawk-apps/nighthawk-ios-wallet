@@ -311,8 +311,8 @@
 
 "nighthawk.welcome.carousel.title1" = "ডিফল্টেই গোপন";
 "nighthawk.welcome.carousel.body1" = "সব লেনদেন সম্পূর্ণ গোপন। স্বচ্ছ ঠিকানা নেই, মেটাডেটা ফাঁস হয় না। আপনার আর্থিক জীবন আপনারই থাকে।";
-"nighthawk.welcome.carousel.title2" = "পিয়ার-টু-পিয়ার নেটওয়ার্ক";
-"nighthawk.welcome.carousel.body2" = "Tor দিয়ে সরাসরি DarkFi নেটওয়ার্কে যুক্ত হন। মাঝে কোনো সার্ভার নেই। বিশ্বাস করার এন্ডপয়েন্ট নেই।";
+"nighthawk.welcome.carousel.title2" = "ব্যক্তিগত সংযোগ";
+"nighthawk.welcome.carousel.body2" = "ওয়ালেট Nym বা Tor দিয়ে যুক্ত হয়। একটি সার্ভার ব্লক পৌঁছে দেয়। আপনার খরচের কী কখনও ফোন ছেড়ে যায় না।";
 "nighthawk.welcome.carousel.title3" = "এনক্রিপ্টেড চ্যাট";
 "nighthawk.welcome.carousel.body3" = "DarkIRC দিয়ে এন্ড-টু-এন্ড এনক্রিপ্টেড বার্তা পাঠান। গোপন যোগাযোগ আপনার ওয়ালেটেই।";
 "nighthawk.homeScreen.dex" = "DEX";

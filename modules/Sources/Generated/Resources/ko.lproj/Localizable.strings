@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "새 지갑을 만들 수 없습니다. 오류: %@ (코드: %@)";
 "nighthawk.welcome.carousel.title1" = "기본이 비공개";
 "nighthawk.welcome.carousel.body1" = "모든 거래는 완전히 비공개입니다. 투명 주소도, 메타데이터 유출도 없습니다. 금융 생활은 여러분만의 것입니다.";
-"nighthawk.welcome.carousel.title2" = "피어 투 피어 네트워크";
-"nighthawk.welcome.carousel.body2" = "Tor를 통해 DarkFi 네트워크에 직접 연결합니다. 중개 서버도, 믿어야 할 엔드포인트도 없습니다.";
+"nighthawk.welcome.carousel.title2" = "비공개 연결";
+"nighthawk.welcome.carousel.body2" = "지갑은 Nym 또는 Tor를 통해 연결합니다. 블록은 서버가 전달합니다. 지출 키는 휴대전화 밖으로 나가지 않습니다.";
 "nighthawk.welcome.carousel.title3" = "암호화 채팅";
 "nighthawk.welcome.carousel.body3" = "DarkIRC로 종단간 암호화 메시지를 보내세요. 비공개 대화가 지갑에 들어 있습니다.";
 

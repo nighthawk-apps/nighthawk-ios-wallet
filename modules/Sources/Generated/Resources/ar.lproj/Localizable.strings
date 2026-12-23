@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "يتعذّر إنشاء محفظة جديدة. خطأ: ‎%@ (الرمز: ‎%@)";
 "nighthawk.welcome.carousel.title1" = "خاص افتراضيًا";
 "nighthawk.welcome.carousel.body1" = "كل المعاملات خاصة بالكامل. لا عناوين شفافة، ولا تسرّب للبيانات الوصفية. تبقى حياتك المالية لك.";
-"nighthawk.welcome.carousel.title2" = "شبكة نظير إلى نظير";
-"nighthawk.welcome.carousel.body2" = "اتّصل مباشرة بشبكة DarkFi عبر Tor. لا خوادم وسيطة، ولا نقاط نهاية تحتاج إلى الوثوق بها.";
+"nighthawk.welcome.carousel.title2" = "اتصال خاص";
+"nighthawk.welcome.carousel.body2" = "تتصل المحفظة عبر Nym أو Tor. يسلّم خادم الكتل. مفاتيح الإنفاق لا تغادر هاتفك أبدًا.";
 "nighthawk.welcome.carousel.title3" = "دردشة مشفّرة";
 "nighthawk.welcome.carousel.body3" = "أرسل رسائل مشفّرة طرفًا لطرف عبر DarkIRC. تواصل خاص مدمج في محفظتك.";
 

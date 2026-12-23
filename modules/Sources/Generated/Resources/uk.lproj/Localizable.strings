@@ -51,8 +51,8 @@
 "nighthawk.welcome.initialization.alert.cantCreateNewWallet.message" = "Не вдається створити гаманець. Помилка: %@ (код: %@)";
 "nighthawk.welcome.carousel.title1" = "Приватність за замовчуванням";
 "nighthawk.welcome.carousel.body1" = "Усі транзакції повністю приватні. Немає прозорих адрес і витоків метаданих. Ваші фінанси лишаються вашими.";
-"nighthawk.welcome.carousel.title2" = "Однорангова мережа";
-"nighthawk.welcome.carousel.body2" = "Підключайтеся до мережі DarkFi напряму через Tor. Без проміжних серверів. Без вузлів, яким треба довіряти.";
+"nighthawk.welcome.carousel.title2" = "Приватне з’єднання";
+"nighthawk.welcome.carousel.body2" = "Гаманець підключається через Nym або Tor. Блоки надсилає сервер. Ключі для витрат ніколи не залишають ваш телефон.";
 "nighthawk.welcome.carousel.title3" = "Зашифрований чат";
 "nighthawk.welcome.carousel.body3" = "Надсилайте повідомлення з наскрізним шифруванням через DarkIRC. Приватне спілкування вбудоване в гаманець.";
 

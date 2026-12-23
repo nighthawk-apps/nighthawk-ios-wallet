@@ -161,20 +161,10 @@ extension SDKSynchronizerClient: DependencyKey {
             guard let handle = WalletHandleManager.shared.handle else { return [] }
             let records = try handle.listTransactions()
             return records.map { record in
-                let minedHeight = record.blockHeight >= 0 ? BlockHeight(record.blockHeight) : nil
-                let blockTime = minedHeight.flatMap { BlockTimestampIndex.timestamp(forBlockHeight: $0) }
-                return DarkfiTransactionOverview(
-                    rawId: record.txHash,
-                    minedHeight: minedHeight,
-                    timestampEpochSeconds: blockTime ?? BlockTimestampIndex.timestamp(forTxHash: record.txHash),
-                    totalAtomicValue: record.netValueAtomic,
-                    fee: record.feeAtomic,
-                    isSending: record.isSent,
-                    status: record.status,
-                    contractSummary: record.contractSummary,
-                    recipientAddress: record.recipientAddress,
+                DarkfiTransactionOverview(
+                    record,
                     memo: try? handle.transactionPaymentMemo(txHash: record.txHash),
-                    syncMethod: DarkfiSyncMethod(record.syncMethod)
+                    sentAt: SentTransactionTimes.time(of: record.txHash)
                 )
             }
         },
@@ -298,7 +288,7 @@ extension SDKSynchronizerClient: DependencyKey {
             ))
 
             let sentAt = Date().timeIntervalSince1970
-            BlockTimestampIndex.note(txHash: txHash, sentAt: sentAt)
+            SentTransactionTimes.note(txHash: txHash, sentAt: sentAt)
             return DarkfiTransactionOverview(
                 rawId: txHash,
                 timestampEpochSeconds: sentAt,
@@ -494,7 +484,7 @@ extension SDKSynchronizerClient: DependencyKey {
             return Future<Void, Error> { promise in
                 Task.detached(priority: .userInitiated) {
                     do {
-                        BlockTimestampIndex.reset()
+                        SentTransactionTimes.reset()
                         // Real UniFFI rescan: rewind sync cursor, compact block cache, coins,
                         // Merkle tree, and transaction history back to genesis, then re-scan.
                         _ = try handle.handleReorgRecovery(rewindToHeight: 0)
@@ -578,6 +568,25 @@ private extension ProposalTally {
             passingEarly: tally.passingEarly,
             ownVote: tally.ownVote,
             ownVotePending: tally.ownVotePending
+        )
+    }
+}
+
+extension DarkfiTransactionOverview {
+    /// `sentAt` is the time shown until the transaction is in a block.
+    init(_ record: DrkTransactionRecord, memo: String?, sentAt: TimeInterval?) {
+        self.init(
+            rawId: record.txHash,
+            minedHeight: record.blockHeight >= 0 ? BlockHeight(record.blockHeight) : nil,
+            timestampEpochSeconds: record.timestampUnix.map { TimeInterval($0) } ?? sentAt,
+            totalAtomicValue: record.netValueAtomic,
+            fee: record.feeAtomic,
+            isSending: record.isSent,
+            status: record.status,
+            contractSummary: record.contractSummary,
+            recipientAddress: record.recipientAddress,
+            memo: memo,
+            syncMethod: DarkfiSyncMethod(record.syncMethod)
         )
     }
 }

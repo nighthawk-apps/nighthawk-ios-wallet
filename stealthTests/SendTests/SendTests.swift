@@ -9,12 +9,12 @@ import DerivationTool
 import Home
 import LocalAuthenticationClient
 import Models
-import SDKSynchronizer
 import SendFlow
 import Splash
 import UserPreferencesStorage
 import Utils
 @testable import DarkfiCore
+@testable import SDKSynchronizer
 @testable import UIComponents
 
 /// Live-testnet transfer integration. Requires local LWD on :9067.
@@ -62,6 +62,47 @@ final class SendTests: XCTestCase {
             isSending: true
         )
         XCTAssertEqual(TransactionState(from: freshPositive).drkAmount, -25_000_000)
+    }
+
+    func testATransactionIsConfirmedOnlyOnceItIsMined() {
+        func status(sending: Bool, height: BlockHeight?) -> TransactionState.Status {
+            TransactionState(from: DarkfiTransactionOverview(
+                rawId: "abc",
+                minedHeight: height,
+                totalAtomicValue: 1,
+                fee: 0,
+                isSending: sending
+            )).status
+        }
+        XCTAssertEqual(status(sending: true, height: nil), .sending)
+        XCTAssertEqual(status(sending: true, height: 7), .paid(success: true))
+        XCTAssertEqual(status(sending: false, height: nil), .receiving)
+        XCTAssertEqual(status(sending: false, height: 7), .received)
+    }
+
+    func testATransactionHasTheTimeOfItsBlock() {
+        func time(block: UInt64?, sentAt: TimeInterval?) -> TimeInterval? {
+            let record = DrkTransactionRecord(
+                txHash: "abc",
+                status: "Confirmed",
+                blockHeight: block == nil ? -1 : 109,
+                timestampUnix: block,
+                feeAtomic: 0,
+                isSent: true,
+                netValueAtomic: 1,
+                contractSummary: "Money: Transfer",
+                recipientAddress: nil,
+                syncMethod: .trialDecrypt
+            )
+            return DarkfiTransactionOverview(record, memo: nil, sentAt: sentAt).timestampEpochSeconds
+        }
+        XCTAssertEqual(time(block: 1_798_021_054, sentAt: 1_798_021_000), 1_798_021_054)
+        XCTAssertEqual(time(block: nil, sentAt: 1_798_021_000), 1_798_021_000)
+        XCTAssertNil(time(block: nil, sentAt: nil))
+    }
+
+    func testTheTimeNextToTheLabelUTCIsUTC() {
+        XCTAssertEqual(Date(timeIntervalSince1970: 1_766_000_000).timestamp(), "2025/12/17 19:33:20")
     }
 
     func testFullTransactionSyncAndTransferLiveTestnet() throws {
