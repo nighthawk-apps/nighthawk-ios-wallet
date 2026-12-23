@@ -66,6 +66,7 @@ extension Chat {
         ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
         return .run { send in
             await DarkircCryptoStore.shared.removeContact(id: contact.id)
+            await ChatOutboxStore.shared.removeAll(channel: contact.contactLabel)
             let contacts = await DarkircCryptoStore.shared.allContacts()
             let convos = await DarkircCryptoStore.shared.allConversations()
             await send(.dmContactsLoaded(contacts, convos))

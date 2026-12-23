@@ -119,6 +119,7 @@ extension Chat {
         case "/clear":
             state.channelMessages[channel.name] = []
             state.messages = []
+            ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
             return .none
         case "/me":
             return handleSlashMe(arg: arg, channelName: channel.name, state: &state)

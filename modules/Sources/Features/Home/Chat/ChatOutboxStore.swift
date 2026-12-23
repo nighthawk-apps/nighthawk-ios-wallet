@@ -195,6 +195,16 @@ public actor ChatOutboxStore {
         persist()
     }
 
+    /// Drop what still waits for a contact that was removed. It must not go to whoever is saved
+    /// next under that name.
+    public func removeAll(channel: String) {
+        ensureLoaded()
+        let isSame: (Record) -> Bool = { $0.channel.caseInsensitiveCompare(channel) == .orderedSame }
+        records.removeAll(where: isSame)
+        evicted.removeAll(where: isSame)
+        persist()
+    }
+
     public func clearAll() {
         records = []
         evicted = []

@@ -150,6 +150,7 @@ public struct ChatSettings {
                     if let removed {
                         await DarkircCryptoStore.shared.removeContact(id: removed.id)
                         await DarkircCryptoStore.shared.removeContact(byLabel: removed.nick)
+                        await ChatOutboxStore.shared.removeAll(channel: removed.nick)
                     }
                 }
             case .addContactDialog(.presented(.addTapped)):

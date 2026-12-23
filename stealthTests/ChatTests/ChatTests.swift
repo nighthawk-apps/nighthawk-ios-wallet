@@ -472,6 +472,12 @@ class ChatTests: XCTestCase {
         await outbox2.remove(id: queuedId)
         let afterRemove = await outbox2.loadAll()
         XCTAssertTrue(afterRemove.isEmpty)
+
+        _ = await outbox2.enqueue(channel: "Alice", text: "for Alice")
+        _ = await outbox2.enqueue(channel: "Bob", text: "for Bob")
+        await outbox2.removeAll(channel: "alice")
+        let afterContactRemoved = await ChatOutboxStore(fileURL: encryptedURL).loadAll()
+        XCTAssertEqual(afterContactRemoved.map(\.channel), ["Bob"])
     }
 
     func testChatReducer_OfflineSendQueuesAndTransitionsToSentOrFailed() async throws {
