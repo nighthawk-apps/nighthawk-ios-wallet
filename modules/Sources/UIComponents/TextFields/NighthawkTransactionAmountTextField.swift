@@ -101,26 +101,31 @@ extension DrkAmountRenderingView: UIKeyInput, UITextInputTraits {
         guard text.count == 1 && fractionalPlaces < 8 else { return }
 
         if text.isWholeNumber {
-            delegate?.textDidChange(
-                input == "0" ? text : "\(input)\(text)"
-            )
+            change(to: input == "0" ? text : "\(input)\(text)")
         } else if text == decimalSeparator && !input.contains(decimalSeparator) {
-            delegate?.textDidChange("\(input)\(decimalSeparator)")
+            change(to: "\(input)\(decimalSeparator)")
         }
     }
 
     public func deleteBackward() {
         guard input.count > 1 else {
-            delegate?.textDidChange("0")
+            change(to: "0")
             return
         }
 
-        delegate?.textDidChange(String(input.dropLast()))
+        change(to: String(input.dropLast()))
     }
 }
 
 // MARK: - Private implementation
 private extension DrkAmountRenderingView {
+    /// SwiftUI hands the new value back with the next screen update. A key that
+    /// comes before that must build on this one, or the amount loses a digit.
+    func change(to newInput: String) {
+        input = newInput
+        delegate?.textDidChange(newInput)
+    }
+
     var fractionalPlaces: Int {
         let parts = input.split(separator: decimalSeparator)
         if parts.count < 2 {

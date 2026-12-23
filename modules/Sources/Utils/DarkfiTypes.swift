@@ -33,11 +33,34 @@ extension DrkAmount {
         return formatter.string(from: value) ?? "0"
     }
 
-    /// Parse a user-entered decimal string into atomic DrkAmount.
-    public static func fromDecimalString(_ string: String, decimals: Int = drkDisplayDecimals) -> DrkAmount? {
-        guard let decimal = Decimal(string: string) else { return nil }
+    /// Parse a decimal string into atomic DrkAmount. The dot is always a decimal
+    /// separator, as in a payment link. `separator` is the one of the phone's region.
+    public static func fromDecimalString(
+        _ string: String,
+        decimals: Int = drkDisplayDecimals,
+        separator: String = Locale.current.decimalSeparator ?? "."
+    ) -> DrkAmount? {
+        guard let plain = plainDecimal(string, separator: separator), let decimal = Decimal(string: plain) else { return nil }
         let atomic = decimal * pow(10, decimals)
+        guard atomic <= Decimal(Int64.max) else { return nil }
         return NSDecimalNumber(decimal: atomic).int64Value
+    }
+
+    /// The number with ASCII digits and a dot. The keypad types the decimal
+    /// separator and the digits of the phone's region. `Decimal(string:)` stops
+    /// at the first character it does not know, so it reads "7,25" as 7.
+    private static func plainDecimal(_ string: String, separator: String) -> String? {
+        var plain = ""
+        for character in string {
+            if let digit = character.wholeNumberValue, digit < 10 {
+                plain.append(String(digit))
+            } else if character == "." || String(character) == separator, !plain.contains(".") {
+                plain.append(".")
+            } else {
+                return nil
+            }
+        }
+        return plain.contains(where: \.isNumber) ? plain : nil
     }
 
     // MARK: - Display helpers

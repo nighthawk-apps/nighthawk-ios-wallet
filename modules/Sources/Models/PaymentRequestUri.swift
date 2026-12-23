@@ -1,4 +1,5 @@
 import Foundation
+import Utils
 
 /// `drk:` payment invoice URI. Amount and memo are optional query items.
 /// Memo is UTF-8 then standard base64 in the query item.
@@ -15,12 +16,15 @@ public enum PaymentRequestUri {
         }
     }
 
+    /// An amount that is not a positive number is left out. The link always has a
+    /// dot as decimal separator, whatever the phone's region.
     public static func build(address: String, amount: String?, memo: String?) -> String {
         let cleanAddress = address.trimmingCharacters(in: .whitespacesAndNewlines)
         var parts = ["drk:\(cleanAddress)"]
         var query: [String] = []
-        if let amount = amount?.trimmingCharacters(in: .whitespacesAndNewlines), !amount.isEmpty {
-            query.append("amount=\(percentEncode(amount))")
+        if let amount = amount?.trimmingCharacters(in: .whitespacesAndNewlines),
+           let value = DrkAmount.from(decimalString: amount), value > 0 {
+            query.append("amount=\(value.inputDecimalString())")
         }
         if let memo = memo?.trimmingCharacters(in: .whitespacesAndNewlines), !memo.isEmpty {
             let data = Data(memo.utf8)

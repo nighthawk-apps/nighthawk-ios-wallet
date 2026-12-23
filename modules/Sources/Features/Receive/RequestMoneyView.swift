@@ -35,8 +35,10 @@ public struct RequestMoneyView: View {
 
                 NighthawkTextField(
                     placeholder: L10n.Nighthawk.RequestMoney.amount,
-                    text: $store.amount
+                    text: $store.amount,
+                    isValid: store.isAmountValid ? .valid : .invalid(error: "")
                 )
+                .keyboardType(.decimalPad)
                 NighthawkTextField(
                     placeholder: L10n.Nighthawk.RequestMoney.memo,
                     text: $store.memo
@@ -52,6 +54,7 @@ public struct RequestMoneyView: View {
                     store.send(.copyTapped)
                 }
                 .buttonStyle(.nighthawkPrimary())
+                .disabled(!store.isAmountValid)
             }
             .padding(24)
         }

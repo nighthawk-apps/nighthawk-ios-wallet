@@ -13,6 +13,11 @@ public struct RequestMoney {
         public var showCloseButton: Bool
         public var copied = false
 
+        public var isAmountValid: Bool {
+            let entered = amount.trimmingCharacters(in: .whitespacesAndNewlines)
+            return entered.isEmpty || DrkAmount.from(decimalString: entered).map { $0 > 0 } == true
+        }
+
         public var invoice: String {
             PaymentRequestUri.build(
                 address: address,

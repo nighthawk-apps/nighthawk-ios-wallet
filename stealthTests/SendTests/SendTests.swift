@@ -15,6 +15,7 @@ import Splash
 import UserPreferencesStorage
 import Utils
 @testable import DarkfiCore
+@testable import UIComponents
 
 /// Live-testnet transfer integration. Requires local LWD on :9067.
 /// Unavailable endpoints → XCTSkip (never soft-pass as success).
@@ -445,5 +446,26 @@ final class SendFlowAndSyncUnitTests: XCTestCase {
             state.lastAuthenticatedTime = now
         }
         await store.receive(.delegate(.initializeSDKAndLaunchWallet))
+    }
+}
+
+final class AmountFieldTests: XCTestCase {
+    private final class Recorder: DrkAmountRenderingViewDelegate {
+        var last = ""
+        func textDidChange(_ text: String) { last = text }
+    }
+
+    /// Keys can arrive faster than SwiftUI hands the new amount back.
+    @MainActor
+    func testFastTypingKeepsEveryDigit() {
+        let recorder = Recorder()
+        let field = DrkAmountRenderingView(tokenName: "DRK", decimalSeparator: ".")
+        field.delegate = recorder
+        ["7", ".", "2", "5"].forEach(field.insertText)
+        XCTAssertEqual(recorder.last, "7.25")
+        XCTAssertEqual(field.input, "7.25")
+        field.deleteBackward()
+        field.deleteBackward()
+        XCTAssertEqual(recorder.last, "7.")
     }
 }
