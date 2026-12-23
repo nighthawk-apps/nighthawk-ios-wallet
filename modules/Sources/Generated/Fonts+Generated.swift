@@ -14,16 +14,19 @@ public typealias SystemFont = FontConvertible.SystemFont
 
 // MARK: - Fonts
 
+/// The names are the ones iOS gives the fonts. For the weights inside a variable
+/// font iOS builds the name itself, so it is not the name that other tools show.
+/// `FontTests` checks that every font loads.
 public enum FontFamily {
     public enum PulpDisplay {
-        public static let bold = FontConvertible(name: "Outfit-Bold", family: "Outfit", path: "outfit.ttf")
-        public static let medium = FontConvertible(name: "Outfit-Medium", family: "Outfit", path: "outfit.ttf")
-        public static let regular = FontConvertible(name: "Outfit-Regular", family: "Outfit", path: "outfit.ttf")
+        public static let bold = FontConvertible(name: "Outfit-Thin_Bold", family: "Outfit", path: "outfit.ttf")
+        public static let medium = FontConvertible(name: "Outfit-Thin_Medium", family: "Outfit", path: "outfit.ttf")
+        public static let regular = FontConvertible(name: "Outfit-Thin_Regular", family: "Outfit", path: "outfit.ttf")
         public static let all: [FontConvertible] = [bold, medium, regular]
     }
     public enum SourceSans3 {
-        public static let medium = FontConvertible(name: "SourceSans3-Medium", family: "Source Sans 3", path: "source_sans_3.ttf")
-        public static let regular = FontConvertible(name: "SourceSans3-Regular", family: "Source Sans 3", path: "source_sans_3.ttf")
+        public static let medium = FontConvertible(name: "SourceSans3-Roman_Medium", family: "Source Sans 3", path: "source_sans_3.ttf")
+        public static let regular = FontConvertible(name: "SourceSans3-Roman_Regular", family: "Source Sans 3", path: "source_sans_3.ttf")
         public static let all: [FontConvertible] = [medium, regular]
     }
     public enum SourceSerif4 {
@@ -31,12 +34,12 @@ public enum FontFamily {
         public static let all: [FontConvertible] = [regular]
     }
     public enum IbmPlexSans {
-        public static let regular = FontConvertible(name: "IBMPlexSans-Regular", family: "IBM Plex Sans", path: "ibm_plex_sans.ttf")
+        public static let regular = FontConvertible(name: "IBMPlexSans", family: "IBM Plex Sans", path: "ibm_plex_sans.ttf")
         public static let all: [FontConvertible] = [regular]
     }
     public enum IbmPlexMono {
         public static let regular = FontConvertible(name: "IBMPlexMono-Regular", family: "IBM Plex Mono", path: "ibm_plex_mono.ttf")
-        public static let semiBold = FontConvertible(name: "IBMPlexMono-SemiBold", family: "IBM Plex Mono", path: "ibm_plex_mono_semibold.ttf")
+        public static let semiBold = FontConvertible(name: "IBMPlexMono-SmBld", family: "IBM Plex Mono", path: "ibm_plex_mono_semibold.ttf")
         public static let all: [FontConvertible] = [regular, semiBold]
     }
     public enum DejaVuSansMono {
@@ -72,7 +75,8 @@ public struct FontConvertible {
 
     public func font(size: CGFloat) -> SystemFont {
         guard let font = SystemFont(font: self, size: size) else {
-            fatalError("Unable to initialize font '\(name)' (\(family))")
+            assertionFailure("Unable to initialize font '\(name)' (\(family))")
+            return .systemFont(ofSize: size)
         }
         return font
     }
