@@ -94,7 +94,7 @@ public struct NighthawkScreenBackdrop: View {
             CyberpunkBackdrop()
         } else {
             Asset.Colors.Nighthawk.darkNavy.color
-                .ignoresSafeArea(edges: [.top, .horizontal])
+                .ignoresSafeArea()
         }
     }
 }
