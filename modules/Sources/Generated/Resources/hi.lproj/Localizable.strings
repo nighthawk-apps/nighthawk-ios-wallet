@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "समस्याओं के लिए शेष फिर से स्कैन करें";
 "nighthawk.settingsTab.alert.rescan.title" = "इस वॉलेट को फिर से स्कैन करें?";
 "nighthawk.settingsTab.alert.rescan.message" = "इतिहास की लंबाई के अनुसार दोबारा स्कैन में 10 घंटे तक लग सकते हैं। क्या स्कैन शुरू करें?";
-"nighthawk.settingsTab.alert.rescan.wipe" = "मिटाएँ";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "दोबारा स्कैन विफल";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "त्रुटि: %@ (कोड: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "रीवाइंड के बाद सिंक शुरू नहीं हो सका";

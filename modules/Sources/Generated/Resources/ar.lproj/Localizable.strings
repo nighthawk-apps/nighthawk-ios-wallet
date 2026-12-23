@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "أعد فحص أرصدة المحفظة لاستكشاف المشكلات";
 "nighthawk.settingsTab.alert.rescan.title" = "إعادة فحص هذه المحفظة؟";
 "nighthawk.settingsTab.alert.rescan.message" = "قد تستغرق إعادة الفحص حتى 10 ساعات حسب طول سجل معاملات محفظتك. هل تريد البدء؟";
-"nighthawk.settingsTab.alert.rescan.wipe" = "مسح";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "فشلت إعادة الفحص";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "خطأ: ‎%@ (الرمز: ‎%@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "يتعذّر بدء المزامنة بعد الإرجاع";

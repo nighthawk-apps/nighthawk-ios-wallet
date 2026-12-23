@@ -209,7 +209,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "Rescan wallet balances to troubleshoot issues";
 "nighthawk.settingsTab.alert.rescan.title" = "Rescan this wallet?";
 "nighthawk.settingsTab.alert.rescan.message" = "Rescanning may take up to 10 hours depending on the length of history of your wallet's transactions. Would you like to start a rescan?";
-"nighthawk.settingsTab.alert.rescan.wipe" = "Wipe";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "Rescan failed";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Error: %@ (code: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Can't start sync process after rewind";

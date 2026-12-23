@@ -1288,8 +1288,6 @@ public enum L10n {
           public static let message = L10n.tr("Localizable", "nighthawk.settingsTab.alert.rescan.message", fallback: "Rescanning may take up to 10 hours depending on the length of history of your wallet's transactions. Would you like to start a rescan?")
           /// Rescan this wallet?
           public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.alert.rescan.title", fallback: "Rescan this wallet?")
-          /// Wipe
-          public static let wipe = L10n.tr("Localizable", "nighthawk.settingsTab.alert.rescan.wipe", fallback: "Wipe")
           public enum CantStartSync {
             /// Error: %@ (code: %@)
             public static func message(_ p1: Any, _ p2: Any) -> String {

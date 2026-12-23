@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "Saldi opnieuw scannen om problemen op te lossen";
 "nighthawk.settingsTab.alert.rescan.title" = "Deze wallet opnieuw scannen?";
 "nighthawk.settingsTab.alert.rescan.message" = "Opnieuw scannen kan tot 10 uur duren, afhankelijk van de lengte van je transactiegeschiedenis. Wil je de scan starten?";
-"nighthawk.settingsTab.alert.rescan.wipe" = "Wissen";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "Opnieuw scannen mislukt";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Fout: %@ (code: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Synchronisatie kan na het terugspoelen niet starten";

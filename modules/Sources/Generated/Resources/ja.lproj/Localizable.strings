@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "問題の切り分けのため、ウォレット残高を再スキャンします";
 "nighthawk.settingsTab.alert.rescan.title" = "このウォレットを再スキャンしますか？";
 "nighthawk.settingsTab.alert.rescan.message" = "再スキャンは、取引履歴の長さによって最大10時間かかることがあります。始めますか？";
-"nighthawk.settingsTab.alert.rescan.wipe" = "ワイプ";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "再スキャンに失敗しました";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "エラー: %@（コード: %@）";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "巻き戻しのあと、同期を始められません";

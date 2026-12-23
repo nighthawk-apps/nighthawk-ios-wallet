@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "重新扫描钱包余额以排查问题";
 "nighthawk.settingsTab.alert.rescan.title" = "重新扫描此钱包？";
 "nighthawk.settingsTab.alert.rescan.message" = "重新扫描最多可能需要 10 小时，具体取决于钱包交易历史的长短。要开始重新扫描吗？";
-"nighthawk.settingsTab.alert.rescan.wipe" = "擦除";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "重新扫描失败";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "错误：%@（代码：%@）";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "回退后无法开始同步";

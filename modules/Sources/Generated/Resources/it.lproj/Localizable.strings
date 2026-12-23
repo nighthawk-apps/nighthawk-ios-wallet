@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "Scansiona di nuovo i saldi per risolvere i problemi";
 "nighthawk.settingsTab.alert.rescan.title" = "Scansionare di nuovo questo portafoglio?";
 "nighthawk.settingsTab.alert.rescan.message" = "Una nuova scansione può richiedere fino a 10 ore, in base alla lunghezza della cronologia delle transazioni. Vuoi avviarla?";
-"nighthawk.settingsTab.alert.rescan.wipe" = "Azzera";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "Nuova scansione non riuscita";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Errore: %@ (codice: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Impossibile avviare la sincronizzazione dopo il riavvolgimento";

@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "Reescaneie os saldos da carteira para investigar problemas";
 "nighthawk.settingsTab.alert.rescan.title" = "Reescanear esta carteira?";
 "nighthawk.settingsTab.alert.rescan.message" = "O reescaneamento pode levar até 10 horas, conforme o tamanho do histórico de transações da carteira. Quer começar um reescaneamento?";
-"nighthawk.settingsTab.alert.rescan.wipe" = "Limpar";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "O reescaneamento falhou";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Erro: %@ (código: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Não deu para iniciar a sincronização depois de rebobinar";

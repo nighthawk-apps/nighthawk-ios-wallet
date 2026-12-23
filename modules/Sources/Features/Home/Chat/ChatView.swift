@@ -54,6 +54,7 @@ struct ChatView: View {
                store.messages.isEmpty && store.channelMessages.isEmpty {
                 disconnectedView
             } else {
+                offlineBar
                 connectedView
             }
         }
@@ -490,6 +491,27 @@ extension ChatView {
 
 // MARK: - Disconnected State
 extension ChatView {
+    /// With messages on screen nothing else says that chat is off and new ones only wait.
+    @ViewBuilder
+    var offlineBar: some View {
+        if store.connectionState == .disconnected || store.connectionState == .error {
+            HStack(spacing: 8) {
+                Text(store.connectionState.label)
+                    .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
+                    .foregroundColor(StealthTheme.Colors.textMuted)
+                Spacer()
+                Button(store.isNodeOff ? L10n.Nighthawk.SettingsTab.ChatSettings.useEmbeddedTitle : L10n.Nighthawk.Chat.connect) {
+                    store.send(store.isNodeOff ? .settingsTapped : .connectTapped)
+                }
+                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
+                .foregroundColor(StealthTheme.Colors.primary)
+                .frame(minHeight: 44)
+            }
+            .padding(.horizontal, 16)
+            .background(StealthTheme.Colors.surfaceVariant)
+        }
+    }
+
     var disconnectedView: some View {
         VStack(spacing: 24) {
             Spacer()

@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "Pindai ulang saldo dompet untuk menelusuri masalah";
 "nighthawk.settingsTab.alert.rescan.title" = "Pindai ulang dompet ini?";
 "nighthawk.settingsTab.alert.rescan.message" = "Pemindaian ulang bisa memakan waktu hingga 10 jam, tergantung panjang riwayat transaksi dompet Anda. Mulai pemindaian ulang?";
-"nighthawk.settingsTab.alert.rescan.wipe" = "Kosongkan";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "Pemindaian ulang gagal";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Kesalahan: %@ (kode: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Tidak dapat memulai sinkronisasi setelah putar balik";

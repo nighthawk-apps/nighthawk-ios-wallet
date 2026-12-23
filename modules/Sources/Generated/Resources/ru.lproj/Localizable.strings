@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "Пересканировать балансы, чтобы устранить проблемы";
 "nighthawk.settingsTab.alert.rescan.title" = "Пересканировать этот кошелёк?";
 "nighthawk.settingsTab.alert.rescan.message" = "Повторное сканирование может занять до 10 часов в зависимости от длины истории транзакций. Начать сканирование?";
-"nighthawk.settingsTab.alert.rescan.wipe" = "Стереть";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "Не удалось пересканировать";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Ошибка: %@ (код: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Не удаётся запустить синхронизацию после отката";

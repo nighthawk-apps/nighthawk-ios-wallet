@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "Analyser à nouveau les soldes pour résoudre les problèmes";
 "nighthawk.settingsTab.alert.rescan.title" = "Analyser à nouveau ce portefeuille ?";
 "nighthawk.settingsTab.alert.rescan.message" = "Une nouvelle analyse peut prendre jusqu'à 10 heures selon la longueur de l'historique de vos transactions. Voulez-vous lancer l'analyse ?";
-"nighthawk.settingsTab.alert.rescan.wipe" = "Effacer";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "Échec de la nouvelle analyse";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Erreur : %@ (code : %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Impossible de lancer la synchro après le retour en arrière";

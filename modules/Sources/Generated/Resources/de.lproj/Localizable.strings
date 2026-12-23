@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "Guthaben erneut scannen, um Probleme zu beheben";
 "nighthawk.settingsTab.alert.rescan.title" = "Dieses Wallet erneut scannen?";
 "nighthawk.settingsTab.alert.rescan.message" = "Ein erneuter Scan kann je nach Länge deiner Transaktionshistorie bis zu 10 Stunden dauern. Möchtest du jetzt neu scannen?";
-"nighthawk.settingsTab.alert.rescan.wipe" = "Leeren";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "Erneuter Scan fehlgeschlagen";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Fehler: %@ (Code: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Synchronisierung kann nach dem Zurückspulen nicht gestartet werden";

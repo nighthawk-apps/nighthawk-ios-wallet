@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "Пересканувати баланси, щоб усунути проблеми";
 "nighthawk.settingsTab.alert.rescan.title" = "Пересканувати цей гаманець?";
 "nighthawk.settingsTab.alert.rescan.message" = "Повторне сканування може тривати до 10 годин залежно від довжини історії транзакцій. Почати сканування?";
-"nighthawk.settingsTab.alert.rescan.wipe" = "Стерти";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "Не вдалося пересканувати";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "Помилка: %@ (код: %@)";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "Не вдається запустити синхронізацію після відкоту";

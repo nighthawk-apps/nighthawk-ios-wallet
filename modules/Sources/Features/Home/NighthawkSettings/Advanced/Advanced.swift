@@ -182,7 +182,7 @@ extension AlertState where Action == Advanced.Action.Alert {
             }
 
             ButtonState(role: .destructive, action: .rescanConfirmed) {
-                TextState(L10n.Nighthawk.SettingsTab.Alert.Rescan.wipe)
+                TextState(L10n.Nighthawk.SettingsTab.rescanTitle)
             }
         } message: {
             TextState(L10n.Nighthawk.SettingsTab.Alert.Rescan.message)

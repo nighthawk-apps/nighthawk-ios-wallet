@@ -206,7 +206,6 @@
 "nighthawk.settingsTab.rescanSubtitle" = "重新掃描餘額以排除問題";
 "nighthawk.settingsTab.alert.rescan.title" = "要重新掃描這個錢包嗎？";
 "nighthawk.settingsTab.alert.rescan.message" = "依交易紀錄長度，重新掃描最多可能需要 10 小時。要開始掃描嗎？";
-"nighthawk.settingsTab.alert.rescan.wipe" = "清除";
 "nighthawk.settingsTab.alert.rescan.failed.title" = "重新掃描失敗";
 "nighthawk.settingsTab.alert.rescan.failed.message" = "錯誤：%@（代碼：%@）";
 "nighthawk.settingsTab.alert.rescan.cantStartSync.title" = "回捲後無法開始同步";
