@@ -286,13 +286,12 @@ extension DaoTxFlow.State {
 
     var amount: String? { DaoDecimalInput.normalizedPositive(amountInput) }
 
-    /// Funding cannot exceed the wallet balance. A proposal may ask for more
-    /// than the treasury holds today; the review step warns about it.
+    /// Funding cannot exceed the wallet balance, a proposal cannot exceed what
+    /// the treasury holds: drk refuses both.
     var amountExceedsAvailable: Bool {
-        guard let amount, let available = selectedToken?.available,
-              let wanted = DrkAmount.from(decimalString: amount),
-              let have = DrkAmount.from(decimalString: available)
-        else { return false }
+        guard let amount, let wanted = DrkAmount.from(decimalString: amount) else { return false }
+        guard let available = selectedToken?.available else { return kind == .propose }
+        guard let have = DrkAmount.from(decimalString: available) else { return false }
         return wanted > have
     }
 
@@ -321,8 +320,7 @@ extension DaoTxFlow.State {
     var canContinue: Bool {
         switch step {
         case .amount:
-            guard amount != nil else { return false }
-            return kind == .propose || !amountExceedsAvailable
+            return amount != nil && !amountExceedsAvailable
         case .recipient:
             return isRecipientValid
         case .duration:

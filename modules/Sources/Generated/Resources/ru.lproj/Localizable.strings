@@ -726,7 +726,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "Может видеть голоса и выплачивать принятые предложения.";
 "nighthawk.daoHub.shareHint" = "Покажите QR-код, который участник сканирует, чтобы импортировать этот DAO. Каждый вариант передаёт только ключи, нужные для этой роли.";
 "nighthawk.daoHub.shareProposer" = "Инициатор";
-"nighthawk.daoHub.shareProposerHint" = "Может предлагать выплаты.";
+"nighthawk.daoHub.shareProposerHint" = "Может предлагать выплаты и видеть казну.";
 "nighthawk.daoHub.shareVoter" = "Голосующий";
 "nighthawk.daoHub.shareVoterHint" = "Может видеть предложения и голосовать.";
 "nighthawk.daoHub.startDao" = "Создать DAO";
@@ -751,10 +751,10 @@
 "nighthawk.daoHub.tokensAmount" = "%@ токенов";
 "nighthawk.daoHub.transaction" = "Транзакция";
 "nighthawk.daoHub.treasuryEmpty" = "Казна пуста.";
+"nighthawk.daoHub.treasuryNoKey" = "У этого кошелька нет ключа для просмотра казны.";
 "nighthawk.daoHub.treasuryHolds" = "В казне %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "В казне пока нет %@.";
 "nighthawk.daoHub.treasuryOf" = "Казна %@";
-"nighthawk.daoHub.treasuryShortNote" = "Сейчас в казне меньше этой суммы. Выплата возможна, только когда средств будет достаточно.";
 "nighthawk.daoHub.tryAgain" = "Повторить";
 "nighthawk.daoHub.voteHint" = "Ваш голос учитывается всеми вашими токенами управления. Он тайный, и его нельзя изменить.";
 "nighthawk.daoHub.voteNo" = "Нет";

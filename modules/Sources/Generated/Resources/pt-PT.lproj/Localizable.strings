@@ -726,7 +726,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "Pode ver os votos e pagar propostas aprovadas.";
 "nighthawk.daoHub.shareHint" = "Mostre um código QR que um membro digitaliza para importar esta DAO. Cada opção partilha apenas as chaves de que essa função precisa.";
 "nighthawk.daoHub.shareProposer" = "Proponente";
-"nighthawk.daoHub.shareProposerHint" = "Pode propor pagamentos.";
+"nighthawk.daoHub.shareProposerHint" = "Pode propor pagamentos e ver a tesouraria.";
 "nighthawk.daoHub.shareVoter" = "Votante";
 "nighthawk.daoHub.shareVoterHint" = "Pode ver propostas e votar.";
 "nighthawk.daoHub.startDao" = "Começar uma DAO";
@@ -751,10 +751,10 @@
 "nighthawk.daoHub.tokensAmount" = "%@ tokens";
 "nighthawk.daoHub.transaction" = "Transação";
 "nighthawk.daoHub.treasuryEmpty" = "A tesouraria está vazia.";
+"nighthawk.daoHub.treasuryNoKey" = "Esta carteira não tem chave para ver a tesouraria.";
 "nighthawk.daoHub.treasuryHolds" = "A tesouraria tem %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "A tesouraria ainda não tem %@.";
 "nighthawk.daoHub.treasuryOf" = "Tesouraria de %@";
-"nighthawk.daoHub.treasuryShortNote" = "A tesouraria tem hoje menos do que isto. Só pode pagar quando tiver o suficiente.";
 "nighthawk.daoHub.tryAgain" = "Tentar de novo";
 "nighthawk.daoHub.voteHint" = "O seu voto conta com todos os seus tokens de governação. É privado e não pode ser alterado.";
 "nighthawk.daoHub.voteNo" = "Votar não";

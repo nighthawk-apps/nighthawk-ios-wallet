@@ -97,7 +97,7 @@ private extension DaoTxFlowView {
             )
             .frame(maxWidth: .infinity)
             Text(amountHint)
-                .caption(color: store.kind == .fund && store.amountExceedsAvailable
+                .caption(color: store.amountExceedsAvailable
                     ? StealthTheme.Colors.statusDanger
                     : Asset.Colors.Nighthawk.parmaviolet.color)
                 .multilineTextAlignment(.center)
@@ -427,11 +427,7 @@ private extension DaoTxFlowView {
     var reviewNotes: [String] {
         switch store.kind {
         case .propose:
-            var notes = [L10n.Nighthawk.DaoHub.proposeNote]
-            if store.amountExceedsAvailable || store.selectedToken?.available == nil {
-                notes.insert(L10n.Nighthawk.DaoHub.treasuryShortNote, at: 0)
-            }
-            return notes
+            return [L10n.Nighthawk.DaoHub.proposeNote]
         case .fund:
             return [L10n.Nighthawk.DaoHub.fundNote]
         case .vote:

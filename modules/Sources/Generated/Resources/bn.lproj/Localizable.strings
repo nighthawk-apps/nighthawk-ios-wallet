@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "ভোট দেখে পাস হওয়া প্রস্তাব পরিশোধ করতে পারে।";
 "nighthawk.daoHub.shareHint" = "সদস্য স্ক্যান করে এই DAO আমদানি করতে পারে এমন QR কোড দেখান। প্রতিটি পছন্দ শুধু সেই ভূমিকার প্রয়োজনীয় কী শেয়ার করে।";
 "nighthawk.daoHub.shareProposer" = "প্রস্তাবক";
-"nighthawk.daoHub.shareProposerHint" = "পেমেন্ট প্রস্তাব করতে পারে।";
+"nighthawk.daoHub.shareProposerHint" = "পেমেন্ট প্রস্তাব করতে ও কোষাগার দেখতে পারে।";
 "nighthawk.daoHub.shareVoter" = "ভোটার";
 "nighthawk.daoHub.shareVoterHint" = "প্রস্তাব দেখে ভোট দিতে পারে।";
 "nighthawk.daoHub.startDao" = "DAO শুরু করুন";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "লেনদেন";
 "nighthawk.daoHub.treasury" = "কোষাগার";
 "nighthawk.daoHub.treasuryEmpty" = "কোষাগার খালি।";
+"nighthawk.daoHub.treasuryNoKey" = "কোষাগার দেখার কী এই ওয়ালেটে নেই।";
 "nighthawk.daoHub.treasuryHolds" = "ট্রেজারিতে %@ %@ আছে।";
 "nighthawk.daoHub.treasuryHoldsNone" = "ট্রেজারিতে এখনও কোনো %@ নেই।";
 "nighthawk.daoHub.treasuryOf" = "%@ ট্রেজারি";
-"nighthawk.daoHub.treasuryShortNote" = "ট্রেজারিতে আজ এর চেয়ে কম আছে। যথেষ্ট হলেই পরিশোধ করতে পারবে।";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "আপনার সব গভর্ন্যান্স টোকেন দিয়ে ভোট গণনা হবে। ভোট ব্যক্তিগত এবং বদলানো যাবে না।";
 "nighthawk.daoHub.voteNo" = "না ভোট";

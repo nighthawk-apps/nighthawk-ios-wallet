@@ -752,7 +752,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "Може бачити голоси й виплачувати ухвалені пропозиції.";
 "nighthawk.daoHub.shareHint" = "Покажіть QR-код, який учасник сканує, щоб імпортувати цей DAO. Кожен варіант передає лише ключі, потрібні для цієї ролі.";
 "nighthawk.daoHub.shareProposer" = "Ініціатор";
-"nighthawk.daoHub.shareProposerHint" = "Може пропонувати виплати.";
+"nighthawk.daoHub.shareProposerHint" = "Може пропонувати виплати й бачити скарбницю.";
 "nighthawk.daoHub.shareVoter" = "Голосуючий";
 "nighthawk.daoHub.shareVoterHint" = "Може бачити пропозиції й голосувати.";
 "nighthawk.daoHub.startDao" = "Створити DAO";
@@ -777,10 +777,10 @@
 "nighthawk.daoHub.tokensAmount" = "%@ токенів";
 "nighthawk.daoHub.transaction" = "Транзакція";
 "nighthawk.daoHub.treasuryEmpty" = "Скарбниця порожня.";
+"nighthawk.daoHub.treasuryNoKey" = "Цей гаманець не має ключа для перегляду скарбниці.";
 "nighthawk.daoHub.treasuryHolds" = "У скарбниці %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "У скарбниці ще немає %@.";
 "nighthawk.daoHub.treasuryOf" = "Скарбниця %@";
-"nighthawk.daoHub.treasuryShortNote" = "Сьогодні в скарбниці менше за цю суму. Виплата можлива, лише коли коштів буде достатньо.";
 "nighthawk.daoHub.tryAgain" = "Спробувати знову";
 "nighthawk.daoHub.voteHint" = "Ваш голос ураховується всіма вашими токенами управління. Він приватний, і його не можна змінити.";
 "nighthawk.daoHub.voteNo" = "Ні";

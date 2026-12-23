@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "मतानि द्रष्टुं स्वीकृतान् प्रस्तावन् वितरितुं च शक्नोति।";
 "nighthawk.daoHub.shareHint" = "एतत् DAO आयातयितुं सदस्यपठ्यं QR दर्शयतु। प्रत्येकः विकल्पः केवलं तस्या भूमिकायाः आवश्यकाः कुञ्जिकाः सहभाजयति।";
 "nighthawk.daoHub.shareProposer" = "प्रस्तावकः";
-"nighthawk.daoHub.shareProposerHint" = "भुगतानानि प्रस्तावितुं शक्नोति।";
+"nighthawk.daoHub.shareProposerHint" = "भुगतानानि प्रस्तावितुं कोषागारं द्रष्टुं च शक्नोति।";
 "nighthawk.daoHub.shareVoter" = "मतदाता";
 "nighthawk.daoHub.shareVoterHint" = "प्रस्तावान् द्रष्टुं मतं दातुं च शक्नोति।";
 "nighthawk.daoHub.startDao" = "DAO आरभतु";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "व्यवहारः";
 "nighthawk.daoHub.treasury" = "कोषागारम्";
 "nighthawk.daoHub.treasuryEmpty" = "कोषागारं शून्यम्।";
+"nighthawk.daoHub.treasuryNoKey" = "अस्मिन् कोषपुटे कोषागारं द्रष्टुं कुञ्जिका नास्ति।";
 "nighthawk.daoHub.treasuryHolds" = "कोषः %@ %@ धारयति।";
 "nighthawk.daoHub.treasuryHoldsNone" = "कोषः अद्यापि %@ न धारयति।";
 "nighthawk.daoHub.treasuryOf" = "%@ कोषः";
-"nighthawk.daoHub.treasuryShortNote" = "अद्य कोषे एतस्मात् न्यूनम् अस्ति। पर्याप्तं धारयति चेदेव दातुं शक्नोति।";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "भवतः मतं सर्वैः शासनटोकनैः गण्यते। तत् गुप्तम्, परिवर्तयितुं न शक्यते।";
 "nighthawk.daoHub.voteNo" = "न मतम्";

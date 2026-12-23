@@ -803,8 +803,8 @@ public enum L10n {
       public static let shareHint = L10n.tr("Localizable", "nighthawk.daoHub.shareHint", fallback: "Show a QR code a member scans to import this DAO. Each choice shares only the keys that role needs.")
       /// Proposer
       public static let shareProposer = L10n.tr("Localizable", "nighthawk.daoHub.shareProposer", fallback: "Proposer")
-      /// Can propose payments.
-      public static let shareProposerHint = L10n.tr("Localizable", "nighthawk.daoHub.shareProposerHint", fallback: "Can propose payments.")
+      /// Can propose payments and see the treasury.
+      public static let shareProposerHint = L10n.tr("Localizable", "nighthawk.daoHub.shareProposerHint", fallback: "Can propose payments and see the treasury.")
       /// Voter
       public static let shareVoter = L10n.tr("Localizable", "nighthawk.daoHub.shareVoter", fallback: "Voter")
       /// Can see proposals and vote.
@@ -871,6 +871,8 @@ public enum L10n {
       public static func treasuryHolds(_ p1: Any, _ p2: Any) -> String {
         return L10n.tr("Localizable", "nighthawk.daoHub.treasuryHolds", String(describing: p1), String(describing: p2), fallback: "The treasury holds %@ %@.")
       }
+      /// This wallet has no key to see the treasury.
+      public static let treasuryNoKey = L10n.tr("Localizable", "nighthawk.daoHub.treasuryNoKey", fallback: "This wallet has no key to see the treasury.")
       /// The treasury holds no %@ yet.
       public static func treasuryHoldsNone(_ p1: Any) -> String {
         return L10n.tr("Localizable", "nighthawk.daoHub.treasuryHoldsNone", String(describing: p1), fallback: "The treasury holds no %@ yet.")
@@ -879,8 +881,6 @@ public enum L10n {
       public static func treasuryOf(_ p1: Any) -> String {
         return L10n.tr("Localizable", "nighthawk.daoHub.treasuryOf", String(describing: p1), fallback: "%@ treasury")
       }
-      /// The treasury holds less than this today. It can pay only once it holds enough.
-      public static let treasuryShortNote = L10n.tr("Localizable", "nighthawk.daoHub.treasuryShortNote", fallback: "The treasury holds less than this today. It can pay only once it holds enough.")
       /// Try again
       public static let tryAgain = L10n.tr("Localizable", "nighthawk.daoHub.tryAgain", fallback: "Try again")
       /// Your vote counts with all your governance tokens. It is private and cannot be changed.

@@ -746,7 +746,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "투표를 보고 통과된 제안을 지급할 수 있습니다.";
 "nighthawk.daoHub.shareHint" = "멤버가 스캔해 이 DAO를 가져올 QR 코드를 표시합니다. 선택마다 그 역할에 필요한 키만 공유됩니다.";
 "nighthawk.daoHub.shareProposer" = "제안자";
-"nighthawk.daoHub.shareProposerHint" = "지급을 제안할 수 있습니다.";
+"nighthawk.daoHub.shareProposerHint" = "지급을 제안하고 금고를 볼 수 있습니다.";
 "nighthawk.daoHub.shareVoter" = "투표자";
 "nighthawk.daoHub.shareVoterHint" = "제안을 보고 투표할 수 있습니다.";
 "nighthawk.daoHub.startDao" = "DAO 시작";
@@ -771,10 +771,10 @@
 "nighthawk.daoHub.tokensAmount" = "토큰 %@개";
 "nighthawk.daoHub.transaction" = "거래";
 "nighthawk.daoHub.treasuryEmpty" = "금고가 비어 있습니다.";
+"nighthawk.daoHub.treasuryNoKey" = "이 지갑에는 금고를 볼 수 있는 키가 없습니다.";
 "nighthawk.daoHub.treasuryHolds" = "금고에 %@ %@이(가) 있습니다.";
 "nighthawk.daoHub.treasuryHoldsNone" = "금고에 아직 %@이(가) 없습니다.";
 "nighthawk.daoHub.treasuryOf" = "%@ 금고";
-"nighthawk.daoHub.treasuryShortNote" = "오늘 금고 잔액이 이 금액보다 적습니다. 잔액이 충분해야 지급할 수 있습니다.";
 "nighthawk.daoHub.tryAgain" = "다시 시도";
 "nighthawk.daoHub.voteHint" = "보유한 거버넌스 토큰 전부로 투표합니다. 비공개이며 변경할 수 없습니다.";
 "nighthawk.daoHub.voteNo" = "아니요";

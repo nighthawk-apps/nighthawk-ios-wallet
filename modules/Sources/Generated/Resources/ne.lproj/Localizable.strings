@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "मत हेर्न र पारित प्रस्तावको भुक्तानी गर्न सक्छ।";
 "nighthawk.daoHub.shareHint" = "यो DAO आयात गर्न सदस्यले स्क्यान गर्ने QR कोड देखाउनुहोस्। प्रत्येक विकल्पले त्यो भूमिकाका लागि चाहिने साँचो मात्र साझा गर्छ।";
 "nighthawk.daoHub.shareProposer" = "प्रस्तावकर्ता";
-"nighthawk.daoHub.shareProposerHint" = "भुक्तानी प्रस्ताव गर्न सक्छ।";
+"nighthawk.daoHub.shareProposerHint" = "भुक्तानी प्रस्ताव गर्न र कोष हेर्न सक्छ।";
 "nighthawk.daoHub.shareVoter" = "मतदाता";
 "nighthawk.daoHub.shareVoterHint" = "प्रस्ताव हेर्न र मत दिन सक्छ।";
 "nighthawk.daoHub.startDao" = "DAO सुरु गर्नुहोस्";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "कारोबार";
 "nighthawk.daoHub.treasury" = "कोष";
 "nighthawk.daoHub.treasuryEmpty" = "कोष खाली छ।";
+"nighthawk.daoHub.treasuryNoKey" = "यो वालेटसँग कोष हेर्ने साँचो छैन।";
 "nighthawk.daoHub.treasuryHolds" = "कोषमा %@ %@ छ।";
 "nighthawk.daoHub.treasuryHoldsNone" = "कोषमा अहिलेसम्म %@ छैन।";
 "nighthawk.daoHub.treasuryOf" = "%@ कोष";
-"nighthawk.daoHub.treasuryShortNote" = "कोषमा आज यति छैन। पर्याप्त भएपछि मात्र तिर्न सक्छ।";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "तपाईंको मत तपाईंका सबै शासन टोकनले गनिन्छ। यो निजी छ र बदल्न सकिँदैन।";
 "nighthawk.daoHub.voteNo" = "होइन मत";

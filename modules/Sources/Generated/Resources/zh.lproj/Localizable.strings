@@ -727,7 +727,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "可以查看投票结果，并为已通过的提案拨款。";
 "nighthawk.daoHub.shareHint" = "显示 QR 码，供成员扫描以导入此 DAO。每个选项只分享该角色所需的密钥。";
 "nighthawk.daoHub.shareProposer" = "提案人";
-"nighthawk.daoHub.shareProposerHint" = "可以提议付款。";
+"nighthawk.daoHub.shareProposerHint" = "可以提议付款并查看金库。";
 "nighthawk.daoHub.shareVoter" = "投票者";
 "nighthawk.daoHub.shareVoterHint" = "可以查看提案并投票。";
 "nighthawk.daoHub.startDao" = "发起 DAO";
@@ -752,10 +752,10 @@
 "nighthawk.daoHub.tokensAmount" = "%@ 个代币";
 "nighthawk.daoHub.transaction" = "交易";
 "nighthawk.daoHub.treasuryEmpty" = "资金库是空的。";
+"nighthawk.daoHub.treasuryNoKey" = "此钱包没有查看金库的密钥。";
 "nighthawk.daoHub.treasuryHolds" = "资金库持有 %@ %@。";
 "nighthawk.daoHub.treasuryHoldsNone" = "资金库还没有 %@。";
 "nighthawk.daoHub.treasuryOf" = "%@ 资金库";
-"nighthawk.daoHub.treasuryShortNote" = "资金库目前余额不足。余额足够后才能支付。";
 "nighthawk.daoHub.tryAgain" = "重试";
 "nighthawk.daoHub.voteHint" = "你的投票按你持有的全部治理代币计权。投票保密且不可更改。";
 "nighthawk.daoHub.voteNo" = "否";

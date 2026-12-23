@@ -727,7 +727,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "يمكنه رؤية الأصوات وصرف المقترحات المعتمدة.";
 "nighthawk.daoHub.shareHint" = "اعرض رمز QR يمسحه عضو لاستيراد DAO هذه. كل خيار يشارك فقط المفاتيح التي يحتاجها ذلك الدور.";
 "nighthawk.daoHub.shareProposer" = "مقترِح";
-"nighthawk.daoHub.shareProposerHint" = "يمكنه اقتراح دفعات.";
+"nighthawk.daoHub.shareProposerHint" = "يمكنه اقتراح الدفعات ورؤية الخزينة.";
 "nighthawk.daoHub.shareVoter" = "مصوّت";
 "nighthawk.daoHub.shareVoterHint" = "يمكنه رؤية المقترحات والتصويت.";
 "nighthawk.daoHub.startDao" = "بدء DAO";
@@ -752,10 +752,10 @@
 "nighthawk.daoHub.tokensAmount" = "%@ رمز";
 "nighthawk.daoHub.transaction" = "معاملة";
 "nighthawk.daoHub.treasuryEmpty" = "الخزينة فارغة.";
+"nighthawk.daoHub.treasuryNoKey" = "لا تملك هذه المحفظة مفتاحًا لرؤية الخزينة.";
 "nighthawk.daoHub.treasuryHolds" = "لدى الخزينة %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "لا يوجد %@ في الخزينة بعد.";
 "nighthawk.daoHub.treasuryOf" = "خزينة %@";
-"nighthawk.daoHub.treasuryShortNote" = "رصيد الخزينة اليوم أقل من هذا المبلغ. لا يمكن الدفع إلا عند توفر الرصيد الكافي.";
 "nighthawk.daoHub.tryAgain" = "حاول مرة أخرى";
 "nighthawk.daoHub.voteHint" = "يُحتسب صوتك بكل رموز الحوكمة التي تملكها. الصوت خاص ولا يمكن تغييره.";
 "nighthawk.daoHub.voteNo" = "لا";

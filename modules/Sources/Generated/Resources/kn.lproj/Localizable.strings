@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "ಮತಗಳನ್ನು ನೋಡಿ ಅಂಗೀಕೃತ ಪ್ರಸ್ತಾಪಗಳಿಗೆ ಪಾವತಿಸಬಹುದು.";
 "nighthawk.daoHub.shareHint" = "ಸದಸ್ಯರು ಈ DAO ಆಮದು ಮಾಡಲು ಸ್ಕ್ಯಾನ್ ಮಾಡುವ QR ಕೋಡ್ ತೋರಿಸಿ. ಪ್ರತಿ ಆಯ್ಕೆ ಆ ಪಾತ್ರಕ್ಕೆ ಬೇಕಾದ ಕೀಗಳನ್ನು ಮಾತ್ರ ಹಂಚುತ್ತದೆ.";
 "nighthawk.daoHub.shareProposer" = "ಪ್ರಸ್ತಾಪಕ";
-"nighthawk.daoHub.shareProposerHint" = "ಪಾವತಿಗಳನ್ನು ಪ್ರಸ್ತಾಪಿಸಬಹುದು.";
+"nighthawk.daoHub.shareProposerHint" = "ಪಾವತಿಗಳನ್ನು ಪ್ರಸ್ತಾಪಿಸಬಹುದು ಮತ್ತು ಖಜಾನೆಯನ್ನು ನೋಡಬಹುದು.";
 "nighthawk.daoHub.shareVoter" = "ಮತದಾರ";
 "nighthawk.daoHub.shareVoterHint" = "ಪ್ರಸ್ತಾಪಗಳನ್ನು ನೋಡಿ ಮತ ಚಲಾಯಿಸಬಹುದು.";
 "nighthawk.daoHub.startDao" = "DAO ಪ್ರಾರಂಭಿಸಿ";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "ವಹಿವಾಟು";
 "nighthawk.daoHub.treasury" = "ಖಜಾನೆ";
 "nighthawk.daoHub.treasuryEmpty" = "ಖಜಾನೆ ಖಾಲಿಯಾಗಿದೆ.";
+"nighthawk.daoHub.treasuryNoKey" = "ಖಜಾನೆಯನ್ನು ನೋಡಲು ಈ ವಾಲೆಟ್‌ನಲ್ಲಿ ಕೀ ಇಲ್ಲ.";
 "nighthawk.daoHub.treasuryHolds" = "ಖಜಾನೆಯಲ್ಲಿ %@ %@ ಇದೆ.";
 "nighthawk.daoHub.treasuryHoldsNone" = "ಖಜಾನೆಯಲ್ಲಿ ಇನ್ನೂ %@ ಇಲ್ಲ.";
 "nighthawk.daoHub.treasuryOf" = "%@ ಖಜಾನೆ";
-"nighthawk.daoHub.treasuryShortNote" = "ಇಂದು ಖಜಾನೆಯಲ್ಲಿ ಇದಕ್ಕಿಂತ ಕಡಿಮೆ ಇದೆ. ಸಾಕಷ್ಟು ಇದ್ದ ನಂತರವೇ ಪಾವತಿಸಬಹುದು.";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "ನಿಮ್ಮ ಮತ ನಿಮ್ಮ ಎಲ್ಲಾ ಆಡಳಿತ ಟೋಕನ್‌ಗಳೊಂದಿಗೆ ಎಣಿಕೆಯಾಗುತ್ತದೆ. ಅದು ಖಾಸಗಿ ಮತ್ತು ಬದಲಾಯಿಸಲಾಗದು.";
 "nighthawk.daoHub.voteNo" = "ಇಲ್ಲ ಮತ";

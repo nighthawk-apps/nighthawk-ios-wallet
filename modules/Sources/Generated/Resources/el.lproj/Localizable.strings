@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "Μπορεί να βλέπει ψήφους και να εκταμιεύει εγκεκριμένες προτάσεις.";
 "nighthawk.daoHub.shareHint" = "Εμφανίστε έναν κωδικό QR που σαρώνει ένα μέλος για να εισαγάγει αυτό το DAO. Κάθε επιλογή κοινοποιεί μόνο τα κλειδιά που χρειάζεται ο ρόλος.";
 "nighthawk.daoHub.shareProposer" = "Προτείνων";
-"nighthawk.daoHub.shareProposerHint" = "Μπορεί να προτείνει πληρωμές.";
+"nighthawk.daoHub.shareProposerHint" = "Μπορεί να προτείνει πληρωμές και να βλέπει το ταμείο.";
 "nighthawk.daoHub.shareVoter" = "Ψηφοφόρος";
 "nighthawk.daoHub.shareVoterHint" = "Μπορεί να βλέπει προτάσεις και να ψηφίζει.";
 "nighthawk.daoHub.startDao" = "Έναρξη DAO";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "Συναλλαγή";
 "nighthawk.daoHub.treasury" = "Ταμείο";
 "nighthawk.daoHub.treasuryEmpty" = "Το ταμείο είναι άδειο.";
+"nighthawk.daoHub.treasuryNoKey" = "Αυτό το πορτοφόλι δεν έχει κλειδί για να δει το ταμείο.";
 "nighthawk.daoHub.treasuryHolds" = "Το ταμείο έχει %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "Το ταμείο δεν έχει ακόμη %@.";
 "nighthawk.daoHub.treasuryOf" = "Ταμείο %@";
-"nighthawk.daoHub.treasuryShortNote" = "Το ταμείο έχει λιγότερα από αυτό σήμερα. Μπορεί να πληρώσει μόνο όταν έχει αρκετά.";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "Η ψήφος σας μετράει με όλα τα διακριτικά διακυβέρνησής σας. Είναι ιδιωτική και δεν μπορεί να αλλάξει.";
 "nighthawk.daoHub.voteNo" = "Ψήφος κατά";

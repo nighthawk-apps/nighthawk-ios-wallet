@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "Kan se stemmer og udbetale vedtagne forslag.";
 "nighthawk.daoHub.shareHint" = "Vis en QR-kode, som et medlem scanner for at importere denne DAO. Hvert valg deler kun de nøgler, rollen skal bruge.";
 "nighthawk.daoHub.shareProposer" = "Forslagsstiller";
-"nighthawk.daoHub.shareProposerHint" = "Kan foreslå betalinger.";
+"nighthawk.daoHub.shareProposerHint" = "Kan foreslå betalinger og se kassen.";
 "nighthawk.daoHub.shareVoter" = "Stemmer";
 "nighthawk.daoHub.shareVoterHint" = "Kan se forslag og stemme.";
 "nighthawk.daoHub.startDao" = "Start en DAO";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "Transaktion";
 "nighthawk.daoHub.treasury" = "Kasse";
 "nighthawk.daoHub.treasuryEmpty" = "Kassen er tom.";
+"nighthawk.daoHub.treasuryNoKey" = "Denne wallet har ingen nøgle til at se kassen.";
 "nighthawk.daoHub.treasuryHolds" = "Kassen indeholder %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "Kassen indeholder endnu ingen %@.";
 "nighthawk.daoHub.treasuryOf" = "%@-kasse";
-"nighthawk.daoHub.treasuryShortNote" = "Kassen har mindre end dette i dag. Den kan først betale, når den har nok.";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "Din stemme tæller med alle dine styringstokens. Den er privat og kan ikke ændres.";
 "nighthawk.daoHub.voteNo" = "Stem nej";

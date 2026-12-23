@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "Getur séð atkvæði og borgað út samþykktar tillögur.";
 "nighthawk.daoHub.shareHint" = "Sýndu QR-kóða sem meðlimur skannar til að flytja inn þetta DAO. Hvert val deilir aðeins þeim lyklum sem hlutverkið þarf.";
 "nighthawk.daoHub.shareProposer" = "Tillögumaður";
-"nighthawk.daoHub.shareProposerHint" = "Getur lagt til greiðslur.";
+"nighthawk.daoHub.shareProposerHint" = "Getur lagt til greiðslur og séð sjóðinn.";
 "nighthawk.daoHub.shareVoter" = "Kjósendi";
 "nighthawk.daoHub.shareVoterHint" = "Getur séð tillögur og kosið.";
 "nighthawk.daoHub.startDao" = "Stofna DAO";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "Færsla";
 "nighthawk.daoHub.treasury" = "Sjóður";
 "nighthawk.daoHub.treasuryEmpty" = "Sjóðurinn er tómur.";
+"nighthawk.daoHub.treasuryNoKey" = "Þetta veski hefur engan lykil til að sjá sjóðinn.";
 "nighthawk.daoHub.treasuryHolds" = "Sjóðurinn geymir %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "Sjóðurinn geymir enn ekkert %@.";
 "nighthawk.daoHub.treasuryOf" = "%@-sjóður";
-"nighthawk.daoHub.treasuryShortNote" = "Sjóðurinn geymir minna en þetta í dag. Hann getur aðeins greitt þegar hann geymir nóg.";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "Atkvæðið þitt telur öll stjórnunartáknin þín. Það er leynilegt og ekki hægt að breyta því.";
 "nighthawk.daoHub.voteNo" = "Kjósa nei";

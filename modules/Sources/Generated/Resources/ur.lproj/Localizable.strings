@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "ووٹ دیکھ سکتا ہے اور منظور شدہ تجاویز کی ادائیگی کر سکتا ہے۔";
 "nighthawk.daoHub.shareHint" = "ایسا QR کوڈ دکھائیں جسے رکن اسکین کر کے یہ DAO درآمد کرے۔ ہر انتخاب صرف وہ کلیدیں شیئر کرتا ہے جو اس کردار کو چاہیے۔";
 "nighthawk.daoHub.shareProposer" = "تجویز کنندہ";
-"nighthawk.daoHub.shareProposerHint" = "ادائیگیاں تجویز کر سکتا ہے۔";
+"nighthawk.daoHub.shareProposerHint" = "ادائیگیاں تجویز کر سکتا ہے اور خزانہ دیکھ سکتا ہے۔";
 "nighthawk.daoHub.shareVoter" = "ووٹ دہندہ";
 "nighthawk.daoHub.shareVoterHint" = "تجاویز دیکھ سکتا ہے اور ووٹ دے سکتا ہے۔";
 "nighthawk.daoHub.startDao" = "DAO شروع کریں";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "لین دین";
 "nighthawk.daoHub.treasury" = "خزانہ";
 "nighthawk.daoHub.treasuryEmpty" = "خزانہ خالی ہے۔";
+"nighthawk.daoHub.treasuryNoKey" = "اس والیٹ کے پاس خزانہ دیکھنے کی کلید نہیں ہے۔";
 "nighthawk.daoHub.treasuryHolds" = "خزانے میں %@ %@ ہیں۔";
 "nighthawk.daoHub.treasuryHoldsNone" = "خزانے میں ابھی کوئی %@ نہیں۔";
 "nighthawk.daoHub.treasuryOf" = "%@ خزانہ";
-"nighthawk.daoHub.treasuryShortNote" = "خزانے میں آج اس رقم سے کم ہے۔ جب کافی ہو تب ہی ادائیگی ہو سکتی ہے۔";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "آپ کا ووٹ آپ کے تمام گورننس ٹوکنز سے شمار ہوتا ہے۔ یہ نجی ہے اور بدلا نہیں جا سکتا۔";
 "nighthawk.daoHub.voteNo" = "نہیں ووٹ";

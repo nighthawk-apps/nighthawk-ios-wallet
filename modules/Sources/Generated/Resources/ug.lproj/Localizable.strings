@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "ئاۋازلارنى كۆرۈپ ئۆتكەن تەكلىپلەرنى تۆلىيەلەيدۇ.";
 "nighthawk.daoHub.shareHint" = "ئەزا سايىلەپ بۇ DAO نى كىرگۈزىدىغان QR كودى كۆرسىتىلىدۇ. ھەر بىر تاللاش پەقەت شۇ رولغا كېرەكلىك ئاچقۇچلارنىلا ئورتاقلىشىدۇ.";
 "nighthawk.daoHub.shareProposer" = "تەكلىپچى";
-"nighthawk.daoHub.shareProposerHint" = "پۇل تۆلەش تەكلىپى بېرەلەيدۇ.";
+"nighthawk.daoHub.shareProposerHint" = "پۇل تۆلەش تەكلىپى بېرەلەيدۇ ۋە خەزىنىنى كۆرەلەيدۇ.";
 "nighthawk.daoHub.shareVoter" = "ئاۋازچى";
 "nighthawk.daoHub.shareVoterHint" = "تەكلىپلەرنى كۆرۈپ ئاۋاز بېرەلەيدۇ.";
 "nighthawk.daoHub.startDao" = "DAO باشلاش";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "سودا";
 "nighthawk.daoHub.treasury" = "خەزىنە";
 "nighthawk.daoHub.treasuryEmpty" = "خەزىنە قۇرۇق.";
+"nighthawk.daoHub.treasuryNoKey" = "بۇ ھەمياندا خەزىنىنى كۆرۈش ئاچقۇچى يوق.";
 "nighthawk.daoHub.treasuryHolds" = "خەزىنىدە %@ %@ بار.";
 "nighthawk.daoHub.treasuryHoldsNone" = "خەزىنىدە تېخى %@ يوق.";
 "nighthawk.daoHub.treasuryOf" = "%@ خەزىنىسى";
-"nighthawk.daoHub.treasuryShortNote" = "خەزىنىدىكى بۈگۈن بۇنىڭدىن ئاز. يېتەرلىك بولغاندىلا تۆلىيەلەيدۇ.";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "ئاۋازىڭىز بارلىق باشقۇرۇش توكەنلىرىڭىز بىلەن ھېسابلىنىدۇ. ئۇ شەخسىي بولۇپ، ئۆزگەرتكىلى بولمايدۇ.";
 "nighthawk.daoHub.voteNo" = "ياق";

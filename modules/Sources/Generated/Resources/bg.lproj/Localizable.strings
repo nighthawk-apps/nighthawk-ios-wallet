@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "Може да вижда гласовете и да изплаща приетите предложения.";
 "nighthawk.daoHub.shareHint" = "Покажете QR код, който член да сканира, за да импортира това DAO. Всеки избор споделя само ключовете, нужни на ролята.";
 "nighthawk.daoHub.shareProposer" = "Предложител";
-"nighthawk.daoHub.shareProposerHint" = "Може да предлага плащания.";
+"nighthawk.daoHub.shareProposerHint" = "Може да предлага плащания и да вижда хазната.";
 "nighthawk.daoHub.shareVoter" = "Гласуващ";
 "nighthawk.daoHub.shareVoterHint" = "Може да вижда предложения и да гласува.";
 "nighthawk.daoHub.startDao" = "Създай DAO";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "Транзакция";
 "nighthawk.daoHub.treasury" = "Хазна";
 "nighthawk.daoHub.treasuryEmpty" = "Хазната е празна.";
+"nighthawk.daoHub.treasuryNoKey" = "Този портфейл няма ключ за преглед на хазната.";
 "nighthawk.daoHub.treasuryHolds" = "Хазната държи %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "Хазната още няма %@.";
 "nighthawk.daoHub.treasuryOf" = "%@ хазна";
-"nighthawk.daoHub.treasuryShortNote" = "Хазната днес държи по-малко от това. Може да плати едва когато има достатъчно.";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "Гласът ви се брои с всичките ви токени за управление. Поверителен е и не може да се промени.";
 "nighthawk.daoHub.voteNo" = "Гласувай против";

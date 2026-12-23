@@ -293,6 +293,17 @@ class DaoHubTests: XCTestCase {
         XCTAssertNil(flow.tokens.first?.tokenArg)
     }
 
+    func testPropose_BlocksMoreThanTheTreasuryHolds() {
+        func canContinue(treasury: String, amount: String) -> Bool {
+            var flow = DaoTxFlow.State(kind: .propose, dao: makeDao(), treasury: DaoTreasury(text: treasury))
+            flow.amountInput = amount
+            return flow.canContinue
+        }
+        XCTAssertFalse(canContinue(treasury: "1 DRK", amount: "3"))
+        XCTAssertTrue(canContinue(treasury: "1 DRK", amount: "1"))
+        XCTAssertFalse(canContinue(treasury: "0 DRK", amount: "1"))
+    }
+
     func testFlowActions_RequireRole() async {
         let viewer = makeDao(canPropose: false, canVote: false, canExec: false)
         var initial = DaoHub.State()
@@ -717,6 +728,10 @@ final class DaoGovernanceTests: XCTestCase {
         XCTAssertEqual(
             DaoTreasury(text: "Waiting for the group to be confirmed on chain").note,
             "Waiting for the network to confirm this DAO."
+        )
+        XCTAssertEqual(
+            DaoTreasury(text: "No key to see the treasury").note,
+            "This wallet has no key to see the treasury."
         )
     }
 

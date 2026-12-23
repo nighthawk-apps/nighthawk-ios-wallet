@@ -752,7 +752,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "可查看投票，並為已通過的提案撥款。";
 "nighthawk.daoHub.shareHint" = "顯示 QR 碼供成員掃描，以匯入此 DAO。每個選項只分享該角色所需的金鑰。";
 "nighthawk.daoHub.shareProposer" = "提案人";
-"nighthawk.daoHub.shareProposerHint" = "可提案付款。";
+"nighthawk.daoHub.shareProposerHint" = "可提案付款並查看金庫。";
 "nighthawk.daoHub.shareVoter" = "投票人";
 "nighthawk.daoHub.shareVoterHint" = "可查看提案並投票。";
 "nighthawk.daoHub.startDao" = "建立 DAO";
@@ -777,10 +777,10 @@
 "nighthawk.daoHub.tokensAmount" = "%@ 個代幣";
 "nighthawk.daoHub.transaction" = "交易";
 "nighthawk.daoHub.treasuryEmpty" = "金庫是空的。";
+"nighthawk.daoHub.treasuryNoKey" = "這個錢包沒有查看金庫的金鑰。";
 "nighthawk.daoHub.treasuryHolds" = "金庫持有 %@ %@。";
 "nighthawk.daoHub.treasuryHoldsNone" = "金庫尚無 %@。";
 "nighthawk.daoHub.treasuryOf" = "%@ 金庫";
-"nighthawk.daoHub.treasuryShortNote" = "金庫目前持有的少於此數。足夠後才能支付。";
 "nighthawk.daoHub.tryAgain" = "再試一次";
 "nighthawk.daoHub.voteHint" = "你的投票以全部治理代幣計入。投票不公開，且無法更改。";
 "nighthawk.daoHub.voteNo" = "投反對";

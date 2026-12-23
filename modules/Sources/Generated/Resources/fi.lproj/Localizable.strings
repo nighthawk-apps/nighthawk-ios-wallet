@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "Voi nähdä äänet ja maksaa hyväksytyt ehdotukset.";
 "nighthawk.daoHub.shareHint" = "Näytä QR-koodi, jonka jäsen skannaa tuodakseen tämän DAO:n. Kukin valinta jakaa vain roolin tarvitsemat avaimet.";
 "nighthawk.daoHub.shareProposer" = "Ehdottaja";
-"nighthawk.daoHub.shareProposerHint" = "Voi ehdottaa maksuja.";
+"nighthawk.daoHub.shareProposerHint" = "Voi ehdottaa maksuja ja nähdä kassan.";
 "nighthawk.daoHub.shareVoter" = "Äänestäjä";
 "nighthawk.daoHub.shareVoterHint" = "Voi nähdä ehdotukset ja äänestää.";
 "nighthawk.daoHub.startDao" = "Perusta DAO";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "Tapahtuma";
 "nighthawk.daoHub.treasury" = "Kassa";
 "nighthawk.daoHub.treasuryEmpty" = "Kassa on tyhjä.";
+"nighthawk.daoHub.treasuryNoKey" = "Tällä lompakolla ei ole avainta kassan näkemiseen.";
 "nighthawk.daoHub.treasuryHolds" = "Kassassa on %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "Kassassa ei ole vielä %@.";
 "nighthawk.daoHub.treasuryOf" = "%@-kassa";
-"nighthawk.daoHub.treasuryShortNote" = "Kassassa on tänään tätä vähemmän. Maksu onnistuu vasta, kun saldo riittää.";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "Äänesi lasketaan kaikilla hallintotokeneillasi. Se on yksityinen, eikä sitä voi muuttaa.";
 "nighthawk.daoHub.voteNo" = "Äänestä ei";

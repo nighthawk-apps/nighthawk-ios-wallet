@@ -726,7 +726,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "Dapat melihat suara dan mencairkan proposal yang lolos.";
 "nighthawk.daoHub.shareHint" = "Tampilkan kode QR yang dipindai anggota untuk mengimpor DAO ini. Setiap pilihan hanya membagikan kunci yang dibutuhkan peran itu.";
 "nighthawk.daoHub.shareProposer" = "Pengaju";
-"nighthawk.daoHub.shareProposerHint" = "Dapat mengajukan pembayaran.";
+"nighthawk.daoHub.shareProposerHint" = "Bisa mengusulkan pembayaran dan melihat kas.";
 "nighthawk.daoHub.shareVoter" = "Pemilih";
 "nighthawk.daoHub.shareVoterHint" = "Dapat melihat proposal dan memilih.";
 "nighthawk.daoHub.startDao" = "Mulai DAO";
@@ -751,10 +751,10 @@
 "nighthawk.daoHub.tokensAmount" = "%@ token";
 "nighthawk.daoHub.transaction" = "Transaksi";
 "nighthawk.daoHub.treasuryEmpty" = "Kas kosong.";
+"nighthawk.daoHub.treasuryNoKey" = "Dompet ini tidak punya kunci untuk melihat kas.";
 "nighthawk.daoHub.treasuryHolds" = "Kas menyimpan %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "Kas belum menyimpan %@.";
 "nighthawk.daoHub.treasuryOf" = "Kas %@";
-"nighthawk.daoHub.treasuryShortNote" = "Kas saat ini menyimpan kurang dari jumlah ini. Kas dapat membayar hanya setelah saldonya cukup.";
 "nighthawk.daoHub.tryAgain" = "Coba lagi";
 "nighthawk.daoHub.voteHint" = "Suara Anda dihitung dengan seluruh token tata kelola Anda. Suara bersifat pribadi dan tidak dapat diubah.";
 "nighthawk.daoHub.voteNo" = "Tidak";

@@ -752,7 +752,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "投票を見て、可決した提案を払い出せます。";
 "nighthawk.daoHub.shareHint" = "メンバーがスキャンしてこのDAOをインポートするQRコードを表示します。各選択肢は、その役割に必要な鍵だけを共有します。";
 "nighthawk.daoHub.shareProposer" = "提案者";
-"nighthawk.daoHub.shareProposerHint" = "支払いを提案できます。";
+"nighthawk.daoHub.shareProposerHint" = "支払いの提案とトレジャリーの確認ができます。";
 "nighthawk.daoHub.shareVoter" = "投票者";
 "nighthawk.daoHub.shareVoterHint" = "提案を見て投票できます。";
 "nighthawk.daoHub.startDao" = "DAOを始める";
@@ -777,10 +777,10 @@
 "nighthawk.daoHub.tokensAmount" = "%@トークン";
 "nighthawk.daoHub.transaction" = "トランザクション";
 "nighthawk.daoHub.treasuryEmpty" = "金庫は空です。";
+"nighthawk.daoHub.treasuryNoKey" = "このウォレットにはトレジャリーを見るための鍵がありません。";
 "nighthawk.daoHub.treasuryHolds" = "金庫の残高は%@ %@です。";
 "nighthawk.daoHub.treasuryHoldsNone" = "金庫にはまだ%@がありません。";
 "nighthawk.daoHub.treasuryOf" = "%@の金庫";
-"nighthawk.daoHub.treasuryShortNote" = "金庫の現在の残高はこれより少ないです。足りる額になってから支払えます。";
 "nighthawk.daoHub.tryAgain" = "再試行";
 "nighthawk.daoHub.voteHint" = "保有するすべてのガバナンストークンで投票します。非公開で、変更できません。";
 "nighthawk.daoHub.voteNo" = "いいえ";

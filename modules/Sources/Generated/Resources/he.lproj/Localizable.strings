@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "יכול לראות הצבעות ולשלם הצעות שעברו.";
 "nighthawk.daoHub.shareHint" = "הצג קוד QR שחבר סורק כדי לייבא את ה-DAO הזה. כל בחירה משתפת רק את המפתחות שהתפקיד צריך.";
 "nighthawk.daoHub.shareProposer" = "מציע";
-"nighthawk.daoHub.shareProposerHint" = "יכול להציע תשלומים.";
+"nighthawk.daoHub.shareProposerHint" = "יכול להציע תשלומים ולראות את הקופה.";
 "nighthawk.daoHub.shareVoter" = "מצביע";
 "nighthawk.daoHub.shareVoterHint" = "יכול לראות הצעות ולהצביע.";
 "nighthawk.daoHub.startDao" = "הקם DAO";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "עסקה";
 "nighthawk.daoHub.treasury" = "קופה";
 "nighthawk.daoHub.treasuryEmpty" = "הקופה ריקה.";
+"nighthawk.daoHub.treasuryNoKey" = "לארנק הזה אין מפתח לצפייה בקופה.";
 "nighthawk.daoHub.treasuryHolds" = "בקופה יש %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "בקופה אין עדיין %@.";
 "nighthawk.daoHub.treasuryOf" = "קופת %@";
-"nighthawk.daoHub.treasuryShortNote" = "בקופה יש היום פחות מהסכום הזה. אפשר לשלם רק כשיהיה בה מספיק.";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "ההצבעה שלך נספרת עם כל אסימוני הממשל שלך. היא פרטית ואי אפשר לשנות אותה.";
 "nighthawk.daoHub.voteNo" = "הצבע נגד";

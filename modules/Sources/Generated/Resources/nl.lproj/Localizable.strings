@@ -752,7 +752,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "Kan de stemmen zien en aangenomen voorstellen uitkeren.";
 "nighthawk.daoHub.shareHint" = "Toon een QR-code die een lid scant om deze DAO te importeren. Elke keuze deelt alleen de sleutels die die rol nodig heeft.";
 "nighthawk.daoHub.shareProposer" = "Voorsteller";
-"nighthawk.daoHub.shareProposerHint" = "Kan betalingen voorstellen.";
+"nighthawk.daoHub.shareProposerHint" = "Kan betalingen voorstellen en de schatkist zien.";
 "nighthawk.daoHub.shareVoter" = "Stemmer";
 "nighthawk.daoHub.shareVoterHint" = "Kan voorstellen zien en stemmen.";
 "nighthawk.daoHub.startDao" = "DAO starten";
@@ -777,10 +777,10 @@
 "nighthawk.daoHub.tokensAmount" = "%@ tokens";
 "nighthawk.daoHub.transaction" = "Transactie";
 "nighthawk.daoHub.treasuryEmpty" = "De schatkist is leeg.";
+"nighthawk.daoHub.treasuryNoKey" = "Deze wallet heeft geen sleutel om de schatkist te zien.";
 "nighthawk.daoHub.treasuryHolds" = "De schatkist bevat %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "De schatkist bevat nog geen %@.";
 "nighthawk.daoHub.treasuryOf" = "%@-schatkist";
-"nighthawk.daoHub.treasuryShortNote" = "De schatkist bevat vandaag minder dan dit. Betalen kan pas als er genoeg in zit.";
 "nighthawk.daoHub.tryAgain" = "Opnieuw proberen";
 "nighthawk.daoHub.voteHint" = "Je stem telt met al je governancetokens. De stem is privé en kan niet worden gewijzigd.";
 "nighthawk.daoHub.voteNo" = "Nee";

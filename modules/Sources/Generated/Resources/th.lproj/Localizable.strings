@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "ดูผลโหวตและจ่ายข้อเสนอที่ผ่านได้";
 "nighthawk.daoHub.shareHint" = "แสดง QR ให้สมาชิกสแกนเพื่อนำเข้า DAO นี้ แต่ละตัวเลือกแชร์เฉพาะคีย์ที่บทบาทนั้นต้องใช้";
 "nighthawk.daoHub.shareProposer" = "ผู้เสนอ";
-"nighthawk.daoHub.shareProposerHint" = "เสนอการจ่ายเงินได้";
+"nighthawk.daoHub.shareProposerHint" = "เสนอการจ่ายเงินและดูคลังได้";
 "nighthawk.daoHub.shareVoter" = "ผู้โหวต";
 "nighthawk.daoHub.shareVoterHint" = "ดูข้อเสนอและโหวตได้";
 "nighthawk.daoHub.startDao" = "เริ่ม DAO";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "ธุรกรรม";
 "nighthawk.daoHub.treasury" = "คลัง";
 "nighthawk.daoHub.treasuryEmpty" = "คลังว่าง";
+"nighthawk.daoHub.treasuryNoKey" = "กระเป๋านี้ไม่มีคีย์สำหรับดูคลัง";
 "nighthawk.daoHub.treasuryHolds" = "คลังมี %@ %@";
 "nighthawk.daoHub.treasuryHoldsNone" = "คลังยังไม่มี %@";
 "nighthawk.daoHub.treasuryOf" = "คลัง %@";
-"nighthawk.daoHub.treasuryShortNote" = "วันนี้คลังมีน้อยกว่านี้ จะจ่ายได้เมื่อมีพอ";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "โหวตของคุณนับตามโทเคนกำกับดูแลทั้งหมด เป็นส่วนตัวและเปลี่ยนไม่ได้";
 "nighthawk.daoHub.voteNo" = "โหวตไม่เห็นด้วย";

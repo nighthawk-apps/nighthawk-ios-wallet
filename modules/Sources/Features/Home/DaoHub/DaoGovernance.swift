@@ -212,9 +212,14 @@ struct DaoTreasury: Equatable {
             let parts = line.split(separator: " ", maxSplits: 1)
             guard parts.count == 2, DrkAmount.from(decimalString: String(parts[0])) != nil else {
                 let sentence = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                // blackhawk reports a DAO the network has not confirmed with a fixed English sentence.
-                let pending = sentence.hasPrefix("Waiting for the group")
-                self.init(note: pending ? L10n.Nighthawk.DaoHub.phasePendingDetailDao : sentence)
+                // blackhawk reports these two states with fixed English sentences.
+                if sentence.hasPrefix("Waiting for the group") {
+                    self.init(note: L10n.Nighthawk.DaoHub.phasePendingDetailDao)
+                } else if sentence.hasPrefix("No key to see the treasury") {
+                    self.init(note: L10n.Nighthawk.DaoHub.treasuryNoKey)
+                } else {
+                    self.init(note: sentence)
+                }
                 return
             }
             let amount = String(parts[0])

@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "Poate vedea voturile și plăti propunerile aprobate.";
 "nighthawk.daoHub.shareHint" = "Arată un cod QR pe care un membru îl scanează pentru a importa acest DAO. Fiecare opțiune partajează doar cheile de care are nevoie rolul respectiv.";
 "nighthawk.daoHub.shareProposer" = "Propunător";
-"nighthawk.daoHub.shareProposerHint" = "Poate propune plăți.";
+"nighthawk.daoHub.shareProposerHint" = "Poate propune plăți și vedea trezoreria.";
 "nighthawk.daoHub.shareVoter" = "Votant";
 "nighthawk.daoHub.shareVoterHint" = "Poate vedea propunerile și vota.";
 "nighthawk.daoHub.startDao" = "Pornește un DAO";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "Tranzacție";
 "nighthawk.daoHub.treasury" = "Trezorerie";
 "nighthawk.daoHub.treasuryEmpty" = "Trezoreria este goală.";
+"nighthawk.daoHub.treasuryNoKey" = "Acest portofel nu are o cheie pentru a vedea trezoreria.";
 "nighthawk.daoHub.treasuryHolds" = "Trezoreria deține %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "Trezoreria nu deține încă %@.";
 "nighthawk.daoHub.treasuryOf" = "Trezoreria %@";
-"nighthawk.daoHub.treasuryShortNote" = "Trezoreria deține astăzi mai puțin decât atât. Poate plăti doar când deține suficient.";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "Votul tău contează cu toate tokenurile tale de guvernanță. Este privat și nu poate fi schimbat.";
 "nighthawk.daoHub.voteNo" = "Votează nu";

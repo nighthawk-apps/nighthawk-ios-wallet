@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "ఓట్లు చూసి ఆమోదమైన ప్రతిపాదనలకు చెల్లించవచ్చు.";
 "nighthawk.daoHub.shareHint" = "ఈ DAOను దిగుమతి చేయడానికి సభ్యుడు స్కాన్ చేసే QR కోడ్ చూపండి. ప్రతి ఎంపిక ఆ పాత్రకు కావలసిన కీలను మాత్రమే పంచుతుంది.";
 "nighthawk.daoHub.shareProposer" = "ప్రతిపాదకుడు";
-"nighthawk.daoHub.shareProposerHint" = "చెల్లింపులను ప్రతిపాదించవచ్చు.";
+"nighthawk.daoHub.shareProposerHint" = "చెల్లింపులను ప్రతిపాదించవచ్చు, ఖజానాను చూడవచ్చు.";
 "nighthawk.daoHub.shareVoter" = "ఓటరు";
 "nighthawk.daoHub.shareVoterHint" = "ప్రతిపాదనలు చూసి ఓటు వేయవచ్చు.";
 "nighthawk.daoHub.startDao" = "DAO ప్రారంభించండి";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "లావాదేవీ";
 "nighthawk.daoHub.treasury" = "ఖజానా";
 "nighthawk.daoHub.treasuryEmpty" = "ఖజానా ఖాళీగా ఉంది.";
+"nighthawk.daoHub.treasuryNoKey" = "ఖజానాను చూడటానికి ఈ వాలెట్‌లో కీ లేదు.";
 "nighthawk.daoHub.treasuryHolds" = "ఖజానాలో %@ %@ ఉన్నాయి.";
 "nighthawk.daoHub.treasuryHoldsNone" = "ఖజానాలో ఇంకా %@ లేవు.";
 "nighthawk.daoHub.treasuryOf" = "%@ ఖజానా";
-"nighthawk.daoHub.treasuryShortNote" = "ఖజానాలో ఈరోజు దీనికంటే తక్కువ ఉంది. తగినంత ఉన్నాకే అది చెల్లించగలదు.";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "మీ ఓటు మీ పాలన టోకెన్లన్నిటితో లెక్కవుతుంది. అది గోప్యం, మార్చలేరు.";
 "nighthawk.daoHub.voteNo" = "కాదు ఓటు";

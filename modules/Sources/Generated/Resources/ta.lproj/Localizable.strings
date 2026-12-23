@@ -515,7 +515,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "வாக்குகளைப் பார்த்து, நிறைவேறிய முன்மொழிவுகளுக்குப் பணம் வழங்கலாம்.";
 "nighthawk.daoHub.shareHint" = "உறுப்பினர் இந்த DAO-ஐ இறக்குமதி செய்ய ஸ்கேன் செய்ய QR குறியீட்டைக் காட்டு. ஒவ்வொரு தேர்வும் அந்தப் பாத்திரத்துக்குத் தேவையான சாவிகளை மட்டும் பகிர்கிறது.";
 "nighthawk.daoHub.shareProposer" = "முன்மொழிபவர்";
-"nighthawk.daoHub.shareProposerHint" = "கட்டணங்களை முன்மொழியலாம்.";
+"nighthawk.daoHub.shareProposerHint" = "கட்டணங்களை முன்மொழியலாம், கருவூலத்தைப் பார்க்கலாம்.";
 "nighthawk.daoHub.shareVoter" = "வாக்காளர்";
 "nighthawk.daoHub.shareVoterHint" = "முன்மொழிவுகளைப் பார்த்து வாக்களிக்கலாம்.";
 "nighthawk.daoHub.startDao" = "DAO தொடங்கு";
@@ -543,10 +543,10 @@
 "nighthawk.daoHub.transaction" = "பரிவர்த்தனை";
 "nighthawk.daoHub.treasury" = "கருவூலம்";
 "nighthawk.daoHub.treasuryEmpty" = "கருவூலம் காலி.";
+"nighthawk.daoHub.treasuryNoKey" = "கருவூலத்தைப் பார்க்க இந்த வாலட்டில் விசை இல்லை.";
 "nighthawk.daoHub.treasuryHolds" = "கருவூலத்தில் %@ %@ உள்ளது.";
 "nighthawk.daoHub.treasuryHoldsNone" = "கருவூலத்தில் இன்னும் %@ இல்லை.";
 "nighthawk.daoHub.treasuryOf" = "%@ கருவூலம்";
-"nighthawk.daoHub.treasuryShortNote" = "இன்று கருவூலத்தில் இதைவிடக் குறைவு. போதுமான அளவு சேர்ந்த பின்னரே அது செலுத்த முடியும்.";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "உங்கள் வாக்கு உங்கள் அனைத்து ஆளுகை டோக்கன்களுடனும் எண்ணப்படும். இது தனிப்பட்டது; மாற்ற முடியாது.";
 "nighthawk.daoHub.voteNo" = "இல்லை என வாக்களி";

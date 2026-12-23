@@ -512,7 +512,7 @@
 "nighthawk.daoHub.shareExecutorHint" = "Can see votes and pay out passed proposals.";
 "nighthawk.daoHub.shareHint" = "Show a QR code a member scans to import this DAO. Each choice shares only the keys that role needs.";
 "nighthawk.daoHub.shareProposer" = "Proposer";
-"nighthawk.daoHub.shareProposerHint" = "Can propose payments.";
+"nighthawk.daoHub.shareProposerHint" = "Can propose payments and see the treasury.";
 "nighthawk.daoHub.shareVoter" = "Voter";
 "nighthawk.daoHub.shareVoterHint" = "Can see proposals and vote.";
 "nighthawk.daoHub.startDao" = "Start a DAO";
@@ -540,10 +540,10 @@
 "nighthawk.daoHub.transaction" = "Transaction";
 "nighthawk.daoHub.treasury" = "Treasury";
 "nighthawk.daoHub.treasuryEmpty" = "The treasury is empty.";
+"nighthawk.daoHub.treasuryNoKey" = "This wallet has no key to see the treasury.";
 "nighthawk.daoHub.treasuryHolds" = "The treasury holds %@ %@.";
 "nighthawk.daoHub.treasuryHoldsNone" = "The treasury holds no %@ yet.";
 "nighthawk.daoHub.treasuryOf" = "%@ treasury";
-"nighthawk.daoHub.treasuryShortNote" = "The treasury holds less than this today. It can pay only once it holds enough.";
 "nighthawk.daoHub.tryAgain" = "Try again";
 "nighthawk.daoHub.voteHint" = "Your vote counts with all your governance tokens. It is private and cannot be changed.";
 "nighthawk.daoHub.voteNo" = "Vote no";
