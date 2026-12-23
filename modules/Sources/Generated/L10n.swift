@@ -246,10 +246,14 @@ public enum L10n {
       public static let outboundPeers = L10n.tr("Localizable", "nighthawk.chat.outboundPeers", fallback: "Outbound peers")
       /// Pay
       public static let pay = L10n.tr("Localizable", "nighthawk.chat.pay", fallback: "Pay")
-      /// Payment %@
-      public static func paymentPhase(_ p1: Any) -> String {
-        return L10n.tr("Localizable", "nighthawk.chat.paymentPhase", String(describing: p1), fallback: "Payment %@")
-      }
+      /// Payment broadcasted
+      public static let paymentBroadcasted = L10n.tr("Localizable", "nighthawk.chat.paymentBroadcasted", fallback: "Payment broadcasted")
+      /// Payment confirmed
+      public static let paymentConfirmed = L10n.tr("Localizable", "nighthawk.chat.paymentConfirmed", fallback: "Payment confirmed")
+      /// Payment failed
+      public static let paymentFailed = L10n.tr("Localizable", "nighthawk.chat.paymentFailed", fallback: "Payment failed")
+      /// Payment pending
+      public static let paymentPending = L10n.tr("Localizable", "nighthawk.chat.paymentPending", fallback: "Payment pending")
       /// Payment request
       public static let paymentRequest = L10n.tr("Localizable", "nighthawk.chat.paymentRequest", fallback: "Payment request")
       /// Pay to address
@@ -1315,8 +1319,8 @@ public enum L10n {
         public static func `default`(_ p1: Any) -> String {
           return L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.default", String(describing: p1), fallback: "Default (%@)")
         }
-        /// Custom servers are not operated by Nighthawk. We recommend using Tor for enhanced privacy when making transactions.
-        public static let disclaimer = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.disclaimer", fallback: "Custom servers are not operated by Nighthawk. We recommend using Tor for enhanced privacy when making transactions.")
+        /// Custom servers are not operated by Nighthawk. We recommend using Nym for enhanced privacy when making transactions.
+        public static let disclaimer = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.disclaimer", fallback: "Custom servers are not operated by Nighthawk. We recommend using Nym for enhanced privacy when making transactions.")
         /// https://host:443 or 127.0.0.1:9067
         public static let placeholder = L10n.tr("Localizable", "nighthawk.settingsTab.changeServer.placeholder", fallback: "https://host:443 or 127.0.0.1:9067")
         /// The port you entered is not a standard DarkFi lightwallet port (9067 or 443 for TLS). Using a non-standard port may prevent sync.

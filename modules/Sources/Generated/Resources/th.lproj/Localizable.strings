@@ -246,7 +246,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "Custom";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Error ⸱ This doesn't look like a valid lightwalletd server";
 "nighthawk.settingsTab.changeServer.save" = "Save";
-"nighthawk.settingsTab.changeServer.disclaimer" = "The servers are not operated by Nighthawk, and the privacy of communication and broadcasting transactions cannot be guaranteed. We recommend using a VPN or Tor for enhanced privacy before making transactions.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "เซิร์ฟเวอร์ที่กำหนดเองไม่ได้ดำเนินการโดย Nighthawk เราแนะนำให้ใช้ Nym เพื่อความเป็นส่วนตัวที่มากขึ้นเมื่อทำธุรกรรม";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Unable to change lightwalletd servers";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Error: %@ (code: %@)";
 
@@ -772,7 +772,10 @@
 "nighthawk.chat.queueFile" = "คิว %@";
 "nighthawk.chat.paymentRequest" = "คำขอชำระเงิน";
 "nighthawk.chat.pay" = "จ่าย";
-"nighthawk.chat.paymentPhase" = "การชำระเงิน %@";
+"nighthawk.chat.paymentBroadcasted" = "ส่งการชำระแล้ว";
+"nighthawk.chat.paymentConfirmed" = "ยืนยันการชำระแล้ว";
+"nighthawk.chat.paymentFailed" = "ชำระไม่สำเร็จ";
+"nighthawk.chat.paymentPending" = "ชำระรอดำเนินการ";
 "nighthawk.chat.link" = "ลิงก์";
 "nighthawk.chat.sendOrRequestDrk" = "ส่งหรือขอ DRK";
 "nighthawk.chat.messagePlaceholder" = "ข้อความ";

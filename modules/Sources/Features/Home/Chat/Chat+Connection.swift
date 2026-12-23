@@ -227,7 +227,11 @@ extension Chat {
         return true
     }
 
-    func reportDagFailure(send: Send<Action>, relay: ChatEventRelay, message: String) async {
+    func reportDagFailure(
+        send: Send<Action>,
+        relay: ChatEventRelay,
+        message: String = L10n.Nighthawk.Chat.Status.failed
+    ) async {
         relay.finish()
         await send(.ircBridgeError(message))
         await send(.connectionStateChanged(.error))

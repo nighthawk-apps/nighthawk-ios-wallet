@@ -56,7 +56,7 @@ public struct AboutView: View {
             .padding(.top, 8)
             .padding(.bottom, 25)
         }
-        .padding(.horizontal, 25)
+        .contentMargins(.horizontal, 25, for: .scrollContent)
         .onAppear { store.send(.onAppear) }
         .applyNighthawkBackground()
     }

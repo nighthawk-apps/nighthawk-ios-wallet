@@ -286,8 +286,14 @@ extension ChatView {
     }
 
     func receiptCard(_ live: ChatReceipt) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(L10n.Nighthawk.Chat.paymentPhase(live.phase.rawValue))
+        let title = switch live.phase {
+        case .pending: L10n.Nighthawk.Chat.paymentPending
+        case .broadcasted: L10n.Nighthawk.Chat.paymentBroadcasted
+        case .confirmed: L10n.Nighthawk.Chat.paymentConfirmed
+        case .failed: L10n.Nighthawk.Chat.paymentFailed
+        }
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(title)
                 .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 12))
                 .foregroundColor(Asset.Colors.Nighthawk.peach.color)
             Text("\(live.amount) DRK → \(live.address)")

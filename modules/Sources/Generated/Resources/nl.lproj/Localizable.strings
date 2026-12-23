@@ -264,7 +264,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "Aangepast";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Fout ⸱ Dit lijkt geen geldig serveradres";
 "nighthawk.settingsTab.changeServer.save" = "Bewaar";
-"nighthawk.settingsTab.changeServer.disclaimer" = "Aangepaste servers worden niet door Nighthawk beheerd. Voor meer privacy bij transacties raden we Tor aan.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "Aangepaste servers worden niet door Nighthawk beheerd. Voor meer privacy bij transacties raden we Nym aan.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Server wijzigen mislukt";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Fout: %@ (code: %@)";
 
@@ -595,7 +595,10 @@
 "nighthawk.chat.queueFile" = "Zet %@ in de wachtrij";
 "nighthawk.chat.paymentRequest" = "Betaalverzoek";
 "nighthawk.chat.pay" = "Betaal";
-"nighthawk.chat.paymentPhase" = "Betaling %@";
+"nighthawk.chat.paymentBroadcasted" = "Betaling uitgezonden";
+"nighthawk.chat.paymentConfirmed" = "Betaling bevestigd";
+"nighthawk.chat.paymentFailed" = "Betaling mislukt";
+"nighthawk.chat.paymentPending" = "Betaling in behandeling";
 "nighthawk.chat.link" = "Link";
 "nighthawk.chat.sendOrRequestDrk" = "DRK versturen of aanvragen";
 "nighthawk.chat.messagePlaceholder" = "Bericht";

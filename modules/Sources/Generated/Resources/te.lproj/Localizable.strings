@@ -246,7 +246,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "Custom";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Error ⸱ This doesn't look like a valid lightwalletd server";
 "nighthawk.settingsTab.changeServer.save" = "Save";
-"nighthawk.settingsTab.changeServer.disclaimer" = "The servers are not operated by Nighthawk, and the privacy of communication and broadcasting transactions cannot be guaranteed. We recommend using a VPN or Tor for enhanced privacy before making transactions.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "కస్టమ్ సర్వర్‌లను Nighthawk నడపదు. లావాదేవీల్లో మరింత గోప్యత కోసం Nym వాడమని సిఫార్సు చేస్తున్నాం.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Unable to change lightwalletd servers";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Error: %@ (code: %@)";
 
@@ -772,7 +772,10 @@
 "nighthawk.chat.queueFile" = "వరుస %@";
 "nighthawk.chat.paymentRequest" = "చెల్లింపు అభ్యర్థన";
 "nighthawk.chat.pay" = "చెల్లించు";
-"nighthawk.chat.paymentPhase" = "చెల్లింపు %@";
+"nighthawk.chat.paymentBroadcasted" = "చెల్లింపు ప్రసారమైంది";
+"nighthawk.chat.paymentConfirmed" = "చెల్లింపు నిర్ధారమైంది";
+"nighthawk.chat.paymentFailed" = "చెల్లింపు విఫలమైంది";
+"nighthawk.chat.paymentPending" = "చెల్లింపు పెండింగ్";
 "nighthawk.chat.link" = "లింక్";
 "nighthawk.chat.sendOrRequestDrk" = "DRK పంపండి లేదా అభ్యర్థించండి";
 "nighthawk.chat.messagePlaceholder" = "సందేశం";

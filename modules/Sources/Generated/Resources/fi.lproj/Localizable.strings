@@ -246,7 +246,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "Custom";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Error ⸱ This doesn't look like a valid lightwalletd server";
 "nighthawk.settingsTab.changeServer.save" = "Save";
-"nighthawk.settingsTab.changeServer.disclaimer" = "The servers are not operated by Nighthawk, and the privacy of communication and broadcasting transactions cannot be guaranteed. We recommend using a VPN or Tor for enhanced privacy before making transactions.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "Nighthawk ei ylläpidä mukautettuja palvelimia. Suosittelemme Nymiä, jotta tapahtumasi pysyvät yksityisempinä.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Unable to change lightwalletd servers";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Error: %@ (code: %@)";
 
@@ -772,7 +772,10 @@
 "nighthawk.chat.queueFile" = "Jono %@";
 "nighthawk.chat.paymentRequest" = "Maksupyyntö";
 "nighthawk.chat.pay" = "Maksa";
-"nighthawk.chat.paymentPhase" = "Maksu %@";
+"nighthawk.chat.paymentBroadcasted" = "Maksu lähetetty verkkoon";
+"nighthawk.chat.paymentConfirmed" = "Maksu vahvistettu";
+"nighthawk.chat.paymentFailed" = "Maksu epäonnistui";
+"nighthawk.chat.paymentPending" = "Maksu odottaa";
 "nighthawk.chat.link" = "Linkki";
 "nighthawk.chat.sendOrRequestDrk" = "Lähetä tai pyydä DRK";
 "nighthawk.chat.messagePlaceholder" = "Viesti";

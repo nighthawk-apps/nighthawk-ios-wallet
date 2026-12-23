@@ -246,7 +246,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "Custom";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Error ⸱ This doesn't look like a valid lightwalletd server";
 "nighthawk.settingsTab.changeServer.save" = "Save";
-"nighthawk.settingsTab.changeServer.disclaimer" = "The servers are not operated by Nighthawk, and the privacy of communication and broadcasting transactions cannot be guaranteed. We recommend using a VPN or Tor for enhanced privacy before making transactions.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "ئىختىيارى مۇلازىمېتىرلارنى Nighthawk باشقۇرمايدۇ. سودىلاردا تېخىمۇ ياخشى مەخپىيەتلىك ئۈچۈن Nym ئىشلىتىشنى تەۋسىيە قىلىمىز.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Unable to change lightwalletd servers";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Error: %@ (code: %@)";
 
@@ -772,7 +772,10 @@
 "nighthawk.chat.queueFile" = "نۆۋەت %@";
 "nighthawk.chat.paymentRequest" = "تۆلەم تەلىپى";
 "nighthawk.chat.pay" = "تۆلەش";
-"nighthawk.chat.paymentPhase" = "تۆلەم %@";
+"nighthawk.chat.paymentBroadcasted" = "تۆلەم تارقىتىلدى";
+"nighthawk.chat.paymentConfirmed" = "تۆلەم جەزملەندى";
+"nighthawk.chat.paymentFailed" = "تۆلەم مەغلۇپ بولدى";
+"nighthawk.chat.paymentPending" = "تۆلەم كۈتۈلمەكتە";
 "nighthawk.chat.link" = "ئۇلانما";
 "nighthawk.chat.sendOrRequestDrk" = "DRK ئەۋەتىش ياكى تەلەپ قىلىش";
 "nighthawk.chat.messagePlaceholder" = "ئۇچۇر";

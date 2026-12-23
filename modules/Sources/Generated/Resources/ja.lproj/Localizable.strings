@@ -264,7 +264,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "カスタム";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "エラー ⸱ 有効なサーバーアドレスではないようです";
 "nighthawk.settingsTab.changeServer.save" = "保存";
-"nighthawk.settingsTab.changeServer.disclaimer" = "カスタムサーバーは Nighthawk が運営していません。取引時のプライバシーを高めるなら、Tor をおすすめします。";
+"nighthawk.settingsTab.changeServer.disclaimer" = "カスタムサーバーは Nighthawk が運営していません。取引時のプライバシーを高めるなら、Nym をおすすめします。";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "サーバーを変更できません";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "エラー: %@（コード: %@）";
 
@@ -595,7 +595,10 @@
 "nighthawk.chat.queueFile" = "%@ をキューに入れる";
 "nighthawk.chat.paymentRequest" = "支払い請求";
 "nighthawk.chat.pay" = "支払う";
-"nighthawk.chat.paymentPhase" = "支払い %@";
+"nighthawk.chat.paymentBroadcasted" = "支払い配信済み";
+"nighthawk.chat.paymentConfirmed" = "支払い承認済み";
+"nighthawk.chat.paymentFailed" = "支払い失敗";
+"nighthawk.chat.paymentPending" = "支払い保留中";
 "nighthawk.chat.link" = "リンク";
 "nighthawk.chat.sendOrRequestDrk" = "DRK を送る、または請求";
 "nighthawk.chat.messagePlaceholder" = "メッセージ";

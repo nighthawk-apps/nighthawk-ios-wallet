@@ -246,7 +246,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "Custom";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Error ⸱ This doesn't look like a valid lightwalletd server";
 "nighthawk.settingsTab.changeServer.save" = "Save";
-"nighthawk.settingsTab.changeServer.disclaimer" = "The servers are not operated by Nighthawk, and the privacy of communication and broadcasting transactions cannot be guaranteed. We recommend using a VPN or Tor for enhanced privacy before making transactions.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "Egendefinerte servere drives ikke av Nighthawk. Vi anbefaler Nym for bedre personvern ved transaksjoner.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Unable to change lightwalletd servers";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Error: %@ (code: %@)";
 
@@ -772,7 +772,10 @@
 "nighthawk.chat.queueFile" = "Kø %@";
 "nighthawk.chat.paymentRequest" = "Betalingsforespørsel";
 "nighthawk.chat.pay" = "Betal";
-"nighthawk.chat.paymentPhase" = "Betaling %@";
+"nighthawk.chat.paymentBroadcasted" = "Betaling kringkastet";
+"nighthawk.chat.paymentConfirmed" = "Betaling bekreftet";
+"nighthawk.chat.paymentFailed" = "Betaling mislyktes";
+"nighthawk.chat.paymentPending" = "Betaling venter";
 "nighthawk.chat.link" = "Lenke";
 "nighthawk.chat.sendOrRequestDrk" = "Send eller be om DRK";
 "nighthawk.chat.messagePlaceholder" = "Melding";

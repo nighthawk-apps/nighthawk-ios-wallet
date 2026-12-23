@@ -264,7 +264,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "自定义";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "错误 ⸱ 这看起来不是有效的服务器地址";
 "nighthawk.settingsTab.changeServer.save" = "保存";
-"nighthawk.settingsTab.changeServer.disclaimer" = "自定义服务器不由 Nighthawk 运营。进行交易时，建议使用 Tor 以增强隐私。";
+"nighthawk.settingsTab.changeServer.disclaimer" = "自定义服务器不由 Nighthawk 运营。进行交易时，建议使用 Nym 以增强隐私。";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "无法更换服务器";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "错误：%@（代码：%@）";
 
@@ -570,7 +570,10 @@
 "nighthawk.chat.queueFile" = "加入队列 %@";
 "nighthawk.chat.paymentRequest" = "付款请求";
 "nighthawk.chat.pay" = "支付";
-"nighthawk.chat.paymentPhase" = "付款 %@";
+"nighthawk.chat.paymentBroadcasted" = "付款已广播";
+"nighthawk.chat.paymentConfirmed" = "付款已确认";
+"nighthawk.chat.paymentFailed" = "付款失败";
+"nighthawk.chat.paymentPending" = "付款待确认";
 "nighthawk.chat.link" = "链接";
 "nighthawk.chat.sendOrRequestDrk" = "发送或请求 DRK";
 "nighthawk.chat.messagePlaceholder" = "消息";

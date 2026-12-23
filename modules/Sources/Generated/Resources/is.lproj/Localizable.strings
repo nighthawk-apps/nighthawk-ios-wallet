@@ -246,7 +246,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "Custom";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Error ⸱ This doesn't look like a valid lightwalletd server";
 "nighthawk.settingsTab.changeServer.save" = "Save";
-"nighthawk.settingsTab.changeServer.disclaimer" = "The servers are not operated by Nighthawk, and the privacy of communication and broadcasting transactions cannot be guaranteed. We recommend using a VPN or Tor for enhanced privacy before making transactions.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "Sérsniðnir þjónar eru ekki reknir af Nighthawk. Við mælum með Nym fyrir meira næði í færslum.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Unable to change lightwalletd servers";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Error: %@ (code: %@)";
 
@@ -772,7 +772,10 @@
 "nighthawk.chat.queueFile" = "Biðröð %@";
 "nighthawk.chat.paymentRequest" = "Greiðslubeiðni";
 "nighthawk.chat.pay" = "Greiða";
-"nighthawk.chat.paymentPhase" = "Greiðsla %@";
+"nighthawk.chat.paymentBroadcasted" = "Greiðsla send út";
+"nighthawk.chat.paymentConfirmed" = "Greiðsla staðfest";
+"nighthawk.chat.paymentFailed" = "Greiðsla mistókst";
+"nighthawk.chat.paymentPending" = "Greiðsla í bið";
 "nighthawk.chat.link" = "Tengill";
 "nighthawk.chat.sendOrRequestDrk" = "Senda eða biðja um DRK";
 "nighthawk.chat.messagePlaceholder" = "Skilaboð";

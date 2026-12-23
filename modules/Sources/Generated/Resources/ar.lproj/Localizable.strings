@@ -264,7 +264,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "مخصص";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "خطأ ⸱ لا يبدو هذا عنوان خادم صالحًا";
 "nighthawk.settingsTab.changeServer.save" = "حفظ";
-"nighthawk.settingsTab.changeServer.disclaimer" = "لا تشغّل Nighthawk الخوادم المخصصة. نوصي باستخدام Tor لخصوصية أقوى عند إجراء المعاملات.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "لا تشغّل Nighthawk الخوادم المخصصة. نوصي باستخدام Nym لخصوصية أقوى عند إجراء المعاملات.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "تعذّر تغيير الخادم";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "خطأ: ‎%@ (الرمز: ‎%@)";
 
@@ -570,7 +570,10 @@
 "nighthawk.chat.queueFile" = "إضافة ‎%@ إلى الانتظار";
 "nighthawk.chat.paymentRequest" = "طلب دفع";
 "nighthawk.chat.pay" = "دفع";
-"nighthawk.chat.paymentPhase" = "دفعة ‎%@";
+"nighthawk.chat.paymentBroadcasted" = "دفعة تم بثّها";
+"nighthawk.chat.paymentConfirmed" = "دفعة مؤكَّدة";
+"nighthawk.chat.paymentFailed" = "دفعة فاشلة";
+"nighthawk.chat.paymentPending" = "دفعة معلّقة";
 "nighthawk.chat.link" = "رابط";
 "nighthawk.chat.sendOrRequestDrk" = "إرسال DRK أو طلبه";
 "nighthawk.chat.messagePlaceholder" = "رسالة";

@@ -246,7 +246,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "Custom";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Error ⸱ This doesn't look like a valid lightwalletd server";
 "nighthawk.settingsTab.changeServer.save" = "Save";
-"nighthawk.settingsTab.changeServer.disclaimer" = "The servers are not operated by Nighthawk, and the privacy of communication and broadcasting transactions cannot be guaranteed. We recommend using a VPN or Tor for enhanced privacy before making transactions.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "सानुकूल सर्व्हर Nighthawk चालवत नाही. व्यवहारांमध्ये अधिक गोपनीयतेसाठी आम्ही Nym वापरण्याची शिफारस करतो.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Unable to change lightwalletd servers";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Error: %@ (code: %@)";
 
@@ -772,7 +772,10 @@
 "nighthawk.chat.queueFile" = "रांग %@";
 "nighthawk.chat.paymentRequest" = "पेमेंट विनंती";
 "nighthawk.chat.pay" = "भरा";
-"nighthawk.chat.paymentPhase" = "पेमेंट %@";
+"nighthawk.chat.paymentBroadcasted" = "पेमेंट प्रसारित";
+"nighthawk.chat.paymentConfirmed" = "पेमेंट निश्चित";
+"nighthawk.chat.paymentFailed" = "पेमेंट अयशस्वी";
+"nighthawk.chat.paymentPending" = "पेमेंट प्रलंबित";
 "nighthawk.chat.link" = "लिंक";
 "nighthawk.chat.sendOrRequestDrk" = "DRK पाठवा किंवा मागा";
 "nighthawk.chat.messagePlaceholder" = "संदेश";

@@ -264,7 +264,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "Personalizado";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Erro ⸱ Isso não parece um endereço de servidor válido";
 "nighthawk.settingsTab.changeServer.save" = "Salvar";
-"nighthawk.settingsTab.changeServer.disclaimer" = "A Nighthawk não opera servidores personalizados. Recomendamos o Tor para mais privacidade nas transações.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "A Nighthawk não opera servidores personalizados. Recomendamos o Nym para mais privacidade nas transações.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Não foi possível trocar de servidor";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Erro: %@ (código: %@)";
 
@@ -595,7 +595,10 @@
 "nighthawk.chat.queueFile" = "Enfileirar %@";
 "nighthawk.chat.paymentRequest" = "Pedido de pagamento";
 "nighthawk.chat.pay" = "Pagar";
-"nighthawk.chat.paymentPhase" = "Pagamento %@";
+"nighthawk.chat.paymentBroadcasted" = "Pagamento transmitido";
+"nighthawk.chat.paymentConfirmed" = "Pagamento confirmado";
+"nighthawk.chat.paymentFailed" = "Pagamento falhou";
+"nighthawk.chat.paymentPending" = "Pagamento pendente";
 "nighthawk.chat.link" = "Link";
 "nighthawk.chat.sendOrRequestDrk" = "Enviar ou solicitar DRK";
 "nighthawk.chat.messagePlaceholder" = "Mensagem";

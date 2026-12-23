@@ -264,7 +264,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "사용자 지정";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "오류 ⸱ 올바른 서버 주소로 보이지 않습니다";
 "nighthawk.settingsTab.changeServer.save" = "저장";
-"nighthawk.settingsTab.changeServer.disclaimer" = "사용자 지정 서버는 Nighthawk가 운영하지 않습니다. 거래 시 프라이버시를 높이려면 Tor 사용을 권합니다.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "사용자 지정 서버는 Nighthawk가 운영하지 않습니다. 거래 시 프라이버시를 높이려면 Nym 사용을 권합니다.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "서버를 바꿀 수 없습니다";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "오류: %@ (코드: %@)";
 
@@ -589,7 +589,10 @@
 "nighthawk.chat.queueFile" = "%@ 대기열에 넣기";
 "nighthawk.chat.paymentRequest" = "결제 요청";
 "nighthawk.chat.pay" = "결제";
-"nighthawk.chat.paymentPhase" = "결제 %@";
+"nighthawk.chat.paymentBroadcasted" = "결제 브로드캐스트됨";
+"nighthawk.chat.paymentConfirmed" = "결제 확인됨";
+"nighthawk.chat.paymentFailed" = "결제 실패";
+"nighthawk.chat.paymentPending" = "결제 대기 중";
 "nighthawk.chat.link" = "링크";
 "nighthawk.chat.sendOrRequestDrk" = "DRK 보내기 또는 요청";
 "nighthawk.chat.messagePlaceholder" = "메시지";

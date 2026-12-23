@@ -264,7 +264,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "Власний";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Помилка ⸱ Схоже, це недійсна адреса сервера";
 "nighthawk.settingsTab.changeServer.save" = "Зберегти";
-"nighthawk.settingsTab.changeServer.disclaimer" = "Користувацькі сервери не керуються Nighthawk. Для більшої приватності під час транзакцій радимо Tor.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "Користувацькі сервери не керуються Nighthawk. Для більшої приватності під час транзакцій радимо Nym.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Не вдалося змінити сервер";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Помилка: %@ (код: %@)";
 
@@ -595,7 +595,10 @@
 "nighthawk.chat.queueFile" = "Поставити %@ у чергу";
 "nighthawk.chat.paymentRequest" = "Запит платежу";
 "nighthawk.chat.pay" = "Оплатити";
-"nighthawk.chat.paymentPhase" = "Платіж %@";
+"nighthawk.chat.paymentBroadcasted" = "Платіж передано";
+"nighthawk.chat.paymentConfirmed" = "Платіж підтверджено";
+"nighthawk.chat.paymentFailed" = "Платіж не вдався";
+"nighthawk.chat.paymentPending" = "Платіж очікує";
 "nighthawk.chat.link" = "Посилання";
 "nighthawk.chat.sendOrRequestDrk" = "Надіслати або запитати DRK";
 "nighthawk.chat.messagePlaceholder" = "Повідомлення";

@@ -264,7 +264,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "Kustom";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Kesalahan ⸱ Ini bukan alamat server yang valid";
 "nighthawk.settingsTab.changeServer.save" = "Simpan";
-"nighthawk.settingsTab.changeServer.disclaimer" = "Server kustom tidak dioperasikan Nighthawk. Kami menyarankan Tor agar privasi lebih baik saat bertransaksi.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "Server kustom tidak dioperasikan Nighthawk. Kami menyarankan Nym agar privasi lebih baik saat bertransaksi.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Tidak dapat mengubah server";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Kesalahan: %@ (kode: %@)";
 
@@ -569,7 +569,10 @@
 "nighthawk.chat.queueFile" = "Antrekan %@";
 "nighthawk.chat.paymentRequest" = "Permintaan pembayaran";
 "nighthawk.chat.pay" = "Bayar";
-"nighthawk.chat.paymentPhase" = "Pembayaran %@";
+"nighthawk.chat.paymentBroadcasted" = "Pembayaran disiarkan";
+"nighthawk.chat.paymentConfirmed" = "Pembayaran terkonfirmasi";
+"nighthawk.chat.paymentFailed" = "Pembayaran gagal";
+"nighthawk.chat.paymentPending" = "Pembayaran tertunda";
 "nighthawk.chat.link" = "Tautan";
 "nighthawk.chat.sendOrRequestDrk" = "Kirim atau minta DRK";
 "nighthawk.chat.messagePlaceholder" = "Pesan";

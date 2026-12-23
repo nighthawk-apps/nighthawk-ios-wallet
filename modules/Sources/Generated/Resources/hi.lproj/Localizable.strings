@@ -264,7 +264,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "कस्टम";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "त्रुटि ⸱ यह मान्य सर्वर पता नहीं लगता";
 "nighthawk.settingsTab.changeServer.save" = "सहेजें";
-"nighthawk.settingsTab.changeServer.disclaimer" = "कस्टम सर्वर Nighthawk द्वारा नहीं चलाए जाते। लेनदेन में बेहतर गोपनीयता के लिए Tor सुझाते हैं।";
+"nighthawk.settingsTab.changeServer.disclaimer" = "कस्टम सर्वर Nighthawk द्वारा नहीं चलाए जाते। लेनदेन में बेहतर गोपनीयता के लिए Nym सुझाते हैं।";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "सर्वर नहीं बदला जा सका";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "त्रुटि: %@ (कोड: %@)";
 
@@ -595,7 +595,10 @@
 "nighthawk.chat.queueFile" = "कतार में %@";
 "nighthawk.chat.paymentRequest" = "भुगतान अनुरोध";
 "nighthawk.chat.pay" = "भुगतान";
-"nighthawk.chat.paymentPhase" = "भुगतान %@";
+"nighthawk.chat.paymentBroadcasted" = "भुगतान प्रसारित हुआ";
+"nighthawk.chat.paymentConfirmed" = "भुगतान की पुष्टि हुई";
+"nighthawk.chat.paymentFailed" = "भुगतान विफल";
+"nighthawk.chat.paymentPending" = "भुगतान लंबित";
 "nighthawk.chat.link" = "लिंक";
 "nighthawk.chat.sendOrRequestDrk" = "DRK भेजें या माँगें";
 "nighthawk.chat.messagePlaceholder" = "संदेश";

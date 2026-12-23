@@ -57,10 +57,7 @@ extension Chat {
                 break
             }
         }
-        let status = darkircStatus()
-        let phase = darkircConnectionPhase()
-        let diag = "darkirc did not finish DAG sync (status: \(status), phase: \(phase))"
-        await reportDagFailure(send: send, relay: relay, message: diag)
+        await reportDagFailure(send: send, relay: relay)
         return false
     }
 
@@ -89,7 +86,7 @@ extension Chat {
     ) async -> DagWait {
         switch snapshot.status {
         case "failed":
-            await reportDagFailure(send: send, relay: relay, message: L10n.Nighthawk.Chat.Status.failed)
+            await reportDagFailure(send: send, relay: relay)
             return .failed
         case "running":
             return await observeRunning(send: send, relay: relay, snapshot: &snapshot)
@@ -132,8 +129,7 @@ extension Chat {
         await send(.embeddedNodeStatusChanged(.waitingForPeers))
         await send(.dagSyncStatusUpdate(phaseLabel(snapshot)))
         if snapshot.peerWait >= snapshot.peerWaitSeconds {
-            let diag = "darkirc did not finish DAG sync (status: \(snapshot.status), phase: \(snapshot.phase))"
-            await reportDagFailure(send: send, relay: relay, message: diag)
+            await reportDagFailure(send: send, relay: relay)
             return .failed
         }
         return .pending

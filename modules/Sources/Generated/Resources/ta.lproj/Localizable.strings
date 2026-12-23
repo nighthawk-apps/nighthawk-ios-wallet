@@ -246,7 +246,7 @@
 "nighthawk.settingsTab.changeServer.custom" = "Custom";
 "nighthawk.settingsTab.changeServer.custom.invalidLightwalletd" = "Error ⸱ This doesn't look like a valid lightwalletd server";
 "nighthawk.settingsTab.changeServer.save" = "Save";
-"nighthawk.settingsTab.changeServer.disclaimer" = "The servers are not operated by Nighthawk, and the privacy of communication and broadcasting transactions cannot be guaranteed. We recommend using a VPN or Tor for enhanced privacy before making transactions.";
+"nighthawk.settingsTab.changeServer.disclaimer" = "தனிப்பயன் சேவையகங்களை Nighthawk இயக்குவதில்லை. பரிவர்த்தனைகளில் கூடுதல் தனியுரிமைக்கு Nym ஐப் பரிந்துரைக்கிறோம்.";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.title" = "Unable to change lightwalletd servers";
 "nighthawk.settingsTab.changeServer.alert.changeServerFailed.message" = "Error: %@ (code: %@)";
 
@@ -772,7 +772,10 @@
 "nighthawk.chat.queueFile" = "வரிசை %@";
 "nighthawk.chat.paymentRequest" = "கட்டணக் கோரிக்கை";
 "nighthawk.chat.pay" = "செலுத்து";
-"nighthawk.chat.paymentPhase" = "கட்டணம் %@";
+"nighthawk.chat.paymentBroadcasted" = "கட்டணம் ஒளிபரப்பப்பட்டது";
+"nighthawk.chat.paymentConfirmed" = "கட்டணம் உறுதியானது";
+"nighthawk.chat.paymentFailed" = "கட்டணம் தோல்வி";
+"nighthawk.chat.paymentPending" = "கட்டணம் நிலுவை";
 "nighthawk.chat.link" = "இணைப்பு";
 "nighthawk.chat.sendOrRequestDrk" = "DRK அனுப்பு அல்லது கோரு";
 "nighthawk.chat.messagePlaceholder" = "செய்தி";
