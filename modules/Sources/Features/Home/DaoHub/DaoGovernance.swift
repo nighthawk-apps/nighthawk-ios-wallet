@@ -162,6 +162,14 @@ struct DaoPayment: Equatable {
     var recipientShort: String { "\(recipientPrefix)…" }
 }
 
+extension ProposalBrief {
+    /// "Pay 2.5 DRK", or "1 payment · 7db3Bx…" when this wallet cannot read the transfer.
+    func title(tokens: DaoTokenNames) -> String {
+        DaoPayment(summaryLine: summaryLine)?.title(tokens: tokens)
+            ?? "\(L10n.Nighthawk.DaoHub.onePayment) · \(proposalBullaB58.prefix(6))…"
+    }
+}
+
 /// Token names the wallet knows: DRK, aliases, then a short id.
 struct DaoTokenNames: Equatable {
     var aliases: [String: String] = [:]

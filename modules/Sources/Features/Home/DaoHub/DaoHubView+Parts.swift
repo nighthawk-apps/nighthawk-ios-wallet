@@ -15,7 +15,7 @@ import UIComponents
 
 extension DaoHubView {
     func paymentTitle(_ proposal: ProposalBrief) -> String {
-        DaoPayment(summaryLine: proposal.summaryLine)?.title(tokens: store.tokenNames) ?? L10n.Nighthawk.DaoHub.onePayment
+        proposal.title(tokens: store.tokenNames)
     }
 
     /// Buttons side by side. They share the width, so they fit the narrowest iPhone.

@@ -43,6 +43,7 @@ private func makeProposal(
     dao: DaoBrief = makeDao(),
     mintHeight: Int64? = 96_000,
     isExecuted: Bool = false,
+    summaryLine: String = "Open · Pay 2.5 DRK to abcdef…",
     tally: ProposalTally? = nil
 ) -> ProposalBrief {
     ProposalBrief(
@@ -55,7 +56,7 @@ private func makeProposal(
         mintHeight: mintHeight,
         execHeight: nil,
         isExecuted: isExecuted,
-        summaryLine: "Open · Pay 2.5 DRK to abcdef…",
+        summaryLine: summaryLine,
         tally: tally
     )
 }
@@ -736,6 +737,12 @@ final class DaoGovernanceTests: XCTestCase {
         XCTAssertEqual(payment?.recipientShort, "abcdef…")
         XCTAssertEqual(payment?.title(tokens: DaoTokenNames()), "Pay 2.5 DRK")
         XCTAssertNil(DaoPayment(summaryLine: "Open · something else"))
+    }
+
+    func testProposalTitle_TellsUnreadablePaymentsApart() {
+        XCTAssertEqual(makeProposal(id: "7db3BxhvXMYW").title(tokens: DaoTokenNames()), "Pay 2.5 DRK")
+        let unreadable = makeProposal(id: "7db3BxhvXMYW", summaryLine: "Open · 1 call")
+        XCTAssertEqual(unreadable.title(tokens: DaoTokenNames()), "1 payment · 7db3Bx…")
     }
 
     func testTreasury_ParsesBalancesAndNotes() {

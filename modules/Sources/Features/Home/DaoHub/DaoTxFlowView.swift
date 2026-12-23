@@ -329,7 +329,7 @@ private extension DaoTxFlowView {
     }
 
     var paymentTitle: String {
-        store.payment?.title(tokens: store.tokenNames) ?? L10n.Nighthawk.DaoHub.onePayment
+        store.proposal?.title(tokens: store.tokenNames) ?? L10n.Nighthawk.DaoHub.onePayment
     }
 
     var reviewHeadline: String {
