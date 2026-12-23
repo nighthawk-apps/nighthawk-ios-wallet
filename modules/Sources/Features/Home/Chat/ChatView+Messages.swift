@@ -153,34 +153,24 @@ extension ChatView {
         HStack(alignment: .top, spacing: 4) {
             nickGutter(message)
             VStack(alignment: .leading, spacing: 3) {
-                Text(chatMessageText(message.content))
-                    .font(StealthTheme.Chat.message)
-                    .lineSpacing(2)
-                    .tracking(0)
-                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
-                    .tint(Asset.Colors.Nighthawk.peach.color)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .environment(\.openURL, OpenURLAction { url in
-                        let raw = url.absoluteString
-                        if ChatLinkGuard.isClearnetHttp(raw) {
-                            clearnetURL = raw
-                            return .handled
-                        }
-                        return .systemAction
-                    })
-                .textSelection(.enabled)
-                .contextMenu {
-                    Button {
-                        UIPasteboard.general.setItems(
-                            [[UIPasteboard.typeAutomatic: message.content]],
-                            options: [
-                                .localOnly: true,
-                                .expirationDate: Date().addingTimeInterval(60)
-                            ]
-                        )
-                    } label: {
-                        Label(L10n.Nighthawk.Chat.copyMessage, systemImage: "doc.on.doc")
-                    }
+                if !ChatPaymentText.isOnlyPayment(message.content) {
+                    Text(chatMessageText(message.content))
+                        .font(StealthTheme.Chat.message)
+                        .lineSpacing(2)
+                        .tracking(0)
+                        .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                        .tint(Asset.Colors.Nighthawk.peach.color)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .environment(\.openURL, OpenURLAction { url in
+                            let raw = url.absoluteString
+                            if ChatLinkGuard.isClearnetHttp(raw) {
+                                clearnetURL = raw
+                                return .handled
+                            }
+                            return .systemAction
+                        })
+                        .textSelection(.enabled)
+                        .contextMenu { copyMessageButton(message) }
                 }
 
                 if let offer = FudUri.find(in: message.content) {
@@ -193,11 +183,13 @@ extension ChatView {
                 }
 
                 if let invoice = PaymentRequestUri.find(in: message.content) {
-                    invoiceCard(invoice)
+                    invoiceCard(invoice, isOwn: message.isOutgoing)
+                        .contextMenu { copyMessageButton(message) }
                 }
 
                 if let receipt = ChatReceiptCodec.parse(message.content) {
                     receiptCard(ChatReceiptBook.lookup(id: receipt.id) ?? receipt)
+                        .contextMenu { copyMessageButton(message) }
                 }
 
                 if let link = ChatLinkGuard.firstClearnet(in: message.content) {
@@ -235,7 +227,22 @@ extension ChatView {
         .padding(.vertical, 2)
     }
 
-    func invoiceCard(_ invoice: PaymentRequestUri.Parsed) -> some View {
+    private func copyMessageButton(_ message: Chat.State.Message) -> some View {
+        Button {
+            UIPasteboard.general.setItems(
+                [[UIPasteboard.typeAutomatic: message.content]],
+                options: [
+                    .localOnly: true,
+                    .expirationDate: Date().addingTimeInterval(60)
+                ]
+            )
+        } label: {
+            Label(L10n.Nighthawk.Chat.copyMessage, systemImage: "doc.on.doc")
+        }
+    }
+
+    /// Nobody pays their own request, so it has no Pay button.
+    func invoiceCard(_ invoice: PaymentRequestUri.Parsed, isOwn: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(L10n.Nighthawk.Chat.paymentRequest)
                 .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 12))
@@ -256,17 +263,19 @@ extension ChatView {
                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                     .lineLimit(2)
             }
-            Button(L10n.Nighthawk.Chat.pay) {
-                store.send(
-                    .payInvoiceTapped(
-                        address: invoice.address,
-                        amount: invoice.amount,
-                        memo: invoice.memo
+            if !isOwn {
+                Button(L10n.Nighthawk.Chat.pay) {
+                    store.send(
+                        .payInvoiceTapped(
+                            address: invoice.address,
+                            amount: invoice.amount,
+                            memo: invoice.memo
+                        )
                     )
-                )
+                }
+                .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 12))
+                .foregroundColor(Asset.Colors.Nighthawk.peach.color)
             }
-            .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 12))
-            .foregroundColor(Asset.Colors.Nighthawk.peach.color)
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -332,6 +341,7 @@ extension ChatView {
                     )
             }
             .disabled(!canSend)
+            .accessibilityLabel(L10n.General.send)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)

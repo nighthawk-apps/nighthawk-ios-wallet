@@ -196,6 +196,15 @@ public struct ChatReceipt: Equatable, Codable {
     }
 }
 
+public enum ChatPaymentText {
+    /// True when a payment card says all of `text`, so the raw link or receipt line need not be shown.
+    public static func isOnlyPayment(_ text: String) -> Bool {
+        if ChatReceiptCodec.parse(text) != nil { return true }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !trimmed.contains(where: \.isWhitespace) && PaymentRequestUri.find(in: trimmed) != nil
+    }
+}
+
 /// Wire form: `nh-receipt:v1|phase|id|amount|address|memoB64|-|txid|-`
 public enum ChatReceiptCodec {
     public static let prefix = "nh-receipt:v1"

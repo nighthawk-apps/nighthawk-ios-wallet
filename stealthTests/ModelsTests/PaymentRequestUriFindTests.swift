@@ -189,4 +189,12 @@ final class PaymentRequestUriFindTests: XCTestCase {
         let mine = try XCTUnwrap(parsed.pqPublicB64)
         XCTAssertNil(NighthawkIdentityBridge.parseContactCard(card.replacingOccurrences(of: mine, with: otherPq)))
     }
+
+    func testALoneLinkOrReceiptIsShownAsItsCardOnly() {
+        let link = "drk:fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm?amount=2"
+        XCTAssertTrue(ChatPaymentText.isOnlyPayment(" \(link) "))
+        XCTAssertTrue(ChatPaymentText.isOnlyPayment("\(ChatReceiptCodec.prefix)|broadcasted|r-1|2|fRGo|-|-"))
+        XCTAssertFalse(ChatPaymentText.isOnlyPayment("for the coffee \(link)"))
+        XCTAssertFalse(ChatPaymentText.isOnlyPayment("hello"))
+    }
 }
