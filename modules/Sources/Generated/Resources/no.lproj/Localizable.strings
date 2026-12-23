@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Lim inn fra utklippstavlen";
 "nighthawk.chat.newDm.generateKeys" = "Generer mine nøkler";
 "nighthawk.chat.newDm.startDm" = "Start DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Lim inn offentlig nøkkel";
-"nighthawk.chat.newDm.pasteAction" = "Lim inn";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Lime inn den offentlige DM-nøkkelen fra utklippstavlen? Nøkkelen hentes ut fra formatet !darkfi-dm-pubkey: hvis det finnes.";
 "nighthawk.chat.newDm.errorKeygen" = "Kunne ikke generere DM-nøkkelpar";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Utklippstavlen inneholder ikke en gyldig offentlig base58-nøkkel.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Kunne ikke lagre denne kontakten i Nøkkelringen.";

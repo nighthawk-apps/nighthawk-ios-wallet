@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "วางจากคลิปบอร์ด";
 "nighthawk.chat.newDm.generateKeys" = "สร้างกุญแจของฉัน";
 "nighthawk.chat.newDm.startDm" = "เริ่ม DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "วางกุญแจสาธารณะ";
-"nighthawk.chat.newDm.pasteAction" = "วาง";
-"nighthawk.chat.newDm.pasteAlertMessage" = "วางกุญแจสาธารณะ DM จากคลิปบอร์ดหรือไม่? ระบบจะดึงกุญแจจากรูปแบบ !darkfi-dm-pubkey: หากมี";
 "nighthawk.chat.newDm.errorKeygen" = "สร้างคู่กุญแจ DM ไม่สำเร็จ";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "คลิปบอร์ดไม่มีกุญแจสาธารณะ base58 ที่ถูกต้อง";
 "nighthawk.chat.newDm.errorSaveKeychain" = "บันทึกผู้ติดต่อนี้ลงพวงกุญแจไม่ได้";

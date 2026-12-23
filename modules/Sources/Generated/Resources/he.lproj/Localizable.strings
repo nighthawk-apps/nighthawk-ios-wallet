@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "הדבקה מהלוח";
 "nighthawk.chat.newDm.generateKeys" = "יצירת המפתחות שלי";
 "nighthawk.chat.newDm.startDm" = "התחלת DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "הדבקת מפתח ציבורי";
-"nighthawk.chat.newDm.pasteAction" = "הדבק";
-"nighthawk.chat.newDm.pasteAlertMessage" = "להדביק את המפתח הציבורי של ה-DM מהלוח? המפתח יחולץ מהפורמט !darkfi-dm-pubkey: אם הוא מופיע.";
 "nighthawk.chat.newDm.errorKeygen" = "יצירת צמד המפתחות ל-DM נכשלה";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "הלוח אינו מכיל מפתח ציבורי תקין ב-base58.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "לא ניתן לשמור את איש הקשר הזה בצרור המפתחות.";

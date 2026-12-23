@@ -584,9 +584,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Вставить из буфера обмена";
 "nighthawk.chat.newDm.generateKeys" = "Сгенерировать мои ключи";
 "nighthawk.chat.newDm.startDm" = "Начать ЛС";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Вставить открытый ключ";
-"nighthawk.chat.newDm.pasteAction" = "Вставить";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Вставить открытый ключ ЛС из буфера обмена? Если он в формате !darkfi-dm-pubkey:, ключ будет извлечён.";
 "nighthawk.chat.newDm.errorKeygen" = "Не удалось сгенерировать пару ключей ЛС";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "В буфере обмена нет корректного открытого ключа base58.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Не удалось сохранить этот контакт в «Связке ключей».";

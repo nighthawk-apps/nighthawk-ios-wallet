@@ -15,6 +15,7 @@ import SubsonicClient
 import SwiftUI
 import UIComponents
 import UIKit
+import Utils
 import WalletStorage
 
 // MARK: - Messages, Compose Bar & Pay Sheet
@@ -312,6 +313,8 @@ extension ChatView {
         return HStack(spacing: 12) {
             Button {
                 payAddress = NighthawkContactStore.findByNick(store.selectedDmContact?.contactLabel ?? "")?.walletAddress ?? ""
+                payAmount = ""
+                payMemo = ""
                 showPaySheet = true
             } label: {
                 Image(systemName: "banknote")
@@ -348,37 +351,51 @@ extension ChatView {
         .background(chatBackdrop)
     }
 
+    /// The buttons work only with an amount that can be paid (or none), so a mistyped one does
+    /// not turn into a request without an amount.
     var paySheet: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: 12) {
-                TextField(L10n.Nighthawk.Chat.amountDrkPlaceholder, text: $payAmount)
-                    .textFieldStyle(.roundedBorder)
-                TextField(L10n.Nighthawk.RequestMoney.memo, text: $payMemo)
-                    .textFieldStyle(.roundedBorder)
-                TextField(L10n.Nighthawk.Chat.payToAddressPlaceholder, text: $payAddress)
-                    .textFieldStyle(.roundedBorder)
-                Button(L10n.Nighthawk.WalletTab.actionRequest) {
-                    showPaySheet = false
-                    store.send(.walletRequest(amount: payAmount, memo: payMemo))
+        let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
+        let isAmountValid = amount.isEmpty || (DrkAmount.from(decimalString: amount) ?? 0) > 0
+        let hasAddress = !payAddress.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 4) {
+                    NighthawkTextField(placeholder: L10n.Nighthawk.Chat.amountDrkPlaceholder, text: $payAmount)
+                        .keyboardType(.decimalPad)
+                    NighthawkTextField(placeholder: L10n.Nighthawk.RequestMoney.memo, text: $payMemo)
+                    Button(L10n.Nighthawk.WalletTab.actionRequest) {
+                        showPaySheet = false
+                        store.send(.walletRequest(amount: payAmount, memo: payMemo))
+                    }
+                    .buttonStyle(.nighthawkPrimary())
+                    .disabled(!isAmountValid)
+
+                    NighthawkTextField(placeholder: L10n.Nighthawk.Chat.payToAddressPlaceholder, text: $payAddress)
+                        .padding(.top, 10)
+                    HStack(spacing: 12) {
+                        payButton(L10n.General.send, tip: false)
+                        payButton(L10n.Nighthawk.Chat.tip, tip: true)
+                    }
+                    .disabled(!isAmountValid || !hasAddress)
                 }
-                Button(L10n.General.send) {
-                    showPaySheet = false
-                    store.send(.walletSend(address: payAddress, amount: payAmount, memo: payMemo, tip: false))
-                }
-                Button(L10n.Nighthawk.Chat.tip) {
-                    showPaySheet = false
-                    store.send(.walletSend(address: payAddress, amount: payAmount, memo: payMemo, tip: true))
-                }
-                Spacer()
+                .padding(16)
             }
-            .padding(16)
             .navigationTitle(L10n.Nighthawk.WalletTab.drk)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.General.close) { showPaySheet = false }
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
+    }
+
+    private func payButton(_ title: String, tip: Bool) -> some View {
+        Button(title) {
+            showPaySheet = false
+            store.send(.walletSend(address: payAddress, amount: payAmount, memo: payMemo, tip: tip))
+        }
+        .buttonStyle(.nighthawkSecondary())
     }
 }

@@ -815,9 +815,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Paste from Clipboard";
 "nighthawk.chat.newDm.generateKeys" = "Generate My Keys";
 "nighthawk.chat.newDm.startDm" = "Start DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Paste Public Key";
-"nighthawk.chat.newDm.pasteAction" = "Paste";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Paste the DM public key from clipboard? The key will be extracted from !darkfi-dm-pubkey: format if present.";
 "nighthawk.chat.newDm.errorKeygen" = "Failed to generate DM keypair";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Clipboard does not contain a valid base58 public key.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Could not save this contact to the Keychain.";

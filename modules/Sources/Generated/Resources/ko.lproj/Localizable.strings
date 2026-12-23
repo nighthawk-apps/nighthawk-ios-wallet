@@ -604,9 +604,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "클립보드에서 붙여넣기";
 "nighthawk.chat.newDm.generateKeys" = "내 키 만들기";
 "nighthawk.chat.newDm.startDm" = "DM 시작";
-"nighthawk.chat.newDm.pasteAlertTitle" = "공개 키 붙여넣기";
-"nighthawk.chat.newDm.pasteAction" = "붙여넣기";
-"nighthawk.chat.newDm.pasteAlertMessage" = "클립보드에서 DM 공개 키를 붙여넣을까요? !darkfi-dm-pubkey: 형식이 있으면 그 안에서 키를 꺼냅니다.";
 "nighthawk.chat.newDm.errorKeygen" = "DM 키 쌍을 만들지 못했습니다";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "클립보드에 올바른 Base58 공개 키가 없습니다.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "이 연락처를 Keychain에 저장하지 못했습니다.";

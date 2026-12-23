@@ -610,9 +610,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Coller depuis le presse-papiers";
 "nighthawk.chat.newDm.generateKeys" = "Générer mes clés";
 "nighthawk.chat.newDm.startDm" = "Démarrer le MP";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Coller la clé publique";
-"nighthawk.chat.newDm.pasteAction" = "Coller";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Coller la clé publique MP depuis le presse-papiers ? La clé sera extraite du format !darkfi-dm-pubkey: s'il est présent.";
 "nighthawk.chat.newDm.errorKeygen" = "Échec de la génération de la paire de clés MP";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Le presse-papiers ne contient pas de clé publique base58 valide.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Impossible d'enregistrer ce contact dans le Trousseau.";

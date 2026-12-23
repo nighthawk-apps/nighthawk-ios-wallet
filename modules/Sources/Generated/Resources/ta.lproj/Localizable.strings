@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "கிளிப்போர்டிலிருந்து ஒட்டு";
 "nighthawk.chat.newDm.generateKeys" = "எனது விசைகளை உருவாக்கு";
 "nighthawk.chat.newDm.startDm" = "DM தொடங்கு";
-"nighthawk.chat.newDm.pasteAlertTitle" = "பொது விசையை ஒட்டு";
-"nighthawk.chat.newDm.pasteAction" = "ஒட்டு";
-"nighthawk.chat.newDm.pasteAlertMessage" = "கிளிப்போர்டிலிருந்து DM பொது விசையை ஒட்டவா? !darkfi-dm-pubkey: வடிவம் இருந்தால் விசை அதிலிருந்து எடுக்கப்படும்.";
 "nighthawk.chat.newDm.errorKeygen" = "DM விசை இணையை உருவாக்க முடியவில்லை";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "கிளிப்போர்டில் செல்லுபடியாகும் base58 பொது விசை இல்லை.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "இந்தத் தொடர்பை Keychain-இல் சேமிக்க முடியவில்லை.";

@@ -352,12 +352,6 @@ public enum L10n {
         public static let errorSignatureInvalid = L10n.tr("Localizable", "nighthawk.chat.newDm.errorSignatureInvalid", fallback: "The signature of this contact card is not valid. Ask your contact for a new card.")
         /// Generate My Keys
         public static let generateKeys = L10n.tr("Localizable", "nighthawk.chat.newDm.generateKeys", fallback: "Generate My Keys")
-        /// Paste
-        public static let pasteAction = L10n.tr("Localizable", "nighthawk.chat.newDm.pasteAction", fallback: "Paste")
-        /// Paste the DM public key from clipboard? The key will be extracted from !darkfi-dm-pubkey: format if present.
-        public static let pasteAlertMessage = L10n.tr("Localizable", "nighthawk.chat.newDm.pasteAlertMessage", fallback: "Paste the DM public key from clipboard? The key will be extracted from !darkfi-dm-pubkey: format if present.")
-        /// Paste Public Key
-        public static let pasteAlertTitle = L10n.tr("Localizable", "nighthawk.chat.newDm.pasteAlertTitle", fallback: "Paste Public Key")
         /// Paste from Clipboard
         public static let pasteClipboard = L10n.tr("Localizable", "nighthawk.chat.newDm.pasteClipboard", fallback: "Paste from Clipboard")
         /// PEER'S PUBLIC KEY

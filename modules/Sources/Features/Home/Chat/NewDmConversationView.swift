@@ -41,7 +41,6 @@ public struct NewDmConversation {
         /// Signed `nighthawk://card` cached by the reducer so SwiftUI redraws never hit Keychain/FFI.
         public var myContactCard: String?
         public var isBusy: Bool = false
-        public var showPasteConfirm: Bool = false
         public var copiedNotice: Bool = false
         public var errorMessage: String?
 
@@ -105,8 +104,6 @@ public struct NewDmConversation {
         case keysGenerated(secretB58: String, publicB58: String)
         case keyGenerationFailed
         case pasteFromClipboardTapped
-        case pasteConfirmed
-        case pasteCancelled
         case clearPeerInputTapped
         case copyMyPublicKeyTapped
         case startDmTapped
@@ -194,21 +191,11 @@ public struct NewDmConversation {
                 return .none
 
             case .pasteFromClipboardTapped:
-                state.showPasteConfirm = true
-                return .none
-
-            case .pasteConfirmed:
-                state.showPasteConfirm = false
-                if let clip = UIPasteboard.general.string {
-                    state.applyPeerInput(clip, preferExtractedKeyField: false)
-                    if state.resolvedPeerKey.isEmpty && state.errorMessage == nil {
-                        state.errorMessage = L10n.Nighthawk.Chat.NewDm.errorInvalidClipboard
-                    }
+                // Empty also when the user refuses the paste in the question iOS asks.
+                state.applyPeerInput(UIPasteboard.general.string ?? "", preferExtractedKeyField: false)
+                if state.resolvedPeerKey.isEmpty && state.errorMessage == nil {
+                    state.errorMessage = L10n.Nighthawk.Chat.NewDm.errorInvalidClipboard
                 }
-                return .none
-
-            case .pasteCancelled:
-                state.showPasteConfirm = false
                 return .none
 
             case .clearPeerInputTapped:
@@ -567,12 +554,6 @@ struct NewDmConversationView: View {
             .onAppear {
                 store.send(.onAppear)
             }
-        }
-        .alert(L10n.Nighthawk.Chat.NewDm.pasteAlertTitle, isPresented: $store.showPasteConfirm) {
-            Button(L10n.Nighthawk.Chat.NewDm.pasteAction, action: { store.send(.pasteConfirmed) })
-            Button(L10n.General.cancel, role: .cancel, action: { store.send(.pasteCancelled) })
-        } message: {
-            Text(L10n.Nighthawk.Chat.NewDm.pasteAlertMessage)
         }
     }
 }

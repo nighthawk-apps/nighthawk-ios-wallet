@@ -610,9 +610,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Aus Zwischenablage einfügen";
 "nighthawk.chat.newDm.generateKeys" = "Meine Schlüssel erzeugen";
 "nighthawk.chat.newDm.startDm" = "Direktnachricht starten";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Öffentlichen Schlüssel einfügen";
-"nighthawk.chat.newDm.pasteAction" = "Einfügen";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Den öffentlichen DM-Schlüssel aus der Zwischenablage einfügen? Wenn das Format !darkfi-dm-pubkey: vorkommt, wird der Schlüssel daraus übernommen.";
 "nighthawk.chat.newDm.errorKeygen" = "DM-Schlüsselpaar konnte nicht erzeugt werden";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Die Zwischenablage enthält keinen gültigen öffentlichen Base58-Schlüssel.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Dieser Kontakt konnte nicht im Schlüsselbund gespeichert werden.";

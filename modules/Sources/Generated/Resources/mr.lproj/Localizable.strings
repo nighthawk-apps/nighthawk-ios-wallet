@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "क्लिपबोर्डवरून पेस्ट करा";
 "nighthawk.chat.newDm.generateKeys" = "माझ्या की तयार करा";
 "nighthawk.chat.newDm.startDm" = "DM सुरू करा";
-"nighthawk.chat.newDm.pasteAlertTitle" = "सार्वजनिक की पेस्ट करा";
-"nighthawk.chat.newDm.pasteAction" = "पेस्ट करा";
-"nighthawk.chat.newDm.pasteAlertMessage" = "क्लिपबोर्डवरून DM सार्वजनिक की पेस्ट करायची? !darkfi-dm-pubkey: स्वरूप असल्यास त्यातून की काढली जाईल.";
 "nighthawk.chat.newDm.errorKeygen" = "DM की जोडी तयार करता आली नाही";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "क्लिपबोर्डमध्ये वैध base58 सार्वजनिक की नाही.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "हा संपर्क Keychain मध्ये जतन करता आला नाही.";

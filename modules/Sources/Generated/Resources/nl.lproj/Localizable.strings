@@ -610,9 +610,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Plakken vanaf klembord";
 "nighthawk.chat.newDm.generateKeys" = "Mijn sleutels genereren";
 "nighthawk.chat.newDm.startDm" = "DM starten";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Publieke sleutel plakken";
-"nighthawk.chat.newDm.pasteAction" = "Plakken";
-"nighthawk.chat.newDm.pasteAlertMessage" = "De publieke DM-sleutel van het klembord plakken? Als het formaat !darkfi-dm-pubkey: aanwezig is, wordt de sleutel daaruit gehaald.";
 "nighthawk.chat.newDm.errorKeygen" = "DM-sleutelpaar genereren mislukt";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Het klembord bevat geen geldige publieke Base58-sleutel.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Dit contact kon niet worden opgeslagen in de Sleutelhanger.";

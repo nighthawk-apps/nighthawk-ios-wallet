@@ -610,9 +610,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "從剪貼簿貼上";
 "nighthawk.chat.newDm.generateKeys" = "產生我的密鑰";
 "nighthawk.chat.newDm.startDm" = "開始私訊";
-"nighthawk.chat.newDm.pasteAlertTitle" = "貼上公鑰";
-"nighthawk.chat.newDm.pasteAction" = "貼上";
-"nighthawk.chat.newDm.pasteAlertMessage" = "要從剪貼簿貼上私訊公鑰嗎？若是 !darkfi-dm-pubkey: 格式，會從中取出公鑰。";
 "nighthawk.chat.newDm.errorKeygen" = "產生私訊密鑰對失敗";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "剪貼簿裡沒有有效的 base58 公鑰。";
 "nighthawk.chat.newDm.errorSaveKeychain" = "無法將此聯絡人存入鑰匙圈。";

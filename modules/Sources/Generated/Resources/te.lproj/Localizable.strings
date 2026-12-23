@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "క్లిప్‌బోర్డ్ నుండి అతికించండి";
 "nighthawk.chat.newDm.generateKeys" = "నా కీలను రూపొందించండి";
 "nighthawk.chat.newDm.startDm" = "DM ప్రారంభించండి";
-"nighthawk.chat.newDm.pasteAlertTitle" = "పబ్లిక్ కీ అతికించండి";
-"nighthawk.chat.newDm.pasteAction" = "అతికించు";
-"nighthawk.chat.newDm.pasteAlertMessage" = "క్లిప్‌బోర్డ్ నుండి DM పబ్లిక్ కీని అతికించాలా? ఉంటే !darkfi-dm-pubkey: ఫార్మాట్ నుండి కీ తీయబడుతుంది.";
 "nighthawk.chat.newDm.errorKeygen" = "DM కీ జతను రూపొందించడం విఫలమైంది";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "క్లిప్‌బోర్డ్‌లో చెల్లుబాటు అయ్యే base58 పబ్లిక్ కీ లేదు.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "ఈ పరిచయాన్ని Keychainలో సేవ్ చేయలేకపోయాం.";

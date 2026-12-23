@@ -584,9 +584,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Colar da área de transferência";
 "nighthawk.chat.newDm.generateKeys" = "Gerar as minhas chaves";
 "nighthawk.chat.newDm.startDm" = "Iniciar DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Colar chave pública";
-"nighthawk.chat.newDm.pasteAction" = "Colar";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Colar a chave pública de DM da área de transferência? Se estiver presente, a chave é extraída do formato !darkfi-dm-pubkey:.";
 "nighthawk.chat.newDm.errorKeygen" = "Falha ao gerar o par de chaves de DM";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "A área de transferência não contém uma chave pública base58 válida.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Não foi possível guardar este contacto no Porta-chaves.";

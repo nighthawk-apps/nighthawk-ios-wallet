@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Lipește din clipboard";
 "nighthawk.chat.newDm.generateKeys" = "Generează cheile mele";
 "nighthawk.chat.newDm.startDm" = "Începe DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Lipește cheia publică";
-"nighthawk.chat.newDm.pasteAction" = "Lipește";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Lipești cheia publică DM din clipboard? Cheia va fi extrasă din formatul !darkfi-dm-pubkey:, dacă este prezent.";
 "nighthawk.chat.newDm.errorKeygen" = "Nu s-a putut genera perechea de chei DM";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Clipboardul nu conține o cheie publică base58 validă.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Nu s-a putut salva acest contact în Keychain.";

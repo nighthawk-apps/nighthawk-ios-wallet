@@ -610,9 +610,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "クリップボードから貼り付け";
 "nighthawk.chat.newDm.generateKeys" = "自分の鍵を生成";
 "nighthawk.chat.newDm.startDm" = "DM を始める";
-"nighthawk.chat.newDm.pasteAlertTitle" = "公開鍵を貼り付け";
-"nighthawk.chat.newDm.pasteAction" = "貼り付け";
-"nighthawk.chat.newDm.pasteAlertMessage" = "クリップボードから、DM の公開鍵を貼り付けますか？ !darkfi-dm-pubkey: の形式があれば、そこから鍵を取り出します。";
 "nighthawk.chat.newDm.errorKeygen" = "DM の鍵ペアを生成できませんでした";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "クリップボードに有効な base58 の公開鍵がありません。";
 "nighthawk.chat.newDm.errorSaveKeychain" = "この連絡先を Keychain に保存できませんでした。";

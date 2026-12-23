@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Líma úr klippiborði";
 "nighthawk.chat.newDm.generateKeys" = "Búa til lyklana mína";
 "nighthawk.chat.newDm.startDm" = "Hefja DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Líma opinberan lykil";
-"nighthawk.chat.newDm.pasteAction" = "Líma";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Líma opinberan DM-lykil úr klippiborðinu? Lykillinn verður dreginn út úr sniðinu !darkfi-dm-pubkey: ef það er til staðar.";
 "nighthawk.chat.newDm.errorKeygen" = "Tókst ekki að búa til DM-lyklapar";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Klippiborðið inniheldur ekki gildan opinberan base58-lykil.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Tókst ekki að vista þennan tengilið í lyklakippunni.";

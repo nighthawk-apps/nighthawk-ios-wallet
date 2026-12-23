@@ -610,9 +610,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Вставити з буфера обміну";
 "nighthawk.chat.newDm.generateKeys" = "Згенерувати мої ключі";
 "nighthawk.chat.newDm.startDm" = "Почати особисте";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Вставити відкритий ключ";
-"nighthawk.chat.newDm.pasteAction" = "Вставити";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Вставити відкритий ключ особистого повідомлення з буфера обміну? Якщо він у форматі !darkfi-dm-pubkey:, ключ буде витягнуто.";
 "nighthawk.chat.newDm.errorKeygen" = "Не вдалося згенерувати пару ключів особистого повідомлення";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "У буфері обміну немає коректного відкритого ключа Base58.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Не вдалося зберегти цей контакт у «В’язці ключів».";

@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Επικόλληση από το πρόχειρο";
 "nighthawk.chat.newDm.generateKeys" = "Δημιουργία των κλειδιών μου";
 "nighthawk.chat.newDm.startDm" = "Έναρξη DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Επικόλληση δημόσιου κλειδιού";
-"nighthawk.chat.newDm.pasteAction" = "Επικόλληση";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Να επικολληθεί το δημόσιο κλειδί DM από το πρόχειρο; Το κλειδί θα εξαχθεί από τη μορφή !darkfi-dm-pubkey:, αν υπάρχει.";
 "nighthawk.chat.newDm.errorKeygen" = "Αποτυχία δημιουργίας ζεύγους κλειδιών DM";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Το πρόχειρο δεν περιέχει έγκυρο δημόσιο κλειδί base58.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Δεν ήταν δυνατή η αποθήκευση αυτής της επαφής στην Κλειδοθήκη.";

@@ -610,9 +610,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Pegar desde el portapapeles";
 "nighthawk.chat.newDm.generateKeys" = "Generar mis claves";
 "nighthawk.chat.newDm.startDm" = "Iniciar MD";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Pegar clave pública";
-"nighthawk.chat.newDm.pasteAction" = "Pegar";
-"nighthawk.chat.newDm.pasteAlertMessage" = "¿Pegar la clave pública de MD desde el portapapeles? Si está en el formato !darkfi-dm-pubkey:, se extraerá la clave.";
 "nighthawk.chat.newDm.errorKeygen" = "No se ha podido generar el par de claves de MD";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "El portapapeles no contiene una clave pública base58 válida.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "No se ha podido guardar este contacto en el Llavero.";

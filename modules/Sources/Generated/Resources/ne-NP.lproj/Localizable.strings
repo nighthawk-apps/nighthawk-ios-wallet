@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "क्लिपबोर्डबाट टाँस्नुहोस्";
 "nighthawk.chat.newDm.generateKeys" = "मेरा कुञ्जी बनाउनुहोस्";
 "nighthawk.chat.newDm.startDm" = "DM सुरु गर्नुहोस्";
-"nighthawk.chat.newDm.pasteAlertTitle" = "सार्वजनिक कुञ्जी टाँस्नुहोस्";
-"nighthawk.chat.newDm.pasteAction" = "टाँस्नुहोस्";
-"nighthawk.chat.newDm.pasteAlertMessage" = "क्लिपबोर्डबाट DM सार्वजनिक कुञ्जी टाँस्नुहुन्छ? !darkfi-dm-pubkey: ढाँचा भएमा कुञ्जी निकालिनेछ।";
 "nighthawk.chat.newDm.errorKeygen" = "DM कुञ्जीजोडी बनाउन सकिएन";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "क्लिपबोर्डमा मान्य base58 सार्वजनिक कुञ्जी छैन।";
 "nighthawk.chat.newDm.errorSaveKeychain" = "यो सम्पर्क Keychain मा राख्न सकिएन।";

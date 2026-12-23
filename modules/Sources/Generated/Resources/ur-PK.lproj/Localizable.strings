@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "کلپ بورڈ سے چسپاں کریں";
 "nighthawk.chat.newDm.generateKeys" = "میری کلیدیں بنائیں";
 "nighthawk.chat.newDm.startDm" = "DM شروع کریں";
-"nighthawk.chat.newDm.pasteAlertTitle" = "عوامی کلید چسپاں کریں";
-"nighthawk.chat.newDm.pasteAction" = "چسپاں کریں";
-"nighthawk.chat.newDm.pasteAlertMessage" = "کلپ بورڈ سے DM کی عوامی کلید چسپاں کریں؟ اگر !darkfi-dm-pubkey: فارمیٹ موجود ہو تو کلید اسی سے نکال لی جائے گی۔";
 "nighthawk.chat.newDm.errorKeygen" = "DM کلید جوڑی بنانے میں ناکامی";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "کلپ بورڈ میں درست base58 عوامی کلید نہیں ہے۔";
 "nighthawk.chat.newDm.errorSaveKeychain" = "یہ رابطہ کیی چین میں محفوظ نہیں ہو سکا۔";

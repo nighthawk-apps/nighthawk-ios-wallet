@@ -585,9 +585,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "لصق من الحافظة";
 "nighthawk.chat.newDm.generateKeys" = "إنشاء مفاتيحي";
 "nighthawk.chat.newDm.startDm" = "بدء الرسالة المباشرة";
-"nighthawk.chat.newDm.pasteAlertTitle" = "لصق المفتاح العام";
-"nighthawk.chat.newDm.pasteAction" = "لصق";
-"nighthawk.chat.newDm.pasteAlertMessage" = "هل تلصق المفتاح العام للرسائل المباشرة من الحافظة؟ سيُستخرج المفتاح من تنسيق ‎!darkfi-dm-pubkey: إن وُجد.";
 "nighthawk.chat.newDm.errorKeygen" = "تعذّر إنشاء زوج مفاتيح الرسائل المباشرة";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "لا تحتوي الحافظة على مفتاح عام base58 صالح.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "تعذّر حفظ جهة الاتصال هذه في Keychain.";

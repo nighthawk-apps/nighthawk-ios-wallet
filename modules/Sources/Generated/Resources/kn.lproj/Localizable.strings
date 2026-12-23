@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನಿಂದ ಅಂಟಿಸಿ";
 "nighthawk.chat.newDm.generateKeys" = "ನನ್ನ ಕೀಗಳನ್ನು ರಚಿಸಿ";
 "nighthawk.chat.newDm.startDm" = "DM ಪ್ರಾರಂಭಿಸಿ";
-"nighthawk.chat.newDm.pasteAlertTitle" = "ಸಾರ್ವಜನಿಕ ಕೀ ಅಂಟಿಸಿ";
-"nighthawk.chat.newDm.pasteAction" = "ಅಂಟಿಸಿ";
-"nighthawk.chat.newDm.pasteAlertMessage" = "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನಿಂದ DM ಸಾರ್ವಜನಿಕ ಕೀ ಅಂಟಿಸಬೇಕೇ? !darkfi-dm-pubkey: ರೂಪ ಇದ್ದರೆ ಅದರಿಂದ ಕೀಯನ್ನು ತೆಗೆಯಲಾಗುತ್ತದೆ.";
 "nighthawk.chat.newDm.errorKeygen" = "DM ಕೀಜೋಡಿ ರಚಿಸಲು ವಿಫಲವಾಗಿದೆ";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಮಾನ್ಯವಾದ base58 ಸಾರ್ವಜನಿಕ ಕೀ ಇಲ್ಲ.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "ಈ ಸಂಪರ್ಕವನ್ನು Keychain ಗೆ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.";

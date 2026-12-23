@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "प्रतिलिपिफलकात् योज्यताम्";
 "nighthawk.chat.newDm.generateKeys" = "मम कुञ्चिकाः जन्यन्ताम्";
 "nighthawk.chat.newDm.startDm" = "DM आरभ्यताम्";
-"nighthawk.chat.newDm.pasteAlertTitle" = "सार्वजनिककुञ्चिका योज्यताम्";
-"nighthawk.chat.newDm.pasteAction" = "लेपय";
-"nighthawk.chat.newDm.pasteAlertMessage" = "प्रतिलिपिफलकात् DM सार्वजनिककुञ्चिका योज्यताम्? !darkfi-dm-pubkey: रूपे सति कुञ्चिका ततः निष्कास्यते।";
 "nighthawk.chat.newDm.errorKeygen" = "DM कुञ्चिकायुगलं जनयितुं न शक्यम्";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "प्रतिलिपिफलके वैधा base58 सार्वजनिककुञ्चिका नास्ति।";
 "nighthawk.chat.newDm.errorSaveKeychain" = "अयं संपर्कः Keychain मध्ये रक्षितुं न शक्यः।";

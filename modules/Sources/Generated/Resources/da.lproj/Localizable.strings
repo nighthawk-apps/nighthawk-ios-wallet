@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Indsæt fra udklipsholder";
 "nighthawk.chat.newDm.generateKeys" = "Generer mine nøgler";
 "nighthawk.chat.newDm.startDm" = "Start DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Indsæt offentlig nøgle";
-"nighthawk.chat.newDm.pasteAction" = "Indsæt";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Indsæt den offentlige DM-nøgle fra udklipsholderen? Nøglen udtrækkes fra formatet !darkfi-dm-pubkey:, hvis det findes.";
 "nighthawk.chat.newDm.errorKeygen" = "Kunne ikke generere DM-nøglepar";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Udklipsholderen indeholder ikke en gyldig offentlig base58-nøgle.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Kunne ikke gemme denne kontakt i Nøgleringen.";

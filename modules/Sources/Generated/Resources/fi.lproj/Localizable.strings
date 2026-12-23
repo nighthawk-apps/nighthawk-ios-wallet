@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Liitä leikepöydältä";
 "nighthawk.chat.newDm.generateKeys" = "Luo omat avaimet";
 "nighthawk.chat.newDm.startDm" = "Aloita DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Liitä julkinen avain";
-"nighthawk.chat.newDm.pasteAction" = "Liitä";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Liitetäänkö DM:n julkinen avain leikepöydältä? Avain poimitaan !darkfi-dm-pubkey:-muodosta, jos se on mukana.";
 "nighthawk.chat.newDm.errorKeygen" = "DM-avainparin luonti epäonnistui";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Leikepöydällä ei ole kelvollista base58-julkista avainta.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Tätä yhteystietoa ei voitu tallentaa Avainnippuun.";

@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "ਕਲਿੱਪਬੋਰਡ ਤੋਂ ਪੇਸਟ ਕਰੋ";
 "nighthawk.chat.newDm.generateKeys" = "ਮੇਰੀਆਂ ਕੁੰਜੀਆਂ ਬਣਾਓ";
 "nighthawk.chat.newDm.startDm" = "DM ਸ਼ੁਰੂ ਕਰੋ";
-"nighthawk.chat.newDm.pasteAlertTitle" = "ਪਬਲਿਕ ਕੁੰਜੀ ਪੇਸਟ ਕਰੋ";
-"nighthawk.chat.newDm.pasteAction" = "ਚਿਪਕਾਓ";
-"nighthawk.chat.newDm.pasteAlertMessage" = "ਕਲਿੱਪਬੋਰਡ ਤੋਂ DM ਪਬਲਿਕ ਕੁੰਜੀ ਪੇਸਟ ਕਰਨੀ ਹੈ? ਜੇ !darkfi-dm-pubkey: ਫਾਰਮੈਟ ਮੌਜੂਦ ਹੋਵੇ ਤਾਂ ਕੁੰਜੀ ਉਸ ਵਿੱਚੋਂ ਕੱਢੀ ਜਾਵੇਗੀ।";
 "nighthawk.chat.newDm.errorKeygen" = "DM ਕੁੰਜੀ ਜੋੜਾ ਬਣਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਵੈਧ base58 ਪਬਲਿਕ ਕੁੰਜੀ ਨਹੀਂ ਹੈ।";
 "nighthawk.chat.newDm.errorSaveKeychain" = "ਇਹ ਸੰਪਰਕ ਕੀਚੇਨ ਵਿੱਚ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।";

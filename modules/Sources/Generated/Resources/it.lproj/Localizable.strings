@@ -618,9 +618,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Incolla dagli appunti";
 "nighthawk.chat.newDm.generateKeys" = "Genera le mie chiavi";
 "nighthawk.chat.newDm.startDm" = "Avvia DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Incolla la chiave pubblica";
-"nighthawk.chat.newDm.pasteAction" = "Incolla";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Incollare la chiave pubblica DM dagli appunti? Se presente, la chiave verrà estratta dal formato !darkfi-dm-pubkey:.";
 "nighthawk.chat.newDm.errorKeygen" = "Impossibile generare la coppia di chiavi DM";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Gli appunti non contengono una chiave pubblica Base58 valida.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Impossibile salvare questo contatto nel Portachiavi.";

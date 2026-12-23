@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "ক্লিপবোর্ড থেকে পেস্ট";
 "nighthawk.chat.newDm.generateKeys" = "আমার কী তৈরি করুন";
 "nighthawk.chat.newDm.startDm" = "DM শুরু করুন";
-"nighthawk.chat.newDm.pasteAlertTitle" = "পাবলিক কী পেস্ট করুন";
-"nighthawk.chat.newDm.pasteAction" = "পেস্ট";
-"nighthawk.chat.newDm.pasteAlertMessage" = "ক্লিপবোর্ড থেকে DM পাবলিক কী পেস্ট করবেন? !darkfi-dm-pubkey: ফরম্যাট থাকলে কী সেখান থেকে নেওয়া হবে।";
 "nighthawk.chat.newDm.errorKeygen" = "DM কীপেয়ার তৈরি হয়নি";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "ক্লিপবোর্ডে বৈধ base58 পাবলিক কী নেই।";
 "nighthawk.chat.newDm.errorSaveKeychain" = "এই পরিচিতি Keychain-এ সেভ করা যায়নি।";

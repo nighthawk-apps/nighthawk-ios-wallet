@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "چاپلاش تاختىسىدىن چاپلاش";
 "nighthawk.chat.newDm.generateKeys" = "ئاچقۇچلىرىمنى ھاسىللاش";
 "nighthawk.chat.newDm.startDm" = "شەخسىي سۆھبەت باشلاش";
-"nighthawk.chat.newDm.pasteAlertTitle" = "ئاممىۋى ئاچقۇچنى چاپلاش";
-"nighthawk.chat.newDm.pasteAction" = "چاپلاش";
-"nighthawk.chat.newDm.pasteAlertMessage" = "شەخسىي سۆھبەت ئاممىۋى ئاچقۇچىنى چاپلاش تاختىسىدىن چاپلامسىز؟ ئاچقۇچ !darkfi-dm-pubkey: فورماتىدا بولسا شۇنىڭدىن ئېلىنىدۇ.";
 "nighthawk.chat.newDm.errorKeygen" = "شەخسىي سۆھبەت ئاچقۇچ جۈپىنى ھاسىللاش مەغلۇپ بولدى";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "چاپلاش تاختىسىدا ئىناۋەتلىك base58 ئاممىۋى ئاچقۇچ يوق.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "بۇ ئالاقىداشنى ئاچقۇچ ھالقىسىغا ساقلىغىلى بولمىدى.";

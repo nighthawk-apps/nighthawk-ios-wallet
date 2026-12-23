@@ -585,9 +585,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "从剪贴板粘贴";
 "nighthawk.chat.newDm.generateKeys" = "生成我的密钥";
 "nighthawk.chat.newDm.startDm" = "开始私信";
-"nighthawk.chat.newDm.pasteAlertTitle" = "粘贴公钥";
-"nighthawk.chat.newDm.pasteAction" = "粘贴";
-"nighthawk.chat.newDm.pasteAlertMessage" = "要从剪贴板粘贴私信公钥吗？若包含 !darkfi-dm-pubkey: 格式，将从中提取密钥。";
 "nighthawk.chat.newDm.errorKeygen" = "生成私信密钥对失败";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "剪贴板中没有有效的 base58 公钥。";
 "nighthawk.chat.newDm.errorSaveKeychain" = "无法将此联系人保存到钥匙串。";

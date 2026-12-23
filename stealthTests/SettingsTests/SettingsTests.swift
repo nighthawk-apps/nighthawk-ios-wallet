@@ -282,6 +282,7 @@ final class SettingsTests: XCTestCase {
         var prefs = UserPreferencesStorageClient.liveValue
         prefs.theme = { .default }
         prefs.fiatCurrency = { .off }
+        prefs.defaultHomeTab = { .chat }
         prefs.setTheme = { savedTheme = $0 }
 
         let store = TestStore(
@@ -310,6 +311,7 @@ final class SettingsTests: XCTestCase {
         var prefs = UserPreferencesStorageClient.liveValue
         prefs.theme = { .cyberpunk }
         prefs.fiatCurrency = { .off }
+        prefs.defaultHomeTab = { .chat }
         prefs.setFiatCurrency = { savedFiat = $0 }
 
         let store = TestStore(

@@ -787,9 +787,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Постави от клипборда";
 "nighthawk.chat.newDm.generateKeys" = "Генерирай моите ключове";
 "nighthawk.chat.newDm.startDm" = "Започни DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Постави публичен ключ";
-"nighthawk.chat.newDm.pasteAction" = "Постави";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Поставяне на публичния DM ключ от клипборда? Ключът ще бъде извлечен от формата !darkfi-dm-pubkey:, ако такъв е наличен.";
 "nighthawk.chat.newDm.errorKeygen" = "Неуспешно генериране на DM ключова двойка";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Клипбордът не съдържа валиден публичен ключ в base58.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Контактът не можа да бъде запазен във „Връзка с ключове“.";

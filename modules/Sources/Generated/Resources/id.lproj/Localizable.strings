@@ -584,9 +584,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "Tempel dari papan klip";
 "nighthawk.chat.newDm.generateKeys" = "Buat kunci saya";
 "nighthawk.chat.newDm.startDm" = "Mulai DM";
-"nighthawk.chat.newDm.pasteAlertTitle" = "Tempel kunci publik";
-"nighthawk.chat.newDm.pasteAction" = "Tempel";
-"nighthawk.chat.newDm.pasteAlertMessage" = "Tempel kunci publik DM dari papan klip? Kunci akan diambil dari format !darkfi-dm-pubkey: jika ada.";
 "nighthawk.chat.newDm.errorKeygen" = "Gagal membuat pasangan kunci DM";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Papan klip tidak berisi kunci publik base58 yang valid.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Tidak dapat menyimpan kontak ini ke Keychain.";

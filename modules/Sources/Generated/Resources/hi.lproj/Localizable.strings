@@ -610,9 +610,6 @@
 "nighthawk.chat.newDm.pasteClipboard" = "क्लिपबोर्ड से चिपकाएँ";
 "nighthawk.chat.newDm.generateKeys" = "मेरी कुंजियाँ बनाएँ";
 "nighthawk.chat.newDm.startDm" = "DM शुरू करें";
-"nighthawk.chat.newDm.pasteAlertTitle" = "सार्वजनिक कुंजी चिपकाएँ";
-"nighthawk.chat.newDm.pasteAction" = "चिपकाएँ";
-"nighthawk.chat.newDm.pasteAlertMessage" = "क्लिपबोर्ड से DM सार्वजनिक कुंजी चिपकाएँ? अगर !darkfi-dm-pubkey: प्रारूप हो, तो कुंजी उसी से निकाली जाएगी।";
 "nighthawk.chat.newDm.errorKeygen" = "DM कुंजी-जोड़ी नहीं बन सकी";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "क्लिपबोर्ड में मान्य Base58 सार्वजनिक कुंजी नहीं है।";
 "nighthawk.chat.newDm.errorSaveKeychain" = "यह संपर्क Keychain में सहेजा नहीं जा सका।";
