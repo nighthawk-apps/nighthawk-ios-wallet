@@ -42,7 +42,6 @@ public struct SendFlow {
 
         public var receiveAddress: DarkfiAddress?
         public var spendableBalance = DrkAmount.zero
-        public var memoCharLimit = 0
         public var isSendingTransaction = false
 
         // Inputs
@@ -230,7 +229,6 @@ public struct SendFlow {
             case let .sendTransactionSuccess(transaction):
                 state.isSendingTransaction = false
                 state.path.append(SendFlow.Path.State.success(.init(transaction: transaction)))
-                ChatReceiptBook.markBroadcasted(txId: transaction.id)
                 return .none
             case let .setProposal(proposal):
                 state.proposal = proposal
@@ -276,7 +274,8 @@ private extension SendFlow {
 
         if let recipient = state.recipient, derivationTool.isDarkFiAddress(recipient, DarkfiNetwork.activeLabel) {
             var addMemoState = AddMemo.State(receiveAddress: state.receiveAddress)
-            addMemoState.memoCharLimit = state.memoCharLimit
+            // From a payment request, or written before the user went back to the amount.
+            addMemoState.restore(memo: state.memo?.data ?? "")
             state.path.append(Path.State.addMemo(addMemoState))
             return .none
         }
@@ -286,7 +285,6 @@ private extension SendFlow {
     }
 
     func handleOnAppear(state: inout State) -> Effect<Action> {
-        state.memoCharLimit = 255
         state.preferredCurrency = userPreferencesStorage.fiatCurrency()
         state.showScanButton = !processInfo.isiOSAppOnMac()
         return .merge(

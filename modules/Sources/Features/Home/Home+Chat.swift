@@ -5,6 +5,7 @@
 //
 
 import ComposableArchitecture
+import Foundation
 import Models
 import Receive
 import SendFlow
@@ -19,15 +20,12 @@ extension Home {
     private func chatDelegateReducer() -> Reduce<Home.State, Home.Action> {
         Reduce { state, action in
             switch action {
-            case .transfer(.destination(.presented(.send(.sendTransactionSuccess)))):
-                if let ready = ChatReceiptBook.consumeReadyToPost() {
-                    return .send(.chat(.postBroadcastedReceipt(ready.receipt, channel: ready.targetChannel)))
-                }
-                return .none
+            case let .transfer(.destination(.presented(.send(.sendTransactionSuccess(transaction))))):
+                return postReceipt(of: transaction, state: &state)
             case .transfer(.destination(.dismiss)),
                 .transfer(.destination(.presented(.send(.closeButtonTapped)))),
                 .transfer(.destination(.presented(.send(.path(.element(id: _, action: .failed(.delegate(.cancelTransaction)))))))):
-                ChatReceiptBook.clearPending()
+                state.chatPayment = nil
                 return .none
             case let .chat(.delegate(delegateAction)):
                 switch delegateAction {
@@ -41,7 +39,8 @@ extension Home {
                         )
                     )
                     return .none
-                case let .payInvoice(address, amount, memo):
+                case let .payInvoice(address, amount, memo, receiptFor):
+                    state.chatPayment = receiptFor.map { .init(address: address, contactLabel: $0) }
                     var sendState = SendFlow.State(
                         latestFiatPrice: state.walletInfo.latestFiatPrice,
                         showCloseButton: processInfo.isiOSAppOnMac()
@@ -83,5 +82,23 @@ extension Home {
                 return .none
             }
         }
+    }
+
+    /// Tells the contact what was really sent. Another recipient or token was not their payment.
+    private func postReceipt(of transaction: TransactionState, state: inout Home.State) -> Effect<Home.Action> {
+        guard let payment = state.chatPayment,
+              case let .send(sendState) = state.transfer.destination
+        else { return .none }
+        state.chatPayment = nil
+        guard sendState.isNativeDrkSelected, sendState.recipient == payment.address else { return .none }
+        let receipt = ChatReceipt(
+            id: UUID().uuidString,
+            phase: .broadcasted,
+            amount: sendState.amountToSend.inputDecimalString(),
+            address: payment.address,
+            memo: sendState.memo?.data,
+            txId: transaction.id
+        )
+        return .send(.chat(.postBroadcastedReceipt(receipt, contactLabel: payment.contactLabel)))
     }
 }

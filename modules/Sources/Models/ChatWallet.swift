@@ -209,7 +209,19 @@ public enum ChatPaymentText {
 public enum ChatReceiptCodec {
     public static let prefix = "nh-receipt:v1"
 
+    /// Desktop's limit too: a longer line is not relayed as one message.
+    static let maxBytes = 512
+
+    /// A memo that makes the line too long is left out.
     public static func encode(_ receipt: ChatReceipt) -> String {
+        let full = line(receipt)
+        guard full.utf8.count > maxBytes, receipt.memo != nil else { return full }
+        var short = receipt
+        short.memo = nil
+        return line(short)
+    }
+
+    private static func line(_ receipt: ChatReceipt) -> String {
         let memo: String
         if let text = receipt.memo?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
             memo = Data(text.utf8).base64EncodedString()
@@ -258,97 +270,6 @@ public enum ChatReceiptCodec {
 
     private static func sanitize(_ value: String) -> String {
         value.replacingOccurrences(of: "|", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-}
-
-/// Live receipt phases. Broadcast is not confirmation.
-public enum ChatReceiptBook {
-    private static let pendingKey = "nighthawk.pendingChatReceipt"
-    private static let pendingTargetKey = "nighthawk.pendingChatReceiptTarget"
-    private static let readyKey = "nighthawk.readyChatReceiptId"
-    private static let readyTargetKey = "nighthawk.readyChatReceiptTarget"
-    private static let mapKey = "nighthawk.chatReceipts.v1"
-
-    public static func stage(_ receipt: ChatReceipt, targetChannel: String? = nil) {
-        var all = loadMap()
-        all[receipt.id] = receipt
-        saveMap(all)
-        UserDefaults.standard.set(receipt.id, forKey: pendingKey)
-        if let targetChannel = targetChannel?.trimmingCharacters(in: .whitespacesAndNewlines),
-           !targetChannel.isEmpty {
-            UserDefaults.standard.set(targetChannel, forKey: pendingTargetKey)
-        } else {
-            UserDefaults.standard.removeObject(forKey: pendingTargetKey)
-        }
-    }
-
-    public static func lookup(id: String) -> ChatReceipt? {
-        loadMap()[id]
-    }
-
-    @discardableResult
-    public static func markBroadcasted(txId: String) -> (receipt: ChatReceipt, targetChannel: String?)? {
-        guard let id = UserDefaults.standard.string(forKey: pendingKey), var receipt = lookup(id: id) else {
-            return nil
-        }
-        receipt.phase = .broadcasted
-        receipt.txId = txId
-        var all = loadMap()
-        all[id] = receipt
-        saveMap(all)
-        let targetChannel = UserDefaults.standard.string(forKey: pendingTargetKey)
-        UserDefaults.standard.removeObject(forKey: pendingKey)
-        UserDefaults.standard.removeObject(forKey: pendingTargetKey)
-        UserDefaults.standard.set(id, forKey: readyKey)
-        if let targetChannel, !targetChannel.isEmpty {
-            UserDefaults.standard.set(targetChannel, forKey: readyTargetKey)
-        } else {
-            UserDefaults.standard.removeObject(forKey: readyTargetKey)
-        }
-        return (receipt, targetChannel)
-    }
-
-    public static func consumeReadyToPost() -> (receipt: ChatReceipt, targetChannel: String?)? {
-        guard let id = UserDefaults.standard.string(forKey: readyKey),
-              let receipt = lookup(id: id) else {
-            return nil
-        }
-        let targetChannel = UserDefaults.standard.string(forKey: readyTargetKey)
-        UserDefaults.standard.removeObject(forKey: readyKey)
-        UserDefaults.standard.removeObject(forKey: readyTargetKey)
-        return (receipt, targetChannel)
-    }
-
-    public static func clearPending() {
-        if let id = UserDefaults.standard.string(forKey: pendingKey) {
-            var all = loadMap()
-            all.removeValue(forKey: id)
-            saveMap(all)
-        }
-        UserDefaults.standard.removeObject(forKey: pendingKey)
-        UserDefaults.standard.removeObject(forKey: pendingTargetKey)
-    }
-
-    public static func clearAll() {
-        UserDefaults.standard.removeObject(forKey: pendingKey)
-        UserDefaults.standard.removeObject(forKey: pendingTargetKey)
-        UserDefaults.standard.removeObject(forKey: readyKey)
-        UserDefaults.standard.removeObject(forKey: readyTargetKey)
-        UserDefaults.standard.removeObject(forKey: mapKey)
-    }
-
-    private static func loadMap() -> [String: ChatReceipt] {
-        guard let data = UserDefaults.standard.data(forKey: mapKey),
-              let decoded = try? JSONDecoder().decode([String: ChatReceipt].self, from: data) else {
-            return [:]
-        }
-        return decoded
-    }
-
-    private static func saveMap(_ map: [String: ChatReceipt]) {
-        if let data = try? JSONEncoder().encode(map) {
-            UserDefaults.standard.set(data, forKey: mapKey)
-        }
     }
 }
 

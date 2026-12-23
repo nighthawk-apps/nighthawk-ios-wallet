@@ -68,6 +68,13 @@ public struct Home {
         public var selectedTab = Tab.chat
         public var toast: Toast?
 
+        /// Set while Send is open for a private chat: who gets a receipt, and for which address.
+        var chatPayment: ChatPayment?
+        struct ChatPayment: Equatable {
+            let address: String
+            let contactLabel: String
+        }
+
         public var synchronizerFailedToStart = false
         public var isAutoRetryingConnection = false
         public var synchronizerFailed: Bool {

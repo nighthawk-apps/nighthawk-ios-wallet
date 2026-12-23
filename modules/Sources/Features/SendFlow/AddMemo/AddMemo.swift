@@ -16,17 +16,32 @@ public struct AddMemo {
     public struct State: Equatable {
         public var memo = ""
         public var isIncludeReplyToChecked = false
-        public var memoCharLimit = 0
         public var receiveAddress: DarkfiAddress?
         public var hasEnteredMemo: Bool { !memo.isEmpty }
         public var canIncludeReplyTo: Bool {
-            guard let ua = receiveAddress?.stringEncoded else { return false }
-            let prefix = "Reply to:"
-            return hasEnteredMemo && "\(memo)\n\(prefix)\(ua)".count <= memoCharLimit
+            guard let replyTo else { return false }
+            return hasEnteredMemo && "\(memo)\(replyTo)".utf8.count <= Memo.maxBytes
+        }
+        /// The memo that goes on chain.
+        var fullMemo: String {
+            isIncludeReplyToChecked ? memo + (replyTo ?? "") : memo
+        }
+        private var replyTo: String? {
+            receiveAddress.map { "\nReply to: \($0.stringEncoded)" }
         }
 
         public init(receiveAddress: DarkfiAddress?) {
             self.receiveAddress = receiveAddress
+        }
+
+        /// Show `memo` for editing, with the reply address as the checkbox and not as text.
+        mutating func restore(memo: String) {
+            if let replyTo, memo.hasSuffix(replyTo) {
+                self.memo = String(memo.dropLast(replyTo.count))
+                isIncludeReplyToChecked = true
+            } else {
+                self.memo = Memo.fitting(memo)
+            }
         }
     }
 
@@ -52,9 +67,7 @@ public struct AddMemo {
             case .backButtonTapped:
                 return .send(.delegate(.goBack))
             case .binding(\.memo):
-                if state.memo.count >= state.memoCharLimit {
-                    state.memo = String(state.memo.prefix(state.memoCharLimit))
-                }
+                state.memo = Memo.fitting(state.memo)
                 return .none
             case .binding:
                 return .none

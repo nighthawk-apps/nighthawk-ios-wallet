@@ -33,7 +33,8 @@ public struct NighthawkTransactionAmountTextField: UIViewRepresentable {
     }
 
     public func updateUIView(_ uiView: DrkAmountRenderingView, context: Context) {
-        uiView.input = text.wrappedValue
+        // An amount from a payment request has a dot in every region.
+        uiView.input = text.wrappedValue.replacingOccurrences(of: ".", with: decimalSeparator)
     }
 
     public class Coordinator: NSObject, DrkAmountRenderingViewDelegate {

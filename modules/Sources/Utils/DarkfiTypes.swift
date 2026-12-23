@@ -123,6 +123,19 @@ public struct DarkfiAddress: Equatable {
 // MARK: - Memo
 
 public struct Memo: Equatable, Codable {
+    /// Limit of the DarkFi note, in UTF-8 bytes: "ä" counts as two.
+    public static let maxBytes = 255
+
+    /// The start of `text` that fits, without cutting a character apart.
+    public static func fitting(_ text: String) -> String {
+        guard text.utf8.count > maxBytes else { return text }
+        var bytes = 0
+        return String(text.prefix { character in
+            bytes += character.utf8.count
+            return bytes <= maxBytes
+        })
+    }
+
     public let data: Data
     public init(data: Data) { self.data = data }
 

@@ -316,23 +316,15 @@ extension Chat {
         return .none
     }
 
-    func handlePostBroadcastedReceipt(_ receipt: ChatReceipt, channel: String?, state: inout State) -> Effect<Action> {
-        let encoded = ChatReceiptCodec.encode(receipt)
-        let target = channel?.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let target, !target.isEmpty, !target.hasPrefix("#"),
-           let contact = state.dmContacts.first(where: {
-               $0.contactLabel.caseInsensitiveCompare(target) == .orderedSame
-           }) {
-            return sendDirectMessage(state: &state, text: encoded, targetContact: contact)
-        }
-        let targetChannel = (target?.isEmpty == false ? target : nil) ?? state.selectedChannel?.name
-        guard let channelName = targetChannel, !channelName.isEmpty else { return .none }
-        return sendPublicChannelMessage(
-            channelName: channelName,
-            text: encoded,
-            notifyOffline: false,
-            state: &state
-        )
+    func handlePostBroadcastedReceipt(
+        _ receipt: ChatReceipt,
+        contactLabel: String,
+        state: inout State
+    ) -> Effect<Action> {
+        guard let contact = state.dmContacts.first(where: {
+            $0.contactLabel.caseInsensitiveCompare(contactLabel) == .orderedSame
+        }) else { return .none }
+        return sendDirectMessage(state: &state, text: ChatReceiptCodec.encode(receipt), targetContact: contact)
     }
 
     func handleRetryOutgoing(channel: String, text: String, state: inout State) -> Effect<Action> {

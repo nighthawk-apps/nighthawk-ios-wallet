@@ -75,11 +75,7 @@ extension SendFlow {
                 guard case let .addMemo(addMemoState) = state.path[id: id] else {
                     return .none
                 }
-                state.memo = if addMemoState.isIncludeReplyToChecked, let ua = state.receiveAddress?.stringEncoded {
-                    "\(addMemoState.memo)\nReply to: \(ua)".redacted
-                } else {
-                    addMemoState.memo.redacted
-                }
+                state.memo = addMemoState.fullMemo.redacted
 
                 if let recipientString = state.recipient {
                     return proposeAndReviewEffect(state: state, recipientAddr: recipientString)
@@ -112,10 +108,7 @@ extension SendFlow {
                     state.memo = memo.redacted
                 }
                 var addMemoState = AddMemo.State(receiveAddress: state.receiveAddress)
-                addMemoState.memoCharLimit = state.memoCharLimit
-                if let memo, !memo.isEmpty {
-                    addMemoState.memo = memo
-                }
+                addMemoState.restore(memo: state.memo?.data ?? "")
                 state.path.append(Path.State.addMemo(addMemoState))
                 return .none
             case .scanCode:
@@ -159,7 +152,7 @@ extension SendFlow {
         }
         state.recipient = result.address
         state.amountToSendInput = result.amount ?? state.amountToSendInput
-        state.memo = result.memo?.redacted
+        state.memo = result.memo.map { Memo.fitting($0).redacted }
         _ = state.path.popLast()
 
         guard let address = state.recipient, !address.isEmpty else {
@@ -180,9 +173,7 @@ extension SendFlow {
             return .none
         }
         if state.memo == nil {
-            var addMemoState = AddMemo.State(receiveAddress: state.receiveAddress)
-            addMemoState.memoCharLimit = state.memoCharLimit
-            state.path.append(Path.State.addMemo(addMemoState))
+            state.path.append(Path.State.addMemo(AddMemo.State(receiveAddress: state.receiveAddress)))
             return .none
         }
         return proposeAndReviewEffect(state: state, recipientAddr: address)

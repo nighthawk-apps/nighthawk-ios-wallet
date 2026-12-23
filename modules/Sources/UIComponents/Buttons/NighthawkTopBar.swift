@@ -42,7 +42,7 @@ public struct NighthawkTopBar: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel(leading == .close ? "Close" : "Back")
+                .accessibilityLabel(leading == .close ? L10n.General.close : L10n.General.back)
             }
 
             if let title {
@@ -72,14 +72,22 @@ public struct NighthawkTopBar: View {
 }
 
 extension View {
-    /// Pins a standard Nighthawk top bar into the top safe-area inset.
+    /// Pins a standard Nighthawk top bar into the top safe-area inset. From iOS 26 on, content that
+    /// scrolls under it fades out and does not run through the title.
+    @ViewBuilder
     public func nighthawkTopBar(
         leading: NighthawkTopBar.Leading = .back,
         title: String? = nil,
         action: (() -> Void)? = nil
     ) -> some View {
-        safeAreaInset(edge: .top, spacing: 0) {
-            if leading != .none || title != nil {
+        if leading == .none && title == nil {
+            self
+        } else if #available(iOS 26.0, *) {
+            safeAreaBar(edge: .top, spacing: 0) {
+                NighthawkTopBar(leading: leading, title: title, action: action)
+            }
+        } else {
+            safeAreaInset(edge: .top, spacing: 0) {
                 NighthawkTopBar(leading: leading, title: title, action: action)
             }
         }

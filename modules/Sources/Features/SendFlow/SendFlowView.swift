@@ -24,7 +24,7 @@ public struct SendFlowView: View {
             )
         ) {
             VStack {
-                NighthawkHeading(title: L10n.Nighthawk.TransferTab.Send.chooseHowMuch, compact: true)
+                NighthawkHeading(title: L10n.Nighthawk.TransferTab.Send.chooseHowMuch, compact: store.showCloseButton)
 
                 Text(
                     L10n.Nighthawk.TransferTab.Send.spendableBalance(

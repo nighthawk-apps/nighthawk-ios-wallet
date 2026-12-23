@@ -71,5 +71,7 @@ struct NighthawkApp: App {
         guard !Self.isRunningTests else { return }
         WalletNetworkWarmStart.startIfNeeded()
         ChatNotificationRouter.install()
+        // Up to 3.3.04 the receipts of chat payments were kept here, unencrypted.
+        UserDefaults.standard.removeObject(forKey: "nighthawk.chatReceipts.v1")
     }
 }

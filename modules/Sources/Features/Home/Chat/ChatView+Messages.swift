@@ -189,7 +189,7 @@ extension ChatView {
                 }
 
                 if let receipt = ChatReceiptCodec.parse(message.content) {
-                    receiptCard(ChatReceiptBook.lookup(id: receipt.id) ?? receipt)
+                    receiptCard(receipt)
                         .contextMenu { copyMessageButton(message) }
                 }
 

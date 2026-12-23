@@ -512,42 +512,43 @@ class ChatTests: XCTestCase {
         await ChatOutboxStore.shared.clearAll()
     }
 
-    func testWalletSendStagesReceiptWithoutPostingBeforeBroadcast() async throws {
-        ChatReceiptBook.clearAll()
-        var initialState = Chat.State()
-        initialState.connectionState = .connectedDirect
-        let channel = initialState.channels[0]
-        initialState.selectedChannel = channel
-
-        let store = TestStore(
-            initialState: initialState,
-            reducer: Chat.init
-        )
+    /// A receipt in a public channel would tie the nickname to a payment, so only a private chat gets one.
+    func testOnlyAPrivateChatIsToldAboutThePayment() async throws {
+        var state = Chat.State()
+        state.connectionState = .connectedDirect
+        state.selectedChannel = state.channels[0]
+        let bob = DmContact(id: "bob-id", contactLabel: "bob", theirPublicB58: "peer", mySecretB58: "secret", myPublicB58: "mine")
+        state.dmContacts = [bob]
+        let store = TestStore(initialState: state, reducer: Chat.init)
 
         await store.send(.walletSend(address: "drk1dest", amount: "2.5", memo: "coffee", tip: false))
-        await store.receive(.delegate(.payInvoice(address: "drk1dest", amount: "2.5", memo: "coffee")))
+        await store.receive(.delegate(.payInvoice(address: "drk1dest", amount: "2.5", memo: "coffee", receiptFor: nil)))
 
-        // No pending receipt should be posted to chat before broadcast!
-        XCTAssertTrue(store.state.messages.isEmpty)
-        XCTAssertTrue((store.state.channelMessages[channel.name] ?? []).isEmpty)
+        state.selectedTab = .direct
+        state.selectedDmContact = bob
+        let direct = TestStore(initialState: state, reducer: Chat.init)
+        await direct.send(.payInvoiceTapped(address: "drk1dest", amount: "1.5", memo: nil))
+        await direct.receive(.delegate(.payInvoice(address: "drk1dest", amount: "1.5", memo: nil, receiptFor: "bob")))
+        // Nothing is said before the payment is out.
+        XCTAssertTrue(direct.state.messages.isEmpty)
+        XCTAssertTrue(direct.state.dmMessages.isEmpty)
+    }
 
-        // Simulate SendFlow broadcast marking receipt ready & Home forwarding it
-        let marked = ChatReceiptBook.markBroadcasted(txId: "txid_999")
-        XCTAssertEqual(marked?.receipt.phase, .broadcasted)
-        XCTAssertEqual(marked?.receipt.txId, "txid_999")
-        XCTAssertEqual(marked?.targetChannel, channel.name)
-
-        let ready = try XCTUnwrap(ChatReceiptBook.consumeReadyToPost())
-        let store2 = TestStore(initialState: store.state, reducer: Chat.init)
-        store2.exhaustivity = .off
-        await store2.send(.postBroadcastedReceipt(ready.receipt, channel: ready.targetChannel))
-        let posted = try XCTUnwrap(store2.state.channelMessages[channel.name]?.last)
-        let parsed = ChatReceiptCodec.parse(posted.content)
-        XCTAssertEqual(parsed?.phase, .broadcasted)
-        XCTAssertEqual(parsed?.txId, "txid_999")
-        ChatReceiptBook.clearAll()
-        ChatHistoryStore.clearAll()
-        await ChatOutboxStore.shared.clearAll()
+    func testAReceiptTooLongForOneMessageLeavesOutTheMemo() {
+        var receipt = ChatReceipt(
+            id: UUID().uuidString,
+            phase: .broadcasted,
+            amount: "1.5",
+            address: "fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm",
+            memo: "coffee",
+            txId: String(repeating: "a", count: 64)
+        )
+        XCTAssertEqual(ChatReceiptCodec.parse(ChatReceiptCodec.encode(receipt)), receipt)
+        receipt.memo = String(repeating: "x", count: 255)
+        let short = ChatReceiptCodec.encode(receipt)
+        XCTAssertLessThanOrEqual(short.utf8.count, 512)
+        receipt.memo = nil
+        XCTAssertEqual(ChatReceiptCodec.parse(short), receipt)
     }
 
     func testResolveDiskKeyKeepsExistingKey() {

@@ -9,12 +9,12 @@ import DerivationTool
 import Home
 import LocalAuthenticationClient
 import Models
-import SendFlow
 import Splash
 import UserPreferencesStorage
 import Utils
 @testable import DarkfiCore
 @testable import SDKSynchronizer
+@testable import SendFlow
 @testable import UIComponents
 
 /// Live-testnet transfer integration. Requires local LWD on :9067.
@@ -494,6 +494,35 @@ final class AmountFieldTests: XCTestCase {
     private final class Recorder: DrkAmountRenderingViewDelegate {
         var last = ""
         func textDidChange(_ text: String) { last = text }
+    }
+
+    /// The text of a payment request, or one written before going back, is not asked for again.
+    func testTheMemoPageStartsWithTheMemoOfTheRequest() async throws {
+        var state = SendFlow.State(latestFiatPrice: nil)
+        state.recipient = "fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm"
+        state.receiveAddress = DarkfiAddress(stringEncoded: "drk1self")
+        state.memo = "Kaffee & Kuchen".redacted
+        let store = TestStore(initialState: state, reducer: SendFlow.init) {
+            $0.derivationTool.isDarkFiAddress = { _, _ in true }
+        }
+        store.exhaustivity = .off
+        await store.send(.continueTapped)
+        guard case var .addMemo(page) = store.state.path.last else { return XCTFail("no memo page") }
+        XCTAssertEqual(page.memo, "Kaffee & Kuchen")
+        XCTAssertFalse(page.isIncludeReplyToChecked)
+
+        page.isIncludeReplyToChecked = true
+        XCTAssertEqual(page.fullMemo, "Kaffee & Kuchen\nReply to: drk1self")
+        var again = AddMemo.State(receiveAddress: state.receiveAddress)
+        again.restore(memo: page.fullMemo)
+        XCTAssertEqual(again, page)
+    }
+
+    /// The network counts bytes. A longer text used to fail only when the payment was built.
+    func testAMemoIsLimitedInBytes() {
+        XCTAssertEqual(Memo.fitting(String(repeating: "a", count: 300)).count, 255)
+        XCTAssertEqual(Memo.fitting(String(repeating: "ä", count: 200)).utf8.count, 254)
+        XCTAssertEqual(Memo.fitting("Grüße 👨‍👩‍👧"), "Grüße 👨‍👩‍👧")
     }
 
     /// Keys can arrive faster than SwiftUI hands the new amount back.

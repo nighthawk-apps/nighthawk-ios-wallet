@@ -74,7 +74,7 @@ public struct Chat {
         case payInvoiceTapped(address: String, amount: String?, memo: String?)
         case walletRequest(amount: String, memo: String)
         case walletSend(address: String, amount: String, memo: String, tip: Bool)
-        case postBroadcastedReceipt(ChatReceipt, channel: String?)
+        case postBroadcastedReceipt(ChatReceipt, contactLabel: String)
         case openNotifiedThread(String)
         case retryOutgoing(channel: String, text: String)
         case markOutgoingSent(id: String, channel: String)
@@ -84,7 +84,8 @@ public struct Chat {
         public enum Delegate: Equatable {
             case openChatSettings
             case requestMoney
-            case payInvoice(address: String, amount: String?, memo: String?)
+            /// `receiptFor` is the private contact who hears about the payment once it is out.
+            case payInvoice(address: String, amount: String?, memo: String?, receiptFor: String?)
         }
     }
 

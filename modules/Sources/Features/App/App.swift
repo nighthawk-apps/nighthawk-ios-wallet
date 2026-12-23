@@ -186,7 +186,6 @@ public struct AppReducer {
                 NighthawkContactStore.removeAll()
                 DeviceAddressBook.removeAll()
                 DarkfiChatDefaults.resetNickname()
-                ChatReceiptBook.clearAll()
                 ChatHistoryStore.clearAll()
                 let fileMgr = Foundation.FileManager.default
                 if let docs = fileMgr.urls(for: .documentDirectory, in: .userDomainMask).first {

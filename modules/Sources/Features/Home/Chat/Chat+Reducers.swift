@@ -122,13 +122,13 @@ extension Chat {
         Reduce { state, action in
             switch action {
             case .settingsTapped, .requestMoneyTapped, .payInvoiceTapped:
-                return handleWalletDelegateForwarding(action)
+                return handleWalletDelegateForwarding(action, state: state)
             case let .walletRequest(amount, memo):
                 return handleWalletRequest(amount: amount, memo: memo, state: &state)
             case let .walletSend(address, amount, memo, tip):
                 return handleWalletSend(address: address, amount: amount, memo: memo, tip: tip, state: &state)
-            case let .postBroadcastedReceipt(receipt, channel):
-                return handlePostBroadcastedReceipt(receipt, channel: channel, state: &state)
+            case let .postBroadcastedReceipt(receipt, contactLabel):
+                return handlePostBroadcastedReceipt(receipt, contactLabel: contactLabel, state: &state)
             case let .openNotifiedThread(thread):
                 return handleOpenNotifiedThread(thread, state: &state)
             case let .retryOutgoing(channel, text):
@@ -149,14 +149,14 @@ extension Chat {
         }
     }
 
-    func handleWalletDelegateForwarding(_ action: Action) -> Effect<Action> {
+    func handleWalletDelegateForwarding(_ action: Action, state: State) -> Effect<Action> {
         switch action {
         case .settingsTapped:
             return .send(.delegate(.openChatSettings))
         case .requestMoneyTapped:
             return .send(.delegate(.requestMoney))
         case let .payInvoiceTapped(address, amount, memo):
-            return .send(.delegate(.payInvoice(address: address, amount: amount, memo: memo)))
+            return payEffect(address: address, amount: amount, memo: memo, state: state)
         default:
             return .none
         }
@@ -375,21 +375,21 @@ extension Chat {
         let amountText = amount.trimmingCharacters(in: .whitespacesAndNewlines)
         let typedMemo = memo.trimmingCharacters(in: .whitespacesAndNewlines)
         let memoText: String? = typedMemo.isEmpty ? (tip ? "Tip" : nil) : typedMemo
-        let targetChannel: String? = state.selectedTab == .direct
-            ? state.selectedDmContact?.contactLabel
-            : state.selectedChannel?.name
-        let receipt = ChatReceipt(
-            id: UUID().uuidString,
-            phase: .pending,
-            amount: amountText.isEmpty ? "0" : amountText,
-            address: trimmedAddress,
-            memo: memoText
-        )
-        ChatReceiptBook.stage(receipt, targetChannel: targetChannel)
-        return .send(.delegate(.payInvoice(
+        return payEffect(
             address: trimmedAddress,
             amount: amountText.isEmpty ? nil : amountText,
-            memo: memoText
+            memo: memoText,
+            state: state
+        )
+    }
+
+    /// Opens Send. A public channel gets no receipt: it would tie the nickname to a payment.
+    private func payEffect(address: String, amount: String?, memo: String?, state: State) -> Effect<Action> {
+        .send(.delegate(.payInvoice(
+            address: address,
+            amount: amount,
+            memo: memo,
+            receiptFor: state.selectedTab == .direct ? state.selectedDmContact?.contactLabel : nil
         )))
     }
 

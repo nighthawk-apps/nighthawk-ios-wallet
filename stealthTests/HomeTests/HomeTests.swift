@@ -150,44 +150,40 @@ final class HomeTests: XCTestCase {
         await ChatOutboxStore.shared.clearAll()
     }
 
-    func testChatWalletSendStagesReceiptAndPostsOnlyAfterBroadcast() async throws {
-        ChatReceiptBook.clearAll()
-        var initialState = Chat.State()
-        initialState.connectionState = .connectedDirect
-        let channel = initialState.channels[0]
-        initialState.selectedChannel = channel
-
-        let chatStore = TestStore(
-            initialState: initialState,
-            reducer: Chat.init
-        ) {
-            HomeTestSupport.configureDependencies(&$0)
+    /// The receipt says what was really sent. A payment in another token, or one that was closed, has none.
+    func testAChatReceiptFollowsThePaymentThatWasSent() async throws {
+        let paid = TransactionState(fee: 0, id: "txid_999", status: .sending, drkAmount: -300_000_000)
+        func homeAfterPay() async -> TestStoreOf<Home> {
+            let store = TestStore(initialState: Home.State(receiveAddress: nil), reducer: Home.init) {
+                HomeTestSupport.configureDependencies(&$0)
+            }
+            store.exhaustivity = .off
+            await store.send(.chat(.delegate(
+                .payInvoice(address: "drk1dest", amount: "2.5", memo: "coffee", receiptFor: "bob")
+            )))
+            return store
         }
 
-        await chatStore.send(.walletSend(address: "drk1dest", amount: "2.5", memo: "coffee", tip: false))
-        await chatStore.receive(.delegate(.payInvoice(address: "drk1dest", amount: "2.5", memo: "coffee")))
-
-        XCTAssertTrue(chatStore.state.messages.isEmpty)
-        XCTAssertTrue((chatStore.state.channelMessages[channel.name] ?? []).isEmpty)
-
-        let marked = ChatReceiptBook.markBroadcasted(txId: "txid_999")
-        XCTAssertEqual(marked?.receipt.phase, .broadcasted)
-        XCTAssertEqual(marked?.receipt.txId, "txid_999")
-        XCTAssertEqual(marked?.targetChannel, channel.name)
-
-        let ready = try XCTUnwrap(ChatReceiptBook.consumeReadyToPost())
-        let chatStore2 = TestStore(initialState: chatStore.state, reducer: Chat.init) {
-            HomeTestSupport.configureDependencies(&$0)
+        let store = await homeAfterPay()
+        await store.send(.transfer(.destination(.presented(.send(.binding(.set(\.amountToSendInput, "3")))))))
+        await store.send(.transfer(.destination(.presented(.send(.sendTransactionSuccess(paid))))))
+        await store.receive { action in
+            guard case let .chat(.postBroadcastedReceipt(receipt, contactLabel)) = action else { return false }
+            return contactLabel == "bob" && receipt.amount == "3" && receipt.memo == "coffee"
+                && receipt.txId == "txid_999" && receipt.phase == .broadcasted
         }
-        chatStore2.exhaustivity = .off
-        await chatStore2.send(.postBroadcastedReceipt(ready.receipt, channel: ready.targetChannel))
-        let posted = try XCTUnwrap(chatStore2.state.channelMessages[channel.name]?.last)
-        let parsed = ChatReceiptCodec.parse(posted.content)
-        XCTAssertEqual(parsed?.phase, .broadcasted)
-        XCTAssertEqual(parsed?.txId, "txid_999")
-        ChatReceiptBook.clearAll()
-        ChatHistoryStore.clearAll()
-        await ChatOutboxStore.shared.clearAll()
+        XCTAssertNil(store.state.chatPayment)
+
+        let token = await homeAfterPay()
+        await token.send(.transfer(.destination(.presented(.send(.tokenSelected("GOLD"))))))
+        await token.send(.transfer(.destination(.presented(.send(.sendTransactionSuccess(paid))))))
+        XCTAssertNil(token.state.chatPayment)
+        XCTAssertTrue(token.state.chat.dmMessages.isEmpty)
+
+        let closed = await homeAfterPay()
+        XCTAssertNotNil(closed.state.chatPayment)
+        await closed.send(.transfer(.destination(.presented(.send(.closeButtonTapped)))))
+        XCTAssertNil(closed.state.chatPayment)
     }
 
     func testDeviceAddressBookCaseSensitiveBase58AndContactInviteUri() {
