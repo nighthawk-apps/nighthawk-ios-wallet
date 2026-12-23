@@ -898,6 +898,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "посилання nighthawk://card або публічний ключ особистого повідомлення";
 "nighthawk.contactCard.shareMine" = "Поділитися моєю карткою контакту";
 "nighthawk.contactCard.deleteThread" = "Видалити розмову";
+"nighthawk.contactCard.deleteThreadConfirm" = "Вилучити «%@» і видалити всі повідомлення з цим контактом?";
 "nighthawk.contactCard.contactInfo" = "Дані контакту";
 "nighthawk.contactCard.copyNighthawkId" = "Копіювати Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "Нове особисте повідомлення";

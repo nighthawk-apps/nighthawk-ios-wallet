@@ -19,6 +19,17 @@ extension AppReducer {
         advancedSettingsDelegateReducer()
         aboutDelegateReducer()
         torNetworkDelegateReducer()
+        chatSettingsDelegateReducer()
+    }
+
+    private func chatSettingsDelegateReducer() -> Reduce<AppReducer.State, AppReducer.Action> {
+        Reduce { state, action in
+            guard case let .path(.element(id: _, action: .chatSettings(.delegate(.contactRemoved(contactId))))) = action,
+                  let home = state.path.ids.first(where: { state.path[id: $0, case: \.home] != nil }) else {
+                return .none
+            }
+            return .send(.path(.element(id: home, action: .home(.chat(.dmContactRemoved(id: contactId))))))
+        }
     }
 
     private func nighthawkSettingsDelegateReducer() -> Reduce<AppReducer.State, AppReducer.Action> {

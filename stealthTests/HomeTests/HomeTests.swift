@@ -186,6 +186,47 @@ final class HomeTests: XCTestCase {
         XCTAssertNil(closed.state.chatPayment)
     }
 
+    /// Removing a contact in the chat settings deletes its messages from the phone too, and no other thread.
+    func testRemovingAContactInTheChatSettingsDeletesItsMessages() async throws {
+        ChatHistoryStore.clearAll()
+        defer { ChatHistoryStore.clearAll() }
+        let contacts = ["alice", "bob"].map {
+            DmContact(id: "\($0)-id", contactLabel: $0, theirPublicB58: "peer", mySecretB58: "secret", myPublicB58: "mine")
+        }
+        let threads = Dictionary(uniqueKeysWithValues: contacts.map { contact in
+            (contact.id, [Chat.State.Message(
+                id: "\(contact.id)-1",
+                sender: contact.contactLabel,
+                content: "hello",
+                channel: contact.contactLabel,
+                timestamp: Date(timeIntervalSince1970: 1),
+                isOutgoing: false,
+                failedToDecrypt: false
+            )])
+        })
+        ChatHistoryStore.save(channels: [:], dms: threads)
+        ChatEncryptedFileStore.diskQueue.sync {}
+
+        // The chat page has not read its history yet.
+        var state = Home.State(receiveAddress: nil)
+        state.chat.dmContacts = contacts
+        state.settings.foldDetail = .chatSettings(ChatSettings.State())
+        let store = TestStore(initialState: state, reducer: Home.init) {
+            HomeTestSupport.configureDependencies(&$0)
+        }
+        store.exhaustivity = .off
+        await store.send(.settings(.foldDetail(.presented(.chatSettings(.syncDmContacts(contacts))))))
+        await store.send(.settings(.foldDetail(.presented(.chatSettings(.removeContact("alice-id"))))))
+        await store.receive { action in
+            guard case let .chat(.dmContactRemoved(id)) = action else { return false }
+            return id == "alice-id"
+        }
+
+        XCTAssertEqual(store.state.chat.dmContacts.map(\.id), ["bob-id"])
+        ChatEncryptedFileStore.diskQueue.sync {}
+        XCTAssertEqual(Array(ChatHistoryStore.load().dms.keys), ["bob-id"])
+    }
+
     func testDeviceAddressBookCaseSensitiveBase58AndContactInviteUri() {
         DeviceAddressBook.removeAll()
         NighthawkContactStore.removeAll()

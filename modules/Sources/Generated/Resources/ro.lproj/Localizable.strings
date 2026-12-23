@@ -870,6 +870,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "link nighthawk://card sau cheie publică DM";
 "nighthawk.contactCard.shareMine" = "Distribuie cardul meu de contact";
 "nighthawk.contactCard.deleteThread" = "Șterge conversația";
+"nighthawk.contactCard.deleteThreadConfirm" = "Elimini „%@” și ștergi toate mesajele cu acest contact?";
 "nighthawk.contactCard.contactInfo" = "Info contact";
 "nighthawk.contactCard.copyNighthawkId" = "Copiază Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "Mesaj privat nou";

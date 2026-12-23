@@ -48,6 +48,7 @@ public struct Chat {
         case dmContactsLoaded([DmContact], [DmConversation])
         case dmBackTapped
         case deleteDmContactTapped(DmContact)
+        case dmContactRemoved(id: String)
         case audioCallTapped
         case videoCallTapped
         case answerCallTapped

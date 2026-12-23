@@ -870,6 +870,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "nighthawk://card लिङ्क वा DM सार्वजनिक कुञ्जी";
 "nighthawk.contactCard.shareMine" = "मेरो सम्पर्क कार्ड सेयर गर्नुहोस्";
 "nighthawk.contactCard.deleteThread" = "थ्रेड मेटाउनुहोस्";
+"nighthawk.contactCard.deleteThreadConfirm" = "“%@” हटाएर यस सम्पर्कसँगका सबै सन्देश मेटाउने?";
 "nighthawk.contactCard.contactInfo" = "सम्पर्क जानकारी";
 "nighthawk.contactCard.copyNighthawkId" = "Nighthawk ID कपी गर्नुहोस्";
 "nighthawk.notifications.newPrivateMessage" = "नयाँ निजी सन्देश";

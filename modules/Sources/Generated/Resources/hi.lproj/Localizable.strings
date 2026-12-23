@@ -898,6 +898,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "nighthawk://कार्ड लिंक या DM सार्वजनिक कुंजी";
 "nighthawk.contactCard.shareMine" = "मेरा संपर्क कार्ड साझा करें";
 "nighthawk.contactCard.deleteThread" = "थ्रेड हटाएँ";
+"nighthawk.contactCard.deleteThreadConfirm" = "“%@” को हटाएँ और इस संपर्क के साथ के सभी संदेश मिटाएँ?";
 "nighthawk.contactCard.contactInfo" = "संपर्क जानकारी";
 "nighthawk.contactCard.copyNighthawkId" = "Nighthawk ID कॉपी करें";
 "nighthawk.notifications.newPrivateMessage" = "नया निजी संदेश";

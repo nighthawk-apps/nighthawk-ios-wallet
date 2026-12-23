@@ -898,6 +898,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "nighthawk://kaartlink of openbare DM-sleutel";
 "nighthawk.contactCard.shareMine" = "Deel mijn contactkaart";
 "nighthawk.contactCard.deleteThread" = "Gesprek verwijderen";
+"nighthawk.contactCard.deleteThreadConfirm" = "“%@” verwijderen en alle berichten met dit contact wissen?";
 "nighthawk.contactCard.contactInfo" = "Contactgegevens";
 "nighthawk.contactCard.copyNighthawkId" = "Nighthawk-ID kopiëren";
 "nighthawk.notifications.newPrivateMessage" = "Nieuw privébericht";

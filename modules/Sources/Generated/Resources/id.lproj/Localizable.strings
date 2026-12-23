@@ -872,6 +872,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "tautan nighthawk://card atau kunci publik DM";
 "nighthawk.contactCard.shareMine" = "Bagikan kartu kontak saya";
 "nighthawk.contactCard.deleteThread" = "Hapus percakapan";
+"nighthawk.contactCard.deleteThreadConfirm" = "Hapus “%@” beserta semua pesan dengan kontak ini?";
 "nighthawk.contactCard.contactInfo" = "Info kontak";
 "nighthawk.contactCard.copyNighthawkId" = "Salin Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "Pesan pribadi baru";

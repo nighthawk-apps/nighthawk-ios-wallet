@@ -92,6 +92,12 @@ public struct ChatSettings {
         case copyNhidTapped
         case copyContactInviteTapped
         case walletAddressLoaded(String?)
+        case delegate(Delegate)
+
+        public enum Delegate: Equatable {
+            /// The chat page owns the messages and deletes them with the contact.
+            case contactRemoved(id: String)
+        }
     }
 
     @Dependency(\.pasteboard) var pasteboard
@@ -144,11 +150,12 @@ public struct ChatSettings {
             case let .removeContact(id):
                 let removed = state.encryptedContacts.first { $0.id == id }
                 state.encryptedContacts.removeAll { $0.id == id }
-                return .run { _ in
+                return .run { send in
                     if let removed {
                         await DarkircCryptoStore.shared.removeContact(id: removed.id)
                         await DarkircCryptoStore.shared.removeContact(byLabel: removed.nick)
                         await ChatOutboxStore.shared.removeAll(channel: removed.nick)
+                        await send(.delegate(.contactRemoved(id: removed.id)))
                     }
                 }
             case .addContactDialog(.presented(.addTapped)):
@@ -156,7 +163,7 @@ public struct ChatSettings {
             case .addContactDialog(.presented(.cancelTapped)):
                 state.addContactDialog = nil
                 return .none
-            case .addContactDialog:
+            case .addContactDialog, .delegate:
                 return .none
             case let .contactSaved(contact):
                 state.encryptedContacts.removeAll {

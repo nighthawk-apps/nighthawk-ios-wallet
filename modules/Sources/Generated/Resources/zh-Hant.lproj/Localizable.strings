@@ -898,6 +898,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "nighthawk://card 連結或私訊公鑰";
 "nighthawk.contactCard.shareMine" = "分享我的聯絡名片";
 "nighthawk.contactCard.deleteThread" = "刪除對話";
+"nighthawk.contactCard.deleteThreadConfirm" = "移除「%@」並刪除與此聯絡人的所有訊息？";
 "nighthawk.contactCard.contactInfo" = "聯絡人資訊";
 "nighthawk.contactCard.copyNighthawkId" = "複製 Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "新私訊";

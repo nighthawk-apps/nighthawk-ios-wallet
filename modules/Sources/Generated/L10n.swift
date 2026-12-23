@@ -471,6 +471,10 @@ public enum L10n {
       public static let copyNighthawkId = L10n.tr("Localizable", "nighthawk.contactCard.copyNighthawkId", fallback: "Copy Nighthawk ID")
       /// Delete thread
       public static let deleteThread = L10n.tr("Localizable", "nighthawk.contactCard.deleteThread", fallback: "Delete thread")
+      /// Remove “%@” and delete all messages with this contact?
+      public static func deleteThreadConfirm(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "nighthawk.contactCard.deleteThreadConfirm", String(describing: p1), fallback: "Remove “%@” and delete all messages with this contact?")
+      }
       /// DM key: %@
       public static func dmKey(_ p1: Any) -> String {
         return L10n.tr("Localizable", "nighthawk.contactCard.dmKey", String(describing: p1), fallback: "DM key: %@")

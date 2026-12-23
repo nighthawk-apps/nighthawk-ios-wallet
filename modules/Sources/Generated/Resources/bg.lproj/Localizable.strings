@@ -870,6 +870,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "връзка nighthawk://card или публичен DM ключ";
 "nighthawk.contactCard.shareMine" = "Сподели контактната ми карта";
 "nighthawk.contactCard.deleteThread" = "Изтрий нишката";
+"nighthawk.contactCard.deleteThreadConfirm" = "Да се премахне ли „%@“ и да се изтрият ли всички съобщения с този контакт?";
 "nighthawk.contactCard.contactInfo" = "Информация за контакта";
 "nighthawk.contactCard.copyNighthawkId" = "Копирай Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "Ново лично съобщение";

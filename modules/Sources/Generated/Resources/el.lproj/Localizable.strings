@@ -870,6 +870,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "σύνδεσμος nighthawk://card ή δημόσιο κλειδί DM";
 "nighthawk.contactCard.shareMine" = "Κοινοποίηση της κάρτας επαφής μου";
 "nighthawk.contactCard.deleteThread" = "Διαγραφή νήματος";
+"nighthawk.contactCard.deleteThreadConfirm" = "Αφαίρεση του «%@» και διαγραφή όλων των μηνυμάτων με αυτήν την επαφή;";
 "nighthawk.contactCard.contactInfo" = "Στοιχεία επαφής";
 "nighthawk.contactCard.copyNighthawkId" = "Αντιγραφή Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "Νέο ιδιωτικό μήνυμα";

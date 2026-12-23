@@ -870,6 +870,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "nighthawk://card ئۇلانمىسى ياكى شەخسىي سۆھبەت ئاممىۋى ئاچقۇچى";
 "nighthawk.contactCard.shareMine" = "ئالاقىداش كارتىمنى ھەمبەھىرلەش";
 "nighthawk.contactCard.deleteThread" = "يىپنى ئۆچۈرۈش";
+"nighthawk.contactCard.deleteThreadConfirm" = "«%@» نى چىقىرىۋېتىپ، بۇ ئالاقەداش بىلەن بولغان بارلىق ئۇچۇرلارنى ئۆچۈرەمسىز؟";
 "nighthawk.contactCard.contactInfo" = "ئالاقىداش ئۇچۇرى";
 "nighthawk.contactCard.copyNighthawkId" = "Nighthawk ID نى كۆچۈرۈش";
 "nighthawk.notifications.newPrivateMessage" = "يېڭى شەخسىي ئۇچۇر";

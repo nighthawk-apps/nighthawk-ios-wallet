@@ -906,6 +906,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "link nighthawk://card o chiave pubblica DM";
 "nighthawk.contactCard.shareMine" = "Condividi la mia scheda contatto";
 "nighthawk.contactCard.deleteThread" = "Elimina conversazione";
+"nighthawk.contactCard.deleteThreadConfirm" = "Rimuovere “%@” ed eliminare tutti i messaggi con questo contatto?";
 "nighthawk.contactCard.contactInfo" = "Info contatto";
 "nighthawk.contactCard.copyNighthawkId" = "Copia Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "Nuovo messaggio privato";

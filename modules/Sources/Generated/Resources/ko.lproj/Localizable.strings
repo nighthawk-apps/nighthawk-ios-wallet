@@ -892,6 +892,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "nighthawk://card 링크 또는 DM 공개 키";
 "nighthawk.contactCard.shareMine" = "내 연락처 카드 공유";
 "nighthawk.contactCard.deleteThread" = "대화 삭제";
+"nighthawk.contactCard.deleteThreadConfirm" = "“%@”을(를) 제거하고 이 연락처와의 메시지를 모두 삭제할까요?";
 "nighthawk.contactCard.contactInfo" = "연락처 정보";
 "nighthawk.contactCard.copyNighthawkId" = "Nighthawk ID 복사";
 "nighthawk.notifications.newPrivateMessage" = "새 비공개 메시지";

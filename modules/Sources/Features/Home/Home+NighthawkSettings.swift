@@ -25,6 +25,8 @@ extension Home {
                 case .rescan:
                     return rescan()
                 }
+            case let .settings(.foldDetail(.presented(.chatSettings(.delegate(.contactRemoved(id)))))):
+                return .send(.chat(.dmContactRemoved(id: id)))
             case .alert,
                 .autoRetryCompleted,
                 .binding,

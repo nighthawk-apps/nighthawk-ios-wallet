@@ -900,6 +900,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "link nighthawk://card ou chave pública de DM";
 "nighthawk.contactCard.shareMine" = "Compartilhar meu cartão de contato";
 "nighthawk.contactCard.deleteThread" = "Excluir conversa";
+"nighthawk.contactCard.deleteThreadConfirm" = "Remover “%@” e apagar todas as mensagens com este contato?";
 "nighthawk.contactCard.contactInfo" = "Dados do contato";
 "nighthawk.contactCard.copyNighthawkId" = "Copiar ID Nighthawk";
 "nighthawk.notifications.newPrivateMessage" = "Nova mensagem privada";

@@ -489,12 +489,20 @@ extension ChatView {
                             .overlay(StealthTheme.Colors.border)
 
                         Button(role: .destructive) {
-                            showContactInfo = false
-                            store.send(.deleteDmContactTapped(contact))
+                            confirmsDeleteThread = true
                         } label: {
                             Label(L10n.Nighthawk.ContactCard.deleteThread, systemImage: "trash")
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
                                 .foregroundColor(StealthTheme.Colors.statusDanger)
+                        }
+                        .alert(L10n.Nighthawk.ContactCard.deleteThread, isPresented: $confirmsDeleteThread) {
+                            Button(L10n.Nighthawk.ContactCard.deleteThread, role: .destructive) {
+                                showContactInfo = false
+                                store.send(.deleteDmContactTapped(contact))
+                            }
+                            Button(L10n.General.cancel, role: .cancel) {}
+                        } message: {
+                            Text(L10n.Nighthawk.ContactCard.deleteThreadConfirm(contact.contactLabel))
                         }
                     }
                 }
@@ -524,11 +532,6 @@ extension ChatView {
             if let contact = store.selectedDmContact {
                 let card = NighthawkContactStore.findByNick(contact.contactLabel)
                 let peerNhid = resolvedPeerNhid(for: contact, storedCard: card)
-                let localNhid = (store.myNhid ?? ChatSecureStorage().nhidDisplay)?
-                    .trimmingCharacters(in: .whitespacesAndNewlines)
-                let hasBothNhids = contact.signatureVerified
-                    && (localNhid?.isEmpty == false)
-                    && (peerNhid?.isEmpty == false)
                 let subtitle = (contact.signatureVerified ? peerNhid : nil).map {
                     "\(NighthawkIdentityBridge.shortNhid($0)) · \(L10n.Nighthawk.Chat.e2eEncrypted)"
                 } ?? L10n.Nighthawk.Chat.e2eEncrypted
@@ -558,12 +561,6 @@ extension ChatView {
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 11))
                         .foregroundColor(StealthTheme.Colors.textMuted)
                         .lineLimit(1)
-                    if contact.signatureVerified, hasBothNhids, let localNhid, let peerNhid {
-                        Text(NighthawkContacts.safetyNumber(localNhid: localNhid, peerNhid: peerNhid))
-                            .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 9))
-                            .foregroundColor(StealthTheme.Colors.textMuted)
-                            .lineLimit(2)
-                    }
                 }
             }
 

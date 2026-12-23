@@ -873,6 +873,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "رابط nighthawk://card أو المفتاح العام للرسالة المباشرة";
 "nighthawk.contactCard.shareMine" = "شارك بطاقة اتصالي";
 "nighthawk.contactCard.deleteThread" = "حذف المحادثة";
+"nighthawk.contactCard.deleteThreadConfirm" = "هل تريد إزالة «%@» وحذف جميع الرسائل مع جهة الاتصال هذه؟";
 "nighthawk.contactCard.contactInfo" = "معلومات جهة الاتصال";
 "nighthawk.contactCard.copyNighthawkId" = "نسخ Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "رسالة خاصة جديدة";

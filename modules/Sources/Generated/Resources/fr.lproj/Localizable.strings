@@ -898,6 +898,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "lien nighthawk://card ou clé publique de MP";
 "nighthawk.contactCard.shareMine" = "Partager ma carte de contact";
 "nighthawk.contactCard.deleteThread" = "Supprimer la discussion";
+"nighthawk.contactCard.deleteThreadConfirm" = "Retirer « %@ » et supprimer tous les messages avec ce contact ?";
 "nighthawk.contactCard.contactInfo" = "Coordonnées";
 "nighthawk.contactCard.copyNighthawkId" = "Copier le Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "Nouveau message privé";

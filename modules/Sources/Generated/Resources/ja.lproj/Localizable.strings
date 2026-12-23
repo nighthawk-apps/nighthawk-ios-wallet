@@ -898,6 +898,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "nighthawk://カードリンクまたはDM公開鍵";
 "nighthawk.contactCard.shareMine" = "連絡先カードを共有";
 "nighthawk.contactCard.deleteThread" = "スレッドを削除";
+"nighthawk.contactCard.deleteThreadConfirm" = "「%@」を削除し、この連絡先とのメッセージをすべて消去しますか？";
 "nighthawk.contactCard.contactInfo" = "連絡先情報";
 "nighthawk.contactCard.copyNighthawkId" = "Nighthawk IDをコピー";
 "nighthawk.notifications.newPrivateMessage" = "新しいプライベートメッセージ";

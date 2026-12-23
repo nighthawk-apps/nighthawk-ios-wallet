@@ -870,6 +870,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "nighthawk://card లింక్ లేదా DM పబ్లిక్ కీ";
 "nighthawk.contactCard.shareMine" = "నా పరిచయ కార్డును పంచుకోండి";
 "nighthawk.contactCard.deleteThread" = "థ్రెడ్‌ను తొలగించండి";
+"nighthawk.contactCard.deleteThreadConfirm" = "“%@”ను తీసివేసి ఈ పరిచయంతో ఉన్న అన్ని సందేశాలను తొలగించాలా?";
 "nighthawk.contactCard.contactInfo" = "కాంటాక్ట్ సమాచారం";
 "nighthawk.contactCard.copyNighthawkId" = "Nighthawk IDను కాపీ చేయండి";
 "nighthawk.notifications.newPrivateMessage" = "కొత్త ప్రైవేట్ సందేశం";

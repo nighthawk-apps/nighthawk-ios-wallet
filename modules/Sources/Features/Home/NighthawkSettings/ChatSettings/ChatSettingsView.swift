@@ -21,6 +21,7 @@ public struct ChatSettingsView: View {
     }
 
     @State private var allowFud = FudPreferences.isEnabled()
+    @State private var contactToRemove: ChatSettings.State.EncryptedContact?
 
     private var fudToggle: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -212,7 +213,7 @@ public struct ChatSettingsView: View {
                                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 15))
                                         .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
                                     Spacer()
-                                    Button(action: { store.send(.removeContact(contact.id)) }) {
+                                    Button(action: { contactToRemove = contact }) {
                                         Text(L10n.Nighthawk.SettingsTab.ChatSettings.remove)
                                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
                                             .foregroundColor(StealthTheme.Colors.statusDanger)
@@ -262,6 +263,18 @@ public struct ChatSettingsView: View {
         ) { dialogStore in
             addContactSheet(dialogStore)
                 .presentationDetents([.large])
+        }
+        .alert(
+            L10n.Nighthawk.ContactCard.deleteThread,
+            isPresented: Binding(get: { contactToRemove != nil }, set: { if !$0 { contactToRemove = nil } }),
+            presenting: contactToRemove
+        ) { contact in
+            Button(L10n.Nighthawk.SettingsTab.ChatSettings.remove, role: .destructive) {
+                store.send(.removeContact(contact.id))
+            }
+            Button(L10n.General.cancel, role: .cancel) {}
+        } message: { contact in
+            Text(L10n.Nighthawk.ContactCard.deleteThreadConfirm(contact.nick))
         }
         .applyNighthawkBackground()
     }

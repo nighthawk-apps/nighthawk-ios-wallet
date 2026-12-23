@@ -26,6 +26,7 @@ struct ChatView: View {
     @State var payMemo = ""
     @State var payAddress = ""
     @State var showContactInfo = false
+    @State var confirmsDeleteThread = false
     @State var permissionAlertMessage: String?
     @ObservedObject var themes = NighthawkThemeController.shared
     @ObservedObject var mesh = NighthawkMeshController.shared

@@ -929,6 +929,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "nighthawk://card link or DM public key";
 "nighthawk.contactCard.shareMine" = "Share my contact card";
 "nighthawk.contactCard.deleteThread" = "Delete thread";
+"nighthawk.contactCard.deleteThreadConfirm" = "Remove “%@” and delete all messages with this contact?";
 "nighthawk.contactCard.contactInfo" = "Contact info";
 "nighthawk.contactCard.copyNighthawkId" = "Copy Nighthawk ID";
 "nighthawk.contactCard.unverified" = "Not verified. Only a signed Nighthawk card shows a safety number.";

@@ -873,6 +873,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "nighthawk://card 链接或私信公钥";
 "nighthawk.contactCard.shareMine" = "分享我的联系人名片";
 "nighthawk.contactCard.deleteThread" = "删除对话";
+"nighthawk.contactCard.deleteThreadConfirm" = "移除“%@”并删除与此联系人的所有消息？";
 "nighthawk.contactCard.contactInfo" = "联系信息";
 "nighthawk.contactCard.copyNighthawkId" = "复制 Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "新的私密消息";

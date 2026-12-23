@@ -870,6 +870,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "nighthawk://card-lenke eller offentlig DM-nøkkel";
 "nighthawk.contactCard.shareMine" = "Del kontaktkortet mitt";
 "nighthawk.contactCard.deleteThread" = "Slett tråd";
+"nighthawk.contactCard.deleteThreadConfirm" = "Fjerne «%@» og slette alle meldinger med denne kontakten?";
 "nighthawk.contactCard.contactInfo" = "Kontaktinfo";
 "nighthawk.contactCard.copyNighthawkId" = "Kopier Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "Ny privat melding";

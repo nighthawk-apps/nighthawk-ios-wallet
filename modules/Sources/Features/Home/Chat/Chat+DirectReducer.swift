@@ -25,6 +25,9 @@ extension Chat {
             return .none
         case let .deleteDmContactTapped(contact):
             return deleteDmContact(contact, state: &state)
+        case let .dmContactRemoved(id):
+            forgetDmThread(id, state: &state)
+            return .none
         case let .dmContactSelected(contact):
             return handleDmContactSelected(contact, state: &state)
         case let .dmContactsLoaded(contacts, convos):
@@ -55,15 +58,22 @@ extension Chat {
         }
     }
 
-    private func deleteDmContact(_ contact: DmContact, state: inout State) -> Effect<Action> {
-        if state.selectedDmContact?.id == contact.id {
+    /// Drops a contact's thread on screen and in the stored history.
+    private func forgetDmThread(_ id: String, state: inout State) {
+        // Saving before the history was read would empty every other thread.
+        restoreChatHistoryIfEmpty(&state)
+        if state.selectedDmContact?.id == id {
             state.selectedDmContact = nil
             state.messages = []
         }
-        state.dmMessages.removeValue(forKey: contact.id)
-        state.dmContacts.removeAll { $0.id == contact.id }
-        state.dmConversations.removeAll { $0.id == contact.id }
+        state.dmMessages.removeValue(forKey: id)
+        state.dmContacts.removeAll { $0.id == id }
+        state.dmConversations.removeAll { $0.id == id }
         ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
+    }
+
+    private func deleteDmContact(_ contact: DmContact, state: inout State) -> Effect<Action> {
+        forgetDmThread(contact.id, state: &state)
         return .run { send in
             await DarkircCryptoStore.shared.removeContact(id: contact.id)
             await ChatOutboxStore.shared.removeAll(channel: contact.contactLabel)

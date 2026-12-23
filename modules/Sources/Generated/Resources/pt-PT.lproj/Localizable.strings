@@ -872,6 +872,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "ligação nighthawk://card ou chave pública da mensagem direta";
 "nighthawk.contactCard.shareMine" = "Partilhar o meu cartão de contacto";
 "nighthawk.contactCard.deleteThread" = "Eliminar conversa";
+"nighthawk.contactCard.deleteThreadConfirm" = "Remover “%@” e apagar todas as mensagens com este contacto?";
 "nighthawk.contactCard.contactInfo" = "Informação do contacto";
 "nighthawk.contactCard.copyNighthawkId" = "Copiar Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "Nova mensagem privada";

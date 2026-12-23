@@ -870,6 +870,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "nighthawk://card-tengill eða opinber DM-lykill";
 "nighthawk.contactCard.shareMine" = "Deila tengiliðaspjaldi mínu";
 "nighthawk.contactCard.deleteThread" = "Eyða þræði";
+"nighthawk.contactCard.deleteThreadConfirm" = "Fjarlægja „%@“ og eyða öllum skilaboðum við þennan tengilið?";
 "nighthawk.contactCard.contactInfo" = "Upplýsingar um tengilið";
 "nighthawk.contactCard.copyNighthawkId" = "Afrita Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "Ný einkaskilaboð";

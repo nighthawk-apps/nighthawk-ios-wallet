@@ -872,6 +872,7 @@
 "nighthawk.contactCard.pastePlaceholder" = "ссылка nighthawk://card или публичный ключ ЛС";
 "nighthawk.contactCard.shareMine" = "Поделиться моей контактной карточкой";
 "nighthawk.contactCard.deleteThread" = "Удалить переписку";
+"nighthawk.contactCard.deleteThreadConfirm" = "Удалить «%@» и все сообщения с этим контактом?";
 "nighthawk.contactCard.contactInfo" = "О контакте";
 "nighthawk.contactCard.copyNighthawkId" = "Копировать Nighthawk ID";
 "nighthawk.notifications.newPrivateMessage" = "Новое личное сообщение";
