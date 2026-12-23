@@ -18,6 +18,7 @@ import UIComponents
 public struct HomeView: View {
     @Bindable var store: StoreOf<Home>
     @Environment(\.scenePhase) private var scenePhase
+    @State private var isKeyboardShown = false
 
     public var body: some View {
         GeometryReader { proxy in
@@ -42,13 +43,16 @@ public struct HomeView: View {
                     tabContent
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                         .safeAreaInset(edge: .bottom, spacing: 0) {
-                            NighthawkTabBar(
-                                selectedTab: store.selectedTab,
-                                onSelect: { store.send(.tabSelected($0)) },
-                                disableSend: store.synchronizerFailed,
-                                placement: .bottomBar
-                            )
-                            .ignoresSafeArea(.keyboard, edges: .bottom)
+                            // The keyboard covers the tabs; their space would stay empty above it.
+                            if !isKeyboardShown {
+                                NighthawkTabBar(
+                                    selectedTab: store.selectedTab,
+                                    onSelect: { store.send(.tabSelected($0)) },
+                                    disableSend: store.synchronizerFailed,
+                                    placement: .bottomBar
+                                )
+                                .ignoresSafeArea(.keyboard, edges: .bottom)
+                            }
                         }
                 }
             }
@@ -71,6 +75,12 @@ public struct HomeView: View {
                     store.send(.wallet(.refreshPreferences))
                 }
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            isKeyboardShown = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            isKeyboardShown = false
         }
         .onReceive(NotificationCenter.default.publisher(for: ChatNotificationRouter.pendingContactCardNotification)) { _ in
             openPendingChatThread()

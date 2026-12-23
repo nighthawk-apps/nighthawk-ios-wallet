@@ -26,7 +26,7 @@ public struct Chat {
         case retryTapped
         case disconnectTapped
         case connectionStateChanged(State.ConnectionState)
-        case privacyNetworkChanged(NighthawkSetting.PrivacyNetwork)
+        case restartRequested
         case fudOfferTapped(String, meshOn: Bool)
         case dismissFudNotice
         case embeddedNodeStatusChanged(State.EmbeddedNodeStatus)

@@ -231,6 +231,8 @@ extension Chat {
         public var chainTip: Int = 0
         public var lightStatusMessage: String?
         public var privacyNetwork: NighthawkSetting.PrivacyNetwork = .default
+        /// The user switched the chat node off in the chat settings.
+        public var isNodeOff = false
         public var dagSyncCount: Int = 0
         public var dagSyncProgress: String?
         public static let maxSeenEventIds = 10_000

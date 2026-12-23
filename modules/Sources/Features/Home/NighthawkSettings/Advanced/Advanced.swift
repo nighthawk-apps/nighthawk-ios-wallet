@@ -89,7 +89,7 @@ public struct Advanced {
                         torPort: torPort
                     )
                     return .run { [walletStorage, sdkSynchronizer, mnemonic] _ in
-                        DarkircDaemonManager.shared.stop()
+                        DarkircDaemonManager.shared.requestRestart()
                         await Task.detached(priority: .utility) {
                             _ = DarkfiFfiSafe.startNymProxySafely(
                                 socksPort: NighthawkSetting.PrivacyNetwork.nymSocksPort

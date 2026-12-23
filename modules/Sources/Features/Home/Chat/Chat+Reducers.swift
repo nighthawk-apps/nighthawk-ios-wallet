@@ -33,7 +33,7 @@ extension Chat {
             return handleChatOnAppear(&state)
         case let .scenePhaseChanged(phase):
             return handleScenePhase(phase, state: &state)
-        case .connectTapped, .retryTapped:
+        case .connectTapped, .retryTapped, .restartRequested:
             return handleConnect(state: &state)
         case .disconnectTapped:
             NighthawkSounds.stopRing()
@@ -71,9 +71,6 @@ extension Chat {
         switch action {
         case let .fudOfferTapped(raw, meshOn):
             return handleFudOffer(raw: raw, meshOn: meshOn, state: &state)
-        case let .privacyNetworkChanged(network):
-            state.privacyNetwork = network
-            return .none
         case let .connectionStateChanged(newState):
             return handleConnectionStateChanged(newState, state: &state)
         case let .embeddedNodeStatusChanged(status):
@@ -319,7 +316,7 @@ extension Chat {
     }
 
     func handleScenePhase(_ phase: ScenePhase, state: inout State) -> Effect<Action> {
-        guard phase == .active else { return .none }
+        guard phase == .active, !state.isNodeOff else { return .none }
         let ffiStatus = darkircRuntime.status()
         let ffiPhase = darkircRuntime.connectionPhase()
         let daemonDead = (ffiStatus == "not_running" || ffiStatus == "failed")

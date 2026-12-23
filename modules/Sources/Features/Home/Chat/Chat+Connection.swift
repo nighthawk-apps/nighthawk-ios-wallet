@@ -71,6 +71,15 @@ extension Chat {
     }
 
     func handleConnect(state: inout State) -> Effect<Action> {
+        state.isNodeOff = !userStoredPreferences.runEmbeddedDarkirc()
+        guard !state.isNodeOff else {
+            DarkircDaemonManager.shared.stop()
+            state.connectionState = .disconnected
+            state.embeddedNodeStatus = .notUsed
+            state.diagnosticDetail = nil
+            restoreChatHistoryIfEmpty(&state)
+            return .merge(.cancel(id: CancelID.connection), .cancel(id: CancelID.outboxResend))
+        }
         state.connectionState = .startingDaemon
         state.diagnosticDetail = nil
         state.dagSyncCount = 0

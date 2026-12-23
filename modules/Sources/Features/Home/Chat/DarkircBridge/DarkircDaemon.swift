@@ -114,6 +114,16 @@ public final class DarkircDaemonManager: @unchecked Sendable {
         try? stopDarkirc()
     }
 
+    /// Posted when a setting changed that the node reads only at start.
+    public static let restartRequested = Notification.Name("darkirc.restartRequested")
+
+    /// Stop the node at once, so nothing more goes over the old route, and let Chat start it
+    /// again with the new settings, or leave it off when the user switched it off.
+    public func requestRestart() {
+        stop()
+        NotificationCenter.default.post(name: Self.restartRequested, object: nil)
+    }
+
     /// Stop any in-flight start so a fresh `start(callback:)` can attach the bridge.
     ///
     /// If the daemon thread crashed without resetting `DAEMON_STATUS` (e.g. thread

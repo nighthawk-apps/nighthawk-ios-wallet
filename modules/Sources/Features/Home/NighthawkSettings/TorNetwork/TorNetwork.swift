@@ -179,6 +179,7 @@ public struct TorNetwork {
                     nymEffect,
                     resolveArtiLifecycle(state: &state),
                     .run { [walletStorage, sdkSynchronizer, mnemonic] _ in
+                        DarkircDaemonManager.shared.requestRestart()
                         // Rebuild handle so Rust installs the new SOCKS/direct route.
                         try? await WalletTransportReprepare.reprepareExisting(
                             walletStorage: walletStorage,
@@ -274,14 +275,13 @@ public struct TorNetwork {
                     }
 
                     if torForWallet || hadSessionOverride {
+                        DarkircDaemonManager.shared.requestRestart()
                         try? await WalletTransportReprepare.reprepareExisting(
                             walletStorage: walletStorage,
                             sdkSynchronizer: sdkSynchronizer,
                             mnemonic: mnemonic
                         )
                     }
-
-                    DarkircDaemonManager.shared.stop()
 
                     await send(.applyCompleted)
                 }

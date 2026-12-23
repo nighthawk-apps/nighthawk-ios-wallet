@@ -134,6 +134,10 @@ struct ChatView: View {
         .onAppear { store.send(.onAppear) }
         // Published on mesh link up/down; the current value arrives on subscribe.
         .onReceive(mesh.$peerCount) { store.send(.meshPeerCountChanged($0)) }
+        .onReceive(
+            NotificationCenter.default.publisher(for: DarkircDaemonManager.restartRequested)
+                .receive(on: DispatchQueue.main)
+        ) { _ in store.send(.restartRequested) }
         .onChange(of: scenePhase) { _, newPhase in
             store.send(.scenePhaseChanged(newPhase))
         }
@@ -350,7 +354,7 @@ extension ChatView {
                     .foregroundColor(Asset.Colors.Nighthawk.peach.color)
                     .lineLimit(1)
 
-                if store.connectionState == .error || store.connectionState == .disconnected {
+                if !store.isNodeOff, store.connectionState == .error || store.connectionState == .disconnected {
                     Button(action: { store.send(.retryTapped) }) {
                         Text(L10n.Nighthawk.Chat.retry)
                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
@@ -513,8 +517,8 @@ extension ChatView {
                 .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                 .padding(.horizontal, 40)
 
-            Button(action: { store.send(.connectTapped) }) {
-                Text(L10n.Nighthawk.Chat.connect)
+            Button(action: { store.send(store.isNodeOff ? .settingsTapped : .connectTapped) }) {
+                Text(store.isNodeOff ? L10n.Nighthawk.SettingsTab.ChatSettings.useEmbeddedTitle : L10n.Nighthawk.Chat.connect)
                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 16))
             }
             .buttonStyle(.nighthawkPrimary(width: 200))

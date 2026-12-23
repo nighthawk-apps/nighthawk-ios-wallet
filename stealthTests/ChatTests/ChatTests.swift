@@ -915,6 +915,7 @@ class ChatTests: XCTestCase {
         ]
 
         let store = TestStore(initialState: initialState, reducer: Chat.init) {
+            $0.userStoredPreferences.runEmbeddedDarkirc = { true }
             $0.userStoredPreferences.walletPrivacyNetwork = { .direct }
             $0.userStoredPreferences.torSocksPort = { nil }
             $0.userStoredPreferences.useEmbeddedTor = { false }
@@ -938,6 +939,42 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(store.state.callPeer, "alice")
         XCTAssertTrue(store.state.callVideo)
         await store.receive(.connectTapped)
+        await store.send(.disconnectTapped)
+    }
+
+    /// The switch in the chat settings must keep the node off, also when the app comes back.
+    func testNodeSwitchedOffStaysOffUntilSwitchedOnAgain() async {
+        var initialState = Chat.State()
+        initialState.connectionState = .waitingForDagSync
+        initialState.privacyNetwork = .nym
+        let isOn = LockIsolated(false)
+        let store = TestStore(initialState: initialState, reducer: Chat.init) {
+            $0.userStoredPreferences.runEmbeddedDarkirc = { isOn.value }
+            $0.userStoredPreferences.walletPrivacyNetwork = { .direct }
+            $0.userStoredPreferences.torSocksPort = { nil }
+            $0.userStoredPreferences.useEmbeddedTor = { false }
+            $0.userStoredPreferences.darkircDagsCount = { 1 }
+            $0.userStoredPreferences.darkircFastMode = { true }
+            $0.userStoredPreferences.disableDirectConnection = { false }
+            $0.darkircRuntime = DarkircRuntimeClient(
+                status: { "not_running" },
+                connectionPhase: { "stopped" },
+                nudgePeers: {}
+            )
+        }
+        store.exhaustivity = .off
+
+        await store.send(.restartRequested)
+        XCTAssertEqual(store.state.connectionState, .disconnected)
+        XCTAssertTrue(store.state.isNodeOff)
+        await store.send(.scenePhaseChanged(.active))
+        XCTAssertEqual(store.state.connectionState, .disconnected)
+
+        isOn.setValue(true)
+        await store.send(.restartRequested)
+        XCTAssertFalse(store.state.isNodeOff)
+        XCTAssertEqual(store.state.connectionState, .startingDaemon)
+        XCTAssertEqual(store.state.privacyNetwork, .direct)
         await store.send(.disconnectTapped)
     }
 
@@ -985,6 +1022,7 @@ class ChatTests: XCTestCase {
         ]
 
         let store = TestStore(initialState: initialState, reducer: Chat.init) {
+            $0.userStoredPreferences.runEmbeddedDarkirc = { true }
             $0.userStoredPreferences.walletPrivacyNetwork = { .direct }
             $0.userStoredPreferences.torSocksPort = { nil }
             $0.userStoredPreferences.useEmbeddedTor = { false }
