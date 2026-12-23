@@ -30,6 +30,7 @@ public struct DaoHub {
         case onDisappear
         case chainAdvanced(Int64)
         case loadHub
+        case pulledToRefresh
         case hubLoaded([DaoBrief])
         case overviewLoaded([ProposalBrief], [MintAuthorityBrief], [TokenBalanceInfo])
         case daoSelected(String)
@@ -91,6 +92,10 @@ public struct DaoHub {
 
             case .loadHub:
                 return loadHub(&state)
+
+            case .pulledToRefresh:
+                guard state.screen != .hub else { return loadHub(&state) }
+                return refreshAfterTransaction(state)
 
             case let .hubLoaded(daos):
                 state.isLoading = false

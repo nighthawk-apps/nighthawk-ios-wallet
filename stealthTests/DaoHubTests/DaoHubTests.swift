@@ -371,6 +371,25 @@ class DaoHubTests: XCTestCase {
         XCTAssertEqual(store.state.screen, .proposalDetail(before.proposalBullaB58))
     }
 
+    func testPullToRefresh_StaysOnTheOpenDao() async {
+        let dao = makeDao()
+        let paid = makeProposal(dao: dao, isExecuted: true)
+        var initial = DaoHub.State()
+        initial.selectedDao = dao
+        initial.screen = .daoDetail(dao.name)
+        initial.proposals = [makeProposal(dao: dao)]
+        let store = TestStore(initialState: initial, reducer: DaoHub.init) {
+            $0.sdkSynchronizer.refreshNow = { }
+            $0.sdkSynchronizer.listProposals = { _ in [paid] }
+            $0.sdkSynchronizer.daoTreasury = { _ in "180 DRK" }
+        }
+
+        await store.send(.pulledToRefresh)
+        await store.receive(.daoLoaded(dao, [paid])) { $0.proposals = [paid] }
+        await store.receive(.treasuryLoaded("180 DRK")) { $0.treasury = DaoTreasury(text: "180 DRK") }
+        XCTAssertEqual(store.state.screen, .daoDetail(dao.name))
+    }
+
     func testChainAdvanced_ReloadsOpenProposal() async {
         let dao = makeDao()
         let before = makeProposal(dao: dao)

@@ -42,7 +42,7 @@ public struct DaoHubView: View {
             }
         }
         .refreshable {
-            await store.send(.loadHub).finish()
+            await store.send(.pulledToRefresh).finish()
         }
         .onAppear { store.send(.onAppear) }
         .onDisappear { store.send(.onDisappear) }
