@@ -1,6 +1,6 @@
 # What the iOS app does
 
-Everything here is in the released app unless it says otherwise. The testnet edition is on TestFlight. A separate mainnet edition exists for when DarkFi mainnet does.
+Everything here is in the app that this branch builds. Newer than release 3.3.04: star signs, **Needs you**, the state of a vote, and block dates in the history. The testnet edition is on TestFlight. A separate mainnet edition exists for when DarkFi mainnet does.
 
 The app opens on **Chat**; Settings → Display can change that to Wallet. The tabs are **Chat · Wallet · DEX · DAO · Settings**. On an iPad or a wide window they become a side rail.
 
