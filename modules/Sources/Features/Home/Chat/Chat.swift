@@ -40,6 +40,11 @@ public struct Chat {
         case dagSyncStatusUpdate(String?)
         case meshPeerCountChanged(Int)
         case scenePhaseChanged(ScenePhase)
+        /// The chat page came on screen in the active app, or left it.
+        case threadShown(Bool)
+        /// The newest message on screen.
+        case messageSeen(String)
+        case saveReadMarks
         case tabSelected(State.ChatTab)
         case newDmTapped
         case openContactCard(String)
@@ -90,10 +95,11 @@ public struct Chat {
         }
     }
 
-    enum CancelID { case readLoop, connection, incomingRingTimeout, outboxResend }
+    enum CancelID { case readLoop, connection, incomingRingTimeout, outboxResend, readMarks }
 
     @Dependency(\.userStoredPreferences) var userStoredPreferences
     @Dependency(\.continuousClock) var clock
+    @Dependency(\.date) var date
     @Dependency(\.darkircRuntime) var darkircRuntime
     @Dependency(\.callMedia) var callMedia
 
@@ -107,6 +113,7 @@ public struct Chat {
             .ifLet(\.$newDmConversation, action: \.newDmConversation) {
                 NewDmConversation()
             }
+        readMarkReducer()
     }
 
     public init() {}

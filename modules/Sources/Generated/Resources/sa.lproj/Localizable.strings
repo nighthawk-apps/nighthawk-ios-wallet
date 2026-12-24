@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "संयोजयतु";
 "nighthawk.chat.networkHint" = "जालविन्यासान् परीक्षतु अथवा विन्यासे Tor योजयतु।";
 "nighthawk.chat.newDm" = "नूतनं DM";
+"nighthawk.chat.newMessages" = "नूतनाः सन्देशाः";
 "nighthawk.chat.menuPublicKey" = "सार्वजनिक कुंजी";
 "nighthawk.chat.request" = "याचना";
 "nighthawk.chat.settings" = "Settings";

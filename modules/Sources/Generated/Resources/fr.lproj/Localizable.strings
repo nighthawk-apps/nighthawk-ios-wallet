@@ -301,6 +301,7 @@
 "nighthawk.chat.connect" = "Se connecter";
 "nighthawk.chat.networkHint" = "Vérifiez vos réglages réseau ou configurez Tor dans Réglages.";
 "nighthawk.chat.newDm" = "Nouveau MP";
+"nighthawk.chat.newMessages" = "Nouveaux messages";
 "nighthawk.chat.request" = "Demande";
 "nighthawk.chat.settings" = "Réglages";
 "nighthawk.chat.noMessages" = "Aucun message pour l'instant";

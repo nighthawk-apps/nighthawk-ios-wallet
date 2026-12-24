@@ -16,6 +16,7 @@ func restoreChatHistoryIfEmpty(_ state: inout Chat.State) {
     let loaded = ChatHistoryStore.load()
     state.channelMessages = loaded.channels
     state.dmMessages = loaded.dms
+    state.readMarks = loaded.readMarks
     state.seenEventIds.formUnion(loaded.ids)
     state.seenEventIds.evictOldest(to: Chat.State.maxSeenEventIds)
     if state.selectedTab == .channels, let name = state.selectedChannel?.name {
@@ -80,7 +81,7 @@ func updateOutgoingDelivery(
     guard didChange else { return .none }
     state.seenEventIds.remove(oldId)
     state.seenEventIds.insert(newId, maxCount: Chat.State.maxSeenEventIds)
-    ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
+    ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
     return .none
 }
 
@@ -114,7 +115,7 @@ func sendDirectMessage(
         state.messages.append(message)
     }
     state.seenEventIds.insert(message.id, maxCount: Chat.State.maxSeenEventIds)
-    ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
+    ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
 
     let secret = contact.mySecretB58
     let theirPublic = contact.theirPublicB58

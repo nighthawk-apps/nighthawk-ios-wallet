@@ -1077,3 +1077,231 @@ class ChatTests: XCTestCase {
         }
     }
 }
+
+/// The "New messages" line and the read mark of each thread behind it.
+@MainActor
+final class ChatReadMarkTests: XCTestCase {
+    private typealias Message = Chat.State.Message
+    private typealias ReadMark = Chat.State.ReadMark
+
+    private let opened = Date(timeIntervalSince1970: 1_000)
+
+    private func message(_ id: String, at time: TimeInterval, own: Bool = false) -> Message {
+        Message(id: id, sender: own ? "me" : "alice", content: id, channel: "#dev",
+                timestamp: Date(timeIntervalSince1970: time), isOutgoing: own)
+    }
+
+    private func mark(_ id: String, at time: TimeInterval) -> ReadMark {
+        ReadMark(id: id, timestamp: Date(timeIntervalSince1970: time))
+    }
+
+    private func line(_ messages: [Message], _ mark: ReadMark?) -> String? {
+        ChatReadRule.firstNewMessageId(in: IdentifiedArray(uniqueElements: messages), mark: mark, openedAt: opened)
+    }
+
+    override func setUp() async throws {
+        ChatHistoryStore.clearAll()
+    }
+
+    override func tearDown() async throws {
+        ChatHistoryStore.clearAll()
+    }
+
+    func testLineGoesBeforeTheFirstIncomingMessageAfterTheMark() {
+        // "late" was sent before the marked message and came after it.
+        let list = [message("a", at: 10), message("b", at: 20), message("late", at: 15), message("c", at: 30)]
+        XCTAssertEqual(line(list, mark("b", at: 20)), "late")
+        XCTAssertNil(line(list, mark("c", at: 30)))
+        XCTAssertNil(line(list, nil))
+        XCTAssertNil(line([], mark("a", at: 10)))
+    }
+
+    func testLineUsesTheTimeWhenTheMarkedMessageIsGone() {
+        let list = [message("a", at: 10), message("b", at: 20), message("c", at: 30)]
+        XCTAssertEqual(line(list, mark("gone", at: 10)), "b")
+        XCTAssertNil(line(list, mark("gone", at: 30)))
+    }
+
+    func testLineSkipsOwnAndLiveMessages() {
+        let read = message("a", at: 10)
+        XCTAssertEqual(line([read, message("mine", at: 20, own: true), message("b", at: 30)], mark("a", at: 10)), "b")
+        XCTAssertNil(line([read, message("mine", at: 20, own: true)], mark("a", at: 10)))
+        XCTAssertNil(line([read, message("live", at: 1_000), message("later", at: 1_001)], mark("a", at: 10)))
+    }
+
+    func testMarkOnlyMovesForwardAndIsNeverLaterThanNow() throws {
+        let list = IdentifiedArray(uniqueElements: [message("a", at: 10), message("b", at: 20), message("fast", at: 5_000)])
+        func advanced(_ mark: ReadMark?, to id: String) -> ReadMark? {
+            ChatReadRule.advanced(mark, to: id, in: list, now: opened)
+        }
+        XCTAssertEqual(advanced(nil, to: "a"), mark("a", at: 10))
+        XCTAssertEqual(advanced(mark("a", at: 10), to: "b"), mark("b", at: 20))
+        XCTAssertNil(advanced(mark("b", at: 20), to: "a"))
+        XCTAssertNil(advanced(mark("b", at: 20), to: "b"))
+        XCTAssertNil(advanced(mark("b", at: 20), to: "unknown"))
+        XCTAssertNil(advanced(mark("gone", at: 20), to: "b"))
+        XCTAssertEqual(advanced(mark("gone", at: 15), to: "b"), mark("b", at: 20))
+        XCTAssertEqual(advanced(mark("b", at: 20), to: "fast"), mark("fast", at: 1_000))
+    }
+
+    func testScrollFollowsLiveMessagesOnlyNearTheBottom() {
+        func scroll(
+            _ added: Message, line: Bool = true, held: Bool = true, near: Bool = false, isReturn: Bool = false
+        ) -> ChatReadRule.Scroll {
+            let visit = Chat.State.Visit(thread: "ch:#dev", mark: nil, openedAt: opened, isReturn: isReturn)
+            return ChatReadRule.scroll(for: [added], visit: visit, hasLine: line, isHeld: held, isNearBottom: near)
+        }
+        let old = message("old", at: 20)
+        let live = message("live", at: 1_000)
+        XCTAssertEqual(scroll(old, near: true), .openingPosition)
+        XCTAssertEqual(scroll(old, line: false), .openingPosition)
+        XCTAssertEqual(scroll(old, line: false, isReturn: true), .stay)
+        XCTAssertEqual(scroll(old, held: false), .stay)
+        XCTAssertEqual(scroll(live), .stay)
+        XCTAssertEqual(scroll(live, near: true), .bottom)
+        XCTAssertEqual(scroll(message("local-1", at: 1_000, own: true), held: false), .bottom)
+        // The echo of an own message, or one from another device, is not a send.
+        XCTAssertEqual(scroll(message("nhmsg:1", at: 1_000, own: true), held: false), .stay)
+    }
+
+    private func devStore(readMarks: [String: ReadMark] = [:], now: LockIsolated<Date>) -> TestStoreOf<Chat> {
+        var state = Chat.State()
+        let dev = Chat.State.Channel(name: "#dev")
+        state.channels = [dev, Chat.State.Channel(name: "#other")]
+        state.selectedChannel = dev
+        state.channelMessages = ["#dev": [message("a", at: 10), message("b", at: 20)]]
+        state.messages = IdentifiedArray(uniqueElements: state.channelMessages["#dev"] ?? [])
+        state.readMarks = readMarks
+        let store = TestStore(initialState: state, reducer: Chat.init) {
+            $0.date = DateGenerator { now.value }
+            $0.continuousClock = ImmediateClock()
+        }
+        store.exhaustivity = .off
+        return store
+    }
+
+    func testCatchUpAfterOpeningGetsTheLineAndItStaysForTheVisit() async {
+        let now = LockIsolated(opened)
+        let store = devStore(readMarks: ["ch:#dev": mark("b", at: 20)], now: now)
+        await store.send(.threadShown(true))
+        XCTAssertNil(store.state.firstNewMessageId)
+
+        await store.send(.messageReceived(message("c", at: 30)))
+        XCTAssertEqual(store.state.firstNewMessageId, "c")
+        await store.send(.messageReceived(message("live", at: 1_001)))
+        await store.send(.messageSeen("live"))
+        XCTAssertEqual(store.state.readMarks["ch:#dev"]?.id, "live")
+        XCTAssertEqual(store.state.firstNewMessageId, "c")
+
+        // Back from the background: a new visit that starts from what was read.
+        await store.send(.threadShown(false))
+        now.setValue(Date(timeIntervalSince1970: 2_000))
+        await store.send(.threadShown(true))
+        XCTAssertEqual(store.state.visit?.isReturn, true)
+        XCTAssertNil(store.state.firstNewMessageId)
+    }
+
+    /// DarkIRC replays its history at every start, also what the thread no longer keeps.
+    func testAReplayedMessageOlderThanAFullThreadIsNotNew() async {
+        let kept = (0..<ChatHistoryStore.maxPerThread).map { message("kept-\($0)", at: 100 + Double($0)) }
+        var state = Chat.State()
+        let dev = Chat.State.Channel(name: "#dev")
+        state.channels = [dev]
+        state.selectedChannel = dev
+        state.channelMessages = ["#dev": kept]
+        state.messages = IdentifiedArray(uniqueElements: kept)
+        state.readMarks = ["ch:#dev": mark("kept-199", at: 299)]
+        let now = opened
+        let store = TestStore(initialState: state, reducer: Chat.init) {
+            $0.date = .constant(now)
+            $0.continuousClock = ImmediateClock()
+        }
+        store.exhaustivity = .off
+        await store.send(.threadShown(true))
+        await store.send(.messageReceived(message("trimmed", at: 50)))
+        XCTAssertEqual(store.state.messages.last?.id, "kept-199")
+        XCTAssertNil(store.state.firstNewMessageId)
+        await store.send(.messageReceived(message("missed", at: 400)))
+        XCTAssertEqual(store.state.firstNewMessageId, "missed")
+    }
+
+    func testNothingIsReadWhileTheThreadIsNotShown() async {
+        let store = devStore(now: LockIsolated(opened))
+        await store.send(.messageSeen("b"))
+        await store.send(.threadShown(true))
+        await store.send(.threadShown(false))
+        await store.send(.messageSeen("b"))
+        XCTAssertTrue(store.state.readMarks.isEmpty)
+
+        await store.send(.threadShown(true))
+        await store.send(.channelSelected(Chat.State.Channel(name: "#other")))
+        await store.send(.messageSeen("b"))
+        XCTAssertTrue(store.state.readMarks.isEmpty)
+        XCTAssertEqual(store.state.visit?.thread, "ch:#other")
+        XCTAssertEqual(store.state.visit?.isReturn, false)
+    }
+
+    func testTheOtherTabDoesNotShowOrReadTheChannel() async {
+        let bob = DmContact(id: "bob-id", contactLabel: "bob", theirPublicB58: "peer", mySecretB58: "secret", myPublicB58: "mine")
+        let store = devStore(now: LockIsolated(opened))
+        await store.send(.threadShown(true))
+        await store.send(.tabSelected(.direct))
+        await store.send(.dmContactSelected(bob))
+        await store.send(.messageReceived(message("c", at: 30)))
+        XCTAssertTrue(store.state.messages.isEmpty)
+        XCTAssertEqual(store.state.visit?.thread, "dm:bob-id")
+
+        await store.send(.tabSelected(.channels))
+        XCTAssertEqual(store.state.messages.map(\.id), ["a", "b", "c"])
+        XCTAssertEqual(store.state.channels[id: "#dev"]?.unreadCount, 0)
+    }
+
+    func testMarksAreSavedOnLeavingAndKeptByALaterHistorySave() async {
+        let store = devStore(now: LockIsolated(opened))
+        await store.send(.threadShown(true))
+        await store.send(.messageSeen("b"))
+        await store.send(.threadShown(false))
+        ChatEncryptedFileStore.diskQueue.sync {}
+        XCTAssertEqual(ChatHistoryStore.load().readMarks, ["ch:#dev": mark("b", at: 20)])
+
+        await store.send(.messageReceived(message("c", at: 30)))
+        ChatEncryptedFileStore.diskQueue.sync {}
+        let loaded = ChatHistoryStore.load()
+        XCTAssertEqual(loaded.channels["#dev"]?.count, 3)
+        XCTAssertEqual(loaded.readMarks, ["ch:#dev": mark("b", at: 20)])
+
+        var restored = Chat.State()
+        restoreChatHistoryIfEmpty(&restored)
+        XCTAssertEqual(restored.readMarks, loaded.readMarks)
+
+        ChatHistoryStore.clearAll()
+        XCTAssertTrue(ChatHistoryStore.load().readMarks.isEmpty)
+    }
+
+    func testLeavingAChannelDropsItsMark() async {
+        let store = devStore(
+            readMarks: ["ch:#dev": mark("b", at: 20), "ch:#other": mark("x", at: 5)],
+            now: LockIsolated(opened)
+        )
+        await store.send(.threadShown(true))
+        await store.send(.binding(.set(\.composedMessage, "/part")))
+        await store.send(.sendMessage)
+        ChatEncryptedFileStore.diskQueue.sync {}
+        XCTAssertEqual(Array(ChatHistoryStore.load().readMarks.keys), ["ch:#other"])
+    }
+
+    func testAHistoryFileFromBeforeTheMarksStillLoads() throws {
+        let json = """
+        {"channels":{"#dev":[{"id":"a","sender":"alice","content":"hi","channel":"#dev",\
+        "timestamp":10,"isOutgoing":false,"failedToDecrypt":false}]},"dms":{}}
+        """
+        let base = try XCTUnwrap(FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first)
+        ChatEncryptedFileStore.saveAsync(
+            Data(json.utf8),
+            encryptedURL: base.appendingPathComponent("nighthawk-chat/chat_history_v1.enc")
+        )
+        let loaded = ChatHistoryStore.load()
+        XCTAssertEqual(loaded.channels["#dev"]?.map(\.id), ["a"])
+        XCTAssertTrue(loaded.readMarks.isEmpty)
+    }
+}

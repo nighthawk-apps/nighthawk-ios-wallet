@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "Свържи";
 "nighthawk.chat.networkHint" = "Провери мрежовите настройки или настрой Tor в Настройки.";
 "nighthawk.chat.newDm" = "Нов DM";
+"nighthawk.chat.newMessages" = "Нови съобщения";
 "nighthawk.chat.menuPublicKey" = "Публичен ключ";
 "nighthawk.chat.request" = "Заявка";
 "nighthawk.chat.settings" = "Settings";

@@ -229,7 +229,7 @@ extension Chat {
         if let selected = state.selectedChannel {
             state.messages = IdentifiedArrayOf(uniqueElements: state.channelMessages[selected.name] ?? [])
         }
-        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
+        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
         return .none
     }
 
@@ -237,6 +237,14 @@ extension Chat {
         let previous = state.composerKey
         state.selectedTab = tab
         state.moveComposer(from: previous)
+        // Each tab has its own open thread. Its messages must not stay from the other tab.
+        let thread = tab == .channels
+            ? state.selectedChannel.flatMap { state.channelMessages[$0.name] }
+            : state.selectedDmContact.flatMap { state.dmMessages[$0.id] }
+        state.messages = IdentifiedArray(thread ?? [], uniquingIDsWith: { first, _ in first })
+        if tab == .channels, let id = state.selectedChannel?.id {
+            state.channels[id: id]?.unreadCount = 0
+        }
         if tab == .direct {
             if let nhid = ChatSecureStorage().nhidDisplay?.trimmingCharacters(in: .whitespacesAndNewlines),
                !nhid.isEmpty {

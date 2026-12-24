@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "ಸಂಪರ್ಕಿಸಿ";
 "nighthawk.chat.networkHint" = "ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ Tor ಹೊಂದಿಸಿ.";
 "nighthawk.chat.newDm" = "ಹೊಸ DM";
+"nighthawk.chat.newMessages" = "ಹೊಸ ಸಂದೇಶಗಳು";
 "nighthawk.chat.menuPublicKey" = "ಸಾರ್ವಜನಿಕ ಕೀ";
 "nighthawk.chat.request" = "ವಿನಂತಿ";
 "nighthawk.chat.settings" = "Settings";

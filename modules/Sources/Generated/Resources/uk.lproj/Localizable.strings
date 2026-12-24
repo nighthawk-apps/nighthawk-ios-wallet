@@ -301,6 +301,7 @@
 "nighthawk.chat.connect" = "Підключитися";
 "nighthawk.chat.networkHint" = "Перевірте параметри мережі або налаштуйте Tor у розділі «Параметри».";
 "nighthawk.chat.newDm" = "Нове особисте";
+"nighthawk.chat.newMessages" = "Нові повідомлення";
 "nighthawk.chat.request" = "Запит";
 "nighthawk.chat.settings" = "Параметри";
 "nighthawk.chat.noMessages" = "Поки немає повідомлень";

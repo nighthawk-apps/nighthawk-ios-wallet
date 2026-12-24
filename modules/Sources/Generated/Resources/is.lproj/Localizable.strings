@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "Tengjast";
 "nighthawk.chat.networkHint" = "Athugaðu netstillingarnar eða stilltu Tor í Stillingum.";
 "nighthawk.chat.newDm" = "Ný einkaskilaboð";
+"nighthawk.chat.newMessages" = "Ný skilaboð";
 "nighthawk.chat.menuPublicKey" = "Opinber lykill";
 "nighthawk.chat.request" = "Biðja um";
 "nighthawk.chat.settings" = "Settings";

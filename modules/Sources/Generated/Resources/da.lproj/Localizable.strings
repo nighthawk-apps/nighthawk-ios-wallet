@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "Forbind";
 "nighthawk.chat.networkHint" = "Tjek dine netværksindstillinger, eller konfigurer Tor under Indstillinger.";
 "nighthawk.chat.newDm" = "Ny DM";
+"nighthawk.chat.newMessages" = "Nye beskeder";
 "nighthawk.chat.menuPublicKey" = "Offentlig nøgle";
 "nighthawk.chat.request" = "Anmod";
 "nighthawk.chat.settings" = "Settings";

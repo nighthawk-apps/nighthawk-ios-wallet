@@ -26,7 +26,8 @@ extension ChatView {
     }
 
     var messagesList: some View {
-        ScrollViewReader { proxy in
+        let firstNewId = store.firstNewMessageId
+        return ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 8) {
                     if chatDagSyncing {
@@ -69,22 +70,66 @@ extension ChatView {
                         }
                     } else {
                         ForEach(store.messages) { message in
-                            messageBubble(message)
-                                .id(message.id)
+                            VStack(spacing: 8) {
+                                if message.id == firstNewId {
+                                    newMessagesLine
+                                }
+                                messageBubble(message)
+                            }
+                            .background(messagePosition(message.id))
+                            .id(message.id)
                         }
                     }
                 }
                 .padding(.horizontal, 4)
                 .padding(.vertical, 8)
             }
-            .onChange(of: store.messages.count) {
-                if let last = store.messages.last {
-                    withAnimation {
-                        proxy.scrollTo(last.id, anchor: .bottom)
+            .coordinateSpace(.named(ChatListScroll.space))
+            .background {
+                GeometryReader { geometry in
+                    Color.clear.onChange(of: geometry.size.height, initial: true) { _, height in
+                        // The keyboard makes the list shorter.
+                        let wasNearBottom = listScroll.isNearBottom(store.messages.last?.id)
+                        listScroll.height = height
+                        keepScrollPosition(proxy, wasNearBottom: wasNearBottom)
                     }
                 }
             }
+            .onPreferenceChange(MessagePositions.self) { positions in
+                listScroll.bottoms = positions
+                reportMessageSeen()
+            }
+            .modifier(HandScrollDetector { listScroll.userScrolled() })
+            .onChange(of: store.messages.count) { old, new in
+                messagesAdded(new - old, proxy)
+            }
+            .onChange(of: chatDagSyncing) {
+                keepScrollPosition(proxy, wasNearBottom: listScroll.isNearBottom(store.messages.last?.id))
+            }
+            .onChange(of: canReadMessages) { reportMessageSeen() }
+            .task(id: store.visit) { await openVisit(proxy) }
         }
+    }
+
+    var newMessagesLine: some View {
+        HStack(spacing: 10) {
+            newMessagesRule
+            Text(L10n.Nighthawk.Chat.newMessages)
+                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
+                .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                .lineLimit(1)
+                .layoutPriority(1)
+            newMessagesRule
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.Nighthawk.Chat.newMessages)
+    }
+
+    private var newMessagesRule: some View {
+        Rectangle()
+            .fill(Asset.Colors.Nighthawk.peach.color.opacity(0.4))
+            .frame(height: 1)
     }
 
     func nickGutter(_ message: Chat.State.Message) -> some View {
@@ -403,5 +448,167 @@ extension ChatView {
             store.send(.walletSend(address: payAddress, amount: payAmount, memo: payMemo, tip: tip))
         }
         .buttonStyle(.nighthawkSecondary())
+    }
+}
+
+// MARK: - Reading position
+/// Where the message list is. Not observed: it changes on every scroll tick.
+final class ChatListScroll {
+    static let space = "chatMessages"
+
+    /// Bottom edges of the loaded rows, by message id.
+    var bottoms: [String: CGFloat] = [:]
+    var height: CGFloat = 0
+    var visit: Chat.State.Visit?
+    /// The visit's opening position is set. Rows that pass by before that are not read.
+    var isPlaced = false
+    /// True until the user scrolls by hand or the view follows a live message.
+    var isHeld = true
+    var followsBottom = false
+    var lastSeenId: String?
+
+    func userScrolled() {
+        isHeld = false
+        followsBottom = false
+    }
+
+    func isNearBottom(_ lastId: String?) -> Bool {
+        followsBottom || lastId.flatMap { bottoms[$0] }.map { $0 <= height + 80 } ?? false
+    }
+
+    func isVisible(_ id: String) -> Bool {
+        bottoms[id].map { $0 > 0 && $0 <= height + 4 } ?? false
+    }
+
+    /// The lowest row whose end is on screen.
+    var newestVisibleId: String? {
+        bottoms.filter { isVisible($0.key) }.max { $0.value < $1.value }?.key
+    }
+}
+
+private struct HandScrollDetector: ViewModifier {
+    let onScroll: () -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollPhaseChange { _, phase in
+                if phase == .interacting { onScroll() }
+            }
+        } else {
+            content.simultaneousGesture(DragGesture().onChanged { _ in onScroll() })
+        }
+    }
+}
+
+private struct MessagePositions: PreferenceKey {
+    static let defaultValue: [String: CGFloat] = [:]
+
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) {
+        value.merge(nextValue()) { $1 }
+    }
+}
+
+extension ChatView {
+    /// Leaving the active state for a moment (Face ID, Control Center) does not end the visit.
+    func reportThreadShown() {
+        let isShown = isPageVisible && isTabSelected
+        if isShown && scenePhase == .inactive { return }
+        store.send(.threadShown(isShown && scenePhase == .active))
+    }
+
+    /// False while anything is over the messages.
+    var canReadMessages: Bool {
+        store.isThreadShown && scenePhase == .active && !isCovered && !showPeers && !showPaySheet
+            && !showContactInfo && store.newDmConversation == nil
+    }
+
+    private func messagePosition(_ id: String) -> some View {
+        GeometryReader { geometry in
+            Color.clear.preference(
+                key: MessagePositions.self,
+                value: [id: geometry.frame(in: .named(ChatListScroll.space)).maxY]
+            )
+        }
+    }
+
+    private func reportMessageSeen() {
+        guard canReadMessages, listScroll.isPlaced, listScroll.visit == store.visit,
+              let id = listScroll.newestVisibleId, id != listScroll.lastSeenId else { return }
+        listScroll.lastSeenId = id
+        store.send(.messageSeen(id))
+    }
+
+    private func openVisit(_ proxy: ScrollViewProxy) async {
+        guard let visit = store.visit else { return }
+        listScroll.visit = visit
+        listScroll.isPlaced = false
+        listScroll.isHeld = true
+        listScroll.lastSeenId = nil
+        if !visit.isReturn { listScroll.followsBottom = false }
+        // A scroll before the first layout does nothing, and the next one goes by estimated heights
+        // of rows that were not loaded, so it is repeated until the row is on screen twice.
+        var arrivals = 0
+        for _ in 0..<40 where arrivals < 2 {
+            try? await Task.sleep(for: .milliseconds(50))
+            guard !Task.isCancelled else { return }
+            guard listScroll.isHeld, let target = openingMessageId else { break }
+            if listScroll.isVisible(target) { arrivals += 1 }
+            scrollToOpeningPosition(proxy)
+        }
+        try? await Task.sleep(for: .milliseconds(50))
+        guard !Task.isCancelled else { return }
+        listScroll.isPlaced = true
+        reportMessageSeen()
+    }
+
+    private var openingMessageId: String? {
+        store.firstNewMessageId ?? (store.visit?.isReturn == false ? store.messages.last?.id : nil)
+    }
+
+    /// The line with the last read messages above it. Without a line a thread opens at the newest
+    /// message, and one that was already open stays where it is.
+    private func scrollToOpeningPosition(_ proxy: ScrollViewProxy) {
+        if let id = store.firstNewMessageId {
+            listScroll.followsBottom = false
+            proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: 0.2))
+        } else if store.visit?.isReturn == false {
+            scrollToBottom(proxy)
+        }
+    }
+
+    private func scrollToBottom(_ proxy: ScrollViewProxy) {
+        guard let last = store.messages.last else { return }
+        listScroll.followsBottom = true
+        proxy.scrollTo(last.id, anchor: .bottom)
+    }
+
+    private func messagesAdded(_ count: Int, _ proxy: ScrollViewProxy) {
+        guard count > 0, store.isThreadShown, let visit = store.visit, visit == listScroll.visit else { return }
+        let move = ChatReadRule.scroll(
+            for: Array(store.messages.suffix(count)),
+            visit: visit,
+            hasLine: store.firstNewMessageId != nil,
+            isHeld: listScroll.isHeld,
+            isNearBottom: listScroll.isNearBottom(store.messages.dropLast(count).last?.id)
+        )
+        switch move {
+        case .stay:
+            break
+        case .openingPosition:
+            scrollToOpeningPosition(proxy)
+        case .bottom:
+            listScroll.isHeld = false
+            withAnimation { scrollToBottom(proxy) }
+        }
+    }
+
+    /// The list or the space above the messages changed its height.
+    private func keepScrollPosition(_ proxy: ScrollViewProxy, wasNearBottom: Bool) {
+        guard listScroll.isPlaced, store.isThreadShown else { return }
+        if listScroll.isHeld, store.firstNewMessageId != nil {
+            scrollToOpeningPosition(proxy)
+        } else if wasNearBottom {
+            scrollToBottom(proxy)
+        }
     }
 }

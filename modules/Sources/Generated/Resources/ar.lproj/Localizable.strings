@@ -301,6 +301,7 @@
 "nighthawk.chat.connect" = "اتصال";
 "nighthawk.chat.networkHint" = "تحقق من إعدادات الشبكة أو اضبط Tor في الإعدادات.";
 "nighthawk.chat.newDm" = "رسالة مباشرة جديدة";
+"nighthawk.chat.newMessages" = "رسائل جديدة";
 "nighthawk.chat.request" = "طلب";
 "nighthawk.chat.settings" = "الإعدادات";
 "nighthawk.chat.noMessages" = "لا رسائل بعد";

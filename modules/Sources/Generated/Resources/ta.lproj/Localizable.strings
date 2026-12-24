@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "இணை";
 "nighthawk.chat.networkHint" = "நெட்வொர்க் அமைப்புகளைச் சரிபார்க்கவும் அல்லது அமைப்புகளில் Tor-ஐ அமைக்கவும்.";
 "nighthawk.chat.newDm" = "புதிய DM";
+"nighthawk.chat.newMessages" = "புதிய செய்திகள்";
 "nighthawk.chat.menuPublicKey" = "பொது விசை";
 "nighthawk.chat.request" = "கோரிக்கை";
 "nighthawk.chat.settings" = "Settings";

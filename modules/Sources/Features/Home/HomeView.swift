@@ -199,7 +199,9 @@ private extension HomeView {
                 store: store.scope(
                     state: \.chat,
                     action: \.chat
-                )
+                ),
+                isTabSelected: store.selectedTab == .chat,
+                isCovered: store.destination != nil || store.transfer.destination != nil
             )
             .opacity(store.selectedTab == .chat ? 1 : 0)
             .allowsHitTesting(store.selectedTab == .chat)

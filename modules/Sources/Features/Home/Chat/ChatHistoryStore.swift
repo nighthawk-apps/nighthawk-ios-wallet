@@ -6,11 +6,14 @@ public enum ChatHistoryStore {
         var channels: [String: [Chat.State.Message]]
         var dms: [String: [Chat.State.Message]]
         var ids: Set<String>
+        var readMarks: [String: Chat.State.ReadMark]
     }
 
     private struct FileModel: Codable {
         var channels: [String: [Line]]
         var dms: [String: [Line]]
+        /// Missing in files from before the marks.
+        var readMarks: [String: Chat.State.ReadMark]?
     }
 
     private struct Line: Codable {
@@ -38,45 +41,64 @@ public enum ChatHistoryStore {
         storageDir.appendingPathComponent("chat_history_v1.enc")
     }
 
+    static let maxPerThread = 200
+
+    /// DarkIRC replays its whole history at every start. What a full thread has already let go
+    /// would come back below its newest messages, and look new.
+    static func wasTrimmed(_ message: Chat.State.Message, from kept: [Chat.State.Message]) -> Bool {
+        guard kept.count >= maxPerThread, let oldest = kept.map(\.timestamp).min() else { return false }
+        return message.timestamp < oldest
+    }
+
     static func load() -> Snapshot {
         guard let data = ChatEncryptedFileStore.load(encryptedURL: encryptedFileURL),
               let model = try? JSONDecoder().decode(FileModel.self, from: data) else {
-            return Snapshot(channels: [:], dms: [:], ids: [])
+            return Snapshot(channels: [:], dms: [:], ids: [], readMarks: [:])
         }
         let channels = model.channels.mapValues { $0.map(message).filter { !NhCallSignal.isCall($0.content) } }
         let dms = model.dms.mapValues { $0.map(message).filter { !NhCallSignal.isCall($0.content) } }
         var ids = Set<String>()
         for lines in channels.values { ids.formUnion(lines.map(\.id)) }
         for lines in dms.values { ids.formUnion(lines.map(\.id)) }
-        return Snapshot(channels: channels, dms: dms, ids: ids)
+        return Snapshot(channels: channels, dms: dms, ids: ids, readMarks: model.readMarks ?? [:])
     }
 
     /// Called from the reducer on every message. Only captures the (copy-on-write) dictionaries;
     /// trimming, encoding, encryption, and the file write all run on `ChatEncryptedFileStore.diskQueue`.
     /// A burst coalesces: each snapshot is the full history, so only the newest pending one is written.
-    static func save(channels: [String: [Chat.State.Message]], dms: [String: [Chat.State.Message]]) {
-        guard writer.stage(channels: channels, dms: dms) else { return }
+    static func save(
+        channels: [String: [Chat.State.Message]],
+        dms: [String: [Chat.State.Message]],
+        readMarks: [String: Chat.State.ReadMark]
+    ) {
+        guard writer.stage(Pending(channels: channels, dms: dms, readMarks: readMarks)) else { return }
         ChatEncryptedFileStore.diskQueue.async { drainPending() }
     }
 
     private static let writer = PendingWriter()
 
+    private struct Pending {
+        var channels: [String: [Chat.State.Message]]
+        var dms: [String: [Chat.State.Message]]
+        var readMarks: [String: Chat.State.ReadMark]
+    }
+
     /// Holds at most one unwritten snapshot. `stage` returns true when a drain must be scheduled.
     private final class PendingWriter: @unchecked Sendable {
         private let lock = NSLock()
-        private var pending: (channels: [String: [Chat.State.Message]], dms: [String: [Chat.State.Message]])?
+        private var pending: Pending?
         private var drainScheduled = false
 
-        func stage(channels: [String: [Chat.State.Message]], dms: [String: [Chat.State.Message]]) -> Bool {
+        func stage(_ snapshot: Pending) -> Bool {
             lock.lock()
             defer { lock.unlock() }
-            pending = (channels, dms)
+            pending = snapshot
             if drainScheduled { return false }
             drainScheduled = true
             return true
         }
 
-        func take() -> (channels: [String: [Chat.State.Message]], dms: [String: [Chat.State.Message]])? {
+        func take() -> Pending? {
             lock.lock()
             defer { lock.unlock() }
             drainScheduled = false
@@ -97,14 +119,15 @@ public enum ChatHistoryStore {
         guard let snapshot = writer.take() else { return }
         let model = FileModel(
             channels: snapshot.channels.mapValues { trimmed($0) },
-            dms: snapshot.dms.mapValues { trimmed($0) }
+            dms: snapshot.dms.mapValues { trimmed($0) },
+            readMarks: snapshot.readMarks
         )
         guard let data = try? JSONEncoder().encode(model) else { return }
         ChatEncryptedFileStore.saveOnDiskQueue(data, encryptedURL: encryptedFileURL)
     }
 
     private static func trimmed(_ messages: [Chat.State.Message]) -> [Line] {
-        Array(messages.filter { !NhCallSignal.isCall($0.content) }.suffix(200)).map(line)
+        Array(messages.filter { !NhCallSignal.isCall($0.content) }.suffix(maxPerThread)).map(line)
     }
 
     public static func clearAll() {

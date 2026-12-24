@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "جڑیں";
 "nighthawk.chat.networkHint" = "نیٹ ورک سیٹنگز چیک کریں یا سیٹنگز میں Tor ترتیب دیں۔";
 "nighthawk.chat.newDm" = "نیا DM";
+"nighthawk.chat.newMessages" = "نئے پیغامات";
 "nighthawk.chat.menuPublicKey" = "عوامی کلید";
 "nighthawk.chat.request" = "درخواست";
 "nighthawk.chat.settings" = "Settings";

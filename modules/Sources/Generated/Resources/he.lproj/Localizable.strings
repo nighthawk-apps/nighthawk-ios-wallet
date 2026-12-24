@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "התחבר";
 "nighthawk.chat.networkHint" = "בדוק את הגדרות הרשת או הגדר Tor בהגדרות.";
 "nighthawk.chat.newDm" = "הודעה ישירה חדשה";
+"nighthawk.chat.newMessages" = "הודעות חדשות";
 "nighthawk.chat.menuPublicKey" = "מפתח ציבורי";
 "nighthawk.chat.request" = "בקשה";
 "nighthawk.chat.settings" = "Settings";

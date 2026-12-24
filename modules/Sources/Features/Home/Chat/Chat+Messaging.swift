@@ -58,7 +58,7 @@ extension Chat {
             state.messages.append(message)
         }
         state.seenEventIds.insert(message.id, maxCount: State.maxSeenEventIds)
-        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
+        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
 
         let nick = state.nickname
         let optimisticId = message.id
@@ -119,7 +119,7 @@ extension Chat {
         case "/clear":
             state.channelMessages[channel.name] = []
             state.messages = []
-            ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
+            ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
             return .none
         case "/me":
             return handleSlashMe(arg: arg, channelName: channel.name, state: &state)
@@ -184,6 +184,8 @@ extension Chat {
         let targetChan = channel.name
         state.channels.remove(id: targetChan)
         state.channelMessages.removeValue(forKey: targetChan)
+        state.readMarks.removeValue(forKey: State.channelKey(channel.id))
+        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
         state.composerDrafts.removeValue(forKey: "ch:\(channel.id)")
         if let first = state.channels.first {
             state.selectedChannel = first
@@ -278,6 +280,7 @@ extension Chat {
         }
 
         var bucket = state.channelMessages[message.channel] ?? []
+        if ChatHistoryStore.wasTrimmed(message, from: bucket) { return .none }
         let removedId: String?
         if let idx = bucket.firstIndex(where: isOptimisticLocal) {
             removedId = bucket.remove(at: idx).id
@@ -290,7 +293,7 @@ extension Chat {
             state.seenEventIds.remove(removedId)
         }
 
-        if state.selectedChannel?.name == message.channel {
+        if state.selectedTab == .channels && state.selectedChannel?.name == message.channel {
             if let removedId {
                 state.messages.remove(id: removedId)
             } else if let msgIdx = state.messages.firstIndex(where: isOptimisticLocal) {
@@ -302,7 +305,7 @@ extension Chat {
         }
 
         state.dagSyncCount += 1
-        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
+        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
         ChatNotificationRouter.maybeNotify(
             ChatNotificationRouter.NotificationEvent(
                 nick: message.sender,
@@ -388,7 +391,7 @@ extension Chat {
             state.seenEventIds.remove(rid)
         }
         if !removedIds.isEmpty {
-            ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
+            ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
         }
         return removedIds
     }
@@ -409,6 +412,7 @@ extension Chat {
                 isChatDeliveryId(local.id)
         }
         var dmBucket = state.dmMessages[contactId, default: []]
+        if ChatHistoryStore.wasTrimmed(message, from: dmBucket) { return .none }
         let removedId: String?
         if let idx = dmBucket.firstIndex(where: isOptimisticLocal) {
             removedId = dmBucket.remove(at: idx).id
@@ -436,7 +440,7 @@ extension Chat {
                 state.dmConversations[idx].unreadCount += 1
             }
         }
-        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
+        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
         ChatNotificationRouter.maybeNotify(
             ChatNotificationRouter.NotificationEvent(
                 nick: message.sender,

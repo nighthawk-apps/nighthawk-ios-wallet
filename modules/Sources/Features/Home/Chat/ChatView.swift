@@ -18,6 +18,10 @@ import UIKit
 
 struct ChatView: View {
     @Bindable var store: StoreOf<Chat>
+    /// The chat tab is the open one. The view stays mounted under the other tabs.
+    let isTabSelected: Bool
+    /// A sheet from the home screen is over the chat.
+    let isCovered: Bool
     @Environment(\.scenePhase) var scenePhase
     @State var showPeers = false
     @State var clearnetURL: String?
@@ -28,6 +32,8 @@ struct ChatView: View {
     @State var showContactInfo = false
     @State var confirmsDeleteThread = false
     @State var permissionAlertMessage: String?
+    @State var isPageVisible = false
+    @State var listScroll = ChatListScroll()
     @ObservedObject var themes = NighthawkThemeController.shared
     @ObservedObject var mesh = NighthawkMeshController.shared
     @Environment(\.nighthawkWindowWidth) var windowWidth
@@ -133,7 +139,12 @@ struct ChatView: View {
         }
         // Chat starts right under the status bar, over the wallpaper wordmark, to leave the
         // most room for messages. Wallet, DEX, DAO and Settings keep the clearance.
-        .onAppear { store.send(.onAppear) }
+        .onAppear {
+            store.send(.onAppear)
+            isPageVisible = true
+        }
+        .onDisappear { isPageVisible = false }
+        .onChange(of: isPageVisible && isTabSelected) { reportThreadShown() }
         // Published on mesh link up/down; the current value arrives on subscribe.
         .onReceive(mesh.$peerCount) { store.send(.meshPeerCountChanged($0)) }
         .onReceive(
@@ -142,6 +153,7 @@ struct ChatView: View {
         ) { _ in store.send(.restartRequested) }
         .onChange(of: scenePhase) { _, newPhase in
             store.send(.scenePhaseChanged(newPhase))
+            reportThreadShown()
         }
         .applyNighthawkBackground()
     }

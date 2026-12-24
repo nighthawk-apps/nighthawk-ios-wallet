@@ -301,6 +301,7 @@
 "nighthawk.chat.connect" = "Verbinden";
 "nighthawk.chat.networkHint" = "Controleer je netwerkinstellingen of stel Tor in bij Instellingen.";
 "nighthawk.chat.newDm" = "Nieuw DM";
+"nighthawk.chat.newMessages" = "Nieuwe berichten";
 "nighthawk.chat.request" = "Verzoek";
 "nighthawk.chat.settings" = "Instellingen";
 "nighthawk.chat.noMessages" = "Nog geen berichten";

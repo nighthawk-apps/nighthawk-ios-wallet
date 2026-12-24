@@ -232,7 +232,14 @@ final class HomeTests: XCTestCase {
                 failedToDecrypt: false
             )])
         })
-        ChatHistoryStore.save(channels: [:], dms: threads)
+        ChatHistoryStore.save(
+            channels: [:],
+            dms: threads,
+            readMarks: [
+                "dm:alice-id": .init(id: "alice-id-1", timestamp: Date(timeIntervalSince1970: 1)),
+                "dm:bob-id": .init(id: "bob-id-1", timestamp: Date(timeIntervalSince1970: 1))
+            ]
+        )
         ChatEncryptedFileStore.diskQueue.sync {}
 
         // The chat page has not read its history yet.
@@ -253,6 +260,7 @@ final class HomeTests: XCTestCase {
         XCTAssertEqual(store.state.chat.dmContacts.map(\.id), ["bob-id"])
         ChatEncryptedFileStore.diskQueue.sync {}
         XCTAssertEqual(Array(ChatHistoryStore.load().dms.keys), ["bob-id"])
+        XCTAssertEqual(Array(ChatHistoryStore.load().readMarks.keys), ["dm:bob-id"])
     }
 
     func testDeviceAddressBookCaseSensitiveBase58AndContactInviteUri() {

@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "সংযোগ করুন";
 "nighthawk.chat.networkHint" = "নেটওয়ার্ক সেটিংস দেখুন অথবা সেটিংসে Tor কনফিগার করুন।";
 "nighthawk.chat.newDm" = "নতুন DM";
+"nighthawk.chat.newMessages" = "নতুন বার্তা";
 "nighthawk.chat.menuPublicKey" = "পাবলিক কী";
 "nighthawk.chat.request" = "অনুরোধ";
 "nighthawk.chat.settings" = "Settings";

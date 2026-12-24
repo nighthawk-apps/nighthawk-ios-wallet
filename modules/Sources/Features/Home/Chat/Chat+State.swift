@@ -249,6 +249,12 @@ extension Chat {
         public var dmConversations: [DmConversation] = []
         public var selectedDmContact: DmContact?
         public var dmMessages: [String: [Message]] = [:]
+        /// By `threadKey`.
+        public var readMarks: [String: ReadMark] = [:]
+        var hasUnsavedReadMarks = false
+        /// The chat page is on screen and the app is in the foreground.
+        var isThreadShown = false
+        var visit: Visit?
         @Presents public var newDmConversation: NewDmConversation.State?
         public var showSharePubkeyWarning: Bool = false
         public var myDmPublicKey: String?

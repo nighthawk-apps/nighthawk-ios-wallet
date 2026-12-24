@@ -301,6 +301,7 @@
 "nighthawk.chat.connect" = "Подключиться";
 "nighthawk.chat.networkHint" = "Проверьте настройки сети или настройте Tor в разделе «Настройки».";
 "nighthawk.chat.newDm" = "Новый ЛС";
+"nighthawk.chat.newMessages" = "Новые сообщения";
 "nighthawk.chat.request" = "Запрос";
 "nighthawk.chat.settings" = "Настройки";
 "nighthawk.chat.noMessages" = "Пока нет сообщений";

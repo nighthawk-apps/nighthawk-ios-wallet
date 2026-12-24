@@ -301,6 +301,7 @@
 "nighthawk.chat.connect" = "कनेक्ट करें";
 "nighthawk.chat.networkHint" = "नेटवर्क सेटिंग्स जाँचें या सेटिंग्स में Tor कॉन्फ़िगर करें।";
 "nighthawk.chat.newDm" = "नया DM";
+"nighthawk.chat.newMessages" = "नए संदेश";
 "nighthawk.chat.request" = "अनुरोध";
 "nighthawk.chat.settings" = "सेटिंग्स";
 "nighthawk.chat.noMessages" = "अभी कोई संदेश नहीं";

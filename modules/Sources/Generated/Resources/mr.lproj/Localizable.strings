@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "कनेक्ट करा";
 "nighthawk.chat.networkHint" = "नेटवर्क सेटिंग्ज तपासा किंवा सेटिंग्जमध्ये Tor सेट करा.";
 "nighthawk.chat.newDm" = "नवीन DM";
+"nighthawk.chat.newMessages" = "नवीन संदेश";
 "nighthawk.chat.menuPublicKey" = "सार्वजनिक की";
 "nighthawk.chat.request" = "विनंती";
 "nighthawk.chat.settings" = "Settings";

@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "Yhdistä";
 "nighthawk.chat.networkHint" = "Tarkista verkkoasetuksesi tai määritä Tor asetuksissa.";
 "nighthawk.chat.newDm" = "Uusi DM";
+"nighthawk.chat.newMessages" = "Uusia viestejä";
 "nighthawk.chat.menuPublicKey" = "Julkinen avain";
 "nighthawk.chat.request" = "Pyydä";
 "nighthawk.chat.settings" = "Settings";

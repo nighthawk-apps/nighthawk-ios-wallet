@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "ئۇلاش";
 "nighthawk.chat.networkHint" = "تور تەڭشىكىڭىزنى تەكشۈرۈڭ ياكى تەڭشەكتە Tor نى تەڭشەڭ.";
 "nighthawk.chat.newDm" = "يېڭى DM";
+"nighthawk.chat.newMessages" = "يېڭى ئۇچۇرلار";
 "nighthawk.chat.menuPublicKey" = "ئاممىۋى ئاچقۇچ";
 "nighthawk.chat.request" = "تەلەپ";
 "nighthawk.chat.settings" = "Settings";

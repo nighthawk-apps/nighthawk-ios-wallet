@@ -301,6 +301,7 @@
 "nighthawk.chat.connect" = "连接";
 "nighthawk.chat.networkHint" = "请检查网络设置，或在设置中配置 Tor。";
 "nighthawk.chat.newDm" = "新私信";
+"nighthawk.chat.newMessages" = "新消息";
 "nighthawk.chat.request" = "请求";
 "nighthawk.chat.settings" = "设置";
 "nighthawk.chat.noMessages" = "还没有消息";

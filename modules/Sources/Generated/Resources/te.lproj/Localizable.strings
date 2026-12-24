@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "కనెక్ట్ చేయండి";
 "nighthawk.chat.networkHint" = "మీ నెట్‌వర్క్ సెట్టింగ్‌లు చూడండి లేదా సెట్టింగ్‌లలో Tor కాన్ఫిగర్ చేయండి.";
 "nighthawk.chat.newDm" = "కొత్త DM";
+"nighthawk.chat.newMessages" = "కొత్త సందేశాలు";
 "nighthawk.chat.menuPublicKey" = "బహిరంగ కీ";
 "nighthawk.chat.request" = "అభ్యర్థన";
 "nighthawk.chat.settings" = "Settings";

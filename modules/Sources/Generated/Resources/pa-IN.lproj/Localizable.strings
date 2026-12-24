@@ -343,6 +343,7 @@
 "nighthawk.chat.connect" = "ਜੁੜੋ";
 "nighthawk.chat.networkHint" = "ਆਪਣੀਆਂ ਨੈੱਟਵਰਕ ਸੈਟਿੰਗਾਂ ਦੀ ਜਾਂਚ ਕਰੋ ਜਾਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ Tor ਸੈੱਟ ਕਰੋ।";
 "nighthawk.chat.newDm" = "ਨਵਾਂ DM";
+"nighthawk.chat.newMessages" = "ਨਵੇਂ ਸੁਨੇਹੇ";
 "nighthawk.chat.menuPublicKey" = "ਜਨਤਕ ਕੁੰਜੀ";
 "nighthawk.chat.request" = "ਬੇਨਤੀ";
 "nighthawk.chat.settings" = "Settings";

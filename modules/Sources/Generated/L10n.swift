@@ -232,6 +232,8 @@ public enum L10n {
       public static let networkHint = L10n.tr("Localizable", "nighthawk.chat.networkHint", fallback: "Check your network settings or configure Tor in Settings.")
       /// New DM
       public static let newDm = L10n.tr("Localizable", "nighthawk.chat.newDm", fallback: "New DM")
+      /// New messages
+      public static let newMessages = L10n.tr("Localizable", "nighthawk.chat.newMessages", fallback: "New messages")
       /// Node: %@
       public static func nodeStatus(_ p1: Any) -> String {
         return L10n.tr("Localizable", "nighthawk.chat.nodeStatus", String(describing: p1), fallback: "Node: %@")

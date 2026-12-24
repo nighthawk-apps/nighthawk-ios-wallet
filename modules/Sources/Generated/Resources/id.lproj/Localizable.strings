@@ -301,6 +301,7 @@
 "nighthawk.chat.connect" = "Sambungkan";
 "nighthawk.chat.networkHint" = "Periksa pengaturan jaringan atau atur Tor di Pengaturan.";
 "nighthawk.chat.newDm" = "DM baru";
+"nighthawk.chat.newMessages" = "Pesan baru";
 "nighthawk.chat.request" = "Minta";
 "nighthawk.chat.settings" = "Pengaturan";
 "nighthawk.chat.noMessages" = "Belum ada pesan";

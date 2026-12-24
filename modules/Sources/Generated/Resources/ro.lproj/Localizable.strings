@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "Conectează";
 "nighthawk.chat.networkHint" = "Verifică setările de rețea sau configurează Tor în Setări.";
 "nighthawk.chat.newDm" = "DM nou";
+"nighthawk.chat.newMessages" = "Mesaje noi";
 "nighthawk.chat.menuPublicKey" = "Cheie publică";
 "nighthawk.chat.request" = "Solicită";
 "nighthawk.chat.settings" = "Settings";

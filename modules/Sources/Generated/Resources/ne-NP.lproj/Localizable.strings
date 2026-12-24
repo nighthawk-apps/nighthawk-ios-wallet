@@ -343,6 +343,7 @@
 "nighthawk.chat.connect" = "जोड्नुहोस्";
 "nighthawk.chat.networkHint" = "नेटवर्क सेटिङ जाँच गर्नुहोस् वा सेटिङमा Tor सेट गर्नुहोस्।";
 "nighthawk.chat.newDm" = "नयाँ DM";
+"nighthawk.chat.newMessages" = "नयाँ सन्देशहरू";
 "nighthawk.chat.menuPublicKey" = "सार्वजनिक कुञ्जी";
 "nighthawk.chat.request" = "अनुरोध";
 "nighthawk.chat.settings" = "Settings";

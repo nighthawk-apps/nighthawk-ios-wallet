@@ -345,6 +345,7 @@
 "nighthawk.chat.connect" = "Σύνδεση";
 "nighthawk.chat.networkHint" = "Ελέγξτε τις ρυθμίσεις δικτύου ή ρυθμίστε το Tor στις Ρυθμίσεις.";
 "nighthawk.chat.newDm" = "Νέο DM";
+"nighthawk.chat.newMessages" = "Νέα μηνύματα";
 "nighthawk.chat.menuPublicKey" = "Δημόσιο κλειδί";
 "nighthawk.chat.request" = "Αίτημα";
 "nighthawk.chat.settings" = "Settings";

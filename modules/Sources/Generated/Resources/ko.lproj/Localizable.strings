@@ -301,6 +301,7 @@
 "nighthawk.chat.connect" = "연결";
 "nighthawk.chat.networkHint" = "네트워크 설정을 확인하거나 설정에서 Tor를 구성하세요.";
 "nighthawk.chat.newDm" = "새 DM";
+"nighthawk.chat.newMessages" = "새 메시지";
 "nighthawk.chat.request" = "요청";
 "nighthawk.chat.settings" = "설정";
 "nighthawk.chat.noMessages" = "아직 메시지가 없습니다";

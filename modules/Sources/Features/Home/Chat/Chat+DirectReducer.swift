@@ -67,9 +67,10 @@ extension Chat {
             state.messages = []
         }
         state.dmMessages.removeValue(forKey: id)
+        state.readMarks.removeValue(forKey: State.dmKey(id))
         state.dmContacts.removeAll { $0.id == id }
         state.dmConversations.removeAll { $0.id == id }
-        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages)
+        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
     }
 
     private func deleteDmContact(_ contact: DmContact, state: inout State) -> Effect<Action> {
