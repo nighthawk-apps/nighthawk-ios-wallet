@@ -64,6 +64,8 @@ public struct Home {
         }
 
         @Presents public var alert: AlertState<Action.Alert>?
+        /// The failed send that `alert` is about.
+        var failedSendInAlert: WalletEvent.ID?
         @Presents public var destination: Destination.State?
         public var selectedTab = Tab.chat
         public var toast: Toast?
@@ -176,6 +178,8 @@ public struct Home {
 
         Reduce { state, action in
             switch action {
+            case .alert(.dismiss):
+                return handleAlertDismissed(state: &state)
             case .autoRetryCompleted:
                 state.isAutoRetryingConnection = false
                 return .none
@@ -412,6 +416,7 @@ private extension Home {
         if freshReceives.count == 1 {
             NighthawkSounds.play(.receive)
         }
+        showNextFailedSend(state: &state)
         return .none
     }
 }

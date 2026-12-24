@@ -80,6 +80,23 @@ final class SendTests: XCTestCase {
         XCTAssertEqual(status(sending: false, height: 7), .received)
     }
 
+    func testOnlyALostSendIsFailed() {
+        func status(_ status: String, height: BlockHeight? = nil) -> TransactionState.Status {
+            TransactionState(from: DarkfiTransactionOverview(
+                rawId: "abc",
+                minedHeight: height,
+                totalAtomicValue: 0,
+                isSending: true,
+                status: status
+            )).status
+        }
+        XCTAssertEqual(status("Failed"), .failed)
+        XCTAssertEqual(status("Failed", height: 7), .paid(success: true))
+        for pending in ["PendingBroadcast", "Broadcasted", "Reverted"] {
+            XCTAssertEqual(status(pending), .sending, pending)
+        }
+    }
+
     func testATransactionHasTheTimeOfItsBlock() {
         func time(block: UInt64?, sentAt: TimeInterval?) -> TimeInterval? {
             let record = DrkTransactionRecord(

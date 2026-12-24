@@ -32,6 +32,8 @@ public struct TransactionState: Codable, Equatable, Identifiable {
     public var drkAmount: DrkAmount
     /// Retrieval/encryption path this transaction was discovered/built with.
     public var syncMethod: DarkfiSyncMethod = .unknown
+    /// Optional, so that events cached by an older version still decode.
+    public var contractSummary: String?
 
     public var unarySymbol: String {
         switch status {
@@ -175,9 +177,16 @@ extension TransactionState {
             ? -abs(overview.totalAtomicValue)
             : abs(overview.totalAtomicValue)
         let isMined = (overview.minedHeight ?? 0) > 0
-        let status: Status = overview.isSending
-            ? (isMined ? .paid(success: true) : .sending)
-            : (isMined ? .received : .receiving)
+        let status: Status
+        if !isMined, overview.status == "Failed" {
+            // A send that never reached a block. "Reverted" is not it: after a
+            // reorg the next blocks hold the payment again.
+            status = .failed
+        } else if overview.isSending {
+            status = isMined ? .paid(success: true) : .sending
+        } else {
+            status = isMined ? .received : .receiving
+        }
         self.init(
             memos: memos,
             minedHeight: overview.minedHeight,
@@ -190,5 +199,6 @@ extension TransactionState {
             drkAmount: signedAmount
         )
         self.syncMethod = overview.syncMethod
+        self.contractSummary = overview.contractSummary
     }
 }

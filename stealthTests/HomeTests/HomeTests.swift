@@ -81,6 +81,34 @@ final class HomeTests: XCTestCase {
         }
     }
 
+    func testEachFailedSendIsShownOnceInAnAlert() async {
+        let seen = LockIsolated<[String]>([])
+        let store = TestStore(initialState: HomeTestSupport.makeState(), reducer: Home.init) {
+            HomeTestSupport.configureDependencies(&$0)
+            $0.userStoredPreferences.seenFailedSends = { seen.value }
+            $0.userStoredPreferences.setSeenFailedSends = { seen.setValue($0) }
+        }
+        store.exhaustivity = .off
+        func event(_ id: String, _ status: TransactionState.Status) -> WalletEvent {
+            WalletEvent(transaction: TransactionState(fee: 0, id: id, status: status, drkAmount: 0))
+        }
+        let events = [event("new", .failed), event("sent", .sending), event("old", .failed)]
+
+        await store.send(.updateWalletEvents(events))
+        XCTAssertEqual(store.state.failedSendInAlert, "old")
+        XCTAssertNotNil(store.state.alert)
+        XCTAssertEqual(seen.value, [], "not seen until it is closed")
+
+        await store.send(.alert(.dismiss))
+        XCTAssertEqual(store.state.failedSendInAlert, "new")
+        await store.send(.alert(.dismiss))
+        XCTAssertNil(store.state.alert)
+        XCTAssertEqual(seen.value, ["old", "new"])
+
+        await store.send(.updateWalletEvents(events))
+        XCTAssertNil(store.state.alert, "told once")
+    }
+
     func testChatOutboxStoreAndChatReducerDeliveryStateTransitions() async throws {
         let dir = FileManager.default.temporaryDirectory
             .appendingPathComponent("HomeOutboxTests-\(UUID().uuidString)", isDirectory: true)

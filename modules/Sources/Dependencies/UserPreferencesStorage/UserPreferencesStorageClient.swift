@@ -37,6 +37,9 @@ public struct UserPreferencesStorageClient {
     public var isFirstSync: () -> Bool
     public var setIsFirstSync: (Bool) -> Void
 
+    public var seenFailedSends: () -> [String]
+    public var setSeenFailedSends: ([String]) -> Void
+
     public var isUsingCustomLightwalletd: () -> Bool
     public var setIsUsingCustomLightwalletd: (Bool) -> Void
 
@@ -96,6 +99,8 @@ extension UserPreferencesStorageClient: DependencyKey {
         setIsBandit: UserPreferencesStorage.live.setIsBandit(_:),
         isFirstSync: { UserPreferencesStorage.live.isFirstSync },
         setIsFirstSync: UserPreferencesStorage.live.setIsFirstSync(_:),
+        seenFailedSends: { UserPreferencesStorage.live.seenFailedSends },
+        setSeenFailedSends: UserPreferencesStorage.live.setSeenFailedSends(_:),
         isUsingCustomLightwalletd: { UserPreferencesStorage.live.isUsingCustomLightwalletd },
         setIsUsingCustomLightwalletd: UserPreferencesStorage.live.setIsUsingCustomLightwalletd(_:),
         customLightwalletdServer: { UserPreferencesStorage.live.customLightwalletdServer },

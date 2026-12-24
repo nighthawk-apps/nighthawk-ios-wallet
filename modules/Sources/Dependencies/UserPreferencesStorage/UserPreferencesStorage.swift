@@ -24,6 +24,7 @@ public struct UserPreferencesStorage {
         case darkfiBiometricsEnabled
         case darkfiIsBandit
         case darkfiIsFirstSync
+        case darkfiSeenFailedSends
         case darkfiUseCustomLightwalletd
         case darkfiCustomLightwalletdServer
         case darkfiTorForWallet
@@ -166,6 +167,15 @@ public struct UserPreferencesStorage {
 
     public func setIsFirstSync(_ bool: Bool) {
         setValue(bool, forKey: Constants.darkfiIsFirstSync.rawValue)
+    }
+
+    /// Failed sends the user was already told about, as transaction hashes.
+    public var seenFailedSends: [String] {
+        getValue(forKey: Constants.darkfiSeenFailedSends.rawValue, default: [])
+    }
+
+    public func setSeenFailedSends(_ hashes: [String]) {
+        setValue(hashes, forKey: Constants.darkfiSeenFailedSends.rawValue)
     }
 
     public var isUsingCustomLightwalletd: Bool {
