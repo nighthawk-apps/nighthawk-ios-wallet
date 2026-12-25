@@ -16,6 +16,8 @@ public struct AboutView: View {
     public var body: some View {
         ScrollView([.vertical], showsIndicators: false) {
             VStack(alignment: .leading, spacing: 16) {
+                nighthawkAppsCredit
+
                 if !store.versionDisplay.isEmpty {
                     Text(store.versionDisplay)
                         .captionBold(color: Asset.Colors.Nighthawk.peach.color)
@@ -59,6 +61,20 @@ public struct AboutView: View {
         .contentMargins(.horizontal, 25, for: .scrollContent)
         .onAppear { store.send(.onAppear) }
         .applyNighthawkBackground()
+    }
+
+    /// The Nighthawk Apps mark beside its name. The asset is chalk in the dark
+    /// themes and pencil in the light ones.
+    private var nighthawkAppsCredit: some View {
+        HStack(spacing: 12) {
+            Asset.Assets.Icons.Nighthawk.nighthawkApps.image
+                .resizable()
+                .frame(width: 48, height: 48)
+                .accessibilityHidden(true)
+
+            Text(verbatim: "Nighthawk Apps")
+                .subtitleMedium()
+        }
     }
 
     @ViewBuilder

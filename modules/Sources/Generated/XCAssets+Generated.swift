@@ -52,6 +52,7 @@ public enum Asset {
                 public static let hidden = ImageAsset(name: "hidden")
                 public static let memo = ImageAsset(name: "memo")
                 public static let nhQrCode = ImageAsset(name: "nhQrCode")
+                public static let nighthawkApps = ImageAsset(name: "nighthawk_apps")
                 public static let nighthawkSymbol = ImageAsset(name: "nighthawk_symbol")
                 public static let nighthawkSymbolPeach = ImageAsset(name: "nighthawk_symbol_peach")
                 public static let notifications = ImageAsset(name: "notifications")
