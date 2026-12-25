@@ -22,11 +22,15 @@ public struct ImportWalletSuccessView: View {
         VStack {
             GeometryReader { geometry in
                 VStack(spacing: geometry.size.height * 0.2) {
-                    LottieAnimation(
-                        isPlaying: true,
-                        filename: "lottie_success",
-                        animationType: .playOnce
-                    )
+                    DrawnOrPlain { sketch in
+                        SuccessArt(sketch)
+                    } plain: {
+                        LottieAnimation(
+                            isPlaying: true,
+                            filename: "lottie_success",
+                            animationType: .playOnce
+                        )
+                    }
                     .frame(
                         width: geometry.size.width * 0.4,
                         height: geometry.size.width * 0.4

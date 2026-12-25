@@ -18,15 +18,20 @@ public struct SendingView: View {
                     NighthawkHeading(title: L10n.Nighthawk.TransferTab.Sending.title)
                         .padding(.bottom, 44)
 
-                    LottieAnimation(
-                        isPlaying: true,
-                        filename: "lottie_sending",
-                        animationType: .circularLoop
-                    )
-                    .frame(
-                        width: geometry.size.width * 0.9
-                    )
-                    .aspectRatio(16 / 9, contentMode: .fit)
+                    DrawnOrPlain { sketch in
+                        PaymentArt(sketch, phase: .sending)
+                            .frame(width: min(geometry.size.width * 0.9, 420))
+                    } plain: {
+                        LottieAnimation(
+                            isPlaying: true,
+                            filename: "lottie_sending",
+                            animationType: .circularLoop
+                        )
+                        .frame(
+                            width: geometry.size.width * 0.9
+                        )
+                        .aspectRatio(16 / 9, contentMode: .fit)
+                    }
 
                     Spacer()
                 }

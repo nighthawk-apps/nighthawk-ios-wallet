@@ -539,19 +539,25 @@ extension ChatView {
         VStack(spacing: 24) {
             Spacer()
 
-            Image(systemName: "bubble.left.and.bubble.right.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [
-                            Asset.Colors.Nighthawk.peach.color,
-                            Asset.Colors.Nighthawk.parmaviolet.color
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
+            if let sketch, !sketch.isPlain {
+                EmptyChatArt(sketch)
+                    .frame(maxWidth: 300)
+                    .padding(.horizontal, 40)
+            } else {
+                Image(systemName: "bubble.left.and.bubble.right.fill")
+                    .font(.system(size: 64))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [
+                                Asset.Colors.Nighthawk.peach.color,
+                                Asset.Colors.Nighthawk.parmaviolet.color
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
                     )
-                )
-                .padding(.bottom, 8)
+                    .padding(.bottom, 8)
+            }
 
             Text(L10n.Nighthawk.Chat.title)
                 .font(.custom(FontFamily.PulpDisplay.bold.name, size: 28))

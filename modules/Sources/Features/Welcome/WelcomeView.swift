@@ -14,12 +14,64 @@ import UIComponents
 public struct WelcomeView: View {
     @Bindable var store: StoreOf<Welcome>
     @State private var currentPage: Int? = 0
+    @CurrentSketch private var sketch
 
     public init(store: StoreOf<Welcome>) {
         self.store = store
     }
 
     public var body: some View {
+        Group {
+            if sketch == nil {
+                plainContent
+            } else {
+                drawnContent
+            }
+        }
+        .applyNighthawkBackground(.street)
+        .nighthawkAlert(
+            item: $store.scope(
+                state: \.destination?.importSeedWarningAlert,
+                action: \.destination.importSeedWarningAlert
+            )
+        ) { store in
+            ImportWarningView(store: store)
+        }
+    }
+}
+
+private extension WelcomeView {
+    /// A sheet low on the screen, so that the street shows above it.
+    var drawnContent: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+
+            VStack(spacing: 16) {
+                onboardingCarousel
+
+                terms
+
+                actions(isCreating: store.isCreatingWallet) {
+                    store.send(.createNewWalletTapped)
+                } onRestore: {
+                    store.send(.importExistingWalletTapped)
+                }
+            }
+            .padding(.top, 20)
+            .padding(.bottom, 24)
+            .frame(maxWidth: 560)
+            .nighthawkBox(
+                12,
+                fill: StealthTheme.Colors.backgroundStart,
+                line: StealthTheme.Colors.border
+            )
+            .padding(.horizontal, 16)
+            .padding(.bottom, 12)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    var plainContent: some View {
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
@@ -45,16 +97,8 @@ public struct WelcomeView: View {
                     store.send(.importExistingWalletTapped)
                 }
             }
+            .padding(.bottom, 64)
             .zIndex(1)
-        }
-        .applyNighthawkBackground()
-        .nighthawkAlert(
-            item: $store.scope(
-                state: \.destination?.importSeedWarningAlert,
-                action: \.destination.importSeedWarningAlert
-            )
-        ) { store in
-            ImportWarningView(store: store)
         }
     }
 }
@@ -110,24 +154,28 @@ private extension WelcomeView {
             }
             .scrollTargetBehavior(.paging)
             .scrollPosition(id: $currentPage)
-            .frame(height: 240)
+            .frame(height: sketch == nil ? 240 : 190)
             .clipped()
             .contentShape(Rectangle())
 
             // Page indicators
             HStack(spacing: 8) {
                 ForEach(0..<3, id: \.self) { index in
-                    Circle()
-                        .fill(
-                            currentPage == index
-                                ? Asset.Colors.Nighthawk.peach.color
-                                : Asset.Colors.Nighthawk.textMuted.color
-                        )
-                        .frame(
-                            width: currentPage == index ? 10 : 7,
-                            height: currentPage == index ? 10 : 7
-                        )
-                        .animation(.easeInOut(duration: 0.2), value: currentPage)
+                    DrawnOrPlain { _ in
+                        PageDot(isOpen: currentPage == index)
+                    } plain: {
+                        Circle()
+                            .fill(
+                                currentPage == index
+                                    ? Asset.Colors.Nighthawk.peach.color
+                                    : Asset.Colors.Nighthawk.textMuted.color
+                            )
+                            .frame(
+                                width: currentPage == index ? 10 : 7,
+                                height: currentPage == index ? 10 : 7
+                            )
+                            .animation(.easeInOut(duration: 0.2), value: currentPage)
+                    }
                 }
             }
         }
@@ -136,25 +184,10 @@ private extension WelcomeView {
 
     func carouselPage(_ page: OnboardingPage) -> some View {
         VStack(spacing: 16) {
-            Image(systemName: page.icon)
-                .font(.system(size: 48, weight: .light))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [
-                            Asset.Colors.Nighthawk.peach.color,
-                            Asset.Colors.Nighthawk.peach.color.opacity(0.6)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .frame(width: 72, height: 72)
-                .background(
-                    Circle()
-                        .fill(Asset.Colors.Nighthawk.textHeader.color.opacity(0.06))
-                        .frame(width: 88, height: 88)
-                )
-                .padding(.bottom, 8)
+            // In the two drawn themes the street above takes the place of the icon.
+            if sketch == nil {
+                carouselIcon(page)
+            }
 
             Text(page.title)
                 .subtitle()
@@ -166,6 +199,28 @@ private extension WelcomeView {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
         }
+    }
+
+    func carouselIcon(_ page: OnboardingPage) -> some View {
+        Image(systemName: page.icon)
+            .font(.system(size: 48, weight: .light))
+            .foregroundStyle(
+                LinearGradient(
+                    colors: [
+                        Asset.Colors.Nighthawk.peach.color,
+                        Asset.Colors.Nighthawk.peach.color.opacity(0.6)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .frame(width: 72, height: 72)
+            .background(
+                Circle()
+                    .fill(Asset.Colors.Nighthawk.textHeader.color.opacity(0.06))
+                    .frame(width: 88, height: 88)
+            )
+            .padding(.bottom, 8)
     }
 }
 
@@ -203,6 +258,5 @@ private extension WelcomeView {
                 .accessibilityIdentifier("nighthawk.welcome.restore")
         }
         .disabled(isCreating)
-        .padding(.bottom, 64)
     }
 }

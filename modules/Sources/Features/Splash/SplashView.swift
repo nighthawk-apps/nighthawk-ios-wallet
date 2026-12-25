@@ -16,10 +16,10 @@ public struct SplashView: View {
     @Bindable var store: StoreOf<Splash>
 
     @Environment(\.scenePhase) var scenePhase
+    @CurrentSketch private var sketch
 
     public var body: some View {
         VStack {
-            // Equal minimum spacers keep the content centered and below the NIGHTHAWK title.
             Spacer(minLength: NighthawkLayout.wallpaperWordmarkClearance)
 
             if store.requiresPinEntry {
@@ -42,11 +42,30 @@ public struct SplashView: View {
                     onRetry: { store.send(.retryNym) },
                     onContinue: { store.send(.continueWithoutNym) }
                 )
+                .modify {
+                    if sketch == nil {
+                        $0
+                    } else {
+                        // A ground of its own, because the street runs behind it.
+                        $0
+                            .padding(16)
+                            .nighthawkBox(
+                                12,
+                                fill: StealthTheme.Colors.backgroundStart,
+                                line: StealthTheme.Colors.border
+                            )
+                    }
+                }
                 .padding(.top, 16)
                 .padding(.horizontal, 24)
             }
 
-            Spacer(minLength: NighthawkLayout.wallpaperWordmarkClearance)
+            // Centered, except over the street: there the content sits low, so that the drawing shows.
+            if sketch == nil {
+                Spacer(minLength: NighthawkLayout.wallpaperWordmarkClearance)
+            } else {
+                Color.clear.frame(height: 32)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onChange(of: scenePhase) {
@@ -58,7 +77,7 @@ public struct SplashView: View {
         .onDisappear {
             store.send(.onDisappear)
         }
-        .applyNighthawkBackground()
+        .applyNighthawkBackground(.street)
         .alert(
             $store.scope(
                 state: \.alert,
@@ -74,13 +93,7 @@ public struct SplashView: View {
 
             HStack(spacing: 12) {
                 ForEach(0..<SecurityPinStore.pinLength, id: \.self) { idx in
-                    Circle()
-                        .fill(
-                            idx < store.pinInput.count
-                                ? Asset.Colors.Nighthawk.peach.color
-                                : Asset.Colors.Nighthawk.steelBorder.color
-                        )
-                        .frame(width: 14, height: 14)
+                    PinDot(isFilled: idx < store.pinInput.count)
                 }
             }
 
@@ -96,13 +109,10 @@ public struct SplashView: View {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Asset.Colors.Nighthawk.navy.color)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(Asset.Colors.Nighthawk.steelBorder.color, lineWidth: 1)
+            .nighthawkBox(
+                8,
+                fill: Asset.Colors.Nighthawk.navy.color,
+                line: Asset.Colors.Nighthawk.steelBorder.color
             )
             .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
 
@@ -118,14 +128,14 @@ public struct SplashView: View {
             .disabled(store.pinInput.count != SecurityPinStore.pinLength)
         }
         .padding(20)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Asset.Colors.Nighthawk.navy.color.opacity(0.8))
+        .nighthawkBox(
+            12,
+            fill: sketch == nil
+                ? Asset.Colors.Nighthawk.navy.color.opacity(0.8)
+                : StealthTheme.Colors.backgroundStart,
+            line: Asset.Colors.Nighthawk.steelBorder.color
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(Asset.Colors.Nighthawk.steelBorder.color, lineWidth: 1)
-        )
+        .frame(maxWidth: sketch == nil ? .infinity : 480)
     }
 
     public init(store: StoreOf<Splash>) {
@@ -145,8 +155,7 @@ private struct NymSplashProgressView: View {
             let elapsed = context.date.timeIntervalSince(startedAt)
             let stuck = elapsed >= 20 || failed
             VStack(spacing: 12) {
-                ProgressView(value: NymSplashEstimate.fraction(elapsed: elapsed, ready: false))
-                    .tint(Asset.Colors.Nighthawk.peach.color)
+                NighthawkProgressBar(value: NymSplashEstimate.fraction(elapsed: elapsed, ready: false))
                 Text(failed ? L10n.Nighthawk.Splash.nymFailed : L10n.Nighthawk.Splash.nymConnecting(Int(elapsed)))
                     .paragraph(color: failed ? StealthTheme.Colors.statusDanger : Asset.Colors.Nighthawk.textHeader.color)
                     .multilineTextAlignment(.center)

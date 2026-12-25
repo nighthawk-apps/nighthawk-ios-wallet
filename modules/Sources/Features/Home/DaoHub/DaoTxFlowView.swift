@@ -445,9 +445,15 @@ private extension DaoTxFlowView {
         VStack(spacing: 24) {
             NighthawkHeading(title: sendingTitle)
                 .padding(.top, 40)
-            LottieAnimation(isPlaying: true, filename: "lottie_sending", animationType: .circularLoop)
-                .aspectRatio(16 / 9, contentMode: .fit)
-                .padding(.horizontal, 20)
+            DrawnOrPlain { sketch in
+                PaymentArt(sketch, phase: .sending)
+                    .frame(maxWidth: 420)
+                    .padding(.horizontal, 20)
+            } plain: {
+                LottieAnimation(isPlaying: true, filename: "lottie_sending", animationType: .circularLoop)
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .padding(.horizontal, 20)
+            }
             Text(L10n.Nighthawk.DaoHub.provingHint)
                 .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
                 .multilineTextAlignment(.center)
@@ -461,8 +467,13 @@ private extension DaoTxFlowView {
         VStack(spacing: 20) {
             NighthawkHeading(title: successTitle)
                 .padding(.top, 40)
-            LottieAnimation(isPlaying: true, filename: "lottie_send_success", animationType: .playOnce)
-                .frame(width: 200, height: 200)
+            DrawnOrPlain { sketch in
+                PaymentArt(sketch, phase: .sent)
+                    .frame(width: 240)
+            } plain: {
+                LottieAnimation(isPlaying: true, filename: "lottie_send_success", animationType: .playOnce)
+                    .frame(width: 200, height: 200)
+            }
             Text(successBody)
                 .paragraph(color: Asset.Colors.Nighthawk.textHeader.color)
                 .multilineTextAlignment(.center)
@@ -494,9 +505,14 @@ private extension DaoTxFlowView {
         VStack(spacing: 20) {
             NighthawkHeading(title: L10n.Nighthawk.DaoHub.failedTitle)
                 .padding(.top, 40)
-            Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 44))
-                .foregroundColor(StealthTheme.Colors.statusDanger)
+            DrawnOrPlain { sketch in
+                PaymentArt(sketch, phase: .failed)
+                    .frame(width: 240)
+            } plain: {
+                Image(systemName: "exclamationmark.triangle")
+                    .font(.system(size: 44))
+                    .foregroundColor(StealthTheme.Colors.statusDanger)
+            }
             Text(store.errorMessage ?? "")
                 .paragraph(color: Asset.Colors.Nighthawk.textHeader.color)
                 .multilineTextAlignment(.center)

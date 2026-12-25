@@ -21,24 +21,27 @@ import WalletStorage
 extension ChatView {
     var dmContactsList: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Button(action: { store.send(.newDmTapped) }) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.system(size: 14))
-                        Text(L10n.Nighthawk.Chat.newDm)
-                            .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
+            // With nobody in the list, the drawn themes have this button under the drawing.
+            if emptyArt == nil {
+                HStack(spacing: 12) {
+                    Button(action: { store.send(.newDmTapped) }) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.system(size: 14))
+                            Text(L10n.Nighthawk.Chat.newDm)
+                                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
+                        }
+                        .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .nighthawkPill(tint: Asset.Colors.Nighthawk.peach.color)
                     }
-                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .nighthawkPill(tint: Asset.Colors.Nighthawk.peach.color)
-                }
 
-                Spacer()
+                    Spacer()
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
 
             if let myKey = store.myDmPublicKey {
                 VStack(alignment: .leading, spacing: 4) {
@@ -59,9 +62,15 @@ extension ChatView {
             if store.dmContacts.isEmpty {
                 VStack(spacing: 16) {
                     Spacer()
-                    Image(systemName: "lock.shield.fill")
-                        .font(.system(size: 48))
-                        .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.4))
+                    if let emptyArt {
+                        EmptyChatArt(emptyArt)
+                            .frame(maxWidth: 300)
+                            .padding(.horizontal, 40)
+                    } else {
+                        Image(systemName: "lock.shield.fill")
+                            .font(.system(size: 48))
+                            .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.4))
+                    }
 
                     Text(L10n.Nighthawk.Chat.noDmContactsTitle)
                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 16))
@@ -72,6 +81,10 @@ extension ChatView {
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
                         .foregroundColor(Asset.Colors.Nighthawk.textMuted.color)
                         .padding(.horizontal, 40)
+                    if emptyArt != nil {
+                        Button(L10n.Nighthawk.Chat.newDm) { store.send(.newDmTapped) }
+                            .buttonStyle(.nighthawkPrimary())
+                    }
                     Spacer()
                 }
             } else {
@@ -87,6 +100,12 @@ extension ChatView {
                 }
             }
         }
+    }
+
+    /// The sketch for the drawing in an empty list. High contrast leaves the drawing out.
+    private var emptyArt: Sketch? {
+        guard store.dmContacts.isEmpty, let sketch, !sketch.isPlain else { return nil }
+        return sketch
     }
 
     /// The peer NHID only when this contact's signed card was verified. A stored nickname match

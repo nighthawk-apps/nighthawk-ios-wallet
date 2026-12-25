@@ -12,6 +12,7 @@ import UIComponents
 
 public struct SendFailedView: View {
     let store: StoreOf<SendFailed>
+    @CurrentSketch private var sketch
 
     public init(store: StoreOf<SendFailed>) {
         self.store = store
@@ -29,6 +30,13 @@ public struct SendFailedView: View {
                     .foregroundColor(StealthTheme.Colors.statusDanger)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 25)
+            }
+
+            if let sketch {
+                Spacer()
+                PaymentArt(sketch, phase: .failed)
+                    .frame(maxWidth: 300)
+                    .padding(.horizontal, 40)
             }
 
             Spacer()

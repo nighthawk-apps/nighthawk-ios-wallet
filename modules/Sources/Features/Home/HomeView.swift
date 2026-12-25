@@ -60,7 +60,7 @@ public struct HomeView: View {
         }
         .environment(\.nighthawkSuppressNestedBackground, true)
         .background {
-            NighthawkScreenBackdrop()
+            NighthawkScreenBackdrop(store.selectedTab == .wallet ? .faintStreet : .bare)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
         }

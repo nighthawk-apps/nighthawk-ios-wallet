@@ -26,15 +26,20 @@ public struct SendSuccessView: View {
 
                     Spacer()
 
-                    LottieAnimation(
-                        isPlaying: true,
-                        filename: "lottie_send_success",
-                        animationType: .playOnce
-                    )
-                    .frame(
-                        width: geometry.size.width * 0.8,
-                        height: geometry.size.width * 0.8
-                    )
+                    DrawnOrPlain { sketch in
+                        PaymentArt(sketch, phase: .sent)
+                            .frame(width: min(geometry.size.width * 0.8, 420))
+                    } plain: {
+                        LottieAnimation(
+                            isPlaying: true,
+                            filename: "lottie_send_success",
+                            animationType: .playOnce
+                        )
+                        .frame(
+                            width: geometry.size.width * 0.8,
+                            height: geometry.size.width * 0.8
+                        )
+                    }
 
                     Spacer()
 
