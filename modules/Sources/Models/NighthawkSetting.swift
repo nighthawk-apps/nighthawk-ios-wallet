@@ -180,11 +180,6 @@ public enum NighthawkSetting {
             }
         }
 
-        /// The Cyberpunk theme, and `default` before it is resolved.
-        public var usesCyberpunkChrome: Bool {
-            self == .default || self == .cyberpunk
-        }
-
         public var usesPaperTypography: Bool {
             self == .paper
         }

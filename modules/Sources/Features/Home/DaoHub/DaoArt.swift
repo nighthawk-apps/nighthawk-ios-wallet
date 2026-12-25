@@ -12,11 +12,12 @@ import SwiftUI
 import UIComponents
 
 private enum Ink {
-    static let accent = Asset.Colors.Nighthawk.peach.color
-    static let bright = Asset.Colors.Nighthawk.textHeader.color
-    static let muted = Asset.Colors.Nighthawk.parmaviolet.color
-    static let track = Asset.Colors.Nighthawk.steelBorder.color
-    static let sky = Asset.Colors.Nighthawk.navy.color
+    // Read each time: a stored color would stay when the theme changes.
+    static var accent: Color { Asset.Colors.Nighthawk.peach.color }
+    static var bright: Color { Asset.Colors.Nighthawk.textHeader.color }
+    static var muted: Color { Asset.Colors.Nighthawk.parmaviolet.color }
+    static var track: Color { Asset.Colors.Nighthawk.steelBorder.color }
+    static var sky: Color { Asset.Colors.Nighthawk.navy.color }
     /// The yes share decides nothing before the quorum is reached, so it stays dim until then.
     static func strength(_ tally: ProposalTally) -> Double { tally.turnoutPercent < 100 ? 0.45 : 1 }
 }
@@ -25,6 +26,7 @@ private enum Ink {
 struct StarSignView: View {
     private let sign: DaoStarSign
     private let size: CGFloat
+    @CurrentSketch private var sketch
 
     init(bulla: String, size: CGFloat = 52) {
         sign = DaoStarSign(id: bulla)
@@ -38,7 +40,12 @@ struct StarSignView: View {
             func dot(_ center: CGPoint, _ radius: CGFloat) -> Path {
                 Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
             }
-            for line in sign.lines {
+            for (index, line) in sign.lines.enumerated() {
+                if let sketch {
+                    let drawn = sketch.line(from: stars[line.from], to: stars[line.to], salt: index)
+                    context.draw(drawn, sketch, color: Ink.accent.opacity(0.7), width: 1.2)
+                    continue
+                }
                 var path = Path()
                 path.move(to: stars[line.from])
                 path.addLine(to: stars[line.to])
@@ -55,7 +62,13 @@ struct StarSignView: View {
         }
         .frame(width: size, height: size)
         .background(Circle().fill(Ink.sky))
-        .overlay(Circle().strokeBorder(Ink.track, lineWidth: 1))
+        .overlay {
+            DrawnOrPlain { sketch in
+                SketchRing(sketch, color: Ink.track)
+            } plain: {
+                Circle().strokeBorder(Ink.track, lineWidth: 1)
+            }
+        }
         .accessibilityHidden(true)
     }
 }
@@ -63,8 +76,43 @@ struct StarSignView: View {
 /// The vote as one line: yes from the start, no from the end, and the pass mark.
 struct VoteBar: View {
     let tally: ProposalTally
+    @CurrentSketch private var sketch
 
     var body: some View {
+        if let sketch {
+            drawnBar(sketch)
+        } else {
+            plainBar
+        }
+    }
+
+    /// One line with two strokes: yes is thick, no is thin, so they differ without color too.
+    private func drawnBar(_ sketch: Sketch) -> some View {
+        Canvas { context, area in
+            let middle = area.height / 2
+            let thick: CGFloat = 8
+            let (start, end) = (thick / 2, area.width - thick / 2)
+            func draw(from: CGFloat, to: CGFloat, color: Color, width: CGFloat) {
+                guard to > from else { return }
+                let line = sketch.line(from: CGPoint(x: from, y: middle), to: CGPoint(x: to, y: middle))
+                context.draw(line, sketch, color: color, width: width)
+            }
+            draw(from: start, to: end, color: Ink.track, width: 3)
+            if tally.hasVotes {
+                let split = start + (end - start) * tally.yesPercent / 100
+                draw(from: split, to: end, color: Ink.muted, width: 4)
+                draw(from: start, to: split, color: Ink.accent, width: thick)
+            }
+            let needed = area.width * tally.neededPercent / 100
+            let notch = sketch.line(from: CGPoint(x: needed, y: 1), to: CGPoint(x: needed, y: area.height - 1))
+            context.draw(notch, sketch, color: Ink.bright, width: 2.4)
+        }
+        .frame(height: 16)
+        .flipsForRightToLeftLayoutDirection(true)
+        .accessibilityHidden(true)
+    }
+
+    private var plainBar: some View {
         GeometryReader { area in
             let width = area.size.width
             let yes = tally.hasVotes ? width * tally.yesPercent / 100 : 0
@@ -94,13 +142,18 @@ struct VoteDial: View {
     let phase: DaoProposalPhase
     let tally: ProposalTally?
     let durationWindows: Int64
+    @CurrentSketch private var sketch
 
     var body: some View {
         ZStack {
-            clock
-            Circle().inset(by: 25).stroke(Ink.track, lineWidth: 11)
+            if let sketch {
+                drawnRings(sketch)
+            } else {
+                clock
+                Circle().inset(by: 25).stroke(Ink.track, lineWidth: 11)
+            }
             if let tally {
-                if tally.hasVotes {
+                if tally.hasVotes, sketch == nil {
                     ring(from: 0, to: tally.yesPercent / 100, inset: 25)
                         .stroke(Ink.accent.opacity(Ink.strength(tally)), lineWidth: 11)
                 }
@@ -117,6 +170,40 @@ struct VoteDial: View {
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
+    }
+
+    private func drawnRings(_ sketch: Sketch) -> some View {
+        Canvas { context, area in
+            let center = CGPoint(x: area.width / 2, y: area.height / 2)
+            let outer = min(area.width, area.height) / 2
+            let clock = DaoClockMarks(durationWindows: durationWindows, phase: phase)
+            let step = 1 / Double(clock.marks)
+            let gap = clock.marks == 1 ? 0 : min(0.016, step / 4)
+            for index in 0..<clock.marks {
+                let lit = index >= clock.marks - clock.left
+                context.drawArc(
+                    sketch,
+                    at: center,
+                    radius: outer - 7,
+                    from: Double(index) * step + gap / 2,
+                    to: Double(index + 1) * step - gap / 2,
+                    width: 6,
+                    color: lit ? StealthTheme.Colors.flowOmr : Ink.track
+                )
+            }
+            context.drawArc(sketch, at: center, radius: outer - 25, from: 0, to: 1, width: 11, color: Ink.track)
+            if let tally, tally.hasVotes {
+                context.drawArc(
+                    sketch,
+                    at: center,
+                    radius: outer - 25,
+                    from: 0,
+                    to: tally.yesPercent / 100,
+                    width: 11,
+                    color: Ink.accent.opacity(Ink.strength(tally))
+                )
+            }
+        }
     }
 
     private var clock: some View {
@@ -197,21 +284,31 @@ struct ProposalPath: View {
     }
 
     private func line(visible: Bool, reached: Bool) -> some View {
-        Rectangle()
-            .fill(visible ? (reached ? Ink.accent : Ink.track) : .clear)
+        let color = visible ? (reached ? Ink.accent : Ink.track) : .clear
+        return Rectangle()
+            .fill(color)
             .frame(height: 2)
+            .drawnRule(color, width: 2)
     }
 
     private func dot(_ index: Int, _ current: Int) -> some View {
         let lost = index == current && DaoStanding(phase, tally) == .failed
-        return Circle()
-            .fill(index > current ? Color.clear : (lost ? Ink.muted : Ink.accent))
-            .overlay(Circle().strokeBorder(index > current ? Ink.track : .clear, lineWidth: 2))
-            .frame(width: 12, height: 12)
-            .background(
-                Circle()
-                    .fill(index == current && !lost ? Ink.accent.opacity(0.3) : .clear)
-                    .frame(width: 20, height: 20)
+        return DrawnOrPlain { sketch in
+            SketchStep(
+                sketch,
+                state: index < current ? .done : (index == current ? .now : .ahead),
+                color: index > current ? Ink.track : (lost ? Ink.muted : Ink.accent)
             )
+        } plain: {
+            Circle()
+                .fill(index > current ? Color.clear : (lost ? Ink.muted : Ink.accent))
+                .overlay(Circle().strokeBorder(index > current ? Ink.track : .clear, lineWidth: 2))
+                .frame(width: 12, height: 12)
+                .background(
+                    Circle()
+                        .fill(index == current && !lost ? Ink.accent.opacity(0.3) : .clear)
+                        .frame(width: 20, height: 20)
+                )
+        }
     }
 }

@@ -130,6 +130,7 @@ extension ChatView {
         Rectangle()
             .fill(Asset.Colors.Nighthawk.peach.color.opacity(0.4))
             .frame(height: 1)
+            .drawnRule(Asset.Colors.Nighthawk.peach.color)
     }
 
     func nickGutter(_ message: Chat.State.Message) -> some View {
@@ -325,7 +326,12 @@ extension ChatView {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Asset.Colors.Nighthawk.navy.color.opacity(0.55))
+        .nighthawkBox(
+            0,
+            fill: Asset.Colors.Nighthawk.navy.color.opacity(0.55),
+            drawnCorner: 8,
+            drawnLine: Asset.Colors.Nighthawk.peach.color
+        )
         .padding(.leading, 4)
         .padding(.vertical, 2)
     }
@@ -356,7 +362,12 @@ extension ChatView {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Asset.Colors.Nighthawk.navy.color.opacity(0.55))
+        .nighthawkBox(
+            0,
+            fill: Asset.Colors.Nighthawk.navy.color.opacity(0.55),
+            drawnCorner: 8,
+            drawnLine: Asset.Colors.Nighthawk.steelBorder.color
+        )
     }
 
     var composeBar: some View {
@@ -379,9 +390,11 @@ extension ChatView {
                 .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 22)
-                        .fill(Asset.Colors.Nighthawk.navy.color)
+                .nighthawkBox(
+                    22,
+                    fill: Asset.Colors.Nighthawk.navy.color,
+                    drawnCorner: 18,
+                    drawnLine: Asset.Colors.Nighthawk.steelBorder.color
                 )
                 .onSubmit { store.send(.sendMessage) }
 
@@ -431,6 +444,7 @@ extension ChatView {
                 }
                 .padding(16)
             }
+            .drawnGround()
             .navigationTitle(L10n.Nighthawk.WalletTab.drk)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

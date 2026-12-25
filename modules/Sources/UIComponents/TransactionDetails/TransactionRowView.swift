@@ -28,6 +28,8 @@ public struct TransactionRowView: View {
         self.fiatConversion = fiatConversion
     }
 
+    @CurrentSketch private var sketch
+
     public var body: some View {
         HStack(alignment: .center) {
             icon
@@ -35,12 +37,12 @@ public struct TransactionRowView: View {
                 .renderingMode(.template)
                 .scaledToFit()
                 .frame(width: 24, height: 24)
-                .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                .foregroundColor(sketch == nil ? Asset.Colors.Nighthawk.textHeader.color : directionColor)
 
             VStack(alignment: .leading, spacing: 5) {
                 HStack {
                     Text(operationTitle)
-                        .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                        .foregroundColor(sketch == nil ? Asset.Colors.Nighthawk.peach.color : directionColor)
                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 16))
 
                     if transaction.textMemo != nil {
@@ -102,6 +104,18 @@ extension TransactionRowView {
             return L10n.Nighthawk.Transaction.sending
         case .receiving:
             return L10n.Nighthawk.Transaction.receiving
+        }
+    }
+
+    /// The two drawn themes show in and out in two colors. The arrow and the title say it too.
+    var directionColor: Color {
+        switch transaction.status {
+        case .paid, .sending:
+            return Asset.Colors.Nighthawk.peach.color
+        case .received, .receiving:
+            return StealthTheme.Colors.statusSuccess
+        case .failed:
+            return StealthTheme.Colors.statusDanger
         }
     }
 

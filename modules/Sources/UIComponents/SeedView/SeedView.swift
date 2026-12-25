@@ -57,13 +57,10 @@ struct SeedGridView: View {
             } else {
                 $0
                     .padding(16)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10)
-                            .fill(Asset.Colors.Nighthawk.darkNavy.color)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10)
-                            .strokeBorder(Asset.Colors.Nighthawk.steelBorder.color, lineWidth: 1)
+                    .nighthawkBox(
+                        10,
+                        fill: Asset.Colors.Nighthawk.darkNavy.color,
+                        line: Asset.Colors.Nighthawk.steelBorder.color
                     )
             }
         }

@@ -336,14 +336,7 @@ struct NewDmConversationView: View {
                             .lineLimit(3)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(StealthTheme.Colors.surfaceVariant)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .stroke(StealthTheme.Colors.border, lineWidth: 1)
-                                    )
-                            )
+                            .nighthawkBox(12, fill: StealthTheme.Colors.surfaceVariant, line: StealthTheme.Colors.border, isLineInside: false)
                             .disabled(store.isBusy)
 
                         HStack(spacing: 16) {
@@ -400,13 +393,11 @@ struct NewDmConversationView: View {
                             }
                             .padding(10)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(
-                                RoundedRectangle(cornerRadius: 10)
-                                    .fill(StealthTheme.Colors.surfaceVariant.opacity(0.85))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .stroke(StealthTheme.Colors.border, lineWidth: 1)
-                                    )
+                            .nighthawkBox(
+                                10,
+                                fill: StealthTheme.Colors.surfaceVariant.opacity(0.85),
+                                line: StealthTheme.Colors.border,
+                                isLineInside: false
                             )
                         }
                     }
@@ -423,14 +414,7 @@ struct NewDmConversationView: View {
                             .foregroundColor(StealthTheme.Colors.textHeader)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 12)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(StealthTheme.Colors.surfaceVariant)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .stroke(StealthTheme.Colors.border, lineWidth: 1)
-                                    )
-                            )
+                            .nighthawkBox(12, fill: StealthTheme.Colors.surfaceVariant, line: StealthTheme.Colors.border, isLineInside: false)
                             .disabled(store.isBusy)
                     }
 
@@ -454,19 +438,24 @@ struct NewDmConversationView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .frame(minHeight: 44)
-                        .background(
-                            RoundedRectangle(cornerRadius: 14)
-                                .fill(canStart ? StealthTheme.Colors.primary : StealthTheme.Colors.surfaceVariant)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .stroke(canStart ? Color.clear : StealthTheme.Colors.border, lineWidth: 1)
+                        .modify {
+                            if canStart {
+                                $0.nighthawkPill(fill: StealthTheme.Colors.primary, corner: 14)
+                            } else {
+                                $0.nighthawkBox(
+                                    14,
+                                    fill: StealthTheme.Colors.surfaceVariant,
+                                    line: StealthTheme.Colors.border,
+                                    isLineInside: false
                                 )
-                        )
+                            }
+                        }
                     }
                     .disabled(!canStart)
 
                     Divider()
                         .overlay(StealthTheme.Colors.border)
+                        .drawnRule()
 
                     // My Nighthawk Card (always ready to copy/share)
                     VStack(alignment: .leading, spacing: 8) {
@@ -489,14 +478,7 @@ struct NewDmConversationView: View {
                                 .lineLimit(3)
                                 .padding(12)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 8)
-                                        .fill(StealthTheme.Colors.surfaceVariant)
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 8)
-                                                .stroke(StealthTheme.Colors.border, lineWidth: 1)
-                                        )
-                                )
+                                .nighthawkBox(8, fill: StealthTheme.Colors.surfaceVariant, line: StealthTheme.Colors.border, isLineInside: false)
 
                             HStack(spacing: 12) {
                                 Button(action: { store.send(.copyMyPublicKeyTapped) }) {
@@ -509,10 +491,7 @@ struct NewDmConversationView: View {
                                     .foregroundColor(StealthTheme.Colors.primary)
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 10)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .stroke(StealthTheme.Colors.border, lineWidth: 1)
-                                    )
+                                    .nighthawkBox(10, line: StealthTheme.Colors.border, isLineInside: false)
                                 }
 
                                 ShareLink(item: myCard) {
@@ -525,10 +504,7 @@ struct NewDmConversationView: View {
                                     .foregroundColor(StealthTheme.Colors.primary)
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 10)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .stroke(StealthTheme.Colors.border, lineWidth: 1)
-                                    )
+                                    .nighthawkBox(10, line: StealthTheme.Colors.border, isLineInside: false)
                                 }
                             }
                         } else {

@@ -203,9 +203,10 @@ private extension SendFlowView {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Asset.Colors.Nighthawk.navy.color.opacity(0.5))
+            .nighthawkBox(
+                8,
+                fill: Asset.Colors.Nighthawk.navy.color.opacity(0.5),
+                drawnLine: Asset.Colors.Nighthawk.steelBorder.color
             )
         }
     }

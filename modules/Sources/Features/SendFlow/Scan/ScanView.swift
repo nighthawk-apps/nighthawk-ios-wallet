@@ -38,9 +38,13 @@ public struct ScanView: View {
                     .frame(width: scanSize, height: scanSize)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .overlay {
-                        CornerStrokeSquare()
-                            .stroke(Asset.Colors.Nighthawk.peach.color, lineWidth: 5)
-                            .padding(18)
+                        DrawnOrPlain { sketch in
+                            SketchCorners(sketch, color: Asset.Colors.Nighthawk.peach.color)
+                        } plain: {
+                            CornerStrokeSquare()
+                                .stroke(Asset.Colors.Nighthawk.peach.color, lineWidth: 5)
+                        }
+                        .padding(18)
                     }
 
                     Spacer(minLength: 0)

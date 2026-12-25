@@ -101,9 +101,7 @@ private extension TorNetworkView {
 
             if store.isNymEnabled {
                 HStack(spacing: 8) {
-                    Circle()
-                        .fill(statusColor(store.nymStatus))
-                        .frame(width: 10, height: 10)
+                    StatusDot(color: statusColor(store.nymStatus), size: 10)
 
                     Text(L10n.Nighthawk.SettingsTab.TorNetwork.nymStatus(store.nymStatus.rawValue))
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
@@ -183,12 +181,20 @@ private struct CallRelayToggle: View {
     /// Direct connections are disabled, which includes the one to the relay.
     let required: Bool
     @AppStorage(NhCallIceConfig.relayOverNetworkDefaultsKey) private var enabled = false
+    @CurrentSketch private var sketch
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Toggle(isOn: required ? .constant(true) : $enabled) {
                 Text(L10n.Nighthawk.SettingsTab.TorNetwork.callRelayViaNetwork(networkName))
                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 15))
+            }
+            .modify {
+                if sketch == nil {
+                    $0
+                } else {
+                    $0.toggleStyle(.nighthawk)
+                }
             }
             .disabled(required)
             Text(L10n.Nighthawk.SettingsTab.TorNetwork.callRelayViaNetworkDesc(networkName))
@@ -320,6 +326,7 @@ private extension TorNetworkView {
             Divider()
                 .frame(height: 1)
                 .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                .drawnRule()
             Spacer().frame(height: 16)
         }
         .padding(.horizontal, 25)
@@ -334,7 +341,7 @@ private extension TorNetworkView {
             Spacer()
 
             Toggle("", isOn: isOn)
-                .tint(Asset.Colors.Nighthawk.peach.color)
+                .toggleStyle(.nighthawk(showsLabel: false))
                 .labelsHidden()
                 .disabled(!enabled)
         }
@@ -360,16 +367,11 @@ private extension TorNetworkView {
                 .disabled(!enabled)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(Asset.Colors.Nighthawk.navy.color.opacity(enabled ? 1.0 : 0.5))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .strokeBorder(
-                            Asset.Colors.Nighthawk.parmaviolet.color.opacity(enabled ? 0.3 : 0.1),
-                            lineWidth: 1
-                        )
+                .nighthawkBox(
+                    10,
+                    fill: Asset.Colors.Nighthawk.navy.color.opacity(enabled ? 1.0 : 0.5),
+                    line: Asset.Colors.Nighthawk.parmaviolet.color.opacity(enabled ? 0.3 : 0.1),
+                    drawnLine: Asset.Colors.Nighthawk.steelBorder.color.opacity(enabled ? 1.0 : 0.5)
                 )
         }
     }

@@ -37,16 +37,11 @@ extension DaoHubView {
         content()
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Asset.Colors.Nighthawk.navy.color.opacity(0.65))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(
-                        highlight ? Asset.Colors.Nighthawk.peach.color : Asset.Colors.Nighthawk.steelBorder.color,
-                        lineWidth: 1
-                    )
+            .nighthawkBox(
+                12,
+                style: .continuous,
+                fill: Asset.Colors.Nighthawk.navy.color.opacity(0.65),
+                line: highlight ? Asset.Colors.Nighthawk.peach.color : Asset.Colors.Nighthawk.steelBorder.color
             )
     }
 
@@ -56,7 +51,13 @@ extension DaoHubView {
             .foregroundColor(color)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .overlay(Capsule().strokeBorder(color, lineWidth: 1))
+            .overlay {
+                DrawnOrPlain { _ in
+                    Color.clear.nighthawkBox(10, line: color)
+                } plain: {
+                    Capsule().strokeBorder(color, lineWidth: 1)
+                }
+            }
     }
 
     func sectionTitle(_ text: String) -> some View {
@@ -162,7 +163,11 @@ extension DaoHubView {
                 .accessibilityLabel(L10n.Nighthawk.DaoHub.close)
             }
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Asset.Colors.Nighthawk.navy.color))
+            .nighthawkBox(
+                8,
+                fill: Asset.Colors.Nighthawk.navy.color,
+                drawnLine: Asset.Colors.Nighthawk.steelBorder.color
+            )
         }
     }
 }

@@ -6,7 +6,6 @@
 //
 
 import Generated
-import Models
 import SwiftUI
 import UIComponents
 
@@ -26,7 +25,7 @@ struct NighthawkTabBar: View {
     let onSelect: (Home.State.Tab) -> Void
     let disableSend: Bool
     var placement: NighthawkTabPlacement = .bottomBar
-    @ObservedObject private var themes = NighthawkThemeController.shared
+    @CurrentSketch private var sketch
 
     init(
         selectedTab: Home.State.Tab,
@@ -66,7 +65,7 @@ struct NighthawkTabBar: View {
     }
 
     private var leadingRail: some View {
-        // Pad outside the chrome so the wallpaper wordmark stays visible.
+        // Pad outside the chrome, so the ground of the screen shows above it.
         VStack(spacing: 4) {
             tabButtons
             Spacer(minLength: 0)
@@ -80,7 +79,9 @@ struct NighthawkTabBar: View {
     private var tabButtons: some View {
         tabButton(
             title: L10n.Nighthawk.HomeScreen.chat,
-            image: Image(systemName: "bubble.left.and.bubble.right"),
+            image: hasDrawnIcons
+                ? Asset.Assets.Icons.Sketch.chat.image
+                : Image(systemName: "bubble.left.and.bubble.right"),
             tab: .chat
         )
         tabButton(
@@ -96,7 +97,7 @@ struct NighthawkTabBar: View {
         tabButton(
             title: L10n.Nighthawk.DaoHub.title,
             // SF Symbol "person.3" — DAO Hub metaphor (open Apple SF Symbols).
-            image: Image(systemName: "person.3"),
+            image: hasDrawnIcons ? Asset.Assets.Icons.Sketch.dao.image : Image(systemName: "person.3"),
             tab: .daoHub
         )
         tabButton(
@@ -106,13 +107,23 @@ struct NighthawkTabBar: View {
         )
     }
 
+    private var hasDrawnIcons: Bool { sketch?.isPlain == false }
+
+    @ViewBuilder
     private var chromeBackground: some View {
-        Group {
-            if themes.theme.usesCyberpunkChrome {
-                Color(red: 0x05 / 255, green: 0x08 / 255, blue: 0x10 / 255, opacity: 0xC0 / 255)
-            } else {
-                Asset.Colors.Nighthawk.navy.color
-            }
+        if sketch == nil {
+            Asset.Colors.Nighthawk.navy.color
+        } else {
+            // The same ground as the screen, with one line between them.
+            StealthTheme.Colors.backgroundStart
+                .overlay(alignment: placement == .bottomBar ? .top : .trailing) {
+                    Color.clear
+                        .frame(
+                            width: placement == .leadingRail ? 1 : nil,
+                            height: placement == .bottomBar ? 1 : nil
+                        )
+                        .drawnRule(axis: placement == .bottomBar ? .horizontal : .vertical)
+                }
         }
     }
 
@@ -126,8 +137,7 @@ struct NighthawkTabBar: View {
             title: title,
             image: image,
             isSelected: selectedTab == tab,
-            placement: placement,
-            usesCyberpunkChrome: themes.theme.usesCyberpunkChrome
+            placement: placement
         )
         .frame(maxWidth: .infinity)
         .frame(minHeight: 44)
@@ -150,14 +160,7 @@ private struct TabBarItem: View {
     let image: Image
     let isSelected: Bool
     let placement: NighthawkTabPlacement
-    let usesCyberpunkChrome: Bool
-
-    private var unselectedColor: Color {
-        if usesCyberpunkChrome {
-            return Color(red: 0xE7 / 255, green: 0xEE / 255, blue: 0xF8 / 255)
-        }
-        return Asset.Colors.Nighthawk.textHeader.color
-    }
+    private let unselectedColor = Asset.Colors.Nighthawk.textHeader.color
 
     var body: some View {
         VStack {
@@ -187,12 +190,20 @@ private struct TabBarItem: View {
         // sits further right than a wide one (Settings).
         .frame(maxWidth: .infinity)
         .overlay(alignment: placement == .bottomBar ? .top : .leading) {
-            Rectangle()
-                .fill(
-                    isSelected
-                        ? Asset.Colors.Nighthawk.peach.color
-                        : .clear
-                )
+            DrawnOrPlain { sketch in
+                // A short, thick stroke in the middle of the edge.
+                if isSelected {
+                    SketchMark(sketch, axis: placement == .bottomBar ? .horizontal : .vertical)
+                        .padding(placement == .bottomBar ? .horizontal : .vertical, 14)
+                }
+            } plain: {
+                Rectangle()
+                    .fill(
+                        isSelected
+                            ? Asset.Colors.Nighthawk.peach.color
+                            : .clear
+                    )
+            }
                 .frame(
                     width: placement == .leadingRail ? 4 : nil,
                     height: placement == .bottomBar ? 4 : nil

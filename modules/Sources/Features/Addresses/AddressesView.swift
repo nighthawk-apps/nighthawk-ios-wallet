@@ -102,12 +102,7 @@ private extension AddressesView {
         }
         .frame(maxHeight: .infinity)
         .padding(22)
-        .background(Asset.Colors.Nighthawk.navy.color)
-        .cornerRadius(10)
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(Asset.Colors.Nighthawk.steelBorder.color, lineWidth: 1)
-        )
+        .nighthawkBox(10, fill: Asset.Colors.Nighthawk.navy.color, line: Asset.Colors.Nighthawk.steelBorder.color)
     }
 
     func qrCode(for qrText: String) -> Image {

@@ -32,12 +32,9 @@ struct CallRelayServerSection: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .padding(10)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(
-                            isValid ? Asset.Colors.Nighthawk.steelBorder.color : Asset.Colors.Nighthawk.error.color,
-                            lineWidth: 1
-                        )
+                .nighthawkBox(
+                    8,
+                    line: isValid ? Asset.Colors.Nighthawk.steelBorder.color : Asset.Colors.Nighthawk.error.color
                 )
                 .onChange(of: draft) { _, _ in
                     if entries != saved { notice = nil }

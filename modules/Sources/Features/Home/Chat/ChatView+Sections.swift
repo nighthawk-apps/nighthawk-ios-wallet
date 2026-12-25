@@ -31,6 +31,7 @@ extension ChatView {
                         Rectangle()
                             .fill(Asset.Colors.Nighthawk.steelBorder.color)
                             .frame(width: 1)
+                            .drawnRule(axis: .vertical)
                         channelThread
                     }
                 } else {
@@ -44,6 +45,7 @@ extension ChatView {
                         Rectangle()
                             .fill(Asset.Colors.Nighthawk.steelBorder.color)
                             .frame(width: 1)
+                            .drawnRule(axis: .vertical)
                         if store.selectedDmContact != nil {
                             VStack(spacing: 0) {
                                 dmConversationHeader
@@ -83,7 +85,7 @@ extension ChatView {
             }
             .padding(12)
         }
-        .background(Asset.Colors.Nighthawk.navy.color.opacity(0.8))
+        .background(barColor(Asset.Colors.Nighthawk.navy.color.opacity(0.8)))
     }
 
     var channelThread: some View {
@@ -115,7 +117,7 @@ extension ChatView {
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
         }
-        .background(Asset.Colors.Nighthawk.navy.color.opacity(0.8))
+        .background(barColor(Asset.Colors.Nighthawk.navy.color.opacity(0.8)))
     }
 
     func channelPill(_ channel: Chat.State.Channel) -> some View {
@@ -131,23 +133,28 @@ extension ChatView {
                     .foregroundColor(StealthTheme.Colors.onPrimary)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(chatSelectionPinkBright)
-                    .clipShape(Capsule())
+                    .nighthawkPill(fill: chatSelectionPinkBright)
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .frame(minHeight: 36)
-        .background(
-            RoundedRectangle(cornerRadius: 20)
-                .fill(isSelected ? chatSelectionPink.opacity(themes.theme.usesCyberpunkChrome ? 0.38 : 1.0) : Color.clear)
-                .overlay(
+        .modify {
+            if let sketch {
+                $0.drawnChoice(sketch, isPicked: isSelected)
+            } else {
+                $0.background(
                     RoundedRectangle(cornerRadius: 20)
-                        .stroke(
-                            isSelected ? chatSelectionPinkBright.opacity(0.55) : Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.3),
-                            lineWidth: 1
+                        .fill(isSelected ? chatSelectionPink : Color.clear)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 20)
+                                .stroke(
+                                    isSelected ? chatSelectionPinkBright.opacity(0.55) : Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.3),
+                                    lineWidth: 1
+                                )
                         )
                 )
-        )
+            }
+        }
     }
 }

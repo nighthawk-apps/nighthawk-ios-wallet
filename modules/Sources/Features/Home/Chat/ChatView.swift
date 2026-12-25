@@ -35,6 +35,7 @@ struct ChatView: View {
     @State var isPageVisible = false
     @State var listScroll = ChatListScroll()
     @ObservedObject var themes = NighthawkThemeController.shared
+    @CurrentSketch var sketch
     @ObservedObject var mesh = NighthawkMeshController.shared
     @Environment(\.nighthawkWindowWidth) var windowWidth
 
@@ -137,8 +138,8 @@ struct ChatView: View {
                 store.send(.dismissCallBannerTapped)
             }
         }
-        // Chat starts right under the status bar, over the wallpaper wordmark, to leave the
-        // most room for messages. Wallet, DEX, DAO and Settings keep the clearance.
+        // Chat starts right under the status bar, to leave the most room for messages.
+        // Wallet, DEX, DAO and Settings keep the clearance.
         .onAppear {
             store.send(.onAppear)
             isPageVisible = true
@@ -166,10 +167,13 @@ extension ChatView {
     var chatSelectionPinkBright: Color { themes.theme.secondaryAccentColor }
     var chatSelectionOnPink: Color { themes.theme.onSecondaryContainerColor }
 
+    /// The ground of a bar. In the two drawn themes the ground of the screen shows through.
     var chatBackdrop: Color {
-        themes.theme.usesCyberpunkChrome
-            ? Color.black.opacity(0.45)
-            : Asset.Colors.Nighthawk.darkNavy.color
+        sketch == nil ? Asset.Colors.Nighthawk.darkNavy.color : .clear
+    }
+
+    func barColor(_ plain: Color) -> Color {
+        sketch == nil ? plain : .clear
     }
 
     var privacyRouteLabel: String {
@@ -191,13 +195,19 @@ extension ChatView {
                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
                         .foregroundColor(store.selectedTab == tab ? chatSelectionOnPink : Asset.Colors.Nighthawk.parmaviolet.color)
                         .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                        .padding(.vertical, 8)
-                        .background(
-                            store.selectedTab == tab
-                                ? chatSelectionPink.opacity(themes.theme.usesCyberpunkChrome ? 0.38 : 1.0)
-                                : Color.clear
-                        )
+                        .modify {
+                            if let sketch {
+                                $0
+                                    .frame(minHeight: 36)
+                                    .drawnChoice(sketch, isPicked: store.selectedTab == tab)
+                                    .frame(minHeight: 48)
+                            } else {
+                                $0
+                                    .frame(minHeight: 44)
+                                    .padding(.vertical, 8)
+                                    .background(store.selectedTab == tab ? chatSelectionPink : Color.clear)
+                            }
+                        }
                         .contentShape(Rectangle())
                 }
             }
@@ -240,8 +250,9 @@ extension ChatView {
                 }
             }
         }
+        .padding(.leading, sketch == nil ? 0 : 12)
         .padding(.trailing, 4)
-        .background(Asset.Colors.Nighthawk.navy.color.opacity(0.55))
+        .background(barColor(Asset.Colors.Nighthawk.navy.color.opacity(0.55)))
         .sheet(isPresented: $showPeers) {
             connectionInfoSheet
                 .presentationDetents([.medium, .large])
@@ -319,9 +330,12 @@ extension ChatView {
                     .padding(.top, 8)
                 ForEach(peerSlots, id: \.index) { slot in
                     HStack(spacing: 8) {
-                        Circle()
-                            .fill(slot.connected ? StealthTheme.Colors.statusSuccess : Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.5))
-                            .frame(width: 8, height: 8)
+                        StatusDot(
+                            color: slot.connected
+                                ? StealthTheme.Colors.statusSuccess
+                                : Asset.Colors.Nighthawk.parmaviolet.color.opacity(0.5),
+                            size: 8
+                        )
                         Text("\(slot.index)")
                             .font(.custom(FontFamily.PulpDisplay.regular.name, size: 12))
                             .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
@@ -338,6 +352,7 @@ extension ChatView {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(chatBackdrop)
+        .drawnGround()
     }
 
     var connectionStatusBody: some View {
@@ -472,9 +487,7 @@ extension ChatView {
     }
 
     var connectionDot: some View {
-        Circle()
-            .fill(connectionColor)
-            .frame(width: 8, height: 8)
+        StatusDot(color: connectionColor, size: 8)
     }
 
     var connectionColor: Color {
@@ -486,9 +499,7 @@ extension ChatView {
     }
 
     func statusDot(for status: Chat.State.EmbeddedNodeStatus) -> some View {
-        Circle()
-            .fill(embeddedNodeColor(for: status))
-            .frame(width: 8, height: 8)
+        StatusDot(color: embeddedNodeColor(for: status), size: 8)
     }
 
     func embeddedNodeColor(for status: Chat.State.EmbeddedNodeStatus) -> Color {
@@ -579,8 +590,10 @@ extension ChatView {
 }
 
 extension ChatView {
-    /// Keeps Channels / Direct below the wallpaper NIGHTHAWK wordmark.
+    /// The space above Channels / Direct. It comes from the wordmark of a wallpaper that Cyberpunk
+    /// had, and the plain themes keep it.
     var chatWordmarkClearance: CGFloat {
+        guard sketch == nil else { return 8 }
         #if canImport(UIKit)
         let window = UIApplication.shared.connectedScenes
             .compactMap { ($0 as? UIWindowScene)?.keyWindow }

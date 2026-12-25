@@ -148,7 +148,7 @@ private extension DaoTxFlowView {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Asset.Colors.Nighthawk.navy.color.opacity(0.5)))
+            .nighthawkBox(8, fill: Asset.Colors.Nighthawk.navy.color.opacity(0.5), drawnLine: Asset.Colors.Nighthawk.steelBorder.color)
         }
         .frame(maxWidth: .infinity)
     }
@@ -288,18 +288,16 @@ private extension DaoTxFlowView {
                     }
                 }
                 Spacer()
-                Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .foregroundColor(selected ? Asset.Colors.Nighthawk.peach.color : Asset.Colors.Nighthawk.textMuted.color)
+                DrawnOrPlain { _ in
+                    RadioMark(isPicked: selected)
+                } plain: {
+                    Image(systemName: selected ? "largecircle.fill.circle" : "circle")
+                        .foregroundColor(selected ? Asset.Colors.Nighthawk.peach.color : Asset.Colors.Nighthawk.textMuted.color)
+                }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(
-                        selected ? Asset.Colors.Nighthawk.peach.color : Asset.Colors.Nighthawk.steelBorder.color,
-                        lineWidth: 1
-                    )
-            )
+            .nighthawkBox(8, line: selected ? Asset.Colors.Nighthawk.peach.color : Asset.Colors.Nighthawk.steelBorder.color)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

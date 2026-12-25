@@ -67,7 +67,7 @@ public struct AdvancedView: View {
                     Text(L10n.Nighthawk.SettingsTab.Advanced.Sounds.title)
                         .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
                 }
-                .toggleStyle(SwitchToggleStyle(tint: Asset.Colors.Nighthawk.peach.color))
+                .toggleStyle(.nighthawk)
 
                 Text(L10n.Nighthawk.SettingsTab.Advanced.Mesh.title)
                     .subtitleMedium(color: Asset.Colors.Nighthawk.parmaviolet.color)
@@ -84,7 +84,7 @@ public struct AdvancedView: View {
                     Text(L10n.Nighthawk.SettingsTab.Advanced.Mesh.title)
                         .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
                 }
-                .toggleStyle(SwitchToggleStyle(tint: Asset.Colors.Nighthawk.peach.color))
+                .toggleStyle(.nighthawk)
 
                 Text(mesh.statusLine)
                     .paragraphMedium(color: Asset.Colors.Nighthawk.parmaviolet.color)
@@ -173,7 +173,7 @@ private extension AdvancedView {
             Text(L10n.Nighthawk.SettingsTab.Advanced.UnifOmr.title)
                 .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
         }
-        .toggleStyle(SwitchToggleStyle(tint: Asset.Colors.Nighthawk.peach.color))
+        .toggleStyle(.nighthawk)
         .padding(.vertical, 8)
 
         Text(L10n.Nighthawk.SettingsTab.Advanced.UnifOmr.subtitle)
@@ -192,7 +192,7 @@ private extension AdvancedView {
             Text(L10n.Nighthawk.SettingsTab.Advanced.DisableDirect.title)
                 .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
         }
-        .toggleStyle(SwitchToggleStyle(tint: Asset.Colors.Nighthawk.peach.color))
+        .toggleStyle(.nighthawk)
         .padding(.vertical, 8)
 
         Text(L10n.Nighthawk.SettingsTab.Advanced.DisableDirect.detail)

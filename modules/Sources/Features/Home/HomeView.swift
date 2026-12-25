@@ -294,7 +294,7 @@ private extension HomeView {
                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(Capsule().fill(StealthTheme.Colors.primary))
+                .nighthawkPill(fill: StealthTheme.Colors.primary)
                 .foregroundColor(StealthTheme.Colors.onPrimary)
 
                 Button(L10n.Nighthawk.Calls.decline) {
@@ -304,7 +304,7 @@ private extension HomeView {
                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(Capsule().stroke(StealthTheme.Colors.statusDanger.opacity(0.65), lineWidth: 1))
+                .nighthawkPill(line: StealthTheme.Colors.statusDanger.opacity(0.65))
                 .foregroundColor(StealthTheme.Colors.statusDanger)
 
             case .outgoing, .active:
@@ -315,7 +315,7 @@ private extension HomeView {
                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(Capsule().fill(StealthTheme.Colors.statusDanger))
+                .nighthawkPill(fill: StealthTheme.Colors.statusDanger)
                 .foregroundColor(StealthTheme.Colors.onDanger)
 
             case .ended:

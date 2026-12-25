@@ -28,6 +28,7 @@ public struct DisplayView: View {
                 Divider()
                     .frame(height: 1)
                     .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                    .drawnRule()
                     .padding(.vertical, 8)
 
                 fiatSection
@@ -78,6 +79,7 @@ private extension DisplayView {
                         Text(detail)
                             .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
                     }
+                    ThemeSwatch(theme: option)
                 }
 
                 Spacer()

@@ -43,19 +43,13 @@ struct CallVideoStripView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: 10))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(StealthTheme.Colors.border, lineWidth: 1)
-            )
+            .nighthawkBox(10, line: StealthTheme.Colors.border, isLineInside: false)
 
             if localVideoEnabled, let previewSession {
                 LocalCapturePreviewView(session: previewSession)
                     .frame(width: 84, height: 112)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .stroke(StealthTheme.Colors.primary.opacity(0.8), lineWidth: 1)
-                    )
+                    .nighthawkBox(8, line: StealthTheme.Colors.primary.opacity(0.8), isLineInside: false)
                     .padding(8)
             }
         }

@@ -104,9 +104,7 @@ private extension WalletView {
     }
 
     var syncStatusDot: some View {
-        Circle()
-            .fill(syncStatusColor)
-            .frame(width: 14, height: 14)
+        StatusDot(color: syncStatusColor, size: 14)
             .accessibilityLabel(syncStatusAccessibilityLabel)
     }
 
@@ -169,14 +167,7 @@ private extension WalletView {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(accent.opacity(0.14))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(accent.opacity(0.45), lineWidth: 1)
-            )
+            .nighthawkBox(8, fill: accent.opacity(0.14), line: accent.opacity(0.45))
             .padding(.horizontal, 25)
             .padding(.bottom, 6)
             .accessibilityIdentifier("nighthawk.wallet.stalenessBanner")
@@ -211,13 +202,10 @@ private extension WalletView {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(StealthTheme.Colors.statusWarning.opacity(0.14))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(StealthTheme.Colors.statusWarning.opacity(0.5), lineWidth: 1)
+            .nighthawkBox(
+                8,
+                fill: StealthTheme.Colors.statusWarning.opacity(0.14),
+                line: StealthTheme.Colors.statusWarning.opacity(0.5)
             )
             .padding(.horizontal, 25)
             .padding(.bottom, 6)
@@ -345,25 +333,7 @@ private extension WalletView {
                 Button {
                     store.balanceViewType = viewType
                 } label: {
-                    Circle()
-                        .strokeBorder(
-                            strokeColor(
-                                for: store.balanceViewType,
-                                isSelected: viewType == store.balanceViewType
-                            ),
-                            lineWidth: 3
-                        )
-                        .background(
-                            Circle()
-                                .fill(
-                                    fillColor(
-                                        for: store.balanceViewType,
-                                        isSelected: viewType == store.balanceViewType
-                                    )
-                                )
-                                .frame(width: 10, height: 10)
-                        )
-                        .frame(width: 16, height: 16)
+                    PageDot(isOpen: viewType == store.balanceViewType)
                 }
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -372,14 +342,6 @@ private extension WalletView {
                 .accessibilityIdentifier("nighthawk.wallet.balance.\(viewType == .hidden ? "hidden" : "total")")
             }
         }
-    }
-
-    func fillColor(for viewType: BalanceView.ViewType, isSelected: Bool) -> Color {
-        isSelected ? Asset.Colors.Nighthawk.peach.color : Asset.Colors.Nighthawk.textMuted.color
-    }
-
-    func strokeColor(for viewType: BalanceView.ViewType, isSelected: Bool) -> Color {
-        isSelected ? Asset.Colors.Nighthawk.parmaviolet.color : .clear
     }
 
     var walletActionRow: some View {
@@ -409,10 +371,7 @@ private extension WalletView {
         enabled: Bool,
         action: @escaping () -> Void
     ) -> some View {
-        // Same selected-chip shape as Chat channels and direct messages.
-        let chipShape = RoundedRectangle(cornerRadius: 8, style: .continuous)
-        let teal = StealthTheme.Colors.primary
-        return Button(action: action) {
+        Button(action: action) {
             Text(title)
                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
                 .foregroundColor(
@@ -423,14 +382,7 @@ private extension WalletView {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
                 .padding(.horizontal, 10)
-                .background(
-                    chipShape
-                        .fill(teal.opacity(enabled ? 0.38 : 0.18))
-                )
-                .overlay(
-                    chipShape
-                        .strokeBorder(teal.opacity(enabled ? 0.55 : 0.28), lineWidth: 1)
-                )
+                .moneyChip(isEnabled: enabled)
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
@@ -490,13 +442,11 @@ private extension WalletView {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Asset.Colors.Nighthawk.navy.color.opacity(0.75))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(Asset.Colors.Nighthawk.steelBorder.color, lineWidth: 1)
+            .nighthawkBox(
+                8,
+                style: .continuous,
+                fill: Asset.Colors.Nighthawk.navy.color.opacity(0.75),
+                line: Asset.Colors.Nighthawk.steelBorder.color
             )
         }
         .buttonStyle(.plain)
@@ -537,6 +487,7 @@ private extension WalletView {
                         Divider()
                             .frame(height: 2)
                             .overlay(Asset.Colors.Nighthawk.navy.color)
+                            .drawnRule()
                     }
 
                     Button(action: { store.send(.viewTransactionHistoryTapped) }) {

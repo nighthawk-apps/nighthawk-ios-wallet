@@ -77,8 +77,7 @@ struct WalletCompanionPane: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Asset.Colors.Nighthawk.navy.color)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .nighthawkBox(12, fill: Asset.Colors.Nighthawk.navy.color, drawnLine: Asset.Colors.Nighthawk.steelBorder.color)
     }
 
     private func receiveCard(_ address: String) -> some View {
@@ -99,8 +98,7 @@ struct WalletCompanionPane: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Asset.Colors.Nighthawk.navy.color)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .nighthawkBox(12, fill: Asset.Colors.Nighthawk.navy.color, drawnLine: Asset.Colors.Nighthawk.steelBorder.color)
     }
 
     private func selectedDetail(_ event: WalletEvent) -> some View {
@@ -157,7 +155,6 @@ struct WalletCompanionPane: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Asset.Colors.Nighthawk.navy.color)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .nighthawkBox(12, fill: Asset.Colors.Nighthawk.navy.color, drawnLine: Asset.Colors.Nighthawk.steelBorder.color)
     }
 }

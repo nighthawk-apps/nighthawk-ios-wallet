@@ -30,7 +30,7 @@ public struct ChatSettingsView: View {
                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 15))
                     .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
             }
-            .tint(Asset.Colors.Nighthawk.peach.color)
+            .toggleStyle(.nighthawk)
             .onChange(of: allowFud) { _, enabled in
                 FudPreferences.setEnabled(enabled)
             }
@@ -100,6 +100,7 @@ public struct ChatSettingsView: View {
                 Divider()
                     .frame(height: 1)
                     .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                    .drawnRule()
                     .padding(.vertical, 8)
 
                 // Channel privacy labelling — public #channels are plaintext on the wire.
@@ -112,6 +113,7 @@ public struct ChatSettingsView: View {
                 Divider()
                     .frame(height: 1)
                     .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                    .drawnRule()
                     .padding(.vertical, 8)
 
                 // Encrypted Contacts (DM) section
@@ -224,6 +226,7 @@ public struct ChatSettingsView: View {
                                 Divider()
                                     .frame(height: 1)
                                     .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                                    .drawnRule()
                             }
                         }
                     }
@@ -241,6 +244,7 @@ public struct ChatSettingsView: View {
                 Divider()
                     .frame(height: 1)
                     .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                    .drawnRule()
                     .padding(.vertical, 8)
 
                 // Apply button
@@ -315,13 +319,10 @@ private extension ChatSettingsView {
             }
         }
         .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(Asset.Colors.Nighthawk.navy.color.opacity(0.6))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(Asset.Colors.Nighthawk.steelBorder.color, lineWidth: 1)
+        .nighthawkBox(
+            10,
+            fill: Asset.Colors.Nighthawk.navy.color.opacity(0.6),
+            line: Asset.Colors.Nighthawk.steelBorder.color
         )
     }
 
@@ -347,7 +348,7 @@ private extension ChatSettingsView {
             Spacer()
 
             Toggle("", isOn: isOn)
-                .tint(Asset.Colors.Nighthawk.peach.color)
+                .toggleStyle(.nighthawk(showsLabel: false))
                 .labelsHidden()
         }
         .padding(.vertical, 8)

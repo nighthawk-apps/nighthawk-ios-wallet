@@ -29,6 +29,7 @@ struct FlowSyncWaveView: View {
     @State private var lastIngestStep: Int = -1
     @State private var lastSampleTime: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @CurrentSketch private var sketch
 
     private static let sidePadding: CGFloat = 12
     private static let graphHeight: CGFloat = 60
@@ -38,6 +39,7 @@ struct FlowSyncWaveView: View {
     private static let maxPitch: CGFloat = 12
     private static let midlineGap: CGFloat = 8
     private static let emptyAlpha = 0.22
+    private static let emptyDabAlpha = 0.16
     private static let oldAlpha = 0.78
     private static let scanAlpha = 0.55
     private static let scanTail = 4
@@ -145,7 +147,12 @@ struct FlowSyncWaveView: View {
         var midline = Path()
         midline.move(to: CGPoint(x: 0, y: midY))
         midline.addLine(to: CGPoint(x: width, y: midY))
-        ctx.stroke(midline, with: .color(networkColor.opacity(0.35)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+        if let sketch {
+            let line = sketch.line(from: CGPoint(x: 0, y: midY), to: CGPoint(x: width, y: midY))
+            ctx.draw(line, sketch, color: StealthTheme.Colors.border, width: 1.2)
+        } else {
+            ctx.stroke(midline, with: .color(networkColor.opacity(0.35)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+        }
 
         for (index, column) in shown.enumerated() {
             let age = shown.count - 1 - index
@@ -171,6 +178,20 @@ struct FlowSyncWaveView: View {
                     let color = half.color
                     let filled = half.filled
                     let y = half.y
+                    if let sketch {
+                        // Short dabs of chalk or pencil instead of dots.
+                        let alpha = filled ? (newest ? 1 : Self.oldAlpha) : (row == 0 ? scanned : 0)
+                        ctx.drawDab(
+                            sketch,
+                            at: CGPoint(x: x, y: y),
+                            length: pitch * 0.36,
+                            width: min(rowPitch * 0.5, pitch * 0.46),
+                            color: alpha > 0
+                                ? color.opacity(alpha)
+                                : StealthTheme.Colors.textMuted.opacity(Self.emptyDabAlpha)
+                        )
+                        continue
+                    }
                     let dotRadius = filled && newest ? radius * 1.15 : radius
                     let dot = Path(
                         ellipseIn: CGRect(

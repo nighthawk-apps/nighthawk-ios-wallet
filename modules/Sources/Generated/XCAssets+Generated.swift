@@ -81,6 +81,10 @@ public enum Asset {
                 public static let visible = ImageAsset(name: "visible")
                 public static let wallet = ImageAsset(name: "wallet")
             }
+            public enum Sketch {
+                public static let chat = ImageAsset(name: "sketch_chat")
+                public static let dao = ImageAsset(name: "sketch_dao")
+            }
         }
     }
     public enum Colors {
@@ -157,7 +161,8 @@ public final class ColorAsset {
         }
     }
 
-    public static var usesCyberpunkPalette: Bool { paletteOverride == .cyberpunk }
+    /// The palettes of the two themes that are drawn by hand.
+    static var isDrawn: Bool { paletteOverride == .cyberpunk || paletteOverride == .paper }
 
     #if os(macOS)
     public typealias SystemColor = NSColor
@@ -379,7 +384,25 @@ public struct ImageAsset {
 
     public var image: Image {
         let bundle = BundleToken.bundle
+        if ColorAsset.isDrawn, Self.unevenNames.contains(name), !Self.increasesContrast {
+            return Image("sketch_\(name)", bundle: bundle)
+        }
         return Image(name, bundle: bundle)
+    }
+
+    /// Icons that also come with a slightly uneven edge, for the two themes that are drawn by hand.
+    static let unevenNames: Set<String> = [
+        "about", "backup", "boxed_qr_code", "check", "checked", "chevron_left", "chevron_right", "copy",
+        "double_check", "error", "failed", "hidden", "memo", "nhQrCode", "notifications", "piggy", "received",
+        "security", "sent", "settings", "swipe", "transfer", "unchecked", "visible", "wallet"
+    ]
+
+    private static var increasesContrast: Bool {
+        #if os(iOS) || os(tvOS)
+        return UIAccessibility.isDarkerSystemColorsEnabled
+        #else
+        return false
+        #endif
     }
 }
 

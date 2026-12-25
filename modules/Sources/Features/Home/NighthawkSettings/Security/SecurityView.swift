@@ -22,6 +22,7 @@ public struct SecurityView: View {
                 Divider()
                     .frame(height: 1)
                     .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                    .drawnRule()
 
                 pinLockSection
 
@@ -54,7 +55,7 @@ private extension SecurityView {
                         .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
                         .lineSpacing(6)
                 }
-                .toggleStyle(SwitchToggleStyle(tint: Asset.Colors.Nighthawk.peach.color))
+                .toggleStyle(.nighthawk)
             } else {
                 Text(L10n.Nighthawk.SettingsTab.Security.biometricsUnavailable)
                     .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
@@ -128,13 +129,7 @@ private extension SecurityView {
 
             HStack(spacing: 12) {
                 ForEach(0..<SecurityPinStore.pinLength, id: \.self) { idx in
-                    Circle()
-                        .fill(
-                            idx < store.pinInput.count
-                                ? Asset.Colors.Nighthawk.peach.color
-                                : Asset.Colors.Nighthawk.steelBorder.color
-                        )
-                        .frame(width: 14, height: 14)
+                    PinDot(isFilled: idx < store.pinInput.count)
                 }
             }
             .padding(.vertical, 4)
@@ -150,13 +145,10 @@ private extension SecurityView {
             .textContentType(.oneTimeCode)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Asset.Colors.Nighthawk.navy.color)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(Asset.Colors.Nighthawk.steelBorder.color, lineWidth: 1)
+            .nighthawkBox(
+                8,
+                fill: Asset.Colors.Nighthawk.navy.color,
+                line: Asset.Colors.Nighthawk.steelBorder.color
             )
             .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
 
@@ -179,13 +171,10 @@ private extension SecurityView {
             }
         }
         .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(Asset.Colors.Nighthawk.navy.color.opacity(0.65))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(Asset.Colors.Nighthawk.steelBorder.color, lineWidth: 1)
+        .nighthawkBox(
+            10,
+            fill: Asset.Colors.Nighthawk.navy.color.opacity(0.65),
+            line: Asset.Colors.Nighthawk.steelBorder.color
         )
     }
 

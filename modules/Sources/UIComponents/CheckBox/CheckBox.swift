@@ -25,18 +25,10 @@ public struct CheckBox<Label>: View where Label: View {
             isChecked.wrappedValue.toggle()
         } label: {
             HStack(alignment: .center, spacing: 10) {
-                Group {
-                    if isChecked.wrappedValue {
-                        Asset.Assets.Icons.Nighthawk.checked.image
-                            .resizable()
-                            .renderingMode(.template)
-                            .foregroundColor(Asset.Colors.Nighthawk.peach.color)
-                    } else {
-                        Asset.Assets.Icons.Nighthawk.unchecked.image
-                            .resizable()
-                            .renderingMode(.template)
-                            .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                    }
+                DrawnOrPlain { sketch in
+                    drawnMark(sketch)
+                } plain: {
+                    plainMark
                 }
                 .scaledToFit()
                 .frame(width: 18, height: 18)
@@ -50,5 +42,32 @@ public struct CheckBox<Label>: View where Label: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+    private var plainMark: some View {
+        Group {
+            if isChecked.wrappedValue {
+                Asset.Assets.Icons.Nighthawk.checked.image
+                    .resizable()
+                    .renderingMode(.template)
+                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+            } else {
+                Asset.Assets.Icons.Nighthawk.unchecked.image
+                    .resizable()
+                    .renderingMode(.template)
+                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
+            }
+        }
+    }
+
+    private func drawnMark(_ sketch: Sketch) -> some View {
+        let color = isChecked.wrappedValue
+            ? Asset.Colors.Nighthawk.peach.color
+            : Asset.Colors.Nighthawk.parmaviolet.color
+        return ZStack {
+            SketchBox(sketch: sketch, corner: 3, line: color)
+            if isChecked.wrappedValue {
+                SketchStroke(sketch: sketch, figure: .tick, color: color, width: 2.4)
+            }
+        }
     }
 }

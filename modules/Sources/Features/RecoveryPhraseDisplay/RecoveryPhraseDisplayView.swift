@@ -167,18 +167,13 @@ private extension RecoveryPhraseDisplayView {
             }
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Asset.Colors.Nighthawk.navy.color.opacity(0.65))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(
-                    store.isQuizPassed
-                        ? StealthTheme.Colors.statusSuccess.opacity(0.6)
-                        : Asset.Colors.Nighthawk.steelBorder.color,
-                    lineWidth: 1
-                )
+        .nighthawkBox(
+            10,
+            style: .continuous,
+            fill: Asset.Colors.Nighthawk.navy.color.opacity(0.65),
+            line: store.isQuizPassed
+                ? StealthTheme.Colors.statusSuccess.opacity(0.6)
+                : Asset.Colors.Nighthawk.steelBorder.color
         )
     }
 

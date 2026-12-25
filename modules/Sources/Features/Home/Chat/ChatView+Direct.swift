@@ -32,9 +32,7 @@ extension ChatView {
                     .foregroundColor(Asset.Colors.Nighthawk.peach.color)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
-                    .background(
-                        Capsule().fill(Asset.Colors.Nighthawk.peach.color.opacity(0.15))
-                    )
+                    .nighthawkPill(tint: Asset.Colors.Nighthawk.peach.color)
                 }
 
                 Spacer()
@@ -55,7 +53,7 @@ extension ChatView {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
-                .background(Asset.Colors.Nighthawk.navy.color.opacity(0.5))
+                .background(barColor(Asset.Colors.Nighthawk.navy.color.opacity(0.5)))
             }
 
             if store.dmContacts.isEmpty {
@@ -110,14 +108,13 @@ extension ChatView {
         let isSelected = store.selectedDmContact?.id == contact.id
         let peerNhid = resolvedPeerNhid(for: contact)
         return HStack(spacing: 14) {
-            Circle()
-                .fill(chatSelectionPink.opacity(0.45))
-                .frame(width: 44, height: 44)
-                .overlay(
-                    Text(String(contact.contactLabel.prefix(1)).uppercased())
-                        .font(.custom(FontFamily.PulpDisplay.bold.name, size: 18))
-                        .foregroundColor(chatSelectionPinkBright)
-                )
+            initial(
+                of: contact,
+                size: 44,
+                fontSize: 18,
+                color: chatSelectionPinkBright,
+                fill: chatSelectionPink.opacity(0.45)
+            )
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
@@ -155,17 +152,41 @@ extension ChatView {
                 if let unread = convo?.unreadCount, unread > 0 {
                     Text("\(unread)")
                         .font(.custom(FontFamily.PulpDisplay.bold.name, size: 11))
-                        .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                        .foregroundColor(sketch == nil ? Asset.Colors.Nighthawk.textHeader.color : StealthTheme.Colors.onPrimary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(chatSelectionPinkBright)
-                        .clipShape(Capsule())
+                        .nighthawkPill(fill: chatSelectionPinkBright)
                 }
             }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(isSelected ? chatSelectionPink.opacity(themes.theme.usesCyberpunkChrome ? 0.32 : 0.4) : Color.clear)
+        .background(isSelected ? chatSelectionPink.opacity(0.4) : Color.clear)
+    }
+
+    /// The first letter of a name in a disc. The two drawn themes have a ring in the color of the name.
+    private func initial(
+        of contact: DmContact,
+        size: CGFloat,
+        fontSize: CGFloat,
+        color: Color,
+        fill: Color
+    ) -> some View {
+        let ink = sketch == nil
+            ? color
+            : ChatNickColor.foreground(sender: contact.contactLabel, isOutgoing: false, theme: themes.theme)
+        return DrawnOrPlain { sketch in
+            SketchRing(sketch, color: ink)
+        } plain: {
+            Circle()
+                .fill(fill)
+        }
+        .frame(width: size, height: size)
+        .overlay(
+            Text(String(contact.contactLabel.prefix(1)).uppercased())
+                .font(.custom(FontFamily.PulpDisplay.bold.name, size: fontSize))
+                .foregroundColor(ink)
+        )
     }
 
     func requestCallPermissions(video: Bool, onGranted: @escaping (_ cameraGranted: Bool) -> Void) {
@@ -207,9 +228,7 @@ extension ChatView {
 
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Circle()
-                        .fill(statusColor)
-                        .frame(width: 9, height: 9)
+                    StatusDot(color: statusColor, size: 9)
                     Image(systemName: store.callVideo ? "video.fill" : "phone.fill")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(accentColor)
@@ -258,7 +277,7 @@ extension ChatView {
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 7)
-                                    .background(Capsule().fill(StealthTheme.Colors.primary))
+                                    .nighthawkPill(fill: StealthTheme.Colors.primary)
                                     .foregroundColor(StealthTheme.Colors.onPrimary)
                             }
                             Button {
@@ -270,7 +289,7 @@ extension ChatView {
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 7)
-                                    .background(Capsule().stroke(StealthTheme.Colors.border, lineWidth: 1))
+                                    .nighthawkPill(line: StealthTheme.Colors.border)
                                     .foregroundColor(StealthTheme.Colors.textHeader)
                             }
                         } else {
@@ -283,7 +302,7 @@ extension ChatView {
                                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 7)
-                                    .background(Capsule().fill(StealthTheme.Colors.primary))
+                                    .nighthawkPill(fill: StealthTheme.Colors.primary)
                                     .foregroundColor(StealthTheme.Colors.onPrimary)
                             }
                         }
@@ -295,7 +314,7 @@ extension ChatView {
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 7)
-                                .background(Capsule().stroke(StealthTheme.Colors.statusDanger.opacity(0.65), lineWidth: 1))
+                                .nighthawkPill(line: StealthTheme.Colors.statusDanger.opacity(0.65))
                                 .foregroundColor(StealthTheme.Colors.statusDanger)
                         }
 
@@ -310,7 +329,7 @@ extension ChatView {
                             .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 7)
-                            .background(Capsule().stroke(StealthTheme.Colors.border, lineWidth: 1))
+                            .nighthawkPill(line: StealthTheme.Colors.border)
                             .foregroundColor(StealthTheme.Colors.textHeader)
                         }
 
@@ -325,7 +344,7 @@ extension ChatView {
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 7)
-                                .background(Capsule().stroke(StealthTheme.Colors.border, lineWidth: 1))
+                                .nighthawkPill(line: StealthTheme.Colors.border)
                                 .foregroundColor(StealthTheme.Colors.textHeader)
                             }
                         }
@@ -338,7 +357,7 @@ extension ChatView {
                                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 12))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 7)
-                                .background(Capsule().fill(StealthTheme.Colors.statusDanger))
+                                .nighthawkPill(fill: StealthTheme.Colors.statusDanger)
                                 .foregroundColor(StealthTheme.Colors.onDanger)
                         }
 
@@ -354,11 +373,12 @@ extension ChatView {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(StealthTheme.Colors.surfaceVariant.opacity(themes.theme.usesCyberpunkChrome ? 0.85 : 1.0))
+            .background(StealthTheme.Colors.surfaceVariant)
             .overlay(
                 Rectangle()
                     .fill(StealthTheme.Colors.border)
-                    .frame(height: 1),
+                    .frame(height: 1)
+                    .drawnRule(),
                 alignment: .bottom
             )
         }
@@ -392,11 +412,12 @@ extension ChatView {
             .frame(height: 176)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(StealthTheme.Colors.surfaceVariant.opacity(themes.theme.usesCyberpunkChrome ? 0.8 : 0.95))
+            .background(StealthTheme.Colors.surfaceVariant.opacity(0.95))
             .overlay(
                 Rectangle()
                     .fill(StealthTheme.Colors.border)
-                    .frame(height: 1),
+                    .frame(height: 1)
+                    .drawnRule(),
                 alignment: .bottom
             )
     }
@@ -487,6 +508,7 @@ extension ChatView {
 
                         Divider()
                             .overlay(StealthTheme.Colors.border)
+                            .drawnRule()
 
                         Button(role: .destructive) {
                             confirmsDeleteThread = true
@@ -536,14 +558,13 @@ extension ChatView {
                     "\(NighthawkIdentityBridge.shortNhid($0)) · \(L10n.Nighthawk.Chat.e2eEncrypted)"
                 } ?? L10n.Nighthawk.Chat.e2eEncrypted
 
-                Circle()
-                    .fill(StealthTheme.Colors.primary.opacity(0.2))
-                    .frame(width: 32, height: 32)
-                    .overlay(
-                        Text(String(contact.contactLabel.prefix(1)).uppercased())
-                            .font(.custom(FontFamily.PulpDisplay.bold.name, size: 14))
-                            .foregroundColor(StealthTheme.Colors.primary)
-                    )
+                initial(
+                    of: contact,
+                    size: 32,
+                    fontSize: 14,
+                    color: StealthTheme.Colors.primary,
+                    fill: StealthTheme.Colors.primary.opacity(0.2)
+                )
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 4) {
@@ -628,12 +649,22 @@ extension ChatView {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(StealthTheme.Colors.surfaceVariant.opacity(themes.theme.usesCyberpunkChrome ? 0.8 : 1.0))
-        .overlay(
-            Rectangle()
-                .fill(StealthTheme.Colors.border)
-                .frame(height: 1),
-            alignment: .bottom
-        )
+        .modify {
+            if sketch == nil {
+                $0
+                    .background(StealthTheme.Colors.surfaceVariant)
+                    .overlay(
+                        Rectangle()
+                            .fill(StealthTheme.Colors.border)
+                            .frame(height: 1)
+                            .drawnRule(),
+                        alignment: .bottom
+                    )
+            } else {
+                $0
+                    .nighthawkBox(10, fill: StealthTheme.Colors.surfaceVariant, line: StealthTheme.Colors.border)
+                    .padding(.horizontal, 8)
+            }
+        }
     }
 }

@@ -30,14 +30,11 @@ public struct TransactionStatusView: View {
         }
         .padding(.horizontal, 16)
         .frame(height: 26)
-        .background(Asset.Colors.Nighthawk.navy.color)
-        .cornerRadius(13)
-        .overlay(
-            RoundedRectangle(cornerRadius: 13)
-                .strokeBorder(
-                    Asset.Colors.Nighthawk.parmaviolet.color,
-                    style: StrokeStyle(lineWidth: 1, dash: [4])
-                )
+        .nighthawkBox(
+            13,
+            fill: Asset.Colors.Nighthawk.navy.color,
+            line: Asset.Colors.Nighthawk.parmaviolet.color,
+            dash: [4]
         )
     }
 }

@@ -33,11 +33,10 @@ struct NighthawkAlertModifier<NighthawkAlertContent: View>: ViewModifier {
                 self.content()
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Asset.Colors.Nighthawk.darkNavy.color)
-                    .cornerRadius(10)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10)
-                            .strokeBorder(Asset.Colors.Nighthawk.steelBorder.color, lineWidth: 1)
+                    .nighthawkBox(
+                        10,
+                        fill: Asset.Colors.Nighthawk.darkNavy.color,
+                        line: Asset.Colors.Nighthawk.steelBorder.color
                     )
                     .padding(24)
                     .padding(.bottom)

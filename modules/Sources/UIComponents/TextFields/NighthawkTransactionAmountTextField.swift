@@ -6,6 +6,7 @@
 //
 
 import Generated
+import Models
 import SwiftUI
 import Utils
 
@@ -23,7 +24,7 @@ public struct NighthawkTransactionAmountTextField: UIViewRepresentable {
         let view = DrkAmountRenderingView(tokenName: tokenName, decimalSeparator: decimalSeparator)
         view.delegate = context.coordinator
         view.backgroundColor = .clear
-        view.textColor = Asset.Colors.Nighthawk.textHeader.systemColor
+        view.textColor = Asset.Colors.Nighthawk.textHeader.labelColor
         view.font = FontFamily.PulpDisplay.medium.font(size: 28)
         view.textAlignment = .center
         view.setContentHuggingPriority(.defaultHigh, for: .vertical)
@@ -62,7 +63,7 @@ public class DrkAmountRenderingView: UILabel {
     var input: String = "0" {
         didSet {
             text = "\(input) \(tokenName)"
-            set(color: Asset.Colors.Nighthawk.peach.systemColor, on: [tokenName])
+            set(color: Asset.Colors.Nighthawk.peach.labelColor, on: [tokenName])
         }
     }
 
@@ -134,6 +135,13 @@ private extension DrkAmountRenderingView {
         }
 
         return parts[1].count
+    }
+}
+
+private extension ColorAsset {
+    /// The asset catalog doesn't know the colors of the two drawn themes.
+    var labelColor: UIColor {
+        NighthawkThemeController.currentTheme.drawnLook == nil ? systemColor : UIColor(color)
     }
 }
 

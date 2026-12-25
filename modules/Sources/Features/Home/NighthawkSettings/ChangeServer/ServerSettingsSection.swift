@@ -73,7 +73,7 @@ public struct ServerSettingsSection: View {
                         .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
                 }
             }
-            .toggleStyle(SwitchToggleStyle(tint: Asset.Colors.Nighthawk.peach.color))
+            .toggleStyle(.nighthawk)
             .disabled(store.serverOption != .custom)
             .opacity(store.serverOption != .custom ? 0.5 : 1.0)
 
@@ -154,13 +154,10 @@ public struct ServerSettingsSection: View {
                         }
                     }
                     .padding(12)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Asset.Colors.Nighthawk.navy.color.opacity(0.6))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .strokeBorder(Asset.Colors.Nighthawk.steelBorder.color, lineWidth: 1)
+                    .nighthawkBox(
+                        8,
+                        fill: Asset.Colors.Nighthawk.navy.color.opacity(0.6),
+                        line: Asset.Colors.Nighthawk.steelBorder.color
                     )
                 }
                 .buttonStyle(.plain)

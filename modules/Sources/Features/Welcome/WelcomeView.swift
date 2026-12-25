@@ -120,9 +120,7 @@ private extension WelcomeView {
                     Circle()
                         .fill(
                             currentPage == index
-                                ? (ColorAsset.usesCyberpunkPalette
-                                    ? StealthTheme.Colors.secondaryAccent
-                                    : Asset.Colors.Nighthawk.peach.color)
+                                ? Asset.Colors.Nighthawk.peach.color
                                 : Asset.Colors.Nighthawk.textMuted.color
                         )
                         .frame(

@@ -18,10 +18,23 @@ public struct IndeterminateProgress: View {
 
     @State private var offset = Constants.minOffset
     @State private var scaleX = 1.0
+    @CurrentSketch private var sketch
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init() {}
 
     public var body: some View {
+        if let sketch {
+            drawnBar(sketch)
+        } else {
+            plainBar
+        }
+    }
+}
+
+// MARK: - Implementation
+private extension IndeterminateProgress {
+    var plainBar: some View {
         Rectangle()
             .foregroundColor(Asset.Colors.Nighthawk.peach.color.opacity(0.2))
             .frame(height: Constants.height)
@@ -31,10 +44,30 @@ public struct IndeterminateProgress: View {
                 }
             )
     }
-}
 
-// MARK: - Implementation
-private extension IndeterminateProgress {
+    /// A thin line that a short, thick stroke runs along. With reduced motion the stroke stands still.
+    func drawnBar(_ sketch: Sketch) -> some View {
+        GeometryReader { geometry in
+            let width = geometry.size.width
+            ZStack(alignment: .leading) {
+                SketchStroke(sketch: sketch, figure: .rule(.horizontal), color: StealthTheme.Colors.border, width: 1.4)
+                TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { timeline in
+                    let turn = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.6) / 1.6
+                    SketchStroke(
+                        sketch: sketch,
+                        figure: .rule(.horizontal),
+                        color: StealthTheme.Colors.primary,
+                        width: Constants.height
+                    )
+                    .frame(width: width * 0.4)
+                    .offset(x: width * (reduceMotion ? 0.3 : turn * 1.4 - 0.4))
+                }
+            }
+        }
+        .frame(height: Constants.height)
+        .clipped()
+    }
+
     func rect(in rect: CGRect) -> some View {
         let width = rect.width * Constants.coverPercentage
         let bar = Rectangle()
@@ -52,18 +85,6 @@ private extension IndeterminateProgress {
                     self.scaleX = 0.5
                 }
             }
-        return Group {
-            if ColorAsset.usesCyberpunkPalette {
-                bar.foregroundStyle(
-                    LinearGradient(
-                        colors: [StealthTheme.Colors.primary, StealthTheme.Colors.secondaryAccent],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-            } else {
-                bar.foregroundColor(Asset.Colors.Nighthawk.peach.color)
-            }
-        }
+        return bar.foregroundColor(Asset.Colors.Nighthawk.peach.color)
     }
 }
