@@ -292,7 +292,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "더 깊은 바탕에 바이올렛 포인트.";
 "nighthawk.settingsTab.display.theme.paper" = "페이퍼";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "사이버펑크";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "스타일 있게 nighthawk로";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "칠판 위의 네온 분필.";
+"nighthawk.settingsTab.display.theme.paperDetail" = "종이 위에 색연필로 그렸습니다.";
 "nighthawk.chat.peers" = "피어";
 "nighthawk.chat.retry" = "다시 시도";
 "nighthawk.chat.outboundPeers" = "아웃바운드 피어";

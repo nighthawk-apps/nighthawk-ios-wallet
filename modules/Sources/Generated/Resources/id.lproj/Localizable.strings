@@ -292,7 +292,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "Dasar lebih dalam dengan aksen ungu.";
 "nighthawk.settingsTab.display.theme.paper" = "Kertas";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "Cyberpunk";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "masuki nighthawk dengan gaya";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "Kapur neon di papan tulis.";
+"nighthawk.settingsTab.display.theme.paperDetail" = "Pensil warna di atas kertas.";
 "nighthawk.chat.peers" = "Peer";
 "nighthawk.chat.retry" = "Coba lagi";
 "nighthawk.chat.outboundPeers" = "Peer keluar";

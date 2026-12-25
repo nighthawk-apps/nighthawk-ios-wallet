@@ -292,7 +292,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "更深的底色，紫色点缀。";
 "nighthawk.settingsTab.display.theme.paper" = "纸张";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "赛博朋克";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "有型地进入 nighthawk";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "黑板上的霓虹粉笔。";
+"nighthawk.settingsTab.display.theme.paperDetail" = "纸上的彩色铅笔。";
 "nighthawk.chat.peers" = "节点";
 "nighthawk.chat.retry" = "重试";
 "nighthawk.chat.outboundPeers" = "出站节点";

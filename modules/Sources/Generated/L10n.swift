@@ -1450,8 +1450,8 @@ public enum L10n {
         public enum Theme {
           /// Cyberpunk
           public static let cyberpunk = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.cyberpunk", fallback: "Cyberpunk")
-          /// enter nighthawk with style
-          public static let cyberpunkDetail = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.cyberpunkDetail", fallback: "enter nighthawk with style")
+          /// Neon chalk on a blackboard.
+          public static let cyberpunkDetail = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.cyberpunkDetail", fallback: "Neon chalk on a blackboard.")
           /// Dark
           public static let dark = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.dark", fallback: "Dark")
           /// System
@@ -1468,6 +1468,8 @@ public enum L10n {
           public static let midnightDetail = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.midnightDetail", fallback: "Deeper base with a violet accent.")
           /// Paper
           public static let paper = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.paper", fallback: "Paper")
+          /// Colored pencil on paper.
+          public static let paperDetail = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.paperDetail", fallback: "Colored pencil on paper.")
           /// Theme
           public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.title", fallback: "Theme")
         }

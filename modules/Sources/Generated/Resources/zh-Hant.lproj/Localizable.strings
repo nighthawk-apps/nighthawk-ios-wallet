@@ -292,7 +292,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "更深的底色，紫羅蘭點綴。";
 "nighthawk.settingsTab.display.theme.paper" = "紙張";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "Cyberpunk";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "有型地進入 nighthawk";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "黑板上的霓虹粉筆。";
+"nighthawk.settingsTab.display.theme.paperDetail" = "紙上的彩色鉛筆。";
 "nighthawk.chat.peers" = "對等節點";
 "nighthawk.chat.retry" = "重試";
 "nighthawk.chat.outboundPeers" = "出站對等節點";

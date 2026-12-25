@@ -336,7 +336,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "พื้นเข้มขึ้นพร้อมสีเน้นม่วง";
 "nighthawk.settingsTab.display.theme.paper" = "กระดาษ";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "ไซเบอร์พังก์";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "เข้า Nighthawk อย่างมีสไตล์";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "ชอล์กนีออนบนกระดานดำ";
+"nighthawk.settingsTab.display.theme.paperDetail" = "ดินสอสีบนกระดาษ";
 "nighthawk.chat.peers" = "เพียร์";
 "nighthawk.chat.retry" = "Retry";
 "nighthawk.chat.outboundPeers" = "เพียร์ขาออก";

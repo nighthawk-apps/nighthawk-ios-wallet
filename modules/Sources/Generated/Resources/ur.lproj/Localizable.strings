@@ -336,7 +336,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "گہری بنیاد، بنفشی لہجے کے ساتھ۔";
 "nighthawk.settingsTab.display.theme.paper" = "کاغذ";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "سائبرپنک";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "سٹائل کے ساتھ nighthawk میں داخل ہوں";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "تختۂ سیاہ پر نیون چاک۔";
+"nighthawk.settingsTab.display.theme.paperDetail" = "کاغذ پر رنگین پنسل۔";
 "nighthawk.chat.peers" = "ساتھی";
 "nighthawk.chat.retry" = "Retry";
 "nighthawk.chat.outboundPeers" = "آؤٹ باؤنڈ پیئرز";

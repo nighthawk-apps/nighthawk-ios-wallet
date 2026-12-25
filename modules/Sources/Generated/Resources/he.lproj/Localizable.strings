@@ -336,7 +336,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "בסיס עמוק יותר עם דגש סגול.";
 "nighthawk.settingsTab.display.theme.paper" = "נייר";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "סייברפאנק";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "כניסה ל-Nighthawk בסטייל";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "גיר ניאון על לוח שחור.";
+"nighthawk.settingsTab.display.theme.paperDetail" = "עיפרון צבעוני על נייר.";
 "nighthawk.chat.peers" = "עמיתים";
 "nighthawk.chat.retry" = "Retry";
 "nighthawk.chat.outboundPeers" = "עמיתים יוצאים";

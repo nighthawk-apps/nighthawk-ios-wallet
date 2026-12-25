@@ -336,7 +336,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "ஊதா அழுத்தத்துடன் ஆழமான அடிப்படை.";
 "nighthawk.settingsTab.display.theme.paper" = "காகிதம்";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "சைபர்பங்க்";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "ஸ்டைலுடன் nighthawk நுழை";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "கரும்பலகையில் நியான் சுண்ணாம்பு.";
+"nighthawk.settingsTab.display.theme.paperDetail" = "காகிதத்தில் வண்ணப் பென்சில்.";
 "nighthawk.chat.peers" = "சகாக்கள்";
 "nighthawk.chat.retry" = "Retry";
 "nighthawk.chat.outboundPeers" = "வெளிச்செல்லும் பியர்கள்";

@@ -292,7 +292,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "قاعدة أعمق مع لمسة بنفسجية.";
 "nighthawk.settingsTab.display.theme.paper" = "ورقي";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "Cyberpunk";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "ادخل nighthawk بأناقة";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "طباشير نيون على سبورة.";
+"nighthawk.settingsTab.display.theme.paperDetail" = "قلم ألوان على ورق.";
 "nighthawk.chat.peers" = "الأقران";
 "nighthawk.chat.retry" = "إعادة المحاولة";
 "nighthawk.chat.outboundPeers" = "الأقران الصادرون";

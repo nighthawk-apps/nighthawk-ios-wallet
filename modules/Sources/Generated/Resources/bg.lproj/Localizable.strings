@@ -336,7 +336,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "По-дълбока основа с виолетов акцент.";
 "nighthawk.settingsTab.display.theme.paper" = "Хартия";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "Киберпънк";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "влез в nighthawk със стил";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "Неонов тебешир върху черна дъска.";
+"nighthawk.settingsTab.display.theme.paperDetail" = "Цветен молив върху хартия.";
 "nighthawk.chat.peers" = "Партньори";
 "nighthawk.chat.retry" = "Retry";
 "nighthawk.chat.outboundPeers" = "Изходящи пиъри";

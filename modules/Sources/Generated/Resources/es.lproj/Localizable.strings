@@ -292,7 +292,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "Base más oscura con acento violeta.";
 "nighthawk.settingsTab.display.theme.paper" = "Papel";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "Cyberpunk";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "entra en nighthawk con estilo";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "Tiza de neón sobre una pizarra.";
+"nighthawk.settingsTab.display.theme.paperDetail" = "Lápiz de color sobre papel.";
 "nighthawk.chat.peers" = "Pares";
 "nighthawk.chat.retry" = "Reintentar";
 "nighthawk.chat.outboundPeers" = "Pares de salida";

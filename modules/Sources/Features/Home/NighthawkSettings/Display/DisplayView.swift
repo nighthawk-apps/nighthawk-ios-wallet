@@ -120,7 +120,8 @@ private extension NighthawkSetting.Theme {
         case .cyberpunk: L10n.Nighthawk.SettingsTab.Display.Theme.cyberpunkDetail
         case .light: L10n.Nighthawk.SettingsTab.Display.Theme.lightDetail
         case .midnight: L10n.Nighthawk.SettingsTab.Display.Theme.midnightDetail
-        case .dark, .paper: nil
+        case .paper: L10n.Nighthawk.SettingsTab.Display.Theme.paperDetail
+        case .dark: nil
         }
     }
 }

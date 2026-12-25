@@ -292,7 +292,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "Diepere basis met een violet accent.";
 "nighthawk.settingsTab.display.theme.paper" = "Papier";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "Cyberpunk";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "betreed nighthawk met stijl";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "Neonkrijt op een schoolbord.";
+"nighthawk.settingsTab.display.theme.paperDetail" = "Kleurpotlood op papier.";
 "nighthawk.chat.peers" = "Peers";
 "nighthawk.chat.retry" = "Opnieuw";
 "nighthawk.chat.outboundPeers" = "Uitgaande peers";

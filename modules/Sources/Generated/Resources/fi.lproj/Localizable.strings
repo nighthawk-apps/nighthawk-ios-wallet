@@ -336,7 +336,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "Syvempi pohja violetilla korostuksella.";
 "nighthawk.settingsTab.display.theme.paper" = "Paperi";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "Cyberpunk";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "astu nighthawkiin tyylillä";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "Neonliitua liitutaululla.";
+"nighthawk.settingsTab.display.theme.paperDetail" = "Värikynää paperilla.";
 "nighthawk.chat.peers" = "Vertaiset";
 "nighthawk.chat.retry" = "Retry";
 "nighthawk.chat.outboundPeers" = "Lähtevät vertaiset";

@@ -292,7 +292,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "Более глубокая основа с фиолетовым акцентом.";
 "nighthawk.settingsTab.display.theme.paper" = "Бумага";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "Cyberpunk";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "войдите в nighthawk со стилем";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "Неоновый мел на доске.";
+"nighthawk.settingsTab.display.theme.paperDetail" = "Цветной карандаш на бумаге.";
 "nighthawk.chat.peers" = "Пиры";
 "nighthawk.chat.retry" = "Повторить";
 "nighthawk.chat.outboundPeers" = "Исходящие пиры";

@@ -77,6 +77,7 @@
 		186491482BDF30FFAB91EB43 /* ChangeServerPortTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15B20DAE2CFC5AF6585867ED /* ChangeServerPortTests.swift */; };
 		8E840BAB95FE9063196E732F /* TorDarkfidEndpointTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 592BF4D780BDF114C7D8FAFB /* TorDarkfidEndpointTests.swift */; };
 		FE091F9D00F1DA4C4128276D /* TorNetworkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFD4B28E7AB1E1B5DC69C673 /* TorNetworkTests.swift */; };
+		5D3A7E1C9B2F4860A1C7E4D2 /* DrawnThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3A7E1C9B2F4860A1C7E4D3 /* DrawnThemeTests.swift */; };
 		0BE99A3555AE40E8E04A0688 /* WalletPrivacyNetworkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B53B720D416F6D0C82C8B0C /* WalletPrivacyNetworkTests.swift */; };
 		5DE7AD590E4181DF7CB23FEA /* DarkfiFFIErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F176EB78D402E766EFC51E2 /* DarkfiFFIErrorTests.swift */; };
 /* End PBXBuildFile section */
@@ -146,6 +147,7 @@
 		15B20DAE2CFC5AF6585867ED /* ChangeServerPortTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeServerPortTests.swift; sourceTree = "<group>"; };
 		592BF4D780BDF114C7D8FAFB /* TorDarkfidEndpointTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorDarkfidEndpointTests.swift; sourceTree = "<group>"; };
 		BFD4B28E7AB1E1B5DC69C673 /* TorNetworkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorNetworkTests.swift; sourceTree = "<group>"; };
+		5D3A7E1C9B2F4860A1C7E4D3 /* DrawnThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawnThemeTests.swift; sourceTree = "<group>"; };
 		2B53B720D416F6D0C82C8B0C /* WalletPrivacyNetworkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletPrivacyNetworkTests.swift; sourceTree = "<group>"; };
 		3F176EB78D402E766EFC51E2 /* DarkfiFFIErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DarkfiFFIErrorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -354,6 +356,7 @@
 				15B20DAE2CFC5AF6585867ED /* ChangeServerPortTests.swift */,
 				592BF4D780BDF114C7D8FAFB /* TorDarkfidEndpointTests.swift */,
 				BFD4B28E7AB1E1B5DC69C673 /* TorNetworkTests.swift */,
+				5D3A7E1C9B2F4860A1C7E4D3 /* DrawnThemeTests.swift */,
 				2B53B720D416F6D0C82C8B0C /* WalletPrivacyNetworkTests.swift */,
 				9E66129D288938A300C75B70 /* SettingsTests.swift */,
 			);
@@ -670,6 +673,7 @@
 				186491482BDF30FFAB91EB43 /* ChangeServerPortTests.swift in Sources */,
 				8E840BAB95FE9063196E732F /* TorDarkfidEndpointTests.swift in Sources */,
 				FE091F9D00F1DA4C4128276D /* TorNetworkTests.swift in Sources */,
+				5D3A7E1C9B2F4860A1C7E4D2 /* DrawnThemeTests.swift in Sources */,
 				0BE99A3555AE40E8E04A0688 /* WalletPrivacyNetworkTests.swift in Sources */,
 				5DE7AD590E4181DF7CB23FEA /* DarkfiFFIErrorTests.swift in Sources */,
 			);

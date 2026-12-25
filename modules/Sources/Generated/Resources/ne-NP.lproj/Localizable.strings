@@ -334,7 +334,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "बैजनी एक्सेंटसहित गहिरो आधार।";
 "nighthawk.settingsTab.display.theme.paper" = "पेपर";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "साइबरपङ्क";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "स्टाइलमा Nighthawk प्रवेश";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "कालोपाटीमा नियोन चक।";
+"nighthawk.settingsTab.display.theme.paperDetail" = "कागजमा रङ्गीन पेन्सिल।";
 "nighthawk.chat.peers" = "पियर";
 "nighthawk.chat.retry" = "Retry";
 "nighthawk.chat.outboundPeers" = "आउटबाउन्ड पियर";

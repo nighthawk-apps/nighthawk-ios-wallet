@@ -334,7 +334,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "ਵਾਇਲਟ ਐਕਸੈਂਟ ਨਾਲ ਡੂੰਘਾ ਬੇਸ।";
 "nighthawk.settingsTab.display.theme.paper" = "ਪੇਪਰ";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "ਸਾਈਬਰਪੰਕ";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "ਸ਼ੈਲੀ ਨਾਲ nighthawk ਵਿੱਚ ਆਓ";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "ਬਲੈਕਬੋਰਡ ਉੱਤੇ ਨਿਓਨ ਚਾਕ।";
+"nighthawk.settingsTab.display.theme.paperDetail" = "ਕਾਗਜ਼ ਉੱਤੇ ਰੰਗਦਾਰ ਪੈਨਸਿਲ।";
 "nighthawk.chat.peers" = "ਸਾਥੀ";
 "nighthawk.chat.retry" = "Retry";
 "nighthawk.chat.outboundPeers" = "ਬਾਹਰੀ ਪੀਅਰ";

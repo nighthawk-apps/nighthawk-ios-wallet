@@ -121,7 +121,7 @@ In-process DarkIRC via UniFFI (`DarkircEventCallback` → Swift `AsyncStream`; s
 
 ## Architecture & UniFFI bridge
 
-- **UI:** SwiftUI + [TCA](https://github.com/pointfreeco/swift-composable-architecture). Tabs: **Chat → Wallet → DEX → DAO → Settings** (opens on Chat). Themes: System (default: Cyberpunk in dark mode, Paper in light mode), Cyberpunk, Stealth, Midnight, Light, Paper; fonts Outfit, DejaVu Sans Mono / Source Sans 3, Source Serif 4 (Paper), IBM Plex Mono.
+- **UI:** SwiftUI + [TCA](https://github.com/pointfreeco/swift-composable-architecture). Tabs: **Chat → Wallet → DEX → DAO → Settings** (opens on Chat). Themes: System (default: Cyberpunk in dark mode, Paper in light mode), Cyberpunk (neon chalk on a blackboard), Stealth, Midnight, Light, Paper (colored pencil on paper); fonts Outfit, DejaVu Sans Mono / Source Sans 3, Source Serif 4 (Paper), IBM Plex Mono.
 - **SDK:** `SDKSynchronizerLive` / `WalletHandleManager` wrapping `DarkfiWalletHandle` from `blackhawk.swift`, publishing Combine streams into TCA.
 
 | Piece | Role |

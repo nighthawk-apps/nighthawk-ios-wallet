@@ -292,7 +292,8 @@
 "nighthawk.settingsTab.display.theme.midnightDetail" = "より深い基調に、バイオレットのアクセント。";
 "nighthawk.settingsTab.display.theme.paper" = "ペーパー";
 "nighthawk.settingsTab.display.theme.cyberpunk" = "サイバーパンク";
-"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "スタイルよく nighthawk へ";
+"nighthawk.settingsTab.display.theme.cyberpunkDetail" = "黒板にネオンのチョーク。";
+"nighthawk.settingsTab.display.theme.paperDetail" = "紙に色鉛筆。";
 "nighthawk.chat.peers" = "ピア";
 "nighthawk.chat.retry" = "再試行";
 "nighthawk.chat.outboundPeers" = "送信ピア";
