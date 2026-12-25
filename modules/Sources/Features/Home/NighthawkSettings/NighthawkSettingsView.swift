@@ -50,6 +50,7 @@ struct NighthawkSettingsView: View {
                 Divider()
                     .frame(height: 1)
                     .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                    .drawnRule()
 
                 settingRow(
                     title: L10n.Nighthawk.SettingsTab.notificationsTitle,
@@ -220,6 +221,7 @@ private extension NighthawkSettingsView {
                 Divider()
                     .frame(height: 1)
                     .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                    .drawnRule()
             }
         }
         .buttonStyle(.plain)
@@ -260,6 +262,7 @@ private extension NighthawkSettingsView {
                 Divider()
                     .frame(height: 1)
                     .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                    .drawnRule()
             }
         }
         .buttonStyle(.plain)

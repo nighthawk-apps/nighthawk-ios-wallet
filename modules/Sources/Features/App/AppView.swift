@@ -295,11 +295,7 @@ private extension View {
         } else if let title {
             nighthawkTopBar(leading: .none, title: title)
         } else {
-            safeAreaInset(edge: .top, spacing: 0) {
-                if NighthawkThemeController.currentTheme.usesCyberpunkChrome {
-                    Color.clear.frame(height: NighthawkLayout.wallpaperWordmarkClearance)
-                }
-            }
+            self
         }
     }
 }

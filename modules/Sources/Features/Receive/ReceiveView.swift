@@ -41,6 +41,7 @@ public struct ReceiveView: View {
                 Divider()
                     .frame(height: 1)
                     .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                    .drawnRule()
 
                 Button(action: { store.send(.showQrCodeTapped) }) {
                     optionRow(
@@ -142,6 +143,7 @@ private extension ReceiveView {
             Divider()
                 .frame(height: 1)
                 .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                .drawnRule()
         }
     }
 }

@@ -43,6 +43,7 @@ public struct AboutView: View {
                     Divider()
                         .frame(height: 1)
                         .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                        .drawnRule()
 
                     licenseRow(name: "DarkFi", license: "AGPL-3.0")
                     licenseRow(name: "Nym (nym-smolmix)", license: "Apache-2.0")
@@ -92,6 +93,7 @@ public struct AboutView: View {
             Divider()
                 .frame(height: 1)
                 .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                .drawnRule()
         }
     }
 

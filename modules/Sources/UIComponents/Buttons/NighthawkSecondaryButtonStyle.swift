@@ -37,23 +37,17 @@ public struct NighthawkSecondaryButtonStyle: ButtonStyle {
                 .padding(.vertical, 12)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 44)
-                .background(
-                    (
-                        isEnabled ? Asset.Colors.Nighthawk.navy.color : Asset.Colors.Nighthawk.richBlack.color
-                    ).opacity(configuration.isPressed ? 0.5 : 1.0)
-                )
                 .foregroundColor(
                     (
                         isEnabled ? Asset.Colors.Nighthawk.peach.color : Asset.Colors.Nighthawk.parmaviolet.color
                     ).opacity(configuration.isPressed ? 0.5 : 1.0)
                 )
-                .cornerRadius(8)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(
-                            Asset.Colors.Nighthawk.steelBorder.color.opacity(isEnabled ? 1.0 : 0.4),
-                            lineWidth: 1
-                        )
+                .nighthawkBox(
+                    8,
+                    fill: (
+                        isEnabled ? Asset.Colors.Nighthawk.navy.color : Asset.Colors.Nighthawk.richBlack.color
+                    ).opacity(configuration.isPressed ? 0.5 : 1.0),
+                    line: Asset.Colors.Nighthawk.steelBorder.color.opacity(isEnabled ? 1.0 : 0.4)
                 )
         }
     }

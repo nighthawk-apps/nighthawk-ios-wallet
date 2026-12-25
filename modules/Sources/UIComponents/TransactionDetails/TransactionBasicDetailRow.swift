@@ -63,6 +63,7 @@ public struct TransactionBasicDetailRow: View {
                         Divider()
                             .frame(height: 1)
                             .overlay(Asset.Colors.Nighthawk.parmaviolet.color)
+                            .drawnRule()
                     }
                 }
             }

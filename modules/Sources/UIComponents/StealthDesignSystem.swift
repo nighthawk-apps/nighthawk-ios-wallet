@@ -117,9 +117,9 @@ public enum StealthTheme {
             switch activeTheme {
             case .dark: return FlowPalette(0x5E9BAF, 0xB48EAD, 0x7FC4A0, 0xE6C07B)
             case .light: return FlowPalette(0x1F6F8B, 0x8E3B8C, 0x2F7D4F, 0xA86A00)
-            case .paper: return FlowPalette(0x2C5F7A, 0x7A3E65, 0x4F6B2C, 0x9A5B12)
+            case .paper: return FlowPalette(0x00667F, 0xA8107A, 0x0B6E3D, 0x5236C4)
             case .midnight: return FlowPalette(0x9B87F5, 0xF58AC7, 0x6FD3C1, 0xFFD37A)
-            case .cyberpunk, .default: return FlowPalette(0x5CE1FF, 0xC94BB8, 0x39FF88, 0xFFD6F6)
+            case .cyberpunk, .default: return FlowPalette(0x5CE1FF, 0xFF6AD5, 0x5CFF9D, 0xA992FF)
             }
         }
 
@@ -131,14 +131,14 @@ public enum StealthTheme {
             )
         }
 
-        // Accent: Cyberpunk uses electric cyan (#5CE1FF); Stealth uses steel-blue; Paper uses graphite.
+        // Accent: Cyberpunk uses cyan chalk (#5CE1FF); Stealth uses steel-blue; Paper uses a petrol pencil.
         public static var primary: Color { activeTheme.primaryAccentColor }
         public static var onPrimary: Color { activeTheme.onPrimaryAccentColor }
         public static var primaryPressed: Color { Asset.Colors.Nighthawk.accentPressed.color }
         public static var primaryDeep: Color { Asset.Colors.Nighthawk.accentDeep.color }
         public static var primaryMuted: Color { Asset.Colors.Nighthawk.accentMuted.color }
 
-        // Secondary selection tokens (Cyberpunk magenta / Stealth slate / Paper neutral)
+        // Secondary selection tokens (Cyberpunk and Paper magenta / Stealth slate)
         public static var secondaryContainer: Color { activeTheme.secondaryContainerColor }
         public static var secondaryAccent: Color { activeTheme.secondaryAccentColor }
         public static var onSecondaryContainer: Color { activeTheme.onSecondaryContainerColor }
@@ -159,7 +159,7 @@ public enum StealthTheme {
         public static var statusSuccess: Color { activeTheme.statusSuccessColor }
         public static var statusWarning: Color { activeTheme.statusWarningColor }
         public static var statusDanger: Color { activeTheme.statusDangerColor }
-        public static var onDanger: Color { .white }
+        public static var onDanger: Color { activeTheme.onDangerColor }
         public static var dangerous: Color { Asset.Colors.Nighthawk.dangerous.color }
 
         // Callout

@@ -6,11 +6,7 @@
 //
 
 import Generated
-import Models
 import SwiftUI
-#if canImport(UIKit)
-import UIKit
-#endif
 
 private struct NighthawkSuppressNestedBackgroundKey: EnvironmentKey {
     static let defaultValue = false
@@ -25,73 +21,16 @@ public extension EnvironmentValues {
     }
 }
 
-/// Wallpaper scaled until it covers the screen, pinned at the top-left
-/// so the NIGHTHAWK title stays in frame.
-public struct CyberpunkBackdrop: View {
-#if canImport(UIKit)
-    /// Loose `.jpg` resources in an SPM bundle are not resolved by `Image(_:bundle:)`,
-    /// so load and cache the wallpaper file directly.
-    public static let wallpaperImage: UIImage? = {
-        guard let url = Bundle.module.url(forResource: "cyberpunk-bg", withExtension: "jpg") else {
-            return nil
-        }
-        return UIImage(contentsOfFile: url.path)
-    }()
-#endif
-
-    public init() {}
-
-    public var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .topLeading) {
-                Color(red: 0x05 / 255, green: 0x06 / 255, blue: 0x0A / 255)
-                Self.wallpaperImageView
-                    .scaledToFill()
-                    .frame(
-                        width: proxy.size.width,
-                        height: proxy.size.height,
-                        alignment: .topLeading
-                    )
-                    .clipped()
-                Color(red: 0x05 / 255, green: 0x08 / 255, blue: 0x10 / 255, opacity: 0.5)
-            }
-            .frame(
-                width: proxy.size.width,
-                height: proxy.size.height,
-                alignment: .topLeading
-            )
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-    }
-
-#if canImport(UIKit)
-    @ViewBuilder
-    private static var wallpaperImageView: some View {
-        if let image = wallpaperImage {
-            Image(uiImage: image)
-                .resizable()
-                .interpolation(.high)
-        }
-    }
-#else
-    private static var wallpaperImageView: some View {
-        Image("cyberpunk-bg", bundle: .module)
-            .resizable()
-            .interpolation(.high)
-    }
-#endif
-}
-
 public struct NighthawkScreenBackdrop: View {
-    @ObservedObject private var themes = NighthawkThemeController.shared
+    @CurrentSketch private var sketch
 
     public init() {}
 
     public var body: some View {
-        if themes.theme.usesCyberpunkChrome {
-            CyberpunkBackdrop()
+        if let sketch {
+            SketchGround(sketch: sketch)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
         } else {
             Asset.Colors.Nighthawk.darkNavy.color
                 .ignoresSafeArea()
@@ -121,5 +60,16 @@ public extension View {
     /// Supports both Light and Dark Mode
     func applyNighthawkBackground() -> some View {
         self.modifier(NighthawkBackgroundModifier())
+    }
+
+    /// The ground of a drawn theme, for a screen that has the color of the system in the plain themes.
+    func drawnGround() -> some View {
+        background {
+            DrawnOrPlain { _ in
+                NighthawkScreenBackdrop()
+            } plain: {
+                EmptyView()
+            }
+        }
     }
 }

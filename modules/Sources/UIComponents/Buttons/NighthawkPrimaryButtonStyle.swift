@@ -38,6 +38,7 @@ public struct NighthawkPrimaryButtonStyle: ButtonStyle {
         let backgroundColor: Color
         let foregroundColor: Color
         @Environment(\.isEnabled) private var isEnabled: Bool
+        @CurrentSketch private var sketch
         var body: some View {
             configuration.label
                 .modify {
@@ -52,13 +53,30 @@ public struct NighthawkPrimaryButtonStyle: ButtonStyle {
                 .padding(.vertical, 12)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 44)
-                .background(
-                    (
-                        isEnabled ? backgroundColor : Asset.Colors.Nighthawk.navy.color
-                    ).opacity(configuration.isPressed ? 0.5 : 1.0)
-                )
                 .foregroundColor(isEnabled ? foregroundColor : Asset.Colors.Nighthawk.parmaviolet.color)
-                .cornerRadius(8)
+                .modify {
+                    if let sketch {
+                        $0.background { face(sketch).opacity(configuration.isPressed ? 0.5 : 1.0) }
+                    } else {
+                        $0
+                            .background(
+                                (
+                                    isEnabled ? backgroundColor : Asset.Colors.Nighthawk.navy.color
+                                ).opacity(configuration.isPressed ? 0.5 : 1.0)
+                            )
+                            .cornerRadius(8)
+                    }
+                }
+        }
+
+        private func face(_ sketch: Sketch) -> SketchBox {
+            isEnabled
+                ? .loud(sketch, color: backgroundColor)
+                : SketchBox(
+                    sketch: sketch,
+                    ground: Asset.Colors.Nighthawk.navy.color,
+                    line: Asset.Colors.Nighthawk.steelBorderMuted.color
+                )
         }
     }
 }

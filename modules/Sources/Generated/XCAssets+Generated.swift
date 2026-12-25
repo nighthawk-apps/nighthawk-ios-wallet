@@ -118,12 +118,13 @@ public enum Asset {
 public final class ColorAsset {
     public fileprivate(set) var name: String
 
-    /// Extra palettes beyond the asset catalog. Dark and Paper stay on `Colors.xcassets`.
+    /// Extra palettes beyond the asset catalog. Dark stays on `Colors.xcassets`.
     public enum PaletteOverride: Equatable {
         case none
         case cyberpunk
         case light
         case midnight
+        case paper
     }
 
     private static let paletteLock = NSLock()
@@ -133,7 +134,9 @@ public final class ColorAsset {
             return .light
         case "midnight":
             return .midnight
-        case "dark", "paper":
+        case "paper":
+            return .paper
+        case "dark":
             return .none
         default:
             return .cyberpunk
@@ -187,6 +190,8 @@ public final class ColorAsset {
             return lightColor(for: name)
         case .midnight:
             return midnightColor(for: name)
+        case .paper:
+            return paperColor(for: name)
         }
     }
 
@@ -258,34 +263,71 @@ public final class ColorAsset {
         Color(red: red / 255, green: green / 255, blue: blue / 255)
     }
 
+    /// Neon chalk on a blackboard.
     private static func cyberpunkColor(for name: String) -> Color? {
         switch name {
         case "peach", "accent":
-            return Color(red: 0x5C / 255, green: 0xE1 / 255, blue: 0xFF / 255) // #5CE1FF
+            return rgb(0x5C, 0xE1, 0xFF)
         case "accentPressed":
-            return Color(red: 0x38 / 255, green: 0xBE / 255, blue: 0xE0 / 255) // #38BEE0
-        case "accentDeep", "calloutOn":
-            return Color(red: 0x04 / 255, green: 0x10 / 255, blue: 0x18 / 255) // #041018
+            return rgb(0x38, 0xBE, 0xE0)
+        case "accentDeep":
+            return rgb(0x04, 0x10, 0x18)
         case "accentMuted", "calloutFill":
-            return Color(red: 0x6B / 255, green: 0x1A / 255, blue: 0x6B / 255) // #6B1A6B
+            return rgb(0x73, 0x26, 0x6A)
+        case "calloutOn":
+            return rgb(0xFF, 0xE3, 0xF7)
         case "textHeader":
-            return Color(red: 0xF7 / 255, green: 0xFB / 255, blue: 0xFF / 255) // #F7FBFF
+            return rgb(0xED, 0xEF, 0xF2)
         case "textBody":
-            return Color(red: 0xF4 / 255, green: 0xFB / 255, blue: 0xFF / 255) // #F4FBFF
+            return rgb(0xE3, 0xE7, 0xEC)
         case "parmaviolet", "textMuted":
-            return Color(red: 0xD5 / 255, green: 0xDE / 255, blue: 0xEA / 255) // #D5DEEA
+            return rgb(0xAE, 0xB7, 0xC2)
         case "darkNavy", "charcoalRaised":
-            return Color(red: 0x10 / 255, green: 0x12 / 255, blue: 0x1C / 255, opacity: 0xC0 / 255) // #10121CC0
+            return rgb(0x14, 0x19, 0x22)
         case "navy", "elevated", "secondaryFill":
-            return Color(red: 0x16 / 255, green: 0x1C / 255, blue: 0x28 / 255, opacity: 0xB8 / 255) // #161C28B8
+            return rgb(0x1B, 0x22, 0x2D)
         case "richBlack", "charcoalDeep", "moonlit":
-            return Color(red: 0x05 / 255, green: 0x08 / 255, blue: 0x10 / 255, opacity: 0x99 / 255) // #05081099
+            return rgb(0x0B, 0x0D, 0x12)
         case "steelBorder":
-            return Color(red: 0x3D / 255, green: 0x4C / 255, blue: 0x5C / 255) // #3D4C5C
+            return rgb(0x4A, 0x56, 0x65)
         case "steelBorderMuted":
-            return Color(red: 0x2A / 255, green: 0x35 / 255, blue: 0x44 / 255) // #2A3544
+            return rgb(0x36, 0x42, 0x50)
         case "error", "dangerous":
-            return Color(red: 0xFF / 255, green: 0x4D / 255, blue: 0x6D / 255) // #FF4D6D
+            return rgb(0xFF, 0x6B, 0x78)
+        default:
+            return nil
+        }
+    }
+
+    /// Colored pencil on paper.
+    private static func paperColor(for name: String) -> Color? {
+        switch name {
+        case "peach", "accent":
+            return rgb(0x00, 0x66, 0x7F)
+        case "accentPressed":
+            return rgb(0x0C, 0x71, 0x8C)
+        case "accentDeep":
+            return rgb(0x00, 0x5A, 0x70)
+        case "accentMuted", "calloutFill":
+            return rgb(0xF0, 0xCF, 0xE4)
+        case "calloutOn":
+            return rgb(0x5E, 0x09, 0x44)
+        case "textHeader", "textBody":
+            return rgb(0x20, 0x25, 0x2C)
+        case "parmaviolet", "textMuted":
+            return rgb(0x56, 0x5E, 0x68)
+        case "darkNavy", "charcoalRaised":
+            return rgb(0xEF, 0xEB, 0xE1)
+        case "navy", "elevated", "secondaryFill":
+            return rgb(0xEA, 0xE6, 0xDC)
+        case "richBlack", "charcoalDeep", "moonlit":
+            return rgb(0xF4, 0xF1, 0xEA)
+        case "steelBorder":
+            return rgb(0xA9, 0xA7, 0x9E)
+        case "steelBorderMuted":
+            return rgb(0xC2, 0xBE, 0xB2)
+        case "error", "dangerous":
+            return rgb(0xB8, 0x1C, 0x2B)
         default:
             return nil
         }

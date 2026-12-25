@@ -332,7 +332,8 @@ private extension HomeView {
         .overlay(
             Rectangle()
                 .fill(StealthTheme.Colors.border)
-                .frame(height: 1),
+                .frame(height: 1)
+                .drawnRule(),
             alignment: .bottom
         )
         .contentShape(Rectangle())

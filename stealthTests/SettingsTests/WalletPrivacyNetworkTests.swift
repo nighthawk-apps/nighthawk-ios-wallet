@@ -84,8 +84,8 @@ final class ThemeParityTests: XCTestCase {
         XCTAssertEqual(NighthawkSetting.Theme.midnight.colorScheme, .dark)
         XCTAssertEqual(NighthawkSetting.Theme.light.paletteOverride, .light)
         XCTAssertEqual(NighthawkSetting.Theme.midnight.paletteOverride, .midnight)
-        XCTAssertFalse(NighthawkSetting.Theme.light.usesCyberpunkChrome)
-        XCTAssertFalse(NighthawkSetting.Theme.midnight.usesCyberpunkChrome)
+        XCTAssertNil(NighthawkSetting.Theme.light.drawnLook)
+        XCTAssertNil(NighthawkSetting.Theme.midnight.drawnLook)
     }
 
     func testSystemThemeIsCyberpunkWhenDarkAndPaperWhenLight() {
@@ -94,15 +94,15 @@ final class ThemeParityTests: XCTestCase {
         // An explicit choice ignores the system appearance.
         XCTAssertEqual(NighthawkSetting.Theme.cyberpunk.resolved(systemIsDark: false), .cyberpunk)
         XCTAssertEqual(NighthawkSetting.Theme.light.resolved(systemIsDark: true), .light)
-        XCTAssertTrue(NighthawkSetting.Theme.cyberpunk.usesCyberpunkChrome)
+        XCTAssertEqual(NighthawkSetting.Theme.cyberpunk.drawnLook, .chalk)
+        XCTAssertEqual(NighthawkSetting.Theme.paper.drawnLook, .pencil)
         XCTAssertEqual(NighthawkSetting.Theme.cyberpunk.paletteOverride, .cyberpunk)
         XCTAssertEqual(NighthawkSetting.Theme.paper.colorScheme, .light)
-        XCTAssertNotNil(CyberpunkBackdrop.wallpaperImage)
     }
 
     /// Non-view color tokens read `currentTheme`. It must hold the resolved
     /// theme from launch, or a light-mode System theme would mix Paper colors
-    /// with Cyberpunk accents and chrome.
+    /// with Cyberpunk accents and lines.
     @MainActor
     func testCurrentThemeSnapshotHoldsResolvedThemeFromLaunch() {
         let shared = NighthawkThemeController.shared.theme
@@ -111,8 +111,8 @@ final class ThemeParityTests: XCTestCase {
         let light = NighthawkThemeController(stored: .default, systemIsDark: false)
         XCTAssertEqual(light.theme, .paper)
         XCTAssertEqual(NighthawkThemeController.currentTheme, .paper)
-        XCTAssertEqual(ColorAsset.paletteOverride, .none)
-        XCTAssertFalse(NighthawkThemeController.currentTheme.usesCyberpunkChrome)
+        XCTAssertEqual(ColorAsset.paletteOverride, .paper)
+        XCTAssertEqual(NighthawkThemeController.currentTheme.drawnLook, .pencil)
 
         let dark = NighthawkThemeController(stored: .default, systemIsDark: true)
         XCTAssertEqual(dark.theme, .cyberpunk)
@@ -223,7 +223,7 @@ final class FudOfferTests: XCTestCase {
     }
 }
 
-/// Paper and Dark read the Nighthawk colors from the asset catalog. A color set
+/// The dark theme reads the Nighthawk colors from the asset catalog. A color set
 /// with only Light and Dark entries has no default, so `UIColor(named:)` returns
 /// nil under the light appearance and the SwiftGen accessor stops the app at
 /// launch. Every color must load for every appearance.

@@ -16,13 +16,11 @@ public struct NighthawkDashedButtonStyle: ButtonStyle {
                     configuration.isPressed ? 0.5 : 1.0
                 )
             )
-            .background(
-                RoundedRectangle(cornerRadius: 13)
-                    .fill(
-                        Asset.Colors.Nighthawk.navy.color.opacity(
-                            configuration.isPressed ? 0.5 : 1.0
-                        )
-                    )
+            .nighthawkBox(
+                13,
+                fill: Asset.Colors.Nighthawk.navy.color.opacity(
+                    configuration.isPressed ? 0.5 : 1.0
+                )
             )
     }
 
@@ -34,14 +32,12 @@ public struct NighthawkDashedButtonStyle: ButtonStyle {
                 .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color.opacity(configuration.isPressed ? 0.5 : 1.0))
                 .frame(minHeight: 44)
                 .padding(.horizontal, 25)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 13)
-                        .strokeBorder(
-                            Asset.Colors.Nighthawk.peach.color.opacity(
-                                configuration.isPressed ? 0.5 : 1.0
-                            ),
-                            style: StrokeStyle(lineWidth: 1, dash: [4])
-                        )
+                .nighthawkBox(
+                    13,
+                    line: Asset.Colors.Nighthawk.peach.color.opacity(
+                        configuration.isPressed ? 0.5 : 1.0
+                    ),
+                    dash: [4]
                 )
         }
     }

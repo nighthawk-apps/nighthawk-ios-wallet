@@ -45,6 +45,7 @@ private extension TransferView {
             Divider()
                 .frame(height: 1)
                 .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                .drawnRule()
 
             Button(action: { store.send(.sendMoneyTapped) }) {
                 optionRow(
@@ -102,6 +103,7 @@ private extension TransferView {
             Divider()
                 .frame(height: 1)
                 .overlay(Asset.Colors.Nighthawk.steelBorder.color)
+                .drawnRule()
         }
     }
 }

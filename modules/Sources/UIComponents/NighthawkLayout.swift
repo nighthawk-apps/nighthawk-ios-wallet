@@ -22,13 +22,13 @@ public enum NighthawkLayout {
     /// Kept so existing call sites match the compact gate.
     public static let expandedWidth: CGFloat = compactWidth
 
-    /// Clears the wallpaper NIGHTHAWK wordmark under the status bar (fold rail).
-    /// 88pt keeps the top sync bar and chat chips below the title, not through it.
+    /// Space above the rail and the brand heading of a tab. It once cleared the NIGHTHAWK
+    /// wordmark of a wallpaper, and the layout keeps it.
     public static let wallpaperWordmarkClearance: CGFloat = 88
 
-    /// Top padding that puts the chat header just under the wallpaper wordmark.
-    /// The wallpaper (1920x896) covers the window from the top-left, so the
-    /// wordmark (bottom edge ~92 image px) scales with the window.
+    /// Top padding of the chat header in the plain themes. It comes from the wordmark of
+    /// a wallpaper that Cyberpunk had: 1920x896, from the top-left over the whole window,
+    /// with the bottom edge of the wordmark at about 92 pixels.
     public static func chatWordmarkClearance(windowSize: CGSize, safeAreaTop: CGFloat) -> CGFloat {
         guard windowSize.width > 0, windowSize.height > 0 else { return 8 }
         let scale = max(windowSize.width / 1920, windowSize.height / 896)

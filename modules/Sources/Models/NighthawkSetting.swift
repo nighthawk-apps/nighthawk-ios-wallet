@@ -168,6 +168,18 @@ public enum NighthawkSetting {
             }
         }
 
+        /// Cyberpunk and Paper are drawn by hand. All other themes have plain shapes.
+        public var drawnLook: DrawnLook? {
+            switch self {
+            case .default, .cyberpunk:
+                .chalk
+            case .paper:
+                .pencil
+            case .dark, .light, .midnight:
+                nil
+            }
+        }
+
         /// The Cyberpunk theme, and `default` before it is resolved.
         public var usesCyberpunkChrome: Bool {
             self == .default || self == .cyberpunk
@@ -177,7 +189,7 @@ public enum NighthawkSetting {
             self == .paper
         }
 
-        /// Dynamic token set. Paper and Dark keep the asset catalog.
+        /// Dynamic token set. Dark keeps the asset catalog.
         public var paletteOverride: ColorAsset.PaletteOverride {
             switch self {
             case .default, .cyberpunk:
@@ -186,7 +198,9 @@ public enum NighthawkSetting {
                 .light
             case .midnight:
                 .midnight
-            case .dark, .paper:
+            case .paper:
+                .paper
+            case .dark:
                 .none
             }
         }
@@ -222,13 +236,13 @@ public enum NighthawkSetting {
         public var secondaryContainerColor: Color {
             switch self {
             case .default, .cyberpunk:
-                return Color(red: 0x6B / 255, green: 0x1A / 255, blue: 0x6B / 255)
+                return Color(red: 0x73 / 255, green: 0x26 / 255, blue: 0x6A / 255)
             case .midnight:
                 return Color(red: 0x2C / 255, green: 0x35 / 255, blue: 0x45 / 255)
             case .light:
                 return Color(red: 0xC9 / 255, green: 0xD2 / 255, blue: 0xDC / 255)
             case .paper:
-                return Color(red: 0xE6 / 255, green: 0xE9 / 255, blue: 0xED / 255)
+                return Color(red: 0xF0 / 255, green: 0xCF / 255, blue: 0xE4 / 255)
             case .dark:
                 return Color(red: 0x24 / 255, green: 0x30 / 255, blue: 0x38 / 255)
             }
@@ -237,39 +251,51 @@ public enum NighthawkSetting {
         public var secondaryAccentColor: Color {
             switch self {
             case .default, .cyberpunk:
-                return Color(red: 0xC9 / 255, green: 0x4B / 255, blue: 0xB8 / 255)
+                return Color(red: 0xFF / 255, green: 0x6A / 255, blue: 0xD5 / 255)
             case .midnight:
                 return Color(red: 0xB8 / 255, green: 0xA8 / 255, blue: 0xFF / 255)
             case .light:
                 return Color(red: 0x5C / 255, green: 0x65 / 255, blue: 0x70 / 255)
             case .paper:
-                return Color(red: 0x5E / 255, green: 0x6A / 255, blue: 0x74 / 255)
+                return Color(red: 0xA8 / 255, green: 0x10 / 255, blue: 0x7A / 255)
             case .dark:
                 return Color(red: 0x5E / 255, green: 0x9B / 255, blue: 0xAF / 255)
             }
         }
 
         public var onSecondaryContainerColor: Color {
-            if usesCyberpunkChrome {
-                return Color(red: 0xFF / 255, green: 0xD6 / 255, blue: 0xF6 / 255)
+            switch self {
+            case .default, .cyberpunk:
+                return Color(red: 0xFF / 255, green: 0xE3 / 255, blue: 0xF7 / 255)
+            case .paper:
+                return Color(red: 0x5E / 255, green: 0x09 / 255, blue: 0x44 / 255)
+            case .dark, .light, .midnight:
+                return Asset.Colors.Nighthawk.textHeader.color
             }
-            return Asset.Colors.Nighthawk.textHeader.color
         }
 
         public var statusSuccessColor: Color {
             switch self {
-            case .paper, .light:
+            case .default, .cyberpunk:
+                Color(red: 0x5C / 255, green: 0xFF / 255, blue: 0x9D / 255)
+            case .paper:
+                Color(red: 0x0B / 255, green: 0x6E / 255, blue: 0x3D / 255)
+            case .light:
                 Color(red: 0x1E / 255, green: 0x7E / 255, blue: 0x52 / 255)
-            case .dark, .midnight, .cyberpunk, .default:
+            case .dark, .midnight:
                 Color(red: 0x3D / 255, green: 0xDC / 255, blue: 0x97 / 255)
             }
         }
 
         public var statusWarningColor: Color {
             switch self {
-            case .paper, .light:
+            case .default, .cyberpunk:
+                Color(red: 0xFF / 255, green: 0xB8 / 255, blue: 0x4D / 255)
+            case .paper:
+                Color(red: 0x8A / 255, green: 0x50 / 255, blue: 0x00 / 255)
+            case .light:
                 Color(red: 0xB2 / 255, green: 0x6A / 255, blue: 0x00 / 255)
-            case .dark, .midnight, .cyberpunk, .default:
+            case .dark, .midnight:
                 Color(red: 0xFF / 255, green: 0xB3 / 255, blue: 0x40 / 255)
             }
         }
@@ -277,6 +303,22 @@ public enum NighthawkSetting {
         public var statusDangerColor: Color {
             Asset.Colors.Nighthawk.error.color
         }
+
+        public var onDangerColor: Color {
+            switch self {
+            case .default, .cyberpunk:
+                Color(red: 0x1C / 255, green: 0x05 / 255, blue: 0x09 / 255)
+            case .dark, .light, .paper, .midnight:
+                .white
+            }
+        }
+    }
+
+    /// How a theme that is drawn by hand is drawn: neon chalk on a blackboard, or
+    /// colored pencil on paper.
+    public enum DrawnLook: String, CaseIterable, Sendable {
+        case chalk
+        case pencil
     }
 
     /// Tab selected when the app cold-starts after the process was killed.
