@@ -13,6 +13,7 @@ Index for the Nighthawk iOS wallet. Versions and defaults are in the [README](..
 | [testnet-connection.md](testnet-connection.md) | Connecting to the public testnet or your own server |
 | [darkirc-testing.md](darkirc-testing.md) | DarkIRC tests post only in `#random` |
 | [nighthawk_ui_tokens.md](nighthawk_ui_tokens.md) | Shared layout and colour rules with Android |
+| [APP_STORE.md](APP_STORE.md) | Text and answers for the App Store page |
 | [testing/local_coverage.md](testing/local_coverage.md) | Code coverage in Xcode |
 | [UnifOMR limits](https://github.com/nighthawk-apps/darkfi-lightwalletd/blob/main/docs/unifomr_mvp_limits.md) | Opt-in private detection (kept with the server) |
 
