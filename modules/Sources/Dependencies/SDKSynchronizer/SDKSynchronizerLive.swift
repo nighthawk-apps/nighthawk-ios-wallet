@@ -485,9 +485,9 @@ extension SDKSynchronizerClient: DependencyKey {
                 Task.detached(priority: .userInitiated) {
                     do {
                         SentTransactionTimes.reset()
-                        // Real UniFFI rescan: rewind sync cursor, compact block cache, coins,
-                        // Merkle tree, and transaction history back to genesis, then re-scan.
-                        _ = try handle.handleReorgRecovery(rewindToHeight: 0)
+                        // The sync loop does the rewind itself, between two cycles, so it cannot
+                        // collide with a scan that is already running.
+                        try handle.rescan()
                         WalletHandleManager.shared.updateState(SynchronizerState(
                             syncStatus: .syncing(progress: 0),
                             confirmedBalance: 0,
