@@ -1,6 +1,6 @@
 # App Store listing
 
-Text and answers for App Store Connect, ready to paste. App ID 1524708337, bundle `com.nighthawkapps.wallet.ios`. The page on the App Store still shows the Zcash app, version 2.5.0. This text is for the first DarkFi version.
+Text and answers for App Store Connect, ready to paste. App ID 1524708337, bundle `com.nighthawkapps.wallet.ios`. The page on the App Store still shows the Zcash app, version 2.5.0. This text is for the first DarkFi version, which replaces it.
 
 ## App information
 
@@ -36,9 +36,6 @@ Nighthawk is a private wallet with built-in chat for the DarkFi network.
 
 FOR DARKFI'S TEST NETWORK
 This version works with test coins, which have no value. The network can stall or start over without warning. Please don't buy or sell test coins.
-
-COMING FROM NIGHTHAWK FOR ZCASH?
-This version can't open a Zcash wallet. If you still have ZEC in the older app, copy your seed words and import them into another Zcash wallet before you update.
 
 MONEY THAT STAYS PRIVATE
 • Every payment hides the sender, the recipient and the amount
@@ -78,7 +75,7 @@ Privacy: https://nighthawkwallet.com/privacypolicy/
 ```
 Nighthawk is now a wallet for DarkFi, with chat, DAOs and a new hand-drawn look in chalk and pencil.
 
-This version replaces the Zcash wallet and can't open one. If you still have ZEC in the older version, copy your seed words and import them into another Zcash wallet before you update.
+It replaces the earlier Zcash wallet. Create a new wallet when you open it.
 ```
 
 **Screenshots:** iPhone 6.9" (1320 × 2868) and iPad 13" (2064 × 2752) are required. Take them in the Simulator with a new, empty wallet and a clean status bar. Suggested order: wallet dark, direct messages dark, DAO dark, settings dark, wallet light, themes light.
@@ -98,5 +95,5 @@ A new wallet has no coins, so Send can be opened but not finished. Receive, chat
 
 Chat uses DarkIRC, a public peer-to-peer network. Messages go to every peer. Private messages are end-to-end encrypted.
 
-This version replaces the Zcash wallet that had the same name. The description and the release notes tell users to move their ZEC first.
+This version replaces the earlier Zcash wallet, which is no longer supported.
 ```
