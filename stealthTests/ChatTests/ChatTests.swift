@@ -961,6 +961,7 @@ class ChatTests: XCTestCase {
             $0.userStoredPreferences.darkircDagsCount = { 1 }
             $0.userStoredPreferences.darkircFastMode = { true }
             $0.userStoredPreferences.disableDirectConnection = { false }
+            $0.continuousClock = TestClock()
             $0.darkircRuntime = DarkircRuntimeClient(
                 status: { "running" },
                 connectionPhase: { "waiting_for_peers" },
@@ -995,6 +996,7 @@ class ChatTests: XCTestCase {
             $0.userStoredPreferences.darkircDagsCount = { 1 }
             $0.userStoredPreferences.darkircFastMode = { true }
             $0.userStoredPreferences.disableDirectConnection = { false }
+            $0.continuousClock = TestClock()
             $0.darkircRuntime = DarkircRuntimeClient(
                 status: { "not_running" },
                 connectionPhase: { "stopped" },
@@ -1015,6 +1017,198 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(store.state.connectionState, .startingDaemon)
         XCTAssertEqual(store.state.privacyNetwork, .direct)
         await store.send(.disconnectTapped)
+    }
+
+    // MARK: - First sync
+
+    /// Stands in for the daemon: the only one that keeps the relay once chat is connected.
+    private final class FakeDaemon {
+        var relay: Chat.ChatEventRelay?
+
+        func pass(_ id: String) {
+            relay?.onMessage(eventId: id, channel: "#dev", nick: "alice", message: id, timestamp: 1_000, isOutgoing: false)
+        }
+    }
+
+    private func recorder(
+        into sent: LockIsolated<[Chat.Action]>,
+        expecting expected: [(XCTestExpectation, (Chat.Action) -> Bool)] = []
+    ) -> Send<Chat.Action> {
+        Send { action in
+            sent.withValue { $0.append(action) }
+            for (expectation, matches) in expected where matches(action) { expectation.fulfill() }
+        }
+    }
+
+    private func isMessage(_ id: String) -> (Chat.Action) -> Bool {
+        { action in
+            guard case let .messageReceived(message) = action else { return false }
+            return message.id == id
+        }
+    }
+
+    /// The first sync over Nym takes minutes. Each hour of history must show once it is there.
+    func testMessagesShowWhileTheSyncStillRunsAndUntilTheDaemonEnds() async {
+        let daemon = FakeDaemon()
+        let sent = LockIsolated<[Chat.Action]>([])
+        let duringSync = expectation(description: "shown during the sync")
+        let connected = expectation(description: "connected")
+        let live = expectation(description: "shown after the sync")
+        let ended = expectation(description: "followed the daemon to its end")
+        let send = recorder(into: sent, expecting: [
+            (duringSync, isMessage("first-hour")),
+            (connected, { $0 == .connectionStateChanged(.connectedViaNym) }),
+            (live, isMessage("live"))
+        ])
+        let session = Task {
+            await Chat().followDaemon(send: send, nickname: "me", network: .nym) { relay in
+                daemon.relay = relay
+                daemon.pass("first-hour")
+                await self.fulfillment(of: [duringSync], timeout: 5)
+                return true
+            }
+            ended.fulfill()
+        }
+        await fulfillment(of: [connected], timeout: 10)
+        XCTAssertFalse(sent.value.contains(.connectionStateChanged(.disconnected)))
+        daemon.pass("live")
+        await fulfillment(of: [live], timeout: 5)
+
+        daemon.relay = nil
+        await fulfillment(of: [ended], timeout: 5)
+        XCTAssertTrue(sent.value.contains(.connectionStateChanged(.disconnected)))
+        session.cancel()
+    }
+
+    func testASyncThatFailsStillShowsWhatArrived() async {
+        let daemon = FakeDaemon()
+        let sent = LockIsolated<[Chat.Action]>([])
+        await Chat().followDaemon(send: recorder(into: sent), nickname: "me", network: .nym) { relay in
+            daemon.relay = relay
+            daemon.pass("first-hour")
+            return false
+        }
+        XCTAssertEqual(sent.value.filter(isMessage("first-hour")).count, 1)
+        XCTAssertFalse(sent.value.contains(.connectionStateChanged(.connectedViaNym)))
+    }
+
+    /// `ImmediateClock` yields so much at every sleep that a thousand polls take minutes.
+    private struct NoWaitClock: Clock {
+        var now: ContinuousClock.Instant { .now }
+        var minimumResolution: Duration { .zero }
+
+        func sleep(until deadline: ContinuousClock.Instant, tolerance: Duration?) async throws {
+            try Task.checkCancellation()
+        }
+    }
+
+    private struct SyncResult {
+        let connected: Bool
+        let polls: Int
+        let sent: [Chat.Action]
+    }
+
+    /// Runs the real polling loop against a scripted daemon. Both closures get the number of the poll.
+    private func awaitSync(
+        status: @escaping @Sendable (Int) -> String = { _ in "running" },
+        phase: @escaping @Sendable (Int) -> String
+    ) async -> SyncResult {
+        let sent = LockIsolated<[Chat.Action]>([])
+        let polls = LockIsolated(0)
+        let chat = withDependencies {
+            $0.continuousClock = NoWaitClock()
+            $0.darkircRuntime = DarkircRuntimeClient(
+                status: { status(polls.withValue { $0 += 1; return $0 }) },
+                connectionPhase: { phase(polls.value) },
+                nudgePeers: {}
+            )
+        } operation: {
+            Chat()
+        }
+        let relay = Chat.ChatEventRelay(continuation: AsyncStream<Chat.RelayEvent>.makeStream().continuation)
+        let connected = await chat.awaitDagConnected(send: recorder(into: sent), relay: relay, peerWaitSeconds: 90)
+        return SyncResult(connected: connected, polls: polls.value, sent: sent.value)
+    }
+
+    func testASlowSyncIsNotCutOff() async {
+        let result = await awaitSync { poll in
+            if poll <= 80 { return "waiting_for_peers" }
+            return poll <= 1_000 ? "syncing_dag" : "connected"
+        }
+        XCTAssertTrue(result.connected)
+        XCTAssertEqual(result.polls, 1_001)
+        XCTAssertFalse(result.sent.contains(.connectionStateChanged(.error)))
+    }
+
+    /// The scripted daemons below connect after 1,000 polls, so that a missing limit fails and does not hang.
+    func testADaemonThatStopsDuringTheSyncIsAFailure() async {
+        for ending in ["stopping", "not_running"] {
+            let result = await awaitSync(
+                status: { (11...1_000).contains($0) ? ending : "running" },
+                phase: { $0 <= 1_000 ? "syncing_dag" : "connected" }
+            )
+            XCTAssertFalse(result.connected, ending)
+            XCTAssertEqual(result.polls, 11, ending)
+            XCTAssertTrue(result.sent.contains(.connectionStateChanged(.error)), ending)
+        }
+    }
+
+    func testADaemonThatNeverStartsFailsAfterThreeMinutes() async {
+        let result = await awaitSync(
+            status: { $0 <= 1_000 ? "starting" : "running" },
+            phase: { $0 <= 1_000 ? "starting" : "connected" }
+        )
+        XCTAssertFalse(result.connected)
+        XCTAssertEqual(result.polls, 180)
+    }
+
+    /// The daemon goes back to waiting for five seconds when a sync failed. It may do that forever.
+    private func syncFailing(after syncSeconds: Int, times: Int) -> @Sendable (Int) -> String {
+        { poll in
+            let round = syncSeconds + 5
+            if poll > 1_000 { return "connected" }
+            if poll > round * times { return "syncing_dag" }
+            return (poll - 1) % round < syncSeconds ? "syncing_dag" : "waiting_for_peers"
+        }
+    }
+
+    func testASyncThatKeepsFailingGivesUp() async {
+        let quick = await awaitSync(phase: syncFailing(after: 1, times: 1_000))
+        XCTAssertFalse(quick.connected)
+        XCTAssertEqual(quick.polls, 180)
+
+        let slow = await awaitSync(phase: syncFailing(after: 95, times: 1_000))
+        XCTAssertFalse(slow.connected)
+        XCTAssertEqual(slow.polls, 496, "the fifth failure")
+    }
+
+    func testASyncMayFailAFewTimes() async {
+        let result = await awaitSync(phase: syncFailing(after: 95, times: 4))
+        XCTAssertTrue(result.connected)
+        XCTAssertEqual(result.polls, 1_001)
+
+        // Quick failures at the start do not end the sync that then runs.
+        let late = await awaitSync(phase: syncFailing(after: 1, times: 10))
+        XCTAssertTrue(late.connected)
+        XCTAssertEqual(late.polls, 1_001)
+    }
+
+    func testNoPeersStillFailsAfterNinetySeconds() async {
+        let result = await awaitSync { $0 <= 1_000 ? "waiting_for_peers" : "connected" }
+        XCTAssertFalse(result.connected)
+        XCTAssertEqual(result.polls, 90)
+    }
+
+    /// Replayed history can hold a call, and a call from an unknown contact is dropped.
+    func testContactsAreLoadedBeforeChatConnects() async {
+        let store = TestStore(initialState: Chat.State(), reducer: Chat.init) {
+            $0.userStoredPreferences.runEmbeddedDarkirc = { false }
+            $0.userStoredPreferences.walletPrivacyNetwork = { .direct }
+        }
+        store.exhaustivity = .off
+        await store.send(.onAppear)
+        await store.receive(\.dmContactsLoaded)
+        await store.receive(\.connectTapped)
     }
 
     func testSceneResumeSkipsReconnectDuringBenignSyncPhase() async {
@@ -1068,6 +1262,7 @@ class ChatTests: XCTestCase {
             $0.userStoredPreferences.darkircDagsCount = { 1 }
             $0.userStoredPreferences.darkircFastMode = { true }
             $0.userStoredPreferences.disableDirectConnection = { false }
+            $0.continuousClock = TestClock()
             $0.darkircRuntime = DarkircRuntimeClient(
                 status: { "not_running" },
                 connectionPhase: { "stopped" },

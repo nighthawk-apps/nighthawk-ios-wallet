@@ -38,11 +38,6 @@ extension Chat {
             continuation.finish()
         }
 
-        static func makeStream(myNickname: String) -> (AsyncStream<RelayEvent>, ChatEventRelay) {
-            let (stream, continuation) = AsyncStream<RelayEvent>.makeStream()
-            return (stream, ChatEventRelay(continuation: continuation, myNickname: myNickname))
-        }
-
         // Signature fixed by generated UniFFI `DarkircEventCallback` protocol.
         // swiftlint:disable:next function_parameter_count
         func onMessage(
@@ -119,21 +114,17 @@ extension Chat {
         await send(.dagSyncStatusUpdate(L10n.Nighthawk.Chat.Status.starting))
 
         let network = config.network
-        let first = ChatEventRelay.makeStream(myNickname: config.nickname)
-        let stream = first.0
-        let relay = first.1
-
-        // Nym stays Nym. Direct is only the user's "Continue without Nym" choice
-        // or a Tor/Nym switch in Settings — never a silent timeout downgrade.
-        let tunnelReady = await ensurePrivacyTunnel(
-            send: send,
-            relay: relay,
-            config: config,
-            network: network
-        )
-        var synced = false
-        if tunnelReady {
-            synced = await startDagSync(
+        await followDaemon(send: send, nickname: config.nickname, network: network) { relay in
+            // Nym stays Nym. Direct is only the user's "Continue without Nym" choice
+            // or a Tor/Nym switch in Settings — never a silent timeout downgrade.
+            let tunnelReady = await ensurePrivacyTunnel(
+                send: send,
+                relay: relay,
+                config: config,
+                network: network
+            )
+            guard tunnelReady else { return false }
+            return await startDagSync(
                 send: send,
                 relay: relay,
                 config: config,
@@ -141,8 +132,23 @@ extension Chat {
                 peerWaitSeconds: 90
             )
         }
-        if !synced {
-            relay.finish()
+    }
+
+    /// Shows events from the first one on, while `connect` still runs. The daemon replays stored history
+    /// when it starts and passes on each hour of the DAG once that hour has synced, which over Nym is
+    /// minutes before the whole sync ends.
+    func followDaemon(
+        send: Send<Action>,
+        nickname: String,
+        network: NighthawkSetting.PrivacyNetwork,
+        connect: (ChatEventRelay) async -> Bool
+    ) async {
+        let (stream, continuation) = AsyncStream<RelayEvent>.makeStream()
+        async let delivery: Void = deliver(stream, send: send)
+        // Nothing here keeps the relay after `connect`: the stream ends when the daemon lets go of it.
+        guard await connect(ChatEventRelay(continuation: continuation, myNickname: nickname)) else {
+            continuation.finish()
+            await delivery
             return
         }
 
@@ -155,6 +161,13 @@ extension Chat {
         await send(.connectionStateChanged(connected))
         await send(.dagSyncStatusUpdate(nil))
 
+        await delivery
+
+        await send(.connectionStateChanged(.disconnected))
+        await send(.embeddedNodeStatusChanged(.notUsed))
+    }
+
+    private func deliver(_ stream: AsyncStream<RelayEvent>, send: Send<Action>) async {
         for await event in stream {
             switch event {
             case let .message(msg):
@@ -163,9 +176,6 @@ extension Chat {
                 await send(.messageDelivered(messageId))
             }
         }
-
-        await send(.connectionStateChanged(.disconnected))
-        await send(.embeddedNodeStatusChanged(.notUsed))
     }
 
     private func startDagSync(

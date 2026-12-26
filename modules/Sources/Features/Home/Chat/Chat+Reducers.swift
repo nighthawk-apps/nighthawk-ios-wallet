@@ -62,7 +62,8 @@ extension Chat {
         restoreChatHistoryIfEmpty(&state)
         let contactsFx = loadDmContactsEffect()
         if state.connectionState == .disconnected {
-            return .merge(contactsFx, .send(.connectTapped))
+            // The daemon replays history right away, and a call in it needs its contact.
+            return .concatenate(contactsFx, .send(.connectTapped))
         }
         return contactsFx
     }

@@ -20,11 +20,19 @@ extension Chat {
     }
 
     private struct DagSnapshot {
-        var status: String
-        var phase: String
-        var peerWait: Int
-        var peerWaitSeconds: Int
-        var pollCount: Int
+        var status = ""
+        var phase = ""
+        var peerWait = 0
+        let peerWaitSeconds: Int
+        var pollCount = 0
+        var isSyncing = false
+        var failedSyncs = 0
+
+        /// The first sync over Nym takes minutes, so a sync that runs has no time limit. What ends the wait
+        /// after three minutes is a daemon that still has not started, or whose sync failed again and again.
+        var isStuck: Bool {
+            pollCount >= 180 && (status == "starting" || (!isSyncing && failedSyncs >= 5))
+        }
     }
 
     func awaitDagConnected(
@@ -32,32 +40,23 @@ extension Chat {
         relay: ChatEventRelay,
         peerWaitSeconds: Int
     ) async -> Bool {
-        var pollCount = 0
-        var peerWait = 0
-        while pollCount < 180 {
-            if await dagWaitInterrupted(relay) {
-                return false
-            }
-            pollCount += 1
-            var snapshot = DagSnapshot(
-                status: darkircStatus(),
-                phase: darkircConnectionPhase(),
-                peerWait: peerWait,
-                peerWaitSeconds: peerWaitSeconds,
-                pollCount: pollCount
-            )
-            let step = await observeDagPoll(send: send, relay: relay, snapshot: &snapshot)
-            peerWait = snapshot.peerWait
-            switch step {
+        var snapshot = DagSnapshot(peerWaitSeconds: peerWaitSeconds)
+        while !(await dagWaitInterrupted(relay)) {
+            snapshot.pollCount += 1
+            snapshot.status = darkircRuntime.status()
+            snapshot.phase = darkircRuntime.connectionPhase()
+            switch await observeDagPoll(send: send, relay: relay, snapshot: &snapshot) {
             case .connected:
                 return true
             case .failed:
+                return false
+            case .pending where snapshot.isStuck:
+                await reportDagFailure(send: send, relay: relay)
                 return false
             case .pending:
                 break
             }
         }
-        await reportDagFailure(send: send, relay: relay)
         return false
     }
 
@@ -67,7 +66,7 @@ extension Chat {
             return true
         }
         do {
-            try await Task.sleep(for: .seconds(1))
+            try await clock.sleep(for: .seconds(1))
         } catch {
             relay.finish()
             return true
@@ -85,9 +84,6 @@ extension Chat {
         snapshot: inout DagSnapshot
     ) async -> DagWait {
         switch snapshot.status {
-        case "failed":
-            await reportDagFailure(send: send, relay: relay)
-            return .failed
         case "running":
             return await observeRunning(send: send, relay: relay, snapshot: &snapshot)
         case "starting":
@@ -95,7 +91,8 @@ extension Chat {
             await send(.dagSyncStatusUpdate(phaseLabel(snapshot)))
             return .pending
         default:
-            return .pending
+            await reportDagFailure(send: send, relay: relay)
+            return .failed
         }
     }
 
@@ -112,6 +109,7 @@ extension Chat {
             return await observePeerWait(send: send, relay: relay, snapshot: &snapshot)
         }
         snapshot.peerWait = 0
+        snapshot.isSyncing = true
         await send(.embeddedNodeStatusChanged(.syncingDag))
         await send(.dagSyncStatusUpdate(phaseLabel(snapshot)))
         return .pending
@@ -122,9 +120,14 @@ extension Chat {
         relay: ChatEventRelay,
         snapshot: inout DagSnapshot
     ) async -> DagWait {
+        if snapshot.isSyncing {
+            // The daemon goes back to waiting when a sync failed, and then tries again.
+            snapshot.isSyncing = false
+            snapshot.failedSyncs += 1
+        }
         snapshot.peerWait += 1
         if snapshot.peerWait % 25 == 0 {
-            darkircNudgePeers()
+            darkircRuntime.nudgePeers()
         }
         await send(.embeddedNodeStatusChanged(.waitingForPeers))
         await send(.dagSyncStatusUpdate(phaseLabel(snapshot)))
