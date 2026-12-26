@@ -268,45 +268,6 @@ public enum NighthawkSetting {
                 return Asset.Colors.Nighthawk.textHeader.color
             }
         }
-
-        public var statusSuccessColor: Color {
-            switch self {
-            case .default, .cyberpunk:
-                Color(red: 0x5C / 255, green: 0xFF / 255, blue: 0x9D / 255)
-            case .paper:
-                Color(red: 0x0B / 255, green: 0x6E / 255, blue: 0x3D / 255)
-            case .light:
-                Color(red: 0x1E / 255, green: 0x7E / 255, blue: 0x52 / 255)
-            case .dark, .midnight:
-                Color(red: 0x3D / 255, green: 0xDC / 255, blue: 0x97 / 255)
-            }
-        }
-
-        public var statusWarningColor: Color {
-            switch self {
-            case .default, .cyberpunk:
-                Color(red: 0xFF / 255, green: 0xB8 / 255, blue: 0x4D / 255)
-            case .paper:
-                Color(red: 0x8A / 255, green: 0x50 / 255, blue: 0x00 / 255)
-            case .light:
-                Color(red: 0xB2 / 255, green: 0x6A / 255, blue: 0x00 / 255)
-            case .dark, .midnight:
-                Color(red: 0xFF / 255, green: 0xB3 / 255, blue: 0x40 / 255)
-            }
-        }
-
-        public var statusDangerColor: Color {
-            Asset.Colors.Nighthawk.error.color
-        }
-
-        public var onDangerColor: Color {
-            switch self {
-            case .default, .cyberpunk:
-                Color(red: 0x1C / 255, green: 0x05 / 255, blue: 0x09 / 255)
-            case .dark, .light, .paper, .midnight:
-                .white
-            }
-        }
     }
 
     /// How a theme that is drawn by hand is drawn: neon chalk on a blackboard, or
@@ -332,6 +293,47 @@ public enum NighthawkSetting {
             case .wallet:
                 L10n.Nighthawk.SettingsTab.Display.DefaultHomeTab.wallet
             }
+        }
+    }
+}
+
+public extension NighthawkSetting.Theme {
+    var statusSuccessColor: Color {
+        switch self {
+        case .default, .cyberpunk:
+            Color(red: 0x5C / 255, green: 0xFF / 255, blue: 0x9D / 255)
+        case .paper:
+            Color(red: 0x0B / 255, green: 0x6E / 255, blue: 0x3D / 255)
+        case .light:
+            Color(red: 0x1E / 255, green: 0x7E / 255, blue: 0x52 / 255)
+        case .dark, .midnight:
+            Color(red: 0x3D / 255, green: 0xDC / 255, blue: 0x97 / 255)
+        }
+    }
+
+    var statusWarningColor: Color {
+        switch self {
+        case .default, .cyberpunk:
+            Color(red: 0xFF / 255, green: 0xB8 / 255, blue: 0x4D / 255)
+        case .paper:
+            Color(red: 0x8A / 255, green: 0x50 / 255, blue: 0x00 / 255)
+        case .light:
+            Color(red: 0xB2 / 255, green: 0x6A / 255, blue: 0x00 / 255)
+        case .dark, .midnight:
+            Color(red: 0xFF / 255, green: 0xB3 / 255, blue: 0x40 / 255)
+        }
+    }
+
+    var statusDangerColor: Color {
+        Asset.Colors.Nighthawk.error.color
+    }
+
+    var onDangerColor: Color {
+        switch self {
+        case .default, .cyberpunk:
+            Color(red: 0x1C / 255, green: 0x05 / 255, blue: 0x09 / 255)
+        case .dark, .light, .paper, .midnight:
+            .white
         }
     }
 }

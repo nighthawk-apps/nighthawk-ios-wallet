@@ -181,27 +181,19 @@ struct VoteDial: View {
             let gap = clock.marks == 1 ? 0 : min(0.016, step / 4)
             for index in 0..<clock.marks {
                 let lit = index >= clock.marks - clock.left
-                context.drawArc(
-                    sketch,
-                    at: center,
+                let mark = SketchArc(
+                    center: center,
                     radius: outer - 7,
-                    from: Double(index) * step + gap / 2,
-                    to: Double(index + 1) * step - gap / 2,
-                    width: 6,
-                    color: lit ? StealthTheme.Colors.flowOmr : Ink.track
+                    start: Double(index) * step + gap / 2,
+                    end: Double(index + 1) * step - gap / 2,
+                    width: 6
                 )
+                context.draw(mark, sketch, color: lit ? StealthTheme.Colors.flowOmr : Ink.track)
             }
-            context.drawArc(sketch, at: center, radius: outer - 25, from: 0, to: 1, width: 11, color: Ink.track)
+            context.draw(SketchArc(center: center, radius: outer - 25, width: 11), sketch, color: Ink.track)
             if let tally, tally.hasVotes {
-                context.drawArc(
-                    sketch,
-                    at: center,
-                    radius: outer - 25,
-                    from: 0,
-                    to: tally.yesPercent / 100,
-                    width: 11,
-                    color: Ink.accent.opacity(Ink.strength(tally))
-                )
+                let yes = SketchArc(center: center, radius: outer - 25, end: tally.yesPercent / 100, width: 11)
+                context.draw(yes, sketch, color: Ink.accent.opacity(Ink.strength(tally)))
             }
         }
     }

@@ -238,16 +238,33 @@ public extension GraphicsContext {
         stroke(dab, with: .style(sketch.paint(.grain, color)), style: .sketch(width))
     }
 
-    /// Part of a ring, `from` and `to` as shares of the way around, clockwise from the top.
-    func drawArc(
-        _ sketch: Sketch,
-        at center: CGPoint,
-        radius: CGFloat,
-        from start: Double,
-        to end: Double,
-        width: CGFloat,
-        color: Color
-    ) {
+    func draw(_ arc: SketchArc, _ sketch: Sketch, color: Color) {
+        let path = arc.path
+        // A flat, lighter arc under the grain keeps a share readable where the grain is thin.
+        stroke(path, with: .color(color.opacity(sketch.isPlain ? 1 : 0.5)), lineWidth: arc.width)
+        if !sketch.isPlain {
+            stroke(path, with: .style(sketch.paint(.grain, color)), lineWidth: arc.width)
+        }
+    }
+}
+
+/// Part of a ring, `start` and `end` as shares of the way around, clockwise from the top.
+public struct SketchArc {
+    let center: CGPoint
+    let radius: CGFloat
+    let start: Double
+    let end: Double
+    let width: CGFloat
+
+    public init(center: CGPoint, radius: CGFloat, start: Double = 0, end: Double = 1, width: CGFloat) {
+        self.center = center
+        self.radius = radius
+        self.start = start
+        self.end = end
+        self.width = width
+    }
+
+    var path: Path {
         var arc = Path()
         arc.addArc(
             center: center,
@@ -256,11 +273,7 @@ public extension GraphicsContext {
             endAngle: .degrees(end * 360 - 90),
             clockwise: false
         )
-        // A flat, lighter arc under the grain keeps a share readable where the grain is thin.
-        stroke(arc, with: .color(color.opacity(sketch.isPlain ? 1 : 0.5)), lineWidth: width)
-        if !sketch.isPlain {
-            stroke(arc, with: .style(sketch.paint(.grain, color)), lineWidth: width)
-        }
+        return arc
     }
 }
 

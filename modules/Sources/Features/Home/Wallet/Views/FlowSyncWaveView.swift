@@ -122,6 +122,19 @@ struct FlowSyncWaveView: View {
         return "\(Int(bytesPerSecond.rounded())) B/s"
     }
 
+    private func drawMidline(in ctx: GraphicsContext, width: CGFloat, y: CGFloat) {
+        let start = CGPoint(x: 0, y: y)
+        let end = CGPoint(x: width, y: y)
+        if let sketch {
+            ctx.draw(sketch.line(from: start, to: end), sketch, color: StealthTheme.Colors.border, width: 1.2)
+            return
+        }
+        var midline = Path()
+        midline.move(to: start)
+        midline.addLine(to: end)
+        ctx.stroke(midline, with: .color(networkColor.opacity(0.35)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+    }
+
     private func drawTimeline(in ctx: GraphicsContext, size: CGSize, now: Date) {
         let width = size.width
         let height = size.height
@@ -144,15 +157,7 @@ struct FlowSyncWaveView: View {
                 : Int(seconds * Self.scanColumnsPerSecond) % count
         }
 
-        var midline = Path()
-        midline.move(to: CGPoint(x: 0, y: midY))
-        midline.addLine(to: CGPoint(x: width, y: midY))
-        if let sketch {
-            let line = sketch.line(from: CGPoint(x: 0, y: midY), to: CGPoint(x: width, y: midY))
-            ctx.draw(line, sketch, color: StealthTheme.Colors.border, width: 1.2)
-        } else {
-            ctx.stroke(midline, with: .color(networkColor.opacity(0.35)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-        }
+        drawMidline(in: ctx, width: width, y: midY)
 
         for (index, column) in shown.enumerated() {
             let age = shown.count - 1 - index
