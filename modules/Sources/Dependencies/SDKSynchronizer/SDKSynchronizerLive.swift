@@ -487,7 +487,7 @@ extension SDKSynchronizerClient: DependencyKey {
                         SentTransactionTimes.reset()
                         // The sync loop does the rewind itself, between two cycles, so it cannot
                         // collide with a scan that is already running.
-                        try handle.rescan()
+                        handle.rescan()
                         WalletHandleManager.shared.updateState(SynchronizerState(
                             syncStatus: .syncing(progress: 0),
                             confirmedBalance: 0,

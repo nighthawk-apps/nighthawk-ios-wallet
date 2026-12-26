@@ -713,6 +713,11 @@ public protocol DarkfiWalletHandleProtocol: AnyObject, Sendable {
     func primaryDepositAddress() throws  -> String
     
     /**
+     * Read the chain again from the wallet birthday and rebuild balances and history.
+     */
+    func rescan() 
+    
+    /**
      * Register a callback for chain reorganization events.
      * The callback fires when reorg is detected during sync.
      */
@@ -727,6 +732,11 @@ public protocol DarkfiWalletHandleProtocol: AnyObject, Sendable {
      * Whether strict UnifOMR-only sync is currently enabled.
      */
     func strictOmrOnly()  -> Bool
+    
+    /**
+     * Sync now instead of at the end of the current pause.
+     */
+    func syncNow() 
     
     func syncSnapshot() throws  -> DrkSyncSnapshot
     
@@ -1052,6 +1062,17 @@ open func primaryDepositAddress()throws  -> String  {
 }
     
     /**
+     * Read the chain again from the wallet birthday and rebuild balances and history.
+     */
+open func rescan()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_method_darkfiwallethandle_rescan(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Register a callback for chain reorganization events.
      * The callback fires when reorg is detected during sync.
      */
@@ -1086,6 +1107,17 @@ open func strictOmrOnly() -> Bool  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Sync now instead of at the end of the current pause.
+     */
+open func syncNow()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_method_darkfiwallethandle_sync_now(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
 }
     
 open func syncSnapshot()throws  -> DrkSyncSnapshot  {
@@ -4152,6 +4184,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_primary_deposit_address() != 16707) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_rescan() != 23954) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback() != 3054) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -4159,6 +4194,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_strict_omr_only() != 31802) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_sync_now() != 7849) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_sync_snapshot() != 4326) {

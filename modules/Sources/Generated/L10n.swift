@@ -263,7 +263,7 @@ public enum L10n {
       /// Peers
       public static let peers = L10n.tr("Localizable", "nighthawk.chat.peers", fallback: "Peers")
       /// Public channel · anyone can read this
-      public static let publicPlaintextBadge = L10n.tr("Localizable", "nighthawk.chat.publicPlaintextBadge", fallback: "Public channel · plaintext on the DAG")
+      public static let publicPlaintextBadge = L10n.tr("Localizable", "nighthawk.chat.publicPlaintextBadge", fallback: "Public channel · anyone can read this")
       /// Queue %@
       public static func queueFile(_ p1: Any) -> String {
         return L10n.tr("Localizable", "nighthawk.chat.queueFile", String(describing: p1), fallback: "Queue %@")
@@ -1149,7 +1149,7 @@ public enum L10n {
       /// Backup your wallet
       public static let backupTitle = L10n.tr("Localizable", "nighthawk.settingsTab.backupTitle", fallback: "Backup your wallet")
       /// Nighthawk ID, encryption, and connection
-      public static let chatSettingsSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettingsSubtitle", fallback: "E2E encryption, DAG sync, embedded darkirc")
+      public static let chatSettingsSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettingsSubtitle", fallback: "Nighthawk ID, encryption, and connection")
       /// Chat Settings
       public static let chatSettingsTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettingsTitle", fallback: "Chat Settings")
       /// Theme and fiat currency
@@ -1380,9 +1380,9 @@ public enum L10n {
         /// Copy contact invite URI
         public static let copyInviteUri = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.copyInviteUri", fallback: "Copy contact invite URI")
         /// More hours show older messages but take longer to load. The default is 8.
-        public static let dagHistorySubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.dagHistorySubtitle", fallback: "Each DAG is about one hour of channel history. Default is 8 (upstream darkirc).")
+        public static let dagHistorySubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.dagHistorySubtitle", fallback: "More hours show older messages but take longer to load. The default is 8.")
         /// Channel history to load, in hours (1–24)
-        public static let dagHistoryTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.dagHistoryTitle", fallback: "DAG history hours (1–24)")
+        public static let dagHistoryTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.dagHistoryTitle", fallback: "Channel history to load, in hours (1–24)")
         /// EMBEDDED NODE SYNC
         public static let embeddedNodeSection = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.embeddedNodeSection", fallback: "EMBEDDED NODE SYNC")
         /// ENCRYPTED CONTACTS (DM)
@@ -1398,7 +1398,7 @@ public enum L10n {
         /// Enter DM keys or a DarkFi wallet address.
         public static let errorMissingContactData = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.errorMissingContactData", fallback: "Enter DM keys or a DarkFi wallet address.")
         /// Connects faster and loads less history.
-        public static let fastSyncSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.fastSyncSubtitle", fallback: "Matches upstream fast_mod: quicker DAG sync with less history fetch.")
+        public static let fastSyncSubtitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.fastSyncSubtitle", fallback: "Connects faster and loads less history.")
         /// Fast sync (header-only)
         public static let fastSyncTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.fastSyncTitle", fallback: "Fast sync (header-only)")
         /// FILE OFFERS
