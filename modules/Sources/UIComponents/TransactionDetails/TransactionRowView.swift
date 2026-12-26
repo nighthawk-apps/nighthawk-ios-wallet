@@ -54,7 +54,7 @@ public struct TransactionRowView: View {
                     }
                 }
 
-                Text("\(transaction.date?.asHumanReadable() ?? "---")")
+                Text("\(transaction.date?.timestamp() ?? "---")")
                     .caption()
             }
 

@@ -34,12 +34,13 @@ final class DrkAmountTests: XCTestCase {
 
     /// The keypad of a German or Arabic iPhone types "7,25" or "٧٫٢٥".
     func testAmountsTypedInOtherRegions() {
-        for (typed, separator) in [("7,25", ","), ("7.25", ","), ("٧٫٢٥", "٫"), ("७.२५", ".")] {
+        for (typed, separator) in [("7,25", ","), ("٧٫٢٥", "٫"), ("७.२५", ".")] {
             XCTAssertEqual(DrkAmount.fromDecimalString(typed, separator: separator), 725_000_000, typed)
         }
         XCTAssertEqual(DrkAmount.fromDecimalString("0,5", separator: ","), 50_000_000)
+        XCTAssertEqual(DrkAmount.fromDecimalString("1,5", separator: ","), 150_000_000)
         XCTAssertEqual(DrkAmount.fromDecimalString("7,", separator: ","), 700_000_000)
-        for wrong in ["1.000,5", "1,2,3", "12abc", "-1", "1e3", "", ",", "99999999999999999", "0,000000015"] {
+        for wrong in ["1.000", "7.25", "1.000,5", "1,2,3", "12abc", "-1", "1e3", "", ",", "99999999999999999", "0,000000015"] {
             XCTAssertNil(DrkAmount.fromDecimalString(wrong, separator: ","), wrong)
         }
         // A thousands separator is not a decimal separator.

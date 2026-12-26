@@ -211,7 +211,7 @@ public actor DarkircCryptoStore {
         dmEpoch: UInt64? = nil,
         capabilities: [String] = [],
         signatureVerified: Bool = false
-    ) throws -> DmContact {
+    ) async throws -> DmContact {
         ensureLoaded()
         guard loaded else {
             throw KeychainWriteError.status(errSecInteractionNotAllowed)
@@ -223,6 +223,12 @@ public actor DarkircCryptoStore {
         let cleanNhId = nhId?.trimmingCharacters(in: .whitespacesAndNewlines)
         let resolvedNhId = (cleanNhId?.isEmpty == false) ? cleanNhId : nil
         let replaced = contacts.first { $0.contactLabel.caseInsensitiveCompare(cleanLabel) == .orderedSame }
+        let keyChanged = replaced.map { $0.theirPublicB58 != theirPublicB58 } ?? false
+        // Refuse unsigned replacement of a verified contact with a different key: remove it first
+        // or re-add from a verified signed card.
+        if let replaced, replaced.signatureVerified, !signatureVerified, keyChanged {
+            throw KeychainWriteError.status(errSecDuplicateItem)
+        }
         // An unsigned save (raw key, `contact?` link, settings) of a verified contact with the same
         // DM key only renames it. It must not strip the ML-KEM key while the NHID store keeps the
         // NHID: that would downgrade DMs to plain saltbox under a "verified" safety number.
@@ -311,6 +317,9 @@ public actor DarkircCryptoStore {
                 capabilities: contact.capabilities
             )
         )
+        if keyChanged {
+            await ChatOutboxStore.shared.removeAll(channel: cleanLabel)
+        }
         return contact
     }
 

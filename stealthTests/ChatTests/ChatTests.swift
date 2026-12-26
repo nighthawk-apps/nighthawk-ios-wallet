@@ -373,15 +373,53 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(resaved.nhId, parsed.nhid)
         XCTAssertTrue(resaved.signatureVerified)
 
+        // Unsigned replacement of a verified contact with a different key is refused.
         let other = generateDmKeypair()
+        do {
+            _ = try await store.addContact(
+                contactLabel: "bob",
+                theirPublicB58: other.publicB58,
+                mySecretB58: mine.secretB58,
+                myPublicB58: mine.publicB58
+            )
+            XCTFail("Expected unsigned replacement of verified contact key to throw")
+        } catch {
+            // Expected.
+        }
+        let unchanged = await store.findContact(byLabel: "bob")
+        XCTAssertEqual(unchanged?.theirPublicB58, parsed.dmPublicKeyB58)
+        XCTAssertEqual(unchanged?.pqPublicB64, pq)
+        XCTAssertEqual(unchanged?.nhId, parsed.nhid)
+        XCTAssertEqual(unchanged?.signatureVerified, true)
+
+        // A verified replacement with a different key succeeds, keeps the id, and clears queued outbox messages.
+        let root2 = Data(repeating: 8, count: 32)
+        let bob2 = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root2))
+        let card2 = NighthawkIdentityBridge.formatContactCard(
+            nhidRoot: root2,
+            nhid: bob2.nhid,
+            dmPublicKeyB58: bob2.dmPublicKeyB58,
+            nickname: "bob"
+        )
+        let parsed2 = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard(card2))
+        let queuedOutboxId = await ChatOutboxStore.shared.enqueue(channel: "bob", text: "old-key-msg")
+        defer {
+            Task { await ChatOutboxStore.shared.remove(id: queuedOutboxId) }
+        }
         let rekeyed = try await store.addContact(
             contactLabel: "bob",
-            theirPublicB58: other.publicB58,
+            theirPublicB58: parsed2.dmPublicKeyB58,
             mySecretB58: mine.secretB58,
-            myPublicB58: mine.publicB58
+            myPublicB58: mine.publicB58,
+            pqPublicB64: parsed2.pqPublicB64,
+            nhId: parsed2.nhid,
+            dmEpoch: parsed2.dmEpoch,
+            capabilities: parsed2.capabilities,
+            signatureVerified: true
         )
-        XCTAssertNil(rekeyed.pqPublicB64)
-        XCTAssertNil(rekeyed.nhId)
+        XCTAssertEqual(rekeyed.theirPublicB58, parsed2.dmPublicKeyB58)
+        let remainingOutbox = await ChatOutboxStore.shared.loadAll().filter { $0.id == queuedOutboxId }
+        XCTAssertTrue(remainingOutbox.isEmpty)
         // The messages belong to the id.
         XCTAssertEqual([resaved.id, rekeyed.id], [first.id, first.id])
         await store.clearAll()
