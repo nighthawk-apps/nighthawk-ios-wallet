@@ -7,6 +7,7 @@
 // Copyright (C) 2020-2026 Dyne.org foundation
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import CoreBluetooth
 import XCTest
 @testable import DarkfiCore
 
@@ -107,6 +108,136 @@ final class DarkfiFFIErrorTests: XCTestCase {
         XCTAssertNil(NighthawkMeshController.submitLwdCtrl(dest: Data([1, 2, 3]), method: "ping", body: Data()))
         XCTAssertNil(NighthawkMeshController.submitBulkJoin(dest: Data([1, 2, 3])))
         _ = NighthawkMeshController.publishDag(Data())
+    }
+}
+
+/// Recovery rules of the mesh radio, adapted from BitChat's BLE fixes.
+final class NighthawkMeshRadioPolicyTests: XCTestCase {
+    private let t0 = Date(timeIntervalSince1970: 1_000)
+    private let peer = Data([1, 2, 3, 4, 5, 6, 7, 8])
+    private let other = Data([9, 9, 9, 9, 9, 9, 9, 9])
+
+    private func frame(to recipient: Data) -> Data {
+        var frame = Data([0x4E, 0x48, 1, 0xA3, 0, NighthawkMeshFraming.flagHasRecipient])
+        frame.append(Data(count: 8))
+        frame.append(Data(count: 8))
+        frame.append(recipient)
+        frame.append(Data(count: 4))
+        return frame
+    }
+
+    func testScanPausesOnlyInTheForegroundWithALink() {
+        XCTAssertTrue(NighthawkMeshScanPolicy.duty(foreground: false, hasLinks: false).isContinuous)
+        XCTAssertTrue(NighthawkMeshScanPolicy.duty(foreground: false, hasLinks: true).isContinuous)
+        XCTAssertTrue(NighthawkMeshScanPolicy.duty(foreground: true, hasLinks: false).isContinuous)
+        XCTAssertFalse(NighthawkMeshScanPolicy.duty(foreground: true, hasLinks: true).isContinuous)
+    }
+
+    func testRepeatedReportsStopOnceEveryLinkedPhoneIsKnown() {
+        XCTAssertTrue(NighthawkMeshScanPolicy.allowDuplicates(foreground: true, hasLinks: false, awaitingMeshID: false))
+        XCTAssertTrue(NighthawkMeshScanPolicy.allowDuplicates(foreground: true, hasLinks: true, awaitingMeshID: true))
+        XCTAssertFalse(NighthawkMeshScanPolicy.allowDuplicates(foreground: true, hasLinks: true, awaitingMeshID: false))
+        XCTAssertFalse(NighthawkMeshScanPolicy.allowDuplicates(foreground: false, hasLinks: false, awaitingMeshID: true))
+    }
+
+    func testFailedDialsWaitLongerEachTime() {
+        var backoff = NighthawkMeshDialBackoff()
+        let phone = UUID()
+        XCTAssertTrue(backoff.allows(phone, now: t0))
+        backoff.failed(phone, now: t0)
+        XCTAssertFalse(backoff.allows(phone, now: t0.addingTimeInterval(4.9)))
+        XCTAssertTrue(backoff.allows(phone, now: t0.addingTimeInterval(5)))
+        backoff.failed(phone, now: t0.addingTimeInterval(5))
+        XCTAssertFalse(backoff.allows(phone, now: t0.addingTimeInterval(14)))
+        XCTAssertTrue(backoff.allows(phone, now: t0.addingTimeInterval(15)))
+        backoff.failed(phone, now: t0.addingTimeInterval(15))
+        backoff.succeeded(phone)
+        XCTAssertTrue(backoff.allows(phone, now: t0.addingTimeInterval(15)))
+    }
+
+    /// Both phones dial each other. If either retired the other direction, both links could go.
+    func testLinksInBothDirectionsAreKept() {
+        var routes = NighthawkMeshRoutes()
+        XCTAssertEqual(routes.bind("p:1", meshID: peer), .added)
+        XCTAssertEqual(routes.bind("c:1", meshID: peer), .unchanged)
+        XCTAssertEqual(routes.link(to: peer), "p:1")
+        // The session survives on the other link.
+        XCTAssertNil(routes.remove("p:1"))
+        XCTAssertEqual(routes.link(to: peer), "c:1")
+        XCTAssertEqual(routes.remove("c:1"), peer)
+        XCTAssertNil(routes.link(to: peer))
+    }
+
+    func testANewAddressInTheSameDirectionReplacesTheOldOne() {
+        var routes = NighthawkMeshRoutes()
+        _ = routes.bind("p:old", meshID: peer)
+        XCTAssertEqual(routes.bind("p:new", meshID: peer), .replaced(stale: "p:old"))
+        XCTAssertEqual(routes.link(to: peer), "p:new")
+        // The late end of the old link does not touch the new one.
+        XCTAssertNil(routes.remove("p:old"))
+        XCTAssertEqual(routes.link(to: peer), "p:new")
+    }
+
+    /// Frames for phones that left used to fill the 64 places for good and stop the mesh.
+    func testFramesForAPhoneThatLeftDoNotBlockTheRest() {
+        var held = NighthawkMeshHeldFrames()
+        for _ in 0..<NighthawkMeshHeldFrames.limit { held.append(frame(to: peer), now: t0) }
+        XCTAssertFalse(held.hasRoom)
+        held.drop(recipient: peer)
+        XCTAssertTrue(held.hasRoom)
+
+        held.append(frame(to: peer), now: t0)
+        held.append(frame(to: other), now: t0)
+        held.flush(now: t0.addingTimeInterval(1)) { _ in false }
+        XCTAssertEqual(held.count, 2)
+        held.flush(now: t0.addingTimeInterval(NighthawkMeshHeldFrames.maxAge)) { _ in false }
+        XCTAssertEqual(held.count, 0)
+    }
+
+    func testANeighborThatKeepsAskingHasLostItsSession() {
+        var watch = NighthawkMeshSessionWatch()
+        var start = frame(to: other)
+        start[3] = 0xA2
+        start.append(contentsOf: [2, 0x11])
+        let sealed = frame(to: other)
+        XCTAssertFalse(watch.lostByPeer(peer, frame: start, now: t0))
+        // A repeat within the handshake timeout belongs to the same attempt.
+        XCTAssertFalse(watch.lostByPeer(peer, frame: start, now: t0.addingTimeInterval(3)))
+        XCTAssertTrue(watch.lostByPeer(peer, frame: start, now: t0.addingTimeInterval(10)))
+        // A sealed frame proves that the neighbor has a session.
+        XCTAssertFalse(watch.lostByPeer(peer, frame: sealed, now: t0.addingTimeInterval(11)))
+        XCTAssertFalse(watch.lostByPeer(peer, frame: start, now: t0.addingTimeInterval(30)))
+    }
+
+    func testOnlyAMatchingRestoredServiceIsReused() {
+        let service = CBUUID(string: NighthawkMeshFraming.serviceUUID)
+        let characteristic = CBUUID(string: NighthawkMeshFraming.characteristicUUID)
+        let (gatt, mesh) = NighthawkMeshGattService.make(service: service, characteristic: characteristic)
+        XCTAssertTrue(NighthawkMeshGattService.restored(from: [gatt], service: service, characteristic: characteristic) === mesh)
+        XCTAssertNil(NighthawkMeshGattService.restored(from: [], service: service, characteristic: characteristic))
+        let empty = CBMutableService(type: service, primary: true)
+        XCTAssertNil(NighthawkMeshGattService.restored(from: [empty], service: service, characteristic: characteristic))
+    }
+
+    /// The real engine answers our announce with the first handshake frame. Without the announce,
+    /// two iPhones never start a session, because neither can advertise its mesh id.
+    func testTheEngineAnswersAnAnnounceWithAHandshake() throws {
+        let engine = NighthawkMeshEngine()
+        let answered = expectation(description: "handshake")
+        answered.assertForOverFulfill = false
+        engine.sendFrame = { linkID, frame in
+            guard linkID == "c:test", frame.count > 3, frame[3] == 0xA2 else { return }
+            XCTAssertEqual(NighthawkMeshFraming.hint(frame)?.recipient, self.peer)
+            answered.fulfill()
+        }
+        engine.start(foreground: true, charging: false)
+        engine.linkReady("c:test", advertisedMeshID: nil)
+        let announce = try XCTUnwrap(NighthawkMeshFraming.announce(sender: peer, now: Date()))
+        for chunk in NighthawkMeshFraming.chunks(frame: announce, attPayload: 20) {
+            engine.ingest(linkID: "c:test", chunk: chunk)
+        }
+        wait(for: [answered], timeout: 5)
+        engine.stop()
     }
 }
 

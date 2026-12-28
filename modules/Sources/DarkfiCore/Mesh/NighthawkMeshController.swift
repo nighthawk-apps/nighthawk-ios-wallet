@@ -36,6 +36,9 @@ public final class NighthawkMeshController: ObservableObject {
         engine.retireLink = { [weak link] linkID in
             link?.retire(linkID: linkID)
         }
+        engine.identifyLink = { [weak link] linkID, meshID in
+            link?.noteMeshID(meshID, linkID: linkID)
+        }
     }
 
     public func noteStatus(_ line: String) {

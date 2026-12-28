@@ -6,6 +6,11 @@ import Foundation
 /// BLE-ARCHITECTURE-V3 link layer: this type does not decode Nighthawk
 /// packets. It reports link up, link down, and raw ATT bytes.
 final class NighthawkBLELink: NSObject, @unchecked Sendable {
+    /// A connected phone that is not usable by then is given up, so it cannot block its slot.
+    static let setupTimeout: TimeInterval = 20
+    /// CoreBluetooth does not confirm every cancelled connect.
+    static let cancelTimeout: TimeInterval = 15
+
     let queue = DispatchQueue(label: "nh.mesh.ble")
 
     var onReady: ((String, Data?) -> Void)?
@@ -17,20 +22,31 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
     private var meshCharacteristic: CBMutableCharacteristic?
     private var started = false
     private var foreground = true
-    private var scanning = false
-    private var serviceAdded = false
 
     private var peripherals: [UUID: CBPeripheral] = [:]
     private var characteristics: [UUID: CBCharacteristic] = [:]
     private var advertisedIDs: [UUID: Data] = [:]
     private var subscribed: [UUID: CBCentral] = [:]
+    /// Centrals that asked for notifications. One that only wrote is in `subscribed` alone.
+    private var notifying = Set<UUID>()
     private var pending: [String: NighthawkMeshSendQueue] = [:]
     private var peers = NighthawkMeshPeerTable()
+    /// Identities with a working link, as the engine learned them.
+    private var linkedMeshIDs: [String: Data] = [:]
+    private var dialBackoff = NighthawkMeshDialBackoff()
+    /// Peripherals we are disconnecting. Their late callbacks must not end a newer connection.
+    private var cancelling: [UUID: (peripheral: CBPeripheral, since: Date)] = [:]
+    private var setupAttempts: [UUID: Int] = [:]
+    private var setupCounter = 0
     private var dutyTimer: DispatchSourceTimer?
     private var dutyGeneration = 0
+    private var currentDuty: NighthawkMeshScanPolicy.Duty?
+    private var scanAllowsDuplicates: Bool?
 
     private let service = CBUUID(string: NighthawkMeshFraming.serviceUUID)
     private let characteristicUUID = CBUUID(string: NighthawkMeshFraming.characteristicUUID)
+
+    private var hasLinks: Bool { !characteristics.isEmpty || !subscribed.isEmpty }
 
     func start(foreground: Bool) {
         queue.async {
@@ -59,24 +75,29 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
     func stop() {
         queue.async {
             self.started = false
-            self.dutyTimer?.cancel()
-            self.dutyTimer = nil
-            self.central?.stopScan()
-            self.scanning = false
-            self.peripheral?.stopAdvertising()
+            self.cancelDuty()
+            self.stopScan()
             for peripheral in self.peripherals.values {
-                self.central?.cancelPeripheralConnection(peripheral)
+                self.cancel(peripheral)
+            }
+            if let manager = self.peripheral, manager.state == .poweredOn {
+                manager.stopAdvertising()
+                manager.removeAllServices()
             }
             self.peripherals.removeAll()
             self.characteristics.removeAll()
             self.advertisedIDs.removeAll()
             self.subscribed.removeAll()
+            self.notifying.removeAll()
             self.pending.removeAll()
+            self.linkedMeshIDs.removeAll()
+            self.setupAttempts.removeAll()
+            self.cancelling.removeAll()
+            self.dialBackoff.clear()
             self.peers.clear()
             self.central = nil
             self.peripheral = nil
             self.meshCharacteristic = nil
-            self.serviceAdded = false
         }
     }
 
@@ -92,6 +113,15 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
         queue.async { self.drop(linkID: linkID) }
     }
 
+    /// The engine learned who is on `linkID`, so another address of that phone needs no dial.
+    func noteMeshID(_ meshID: Data, linkID: String) {
+        queue.async {
+            guard self.isOpen(linkID) else { return }
+            self.linkedMeshIDs[linkID] = meshID
+            self.refreshScan()
+        }
+    }
+
     func write(linkID: String, frame: Data) {
         queue.async {
             guard self.isOpen(linkID) else { return }
@@ -104,25 +134,26 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
 
     /// Nothing drains or forgets the queue of a link that is already gone.
     private func isOpen(_ linkID: String) -> Bool {
-        guard let uuid = UUID(uuidString: String(linkID.dropFirst(2))) else { return false }
+        guard let uuid = Self.uuid(linkID) else { return false }
         return linkID.hasPrefix("p:") ? peripherals[uuid] != nil : subscribed[uuid] != nil
     }
 
     private func payloadCap(_ linkID: String) -> Int {
-        if linkID.hasPrefix("p:"),
-           let uuid = UUID(uuidString: String(linkID.dropFirst(2))),
-           let peripheral = peripherals[uuid] {
+        guard let uuid = Self.uuid(linkID) else { return NighthawkMeshFraming.defaultFragmentBytes }
+        if linkID.hasPrefix("p:"), let peripheral = peripherals[uuid] {
             return max(
                 NighthawkMeshFraming.minAttPayload,
                 peripheral.maximumWriteValueLength(for: .withoutResponse)
             )
         }
-        if linkID.hasPrefix("c:"),
-           let uuid = UUID(uuidString: String(linkID.dropFirst(2))),
-           let central = subscribed[uuid] {
+        if linkID.hasPrefix("c:"), let central = subscribed[uuid] {
             return max(NighthawkMeshFraming.minAttPayload, central.maximumUpdateValueLength)
         }
         return NighthawkMeshFraming.defaultFragmentBytes
+    }
+
+    private static func uuid(_ linkID: String) -> UUID? {
+        UUID(uuidString: String(linkID.dropFirst(2)))
     }
 
     private func linkID(peripheral: CBPeripheral) -> String {
@@ -140,41 +171,166 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
         }
     }
 
-    private func forget(_ id: String) {
-        peers.forget(id)
-        pending.removeValue(forKey: id)
+    private func ensureService() {
+        guard started, let peripheral, peripheral.state == .poweredOn else { return }
+        guard meshCharacteristic == nil else {
+            startAdvertising()
+            return
+        }
+        // Also clears a restored service that does not match, which would hide the new one.
+        peripheral.removeAllServices()
+        let (gatt, characteristic) = NighthawkMeshGattService.make(service: service, characteristic: characteristicUUID)
+        meshCharacteristic = characteristic
+        peripheral.add(gatt)
     }
 
-    private func applyDuty() {
-        guard started, central?.state == .poweredOn else { return }
+    /// Every discovery dials at once (no coalescing timer), so a newcomer can always
+    /// connect immediately and may preempt a stalled pending connect.
+    private func connect(_ peripheral: CBPeripheral, advertised: Data?, rssi: Int) {
+        let id = linkID(peripheral: peripheral)
+        let meshID = advertised.flatMap { $0.count == NighthawkMeshFraming.senderLength ? $0 : nil }
+        if peripherals[peripheral.identifier] != nil || peers.contains(id) {
+            peers.updateRssi(id, rssi: rssi)
+            if let meshID { learnMeshID(meshID, of: peripheral) }
+            return
+        }
+        guard mayDial(peripheral, meshID: meshID) else { return }
+        switch peers.admitWithRssi(id, rssi: rssi, now: Date(), canConnectImmediately: true) {
+        case .rejected:
+            return
+        case let .admitted(evicted):
+            if let evicted { drop(linkID: evicted) }
+        }
+        advertisedIDs[peripheral.identifier] = meshID
+        peripheral.delegate = self
+        peripherals[peripheral.identifier] = peripheral
+        central?.connect(peripheral, options: nil)
+    }
+
+    private func mayDial(_ peripheral: CBPeripheral, meshID: Data?) -> Bool {
+        let now = Date()
+        cancelling = cancelling.filter { now.timeIntervalSince($0.value.since) < Self.cancelTimeout }
+        guard cancelling[peripheral.identifier] == nil,
+              dialBackoff.allows(peripheral.identifier, now: now) else { return false }
+        guard let meshID else { return true }
+        return !linkedMeshIDs.values.contains(meshID)
+    }
+
+    /// The mesh id travels in the scan response, which can arrive after the first report. Without
+    /// it nobody starts the handshake, so a link that is already up reports it now.
+    private func learnMeshID(_ meshID: Data, of peripheral: CBPeripheral) {
+        guard advertisedIDs[peripheral.identifier] != meshID else { return }
+        advertisedIDs[peripheral.identifier] = meshID
+        if characteristics[peripheral.identifier]?.isNotifying == true {
+            onReady?(linkID(peripheral: peripheral), meshID)
+        }
+        refreshScan()
+    }
+
+    private func cancel(_ peripheral: CBPeripheral) {
+        // CoreBluetooth refuses this while Bluetooth is off, when the connection is gone anyway.
+        guard let central, central.state == .poweredOn else { return }
+        cancelling[peripheral.identifier] = (peripheral, Date())
+        central.cancelPeripheralConnection(peripheral)
+    }
+
+    private func drop(linkID: String) {
+        peers.forget(linkID)
+        pending.removeValue(forKey: linkID)
+        linkedMeshIDs.removeValue(forKey: linkID)
+        guard let uuid = Self.uuid(linkID) else { return }
+        if linkID.hasPrefix("p:") {
+            characteristics.removeValue(forKey: uuid)
+            advertisedIDs.removeValue(forKey: uuid)
+            setupAttempts.removeValue(forKey: uuid)
+            if let peripheral = peripherals.removeValue(forKey: uuid), peripheral.state != .disconnected {
+                cancel(peripheral)
+            }
+        } else {
+            subscribed.removeValue(forKey: uuid)
+            notifying.remove(uuid)
+        }
+        onDown?(linkID)
+        linksChanged()
+    }
+
+    /// The link failed before it was usable: also wait before dialling this phone again.
+    private func fail(_ peripheral: CBPeripheral) {
+        dialBackoff.failed(peripheral.identifier, now: Date())
+        drop(linkID: linkID(peripheral: peripheral))
+    }
+
+    private func isCurrent(_ peripheral: CBPeripheral) -> Bool {
+        peripherals[peripheral.identifier] === peripheral
+    }
+
+    /// Looks for the mesh service on a connected peripheral, for a limited time.
+    private func setUp(_ peripheral: CBPeripheral) {
+        let uuid = peripheral.identifier
+        setupCounter += 1
+        let attempt = setupCounter
+        setupAttempts[uuid] = attempt
+        peripheral.discoverServices([service])
+        queue.asyncAfter(deadline: .now() + Self.setupTimeout) { [weak self] in
+            guard let self, self.setupAttempts[uuid] == attempt, self.isCurrent(peripheral) else { return }
+            self.fail(peripheral)
+        }
+    }
+
+    private func drain(_ linkID: String) {
+        guard var queue = pending[linkID], !queue.isEmpty, let uuid = Self.uuid(linkID) else { return }
+        if linkID.hasPrefix("p:") {
+            guard let peripheral = peripherals[uuid], let characteristic = characteristics[uuid] else { return }
+            // Send as many ATT chunks as the peripheral will accept this turn.
+            while let chunk = queue.first, peripheral.canSendWriteWithoutResponse {
+                peripheral.writeValue(chunk, for: characteristic, type: .withoutResponse)
+                queue.removeFirst()
+            }
+        } else {
+            guard let central = subscribed[uuid], let characteristic = meshCharacteristic else { return }
+            while let chunk = queue.first,
+                  peripheral?.updateValue(chunk, for: characteristic, onSubscribedCentrals: [central]) == true {
+                queue.removeFirst()
+            }
+        }
+        pending[linkID] = queue
+    }
+}
+
+// MARK: - Scanning and advertising
+private extension NighthawkBLELink {
+    /// A first or last link changes how often to scan.
+    func linksChanged() {
+        guard started else { return }
+        if NighthawkMeshScanPolicy.duty(foreground: foreground, hasLinks: hasLinks) == currentDuty {
+            refreshScan()
+        } else {
+            applyDuty()
+        }
+    }
+
+    func cancelDuty() {
         dutyTimer?.cancel()
         dutyTimer = nil
         dutyGeneration += 1
-        let generation = dutyGeneration
-        let peers = peripherals.count + subscribed.count
-        let onWindow: TimeInterval
-        let off: TimeInterval
-        if foreground {
-            onWindow = 8
-            off = 2
-        } else if peers > 0 {
-            onWindow = 1
-            off = 29
-        } else {
-            onWindow = 1
-            off = 59
-        }
+        currentDuty = nil
+    }
+
+    func applyDuty() {
+        guard started, central?.state == .poweredOn else { return }
+        cancelDuty()
+        let duty = NighthawkMeshScanPolicy.duty(foreground: foreground, hasLinks: hasLinks)
+        currentDuty = duty
         startScan()
-        if peripheral?.state == .poweredOn {
-            startAdvertising()
-        }
+        startAdvertising()
+        guard !duty.isContinuous else { return }
+        let generation = dutyGeneration
         let timer = DispatchSource.makeTimerSource(queue: queue)
-        timer.schedule(deadline: .now() + onWindow, repeating: .never)
+        timer.schedule(deadline: .now() + duty.onWindow, repeating: .never)
         timer.setEventHandler { [weak self] in
             guard let self, self.started, self.dutyGeneration == generation else { return }
-            self.central?.stopScan()
-            self.scanning = false
-            self.queue.asyncAfter(deadline: .now() + off) {
+            self.stopScan()
+            self.queue.asyncAfter(deadline: .now() + duty.offWindow) {
                 guard self.dutyGeneration == generation else { return }
                 self.applyDuty()
             }
@@ -183,111 +339,49 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
         dutyTimer = timer
     }
 
-    private func startScan() {
-        guard started, let central, central.state == .poweredOn, !central.isScanning else { return }
+    func startScan() {
+        guard started, let central, central.state == .poweredOn else { return }
+        let duplicates = NighthawkMeshScanPolicy.allowDuplicates(
+            foreground: foreground,
+            hasLinks: hasLinks,
+            awaitingMeshID: characteristics.keys.contains { advertisedIDs[$0] == nil && linkedMeshIDs["p:\($0.uuidString)"] == nil }
+        )
+        if central.isScanning && scanAllowsDuplicates == duplicates { return }
         central.scanForPeripherals(
             withServices: [service],
-            options: [CBCentralManagerScanOptionAllowDuplicatesKey: foreground]
+            options: [CBCentralManagerScanOptionAllowDuplicatesKey: duplicates]
         )
-        scanning = true
+        scanAllowsDuplicates = duplicates
     }
 
-    private func startAdvertising() {
-        guard started, let peripheral, peripheral.state == .poweredOn, !peripheral.isAdvertising else { return }
+    /// Applies changed options to a running scan. A paused one takes them when it resumes.
+    func refreshScan() {
+        if central?.state == .poweredOn, central?.isScanning == true { startScan() }
+    }
+
+    func stopScan() {
+        if let central, central.state == .poweredOn { central.stopScan() }
+        scanAllowsDuplicates = nil
+    }
+
+    func startAdvertising() {
+        guard started, meshCharacteristic != nil,
+              let peripheral, peripheral.state == .poweredOn, !peripheral.isAdvertising else { return }
         peripheral.startAdvertising([CBAdvertisementDataServiceUUIDsKey: [service]])
-    }
-
-    private func ensureService() {
-        guard let peripheral, peripheral.state == .poweredOn, !serviceAdded else { return }
-        let characteristic = CBMutableCharacteristic(
-            type: characteristicUUID,
-            properties: [.write, .writeWithoutResponse, .notify],
-            value: nil,
-            permissions: [.writeable]
-        )
-        let gatt = CBMutableService(type: service, primary: true)
-        gatt.characteristics = [characteristic]
-        meshCharacteristic = characteristic
-        peripheral.add(gatt)
-        serviceAdded = true
-    }
-
-    /// Every discovery dials at once (no coalescing timer), so a newcomer can always
-    /// connect immediately and may preempt a stalled pending connect.
-    private func connect(_ peripheral: CBPeripheral, advertised: Data?, rssi: Int) {
-        let id = linkID(peripheral: peripheral)
-        if peripherals[peripheral.identifier] != nil || peers.contains(id) {
-            peers.updateRssi(id, rssi: rssi)
-            return
-        }
-        switch peers.admitWithRssi(id, rssi: rssi, now: Date(), canConnectImmediately: true) {
-        case .rejected:
-            return
-        case let .admitted(evicted):
-            if let evicted { drop(linkID: evicted) }
-        }
-        if let advertised, advertised.count == NighthawkMeshFraming.senderLength {
-            advertisedIDs[peripheral.identifier] = advertised
-        }
-        peripheral.delegate = self
-        peripherals[peripheral.identifier] = peripheral
-        central?.connect(peripheral, options: nil)
-    }
-
-    private func drop(linkID: String) {
-        forget(linkID)
-        if linkID.hasPrefix("p:"), let uuid = UUID(uuidString: String(linkID.dropFirst(2))) {
-            if let peripheral = peripherals.removeValue(forKey: uuid) {
-                central?.cancelPeripheralConnection(peripheral)
-            }
-            characteristics.removeValue(forKey: uuid)
-            advertisedIDs.removeValue(forKey: uuid)
-        }
-        if linkID.hasPrefix("c:"), let uuid = UUID(uuidString: String(linkID.dropFirst(2))) {
-            subscribed.removeValue(forKey: uuid)
-        }
-        onDown?(linkID)
-    }
-
-    private func drain(_ linkID: String) {
-        guard var queue = pending[linkID], !queue.isEmpty else { return }
-        if linkID.hasPrefix("p:"),
-           let uuid = UUID(uuidString: String(linkID.dropFirst(2))),
-           let peripheral = peripherals[uuid],
-           let characteristic = characteristics[uuid] {
-            // Send as many ATT chunks as the peripheral will accept this turn.
-            while let chunk = queue.first, peripheral.canSendWriteWithoutResponse {
-                peripheral.writeValue(chunk, for: characteristic, type: .withoutResponse)
-                queue.removeFirst()
-            }
-            pending[linkID] = queue
-            return
-        }
-        if linkID.hasPrefix("c:"),
-           let uuid = UUID(uuidString: String(linkID.dropFirst(2))),
-           let central = subscribed[uuid],
-           let characteristic = meshCharacteristic {
-            while let chunk = queue.first,
-                  peripheral?.updateValue(chunk, for: characteristic, onSubscribedCentrals: [central]) == true {
-                queue.removeFirst()
-            }
-            pending[linkID] = queue
-        }
     }
 }
 
 extension NighthawkBLELink: CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         if central.state == .poweredOn {
+            resumeRestoredLinks()
             applyDuty()
         } else {
-            central.stopScan()
-            scanning = false
-            dutyTimer?.cancel()
-            dutyTimer = nil
-            let ids = peers.ids
-            for id in ids {
-                drop(linkID: id)
+            cancelDuty()
+            scanAllowsDuplicates = nil
+            cancelling.removeAll()
+            for uuid in Array(peripherals.keys) {
+                drop(linkID: "p:\(uuid.uuidString)")
             }
         }
     }
@@ -301,49 +395,129 @@ extension NighthawkBLELink: CBCentralManagerDelegate {
         }
     }
 
+    /// A restored connection has no characteristic in this process, so it is set up again.
+    /// One that ended meanwhile is dropped, or it would keep us from dialling that phone.
+    private func resumeRestoredLinks() {
+        for (uuid, peripheral) in peripherals where characteristics[uuid] == nil && setupAttempts[uuid] == nil {
+            switch peripheral.state {
+            case .connected:
+                setUp(peripheral)
+            case .connecting:
+                break
+            default:
+                drop(linkID: linkID(peripheral: peripheral))
+            }
+        }
+    }
+
     func centralManager(
         _ central: CBCentralManager,
         didDiscover peripheral: CBPeripheral,
         advertisementData: [String: Any],
         rssi: NSNumber
     ) {
+        guard started else { return }
         let serviceData = advertisementData[CBAdvertisementDataServiceDataKey] as? [CBUUID: Data]
         let meshID = serviceData?[service]
         connect(peripheral, advertised: meshID, rssi: rssi.intValue)
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        guard isCurrent(peripheral) else {
+            // Given up while it was connecting.
+            cancel(peripheral)
+            return
+        }
         peers.markConnected(linkID(peripheral: peripheral))
-        peripheral.discoverServices([service])
+        setUp(peripheral)
     }
 
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-        drop(linkID: linkID(peripheral: peripheral))
+        if cancelling.removeValue(forKey: peripheral.identifier) != nil { return }
+        if isCurrent(peripheral) { fail(peripheral) }
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
-        drop(linkID: linkID(peripheral: peripheral))
+        if cancelling.removeValue(forKey: peripheral.identifier) != nil { return }
+        guard isCurrent(peripheral) else { return }
+        if characteristics[peripheral.identifier] == nil {
+            fail(peripheral)
+        } else {
+            drop(linkID: linkID(peripheral: peripheral))
+        }
     }
 }
 
 extension NighthawkBLELink: CBPeripheralDelegate {
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
-        guard error == nil, let gatt = peripheral.services?.first(where: { $0.uuid == service }) else { return }
+        guard isCurrent(peripheral) else { return }
+        guard error == nil, let gatt = peripheral.services?.first(where: { $0.uuid == service }) else {
+            fail(peripheral)
+            return
+        }
         peripheral.discoverCharacteristics([characteristicUUID], for: gatt)
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
+        guard isCurrent(peripheral) else { return }
         guard error == nil,
               let characteristic = service.characteristics?.first(where: { $0.uuid == characteristicUUID })
-        else { return }
-        characteristics[peripheral.identifier] = characteristic
-        peripheral.setNotifyValue(true, for: characteristic)
+        else {
+            fail(peripheral)
+            return
+        }
+        if characteristic.isNotifying {
+            // A restored link kept its subscription, and iOS does not report it again.
+            becomeReady(peripheral, characteristic)
+        } else {
+            peripheral.setNotifyValue(true, for: characteristic)
+        }
+    }
+
+    private func becomeReady(_ peripheral: CBPeripheral, _ characteristic: CBCharacteristic) {
+        let uuid = peripheral.identifier
+        characteristics[uuid] = characteristic
+        setupAttempts.removeValue(forKey: uuid)
+        dialBackoff.succeeded(uuid)
         let id = linkID(peripheral: peripheral)
-        onReady?(id, advertisedIDs[peripheral.identifier])
+        onReady?(id, advertisedIDs[uuid])
+        drain(id)
+        linksChanged()
+    }
+
+    /// Only now can the phone answer us, so only now is the link ready.
+    func peripheral(
+        _ peripheral: CBPeripheral,
+        didUpdateNotificationStateFor characteristic: CBCharacteristic,
+        error: Error?
+    ) {
+        guard isCurrent(peripheral), characteristic.uuid == characteristicUUID else { return }
+        guard error == nil, characteristic.isNotifying else {
+            // After didModifyServices this can still be the report about the old service.
+            if error != nil { fail(peripheral) }
+            return
+        }
+        becomeReady(peripheral, characteristic)
+    }
+
+    /// The phone restarted its mesh while the radio link stayed up. Its new service has no
+    /// subscription from us and its session with us is lost, so this is a new link.
+    func peripheral(_ peripheral: CBPeripheral, didModifyServices invalidatedServices: [CBService]) {
+        guard isCurrent(peripheral), invalidatedServices.contains(where: { $0.uuid == service }) else { return }
+        let uuid = peripheral.identifier
+        let id = linkID(peripheral: peripheral)
+        characteristics.removeValue(forKey: uuid)
+        pending.removeValue(forKey: id)
+        linkedMeshIDs.removeValue(forKey: id)
+        // The identity may be new too. The next advertisement or frame tells.
+        advertisedIDs.removeValue(forKey: uuid)
+        onDown?(id)
+        setUp(peripheral)
+        linksChanged()
     }
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
-        guard error == nil, let value = characteristic.value else { return }
+        guard isCurrent(peripheral), error == nil, let value = characteristic.value else { return }
         onBytes?(linkID(peripheral: peripheral), value)
     }
 
@@ -355,21 +529,43 @@ extension NighthawkBLELink: CBPeripheralDelegate {
 extension NighthawkBLELink: CBPeripheralManagerDelegate {
     func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
         if peripheral.state == .poweredOn {
+            for central in meshCharacteristic?.subscribedCentrals ?? [] where subscribed[central.identifier] == nil {
+                open(central, notifies: true)
+            }
             ensureService()
+        } else if peripheral.state != .unknown {
+            // iOS forgets the published service and its subscribers with the radio.
+            meshCharacteristic = nil
+            for uuid in Array(subscribed.keys) {
+                drop(linkID: "c:\(uuid.uuidString)")
+            }
         }
     }
 
     func peripheralManager(_ peripheral: CBPeripheralManager, willRestoreState dict: [String: Any]) {
-        serviceAdded = true
         let services = dict[CBPeripheralManagerRestoredStateServicesKey] as? [CBMutableService] ?? []
-        meshCharacteristic = services
-            .flatMap { $0.characteristics ?? [] }
-            .compactMap { $0 as? CBMutableCharacteristic }
-            .first { $0.uuid == characteristicUUID }
+        meshCharacteristic = NighthawkMeshGattService.restored(
+            from: services,
+            service: service,
+            characteristic: characteristicUUID
+        )
     }
 
     func peripheralManager(_ peripheral: CBPeripheralManager, didAdd service: CBService, error: Error?) {
-        if error == nil { startAdvertising() }
+        if error == nil {
+            startAdvertising()
+        } else {
+            meshCharacteristic = nil
+        }
+    }
+
+    private func open(_ central: CBCentral, notifies: Bool) {
+        let id = linkID(central: central)
+        admitConnected(id)
+        subscribed[central.identifier] = central
+        if notifies { notifying.insert(central.identifier) }
+        onReady?(id, nil)
+        linksChanged()
     }
 
     func peripheralManager(
@@ -377,10 +573,11 @@ extension NighthawkBLELink: CBPeripheralManagerDelegate {
         central: CBCentral,
         didSubscribeTo characteristic: CBCharacteristic
     ) {
-        let id = linkID(central: central)
-        admitConnected(id)
-        subscribed[central.identifier] = central
-        onReady?(id, nil)
+        // Subscribing again on the same radio link is what a restarted phone looks like.
+        if notifying.contains(central.identifier) {
+            drop(linkID: linkID(central: central))
+        }
+        open(central, notifies: true)
     }
 
     func peripheralManager(
@@ -397,14 +594,11 @@ extension NighthawkBLELink: CBPeripheralManagerDelegate {
         for request in requests {
             guard request.characteristic.uuid == characteristicUUID else { continue }
             matchedAny = true
-            let id = linkID(central: request.central)
             if subscribed[request.central.identifier] == nil {
-                admitConnected(id)
-                subscribed[request.central.identifier] = request.central
-                onReady?(id, nil)
+                open(request.central, notifies: false)
             }
             if let value = request.value, !value.isEmpty {
-                onBytes?(id, value)
+                onBytes?(linkID(central: request.central), value)
             }
         }
         peripheral.respond(to: first, withResult: matchedAny ? .success : .attributeNotFound)

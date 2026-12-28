@@ -9,6 +9,7 @@ enum NighthawkMeshFraming {
     static let senderLength = 8
     static let headerLength = 26
     static let flagHasRecipient: UInt8 = 0x01
+    static let announceType: UInt8 = 0xA1
     static let defaultFragmentBytes = 469
     static let minAttPayload = 20
     static let maxConnections = 8
@@ -24,6 +25,18 @@ enum NighthawkMeshFraming {
         return min(defaultFragmentBytes, raw)
     }
 
+    /// A sealed frame or a piece of one. Handshakes are never cut into pieces.
+    static func isSealed(_ frame: Data) -> Bool {
+        frame.count >= headerLength && (frame[3] == 0xA3 || frame[3] == 0xA4)
+    }
+
+    /// The first handshake message: type `0xA2`, payload `[version, 0x11, ...]`.
+    static func isHandshakeStart(_ frame: Data) -> Bool {
+        guard frame.count >= headerLength, frame[3] == 0xA2 else { return false }
+        let payload = headerLength + (frame[5] & flagHasRecipient != 0 ? senderLength : 0)
+        return frame.count > payload + 1 && frame[payload + 1] == 0x11
+    }
+
     static func hint(_ frame: Data) -> Hint? {
         guard frame.count >= headerLength else { return nil }
         guard frame[0] == 0x4E, frame[1] == 0x48, frame[2] == 1 else { return nil }
@@ -34,6 +47,16 @@ enum NighthawkMeshFraming {
             return Hint(sender: sender, recipient: recipient)
         }
         return Hint(sender: sender, recipient: nil)
+    }
+
+    /// An announce without payload: magic, version, type, ttl, flags, time, sender, length.
+    static func announce(sender: Data, now: Date) -> Data? {
+        guard sender.count == senderLength else { return nil }
+        var frame = Data([0x4E, 0x48, 1, announceType, 0, 0])
+        withUnsafeBytes(of: UInt64(now.timeIntervalSince1970 * 1_000).bigEndian) { frame.append(contentsOf: $0) }
+        frame.append(sender)
+        frame.append(Data(count: 4))
+        return frame
     }
 
     static func hex(_ id: Data) -> String {

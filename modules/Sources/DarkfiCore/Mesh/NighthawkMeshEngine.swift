@@ -123,16 +123,18 @@ final class NighthawkMeshEngine: @unchecked Sendable {
     var sendFrame: ((String, Data) -> Void)?
     /// Disconnect a Bluetooth address that this mesh identity has replaced.
     var retireLink: ((String) -> Void)?
+    /// Tell the radio which identity is on a link.
+    var identifyLink: ((String, Data) -> Void)?
 
     private let queueKey = DispatchSpecificKey<UInt8>()
     private var running = false
     private var localID = Data()
-    private var linkToMesh: [String: Data] = [:]
-    private var meshToLink: [String: String] = [:]
+    private var routes = NighthawkMeshRoutes()
     private var liveLinks = Set<String>()
     private var lastPublishedPeers = 0
     private var assemblers: [String: NighthawkAttAssembler] = [:]
-    private var held: [Data] = []
+    private var held = NighthawkMeshHeldFrames()
+    private var sessionWatch = NighthawkMeshSessionWatch()
     private var pump: DispatchSourceTimer?
     private var ticks = 0
     private(set) var statusLine = "Mesh off"
@@ -161,37 +163,29 @@ final class NighthawkMeshEngine: @unchecked Sendable {
     }
 
     func stop() {
-        queue.async {
-            self.pump?.cancel()
-            self.pump = nil
-            self.running = false
-            self.linkToMesh.removeAll()
-            self.meshToLink.removeAll()
-            self.liveLinks.removeAll()
-            self.assemblers.removeAll()
-            self.held.removeAll()
-            _ = NighthawkMeshABI.stop()
-            self.publishPeerCount()
-            self.publish("Mesh off")
-        }
+        queue.async { self.shutDown(wiping: false) }
     }
 
     func wipe() {
-        queue.async {
-            self.pump?.cancel()
-            self.pump = nil
-            self.running = false
-            self.linkToMesh.removeAll()
-            self.meshToLink.removeAll()
-            self.liveLinks.removeAll()
-            self.assemblers.removeAll()
-            self.held.removeAll()
-            self.localID = Data()
-            _ = NighthawkMeshABI.stop()
+        queue.async { self.shutDown(wiping: true) }
+    }
+
+    private func shutDown(wiping: Bool) {
+        pump?.cancel()
+        pump = nil
+        running = false
+        routes.removeAll()
+        sessionWatch.removeAll()
+        liveLinks.removeAll()
+        assemblers.removeAll()
+        held.removeAll()
+        _ = NighthawkMeshABI.stop()
+        if wiping {
+            localID = Data()
             _ = NighthawkMeshABI.wipe()
-            self.publishPeerCount()
-            self.publish("Mesh off")
         }
+        publishPeerCount()
+        publish("Mesh off")
     }
 
     func setPower(foreground: Bool, charging: Bool) {
@@ -204,9 +198,9 @@ final class NighthawkMeshEngine: @unchecked Sendable {
             self.publishPeerCount()
             if let advertisedMeshID, advertisedMeshID.count == NighthawkMeshFraming.senderLength {
                 self.bind(linkID, meshID: advertisedMeshID, handshake: true)
+            } else if linkID.hasPrefix("p:"), self.routes.meshID(of: linkID) == nil {
+                self.introduce(to: linkID)
             }
-            // Presence is handshake-only in mesh/engine.rs (announce is a
-            // no-op); flush any frames already queued for this link.
             if self.running {
                 self.flush()
             }
@@ -220,16 +214,24 @@ final class NighthawkMeshEngine: @unchecked Sendable {
             self.publishPeerCount()
             self.updatePump()
             self.assemblers.removeValue(forKey: linkID)
-            if let meshID = self.linkToMesh.removeValue(forKey: linkID) {
-                let hex = NighthawkMeshFraming.hex(meshID)
-                // A newer radio for this identity already replaced this link.
-                guard self.meshToLink[hex] == linkID else { return }
-                self.meshToLink.removeValue(forKey: hex)
-                meshID.withUnsafeBytes { raw in
-                    _ = NighthawkMeshABI.neighborDown(raw.bindMemory(to: UInt8.self).baseAddress)
-                }
-            }
+            // The session goes on while another link to the same phone is up.
+            if let meshID = self.routes.remove(linkID) { self.endSession(with: meshID) }
         }
+    }
+
+    private func endSession(with meshID: Data) {
+        held.drop(recipient: meshID)
+        sessionWatch.forget(meshID)
+        meshID.withUnsafeBytes { raw in
+            _ = NighthawkMeshABI.neighborDown(raw.bindMemory(to: UInt8.self).baseAddress)
+        }
+    }
+
+    /// An iPhone cannot advertise its mesh id, so a phone that dials one does not know whom to
+    /// greet. It says who it is instead, and the other side starts the handshake.
+    private func introduce(to linkID: String) {
+        guard running, let frame = NighthawkMeshFraming.announce(sender: Self.readPeerID(), now: Date()) else { return }
+        sendFrame?(linkID, frame)
     }
 
     func ingest(linkID: String, chunk: Data) {
@@ -242,8 +244,13 @@ final class NighthawkMeshEngine: @unchecked Sendable {
                 // Handshake only from an announce. A Noise handshake must be
                 // ingested as the responder; neighbor_up here would open a
                 // second session and drop the peer's reply.
-                let announce = frame.count > 3 && frame[3] == 0xA1
+                let announce = frame.count > 3 && frame[3] == NighthawkMeshFraming.announceType
                 self.bind(linkID, meshID: hint.sender, handshake: announce)
+                if self.sessionWatch.lostByPeer(hint.sender, frame: frame, now: Date()) {
+                    hint.sender.withUnsafeBytes { raw in
+                        _ = NighthawkMeshABI.neighborDown(raw.bindMemory(to: UInt8.self).baseAddress)
+                    }
+                }
                 frame.withUnsafeBytes { raw in
                     guard let base = raw.bindMemory(to: UInt8.self).baseAddress else { return }
                     _ = NighthawkMeshABI.ingest(base, Int32(frame.count))
@@ -256,28 +263,40 @@ final class NighthawkMeshEngine: @unchecked Sendable {
     private func bind(_ linkID: String, meshID: Data, handshake: Bool) {
         guard meshID.count == NighthawkMeshFraming.senderLength else { return }
         if meshID == localID { return }
-        let hex = NighthawkMeshFraming.hex(meshID)
-        let previous = linkToMesh[linkID]
-        let stale = meshToLink[hex]
-        linkToMesh[linkID] = meshID
-        meshToLink[hex] = linkID
-        if let stale, stale != linkID {
-            // Newest connection wins. The older address is no longer advertised.
+        let previous = routes.meshID(of: linkID)
+        if let previous, previous != meshID, let gone = routes.remove(linkID) {
+            endSession(with: gone)
+        }
+        let change = routes.bind(linkID, meshID: meshID)
+        if case let .replaced(stale) = change {
             liveLinks.remove(stale)
             publishPeerCount()
             updatePump()
-            linkToMesh.removeValue(forKey: stale)
             assemblers.removeValue(forKey: stale)
-            meshID.withUnsafeBytes { raw in
-                _ = NighthawkMeshABI.neighborDown(raw.bindMemory(to: UInt8.self).baseAddress)
-            }
+            endSession(with: meshID)
             retireLink?(stale)
         }
-        let learned = previous != meshID || stale != nil && stale != linkID
-        if handshake && learned && running {
-            meshID.withUnsafeBytes { raw in
-                _ = NighthawkMeshABI.neighborUp(raw.bindMemory(to: UInt8.self).baseAddress)
-            }
+        if previous != meshID { identifyLink?(linkID, meshID) }
+        // For a second link to the same phone the engine ignores this while a session is up.
+        if handshake && previous != meshID && running { startHandshake(with: meshID) }
+    }
+
+    /// Starts a handshake with every linked neighbor that has no session. The engine ignores this
+    /// for the others. A handshake frame can get lost, and nothing else would try again while the
+    /// link is up. The engine also takes a new identity every few hours, which ends its sessions
+    /// but not the links.
+    private func checkSessions() {
+        let current = Self.readPeerID()
+        if current.count == NighthawkMeshFraming.senderLength { localID = current }
+        // Any input makes the engine drop handshakes that timed out, also input that it rejects.
+        var nudge: UInt8 = 0
+        _ = NighthawkMeshABI.ingest(&nudge, 1)
+        for meshID in routes.meshIDs { startHandshake(with: meshID) }
+    }
+
+    private func startHandshake(with meshID: Data) {
+        meshID.withUnsafeBytes { raw in
+            _ = NighthawkMeshABI.neighborUp(raw.bindMemory(to: UInt8.self).baseAddress)
         }
     }
 
@@ -315,6 +334,7 @@ final class NighthawkMeshEngine: @unchecked Sendable {
     private func tick() {
         guard running else { return }
         ticks += 1
+        if ticks % 40 == 0 { checkSessions() }
         if ticks % 60 == 0 {
             // Building the GCS sync filter is wasted work with no BLE link to send it on.
             if !liveLinks.isEmpty { _ = NighthawkMeshABI.requestDagSync() }
@@ -324,29 +344,19 @@ final class NighthawkMeshEngine: @unchecked Sendable {
     }
 
     private func flush() {
-        while held.count < 64 {
-            guard let frame = Self.popOutbound() else { break }
-            held.append(frame)
+        while held.hasRoom, let frame = Self.popOutbound() {
+            held.append(frame, now: Date())
         }
-        var keep: [Data] = []
-        for frame in held {
-            guard let hint = NighthawkMeshFraming.hint(frame) else { continue }
-            if let recipient = hint.recipient {
-                let hex = NighthawkMeshFraming.hex(recipient)
-                if let linkID = meshToLink[hex], liveLinks.contains(linkID) {
-                    sendFrame?(linkID, frame)
-                } else {
-                    keep.append(frame)
-                }
-            } else if liveLinks.isEmpty {
-                keep.append(frame)
-            } else {
-                for linkID in liveLinks {
-                    sendFrame?(linkID, frame)
-                }
+        held.flush(now: Date()) { frame in
+            guard let hint = NighthawkMeshFraming.hint(frame) else { return true }
+            guard let recipient = hint.recipient else {
+                liveLinks.forEach { sendFrame?($0, frame) }
+                return !liveLinks.isEmpty
             }
+            guard let linkID = routes.link(to: recipient), liveLinks.contains(linkID) else { return false }
+            sendFrame?(linkID, frame)
+            return true
         }
-        held = keep
     }
 
     private func refreshStatus() {
