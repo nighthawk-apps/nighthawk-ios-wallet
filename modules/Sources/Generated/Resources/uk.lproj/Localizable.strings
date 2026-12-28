@@ -911,6 +911,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Назавжди заблокувати запасний режим Direct (clearnet) і «Продовжити без Nym» у гаманці та чаті. Весь трафік вимагатиме Nym або Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Назавжди заблокувати запасний режим Direct (clearnet) і «Продовжити без Nym» у гаманці та чаті.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "З’єднання Direct (clearnet) назавжди вимкнено в Налаштування → Додатково.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Не вдалося прочитати фразу відновлення. Закрийте застосунок і відкрийте його знову.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Відкриття гаманця…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Перший запуск може тривати кілька хвилин, поки запускається мережа.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Поставте позначку, щоб підтвердити, що ви зберегли сід-фразу.";

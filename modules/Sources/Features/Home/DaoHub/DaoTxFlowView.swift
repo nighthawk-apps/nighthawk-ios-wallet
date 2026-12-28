@@ -517,14 +517,18 @@ private extension DaoTxFlowView {
                 .paragraph(color: Asset.Colors.Nighthawk.textHeader.color)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            Text(L10n.Nighthawk.DaoHub.failedHint)
-                .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
+            if !store.mayStillLand {
+                Text(L10n.Nighthawk.DaoHub.failedHint)
+                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+            }
             Spacer()
             VStack(spacing: 16) {
-                Button(L10n.Nighthawk.DaoHub.tryAgain) { store.send(.retryTapped) }
-                    .buttonStyle(.nighthawkPrimary())
+                if !store.mayStillLand {
+                    Button(L10n.Nighthawk.DaoHub.tryAgain) { store.send(.retryTapped) }
+                        .buttonStyle(.nighthawkPrimary())
+                }
                 Button(L10n.Nighthawk.DaoHub.close) { store.send(.doneTapped) }
                     .buttonStyle(.nighthawkSecondary())
             }

@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Estä pysyvästi suora (clearnet) varayhteys ja \"Jatka ilman Nymiä\" lompakossa ja keskustelussa. Kaikki liikenne vaatii Nymin tai Torin.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Estä pysyvästi suora (clearnet) varayhteys ja \"Jatka ilman Nymiä\" lompakossa ja keskustelussa.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct-yhteydet (clearnet) on poistettu pysyvästi käytöstä kohdassa Asetukset → Lisäasetukset.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Palautuslausetta ei voitu lukea. Sulje sovellus ja avaa se uudelleen.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Avataan lompakkoa…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Ensimmäinen käynnistys voi kestää muutaman minuutin verkon käynnistyessä.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Rastita ruutu vahvistaaksesi, että tallensit siemenlausekkeen.";

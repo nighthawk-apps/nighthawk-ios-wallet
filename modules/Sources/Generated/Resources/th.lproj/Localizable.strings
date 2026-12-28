@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "บล็อกอย่างถาวรทั้งโหมดสำรอง Direct (clearnet) และ \"ดำเนินการต่อโดยไม่มี Nym\" ในกระเป๋าและแชท การรับส่งข้อมูลทั้งหมดจะต้องใช้ Nym หรือ Tor";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "บล็อกอย่างถาวรทั้งโหมดสำรอง Direct (clearnet) และ \"ดำเนินการต่อโดยไม่มี Nym\" ในกระเป๋าและแชท";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "การเชื่อมต่อ Direct (เคลียร์เน็ต) ถูกปิดอย่างถาวรใน การตั้งค่า → ขั้นสูง";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "ไม่สามารถอ่านวลีกู้คืนได้ ปิดแอปแล้วเปิดอีกครั้ง";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "กำลังเปิดกระเป๋า…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "การเปิดครั้งแรกอาจใช้เวลาสองสามนาทีขณะที่เครือข่ายเริ่มทำงาน";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "เลือกช่องเพื่อยืนยันว่าบันทึกวลีซีดแล้ว";

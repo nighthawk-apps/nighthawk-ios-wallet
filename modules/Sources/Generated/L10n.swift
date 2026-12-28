@@ -1095,6 +1095,8 @@ public enum L10n {
       public static let instructions1 = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.instructions1", fallback: "If you lose access to your phone or Nighthawk wallet, the only way you can regain access to your DarkFi is if you have this 22 word phrase and wallet birthday code.")
       /// Write it down on paper and store it somewhere safe.
       public static let instructions2 = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.instructions2", fallback: "Write it down on paper and store it somewhere safe.")
+      /// The recovery phrase could not be read. Close the app and open it again.
+      public static let notReadable = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.notReadable", fallback: "The recovery phrase could not be read. Close the app and open it again.")
       /// Opening wallet…
       public static let openingWallet = L10n.tr("Localizable", "nighthawk.recoveryPhraseDisplay.openingWallet", fallback: "Opening wallet…")
       /// These are seed words used to restore your DarkFi in Nighthawk Wallet:

@@ -911,6 +911,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Bloquer définitivement le repli Direct (clearnet) et « Continuer sans Nym » dans le portefeuille et le chat. Tout le trafic nécessitera Nym ou Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Bloquer définitivement le repli Direct (clearnet) et « Continuer sans Nym » dans le portefeuille et le chat.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Les connexions Direct (clearnet) sont définitivement désactivées dans Paramètres → Avancé.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "La phrase de récupération n’a pas pu être lue. Fermez l’application et rouvrez-la.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Ouverture du portefeuille…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Le premier lancement peut prendre quelques minutes le temps que le réseau démarre.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Cochez la case pour confirmer que vous avez sauvegardé la phrase de récupération.";

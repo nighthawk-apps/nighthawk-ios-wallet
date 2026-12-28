@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Bloker permanent direkte (clearnet) som fallback og \"Fortsæt uden Nym\" i tegnebogen og chatten. Al trafik kræver Nym eller Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Bloker permanent direkte (clearnet) som fallback og \"Fortsæt uden Nym\" i tegnebogen og chatten.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct-forbindelser (clearnet) er permanent deaktiveret under Indstillinger → Avanceret.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Gendannelsesfrasen kunne ikke læses. Luk appen, og åbn den igen.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Åbner tegnebogen…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Første opstart kan tage et par minutter, mens netværket starter.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Sæt flueben for at bekræfte, at du har gemt seed-sætningen.";

@@ -401,6 +401,55 @@ final class SendFlowAndSyncUnitTests: XCTestCase {
         }
     }
 
+    /// The payment may be on its way. The screen behind the error offered to send it again.
+    func testAPaymentThatMayStillLandIsNotOfferedAgain() async {
+        var initialState = SendFlow.State(latestFiatPrice: nil)
+        initialState.amountToSendInput = "0.5"
+        initialState.recipient = "fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm"
+        initialState.path.append(.review(Self.review))
+        let store = TestStore(initialState: initialState, reducer: SendFlow.init)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        let lost = "Connection lost. The payment may still go through. Check your history before you send it again."
+        await store.send(.sendTransactionFailure(lost))
+        XCTAssertEqual(store.state.path.count, 1)
+        guard case let .failed(failed) = store.state.path.last else { return XCTFail("no failure screen") }
+        XCTAssertTrue(failed.mayStillLand)
+        XCTAssertNil(store.state.recipient)
+        XCTAssertFalse(store.state.hasEnteredAmount)
+        XCTAssertFalse(SendFailed.State(errorMessage: "Not enough DRK").mayStillLand)
+    }
+
+    /// With an app PIN and no Face ID the wallet sent without a question.
+    func testSendingAsksForThePin() async {
+        for knowsPin in [true, false] {
+            let store = TestStore(initialState: Self.review, reducer: Review.init) {
+                $0.userStoredPreferences.areBiometricsEnabled = { false }
+                $0.localAuthenticationContext = LocalAuthContextClientGenerator {
+                    LocalAuthenticationContextClient(
+                        biometryType: { .none },
+                        canEvaluatePolicy: { _ in true },
+                        evaluatePolicy: { _, _ in true }
+                    )
+                }
+                $0.ownerPin = OwnerPinClient(isSet: { true }, ask: { _ in knowsPin })
+            }
+            await store.send(.sendDrkTapped)
+            await store.receive(.authenticationResponse(knowsPin))
+            if knowsPin {
+                await store.receive(.delegate(.sendDrk))
+            }
+        }
+    }
+
+    private static let review = Review.State(
+        drkAmount: 50_000_000,
+        memo: nil,
+        recipient: "fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm",
+        latestFiatPrice: nil,
+        proposal: Proposal(estimatedFee: 10_000)
+    )
+
     func testSyncStatusSnapshotPropagatesLightStatusMessage() {
         let syncState = SynchronizerState(
             syncStatus: .upToDate,

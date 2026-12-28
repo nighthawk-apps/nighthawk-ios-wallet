@@ -885,6 +885,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Навсегда заблокировать резервный канал Direct (открытая сеть) и «Продолжить без Nym» в кошельке и чате. Весь трафик будет требовать Nym или Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Навсегда заблокировать резервный канал Direct (открытая сеть) и «Продолжить без Nym» в кошельке и чате.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Прямые подключения (клирнет) навсегда отключены: Настройки → Дополнительно.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Не удалось прочитать фразу восстановления. Закройте приложение и откройте его снова.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Открытие кошелька…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Первый запуск может занять несколько минут, пока запускается сеть.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Отметьте флажок, чтобы подтвердить, что вы сохранили сид-фразу.";

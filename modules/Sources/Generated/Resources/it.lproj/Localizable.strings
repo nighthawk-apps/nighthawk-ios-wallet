@@ -919,6 +919,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Blocca in modo permanente il fallback Direct (clearnet) e \"Continua senza Nym\" nel portafoglio e nella chat. Tutto il traffico richiederà Nym o Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Blocca in modo permanente il fallback Direct (clearnet) e \"Continua senza Nym\" nel portafoglio e nella chat.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Le connessioni Direct (clearnet) sono disattivate in modo permanente in Impostazioni → Avanzate.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Impossibile leggere la frase di recupero. Chiudi l’app e riaprila.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Apertura del portafoglio…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Il primo avvio può richiedere alcuni minuti mentre la rete si avvia.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Seleziona la casella per confermare di aver salvato la frase seed.";

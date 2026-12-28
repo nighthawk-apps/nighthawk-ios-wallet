@@ -26,7 +26,7 @@ public struct ReviewView: View {
             )
 
             Button(
-                L10n.Nighthawk.TransferTab.Review.send,
+                store.tokenName == "DRK" ? L10n.Nighthawk.TransferTab.Review.send : L10n.General.send,
                 action: { store.send(.sendDrkTapped) }
             )
             .buttonStyle(.nighthawkPrimary())

@@ -11,6 +11,7 @@ import ComposableArchitecture
 import Foundation
 import Generated
 import SDKSynchronizer
+import SendFlow
 import Utils
 
 @Reducer
@@ -58,6 +59,8 @@ public struct DaoHub {
         case submitMint(String, String, String)
         case submitFreeze(String)
         case actionFinished(ActionResult, Refresh?)
+        /// The owner of the wallet did not confirm.
+        case actionCancelled
         case exportRole(String)
         case roleExported(String)
         case clearRoleExport
@@ -70,6 +73,8 @@ public struct DaoHub {
         case proposalLoad
         case chain
     }
+
+    let spendCheck = SpendCheck()
 
     @Dependency(\.mainQueue) var mainQueue
     @Dependency(\.sdkSynchronizer) var sdkSynchronizer
@@ -228,7 +233,7 @@ public struct DaoHub {
                 let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
                 let trimmedToml = toml.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !state.actionInProgress, !trimmedName.isEmpty, !trimmedToml.isEmpty else { return .none }
-                return runAction(&state, refresh: .hub, success: L10n.Nighthawk.DaoHub.imported) { sdk in
+                return runAction(&state, spends: false, refresh: .hub, success: L10n.Nighthawk.DaoHub.imported) { sdk in
                     _ = try await sdk.daoImport(trimmedName, trimmedToml)
                 }
 
@@ -267,6 +272,10 @@ public struct DaoHub {
                 case .hub: return .send(.loadHub)
                 case .authorities: return loadOverview()
                 }
+
+            case .actionCancelled:
+                state.actionInProgress = false
+                return .none
 
             case let .exportRole(role):
                 guard let dao = state.selectedDao else { return .none }
@@ -456,7 +465,11 @@ extension DaoHub {
         state.actionResult = nil
         let sdk = sdkSynchronizer
         let waiting = state.unissuedToken.flatMap { $0.alias == alias ? $0.tokenId : nil }
-        return .run { send in
+        return .run { [spendCheck] send in
+            if spendCheck.isNeeded, await !spendCheck.passes() {
+                await send(.actionCancelled)
+                return
+            }
             do {
                 let tokenId: String
                 if let waiting {
@@ -476,6 +489,7 @@ extension DaoHub {
 
     func runAction(
         _ state: inout State,
+        spends: Bool = true,
         refresh: Refresh,
         success: String,
         _ work: @escaping @Sendable (SDKSynchronizerClient) async throws -> Void
@@ -483,7 +497,11 @@ extension DaoHub {
         state.actionInProgress = true
         state.actionResult = nil
         let sdk = sdkSynchronizer
-        return .run { send in
+        return .run { [spendCheck] send in
+            if spends, spendCheck.isNeeded, await !spendCheck.passes() {
+                await send(.actionCancelled)
+                return
+            }
             do {
                 try await work(sdk)
                 await send(.actionFinished(.success(success), refresh))

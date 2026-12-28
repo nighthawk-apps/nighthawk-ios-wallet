@@ -11,6 +11,15 @@ import SDKSynchronizer
 import URIParser
 import Utils
 
+extension SendFlow.State {
+    mutating func clearPayment() {
+        amountToSendInput = "0"
+        recipient = nil
+        memo = nil
+        proposal = nil
+    }
+}
+
 // MARK: - Shared proposal builder
 extension SendFlow {
     func proposeAndReviewEffect(state: State, recipientAddr: String) -> Effect<Action> {
@@ -163,10 +172,7 @@ extension SendFlow {
         }
         if state.amountToSend > state.selectedSpendableBalance
             || (state.selectedTokenId != nil && state.spendableBalance <= .zero) {
-            state.amountToSendInput = "0"
-            state.recipient = nil
-            state.memo = nil
-            state.proposal = nil
+            state.clearPayment()
             state.path = StackState()
             state.toast = .notEnoughDrk
             return .none

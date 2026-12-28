@@ -1,6 +1,7 @@
 import App
 import BackgroundTasks
 import ComposableArchitecture
+import ExportSeed
 import Foundation
 import Generated
 import Home
@@ -73,5 +74,6 @@ struct NighthawkApp: App {
         ChatNotificationRouter.install()
         // Up to 3.3.04 the receipts of chat payments were kept here, unencrypted.
         UserDefaults.standard.removeObject(forKey: "nighthawk.chatReceipts.v1")
+        ExportSeedFile.deleteLeftovers()
     }
 }

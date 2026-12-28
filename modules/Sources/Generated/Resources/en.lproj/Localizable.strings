@@ -945,6 +945,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Permanently block Direct (clearnet) fallback and \"Continue without Nym\" across wallet and chat. All traffic will require Nym or Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Permanently block Direct (clearnet) fallback and \"Continue without Nym\" across wallet and chat.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct (clearnet) connections are permanently disabled in Settings → Advanced.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "The recovery phrase could not be read. Close the app and open it again.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Opening wallet…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "The first launch can take a few minutes while the network starts.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Check the box to confirm you saved the seed phrase.";

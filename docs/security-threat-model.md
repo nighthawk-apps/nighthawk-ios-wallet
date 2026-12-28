@@ -24,7 +24,7 @@ What the iOS app protects, how, and what is left. Report problems privately as d
 ## Controls in the app
 
 - Five wrong PINs lock the app for 30 seconds. Every further lockout doubles the time, up to 15 minutes. The counter is in the Keychain.
-- The app asks for Face ID, Touch ID or the PIN at start and after 10 minutes away.
+- The app asks for Face ID, Touch ID or the PIN at start and after 10 minutes away, and again before it sends, broadcasts a DAO transaction, issues a token or shows the recovery phrase. A call that rings does not hold the lock off.
 - The recovery phrase and DAO keys are covered while the screen is recorded, mirrored or captured. iOS does not let an app block screenshots.
 - Copied secrets leave the clipboard after a minute and stay on this device.
 - Answering a call from a notification needs an unlocked app when a lock is set. The lock screen does not show who is calling.

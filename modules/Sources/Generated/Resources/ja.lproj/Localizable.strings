@@ -911,6 +911,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "ウォレットとチャット全体で、Direct（クリアネット）フォールバックと「Nymなしで続行」を永続的にブロックします。すべての通信にNymまたはTorが必要になります。";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "ウォレットとチャット全体で、Direct（クリアネット）フォールバックと「Nymなしで続行」を永続的にブロックします。";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct（クリアネット）接続は、設定 → 詳細で恒久的に無効になっています。";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "リカバリーフレーズを読み取れませんでした。アプリを閉じて、もう一度開いてください。";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "ウォレットを開いています…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "初回起動時は、ネットワークの開始に数分かかることがあります。";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "シードフレーズを保存したことを確認するには、チェックを入れてください。";

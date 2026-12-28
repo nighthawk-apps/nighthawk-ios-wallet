@@ -220,7 +220,13 @@ public struct SendFlow {
                 return handleSendTransaction(state: &state)
             case let .sendTransactionFailure(message):
                 state.isSendingTransaction = false
-                state.path = state.path.filter { if case .sending = $0 { return false }; return true }
+                if SendOutcome.mayStillLand(message) {
+                    // Nothing to go back to: the review screen would send the same payment again.
+                    state.path.removeAll()
+                    state.clearPayment()
+                } else {
+                    state.path = state.path.filter { if case .sending = $0 { return false }; return true }
+                }
                 state.path.append(Path.State.failed(.init(errorMessage: message)))
                 return .none
             case .sendTransactionInProgress:
@@ -334,7 +340,7 @@ private extension SendFlow {
 extension AlertState where Action == SendFlow.Action.Alert {
     public static func proposeTransferFailed(_ message: String) -> AlertState {
         AlertState {
-            TextState(L10n.Nighthawk.TransactionDetails.leavingWallet)
+            TextState(L10n.Nighthawk.TransferTab.Failed.title)
         } actions: {
             ButtonState {
                 TextState(L10n.General.ok)

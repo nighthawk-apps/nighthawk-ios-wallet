@@ -911,6 +911,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Dauerhaft den Direkt-Fallback (Clearnet) und „Ohne Nym fortfahren“ in Wallet und Chat blockieren. Der gesamte Datenverkehr erfordert Nym oder Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Dauerhaft den Direkt-Fallback (Clearnet) und „Ohne Nym fortfahren“ in Wallet und Chat blockieren.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct-Verbindungen (Clearnet) sind unter Einstellungen → Erweitert dauerhaft deaktiviert.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Die Wiederherstellungsphrase konnte nicht gelesen werden. Schließen Sie die App und öffnen Sie sie erneut.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Wallet wird geöffnet…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Der erste Start kann einige Minuten dauern, während das Netzwerk startet.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Setze das Häkchen, um zu bestätigen, dass du die Seed-Phrase gespeichert hast.";

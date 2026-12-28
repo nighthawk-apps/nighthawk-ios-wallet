@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "வாலெட் மற்றும் அரட்டை முழுவதும் Direct (clearnet) மாற்றுவழியையும் \"Nym இல்லாமல் தொடரவும்\" என்பதையும் நிரந்தரமாகத் தடுக்கவும். அனைத்து போக்குவரத்துக்கும் Nym அல்லது Tor தேவைப்படும்.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "வாலெட் மற்றும் அரட்டை முழுவதும் Direct (clearnet) மாற்றுவழியையும் \"Nym இல்லாமல் தொடரவும்\" என்பதையும் நிரந்தரமாகத் தடுக்கவும்.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "நேரடி (clearnet) இணைப்புகள் அமைப்புகள் → மேம்பட்ட பகுதியில் நிரந்தரமாக முடக்கப்பட்டுள்ளன.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "மீட்பு சொற்றொடரைப் படிக்க முடியவில்லை. செயலியை மூடி மீண்டும் திறக்கவும்.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "வாலெட் திறக்கிறது…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "பிணையம் தொடங்கும்போது முதல் திறப்பு சில நிமிடங்கள் ஆகலாம்.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "விதைச் சொற்றொடரைச் சேமித்ததை உறுதிப்படுத்தப் பெட்டியைத் தேர்ந்தெடுக்கவும்.";

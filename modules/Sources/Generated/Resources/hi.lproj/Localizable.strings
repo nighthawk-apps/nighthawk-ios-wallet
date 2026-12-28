@@ -911,6 +911,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Direct (क्लियरनेट) फ़ॉलबैक और \"Nym के बिना जारी रखें\" को वॉलेट और चैट में स्थायी रूप से ब्लॉक करें। सभी ट्रैफ़िक के लिए Nym या Tor ज़रूरी होगा।";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Direct (क्लियरनेट) फ़ॉलबैक और \"Nym के बिना जारी रखें\" को वॉलेट और चैट में स्थायी रूप से ब्लॉक करें।";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct (clearnet) कनेक्शन सेटिंग्स → उन्नत में स्थायी रूप से बंद हैं।";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "रिकवरी वाक्यांश पढ़ा नहीं जा सका। ऐप बंद करें और फिर से खोलें।";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "वॉलेट खुल रहा है…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "पहली बार खोलने पर नेटवर्क शुरू होने तक कुछ मिनट लग सकते हैं।";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "आपने सीड फ़्रेज़ सहेज लिया है, इसकी पुष्टि के लिए बॉक्स पर निशान लगाएँ।";

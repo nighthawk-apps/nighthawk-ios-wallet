@@ -60,7 +60,7 @@ Only the wallet that proposed a payment knows its amount and recipient, so that 
 
 - Nym by default, or Tor (Arti) or a direct connection, for the wallet, chat and prices together. **Disable Direct Connections** blocks the last one for good.
 - Remote servers must match a pinned TLS certificate.
-- A 6-digit PIN with increasing lockouts, or Face ID and Touch ID. The app locks at start and after 10 minutes away.
+- A 6-digit PIN with increasing lockouts, or Face ID and Touch ID. The app locks at start and after 10 minutes away. Sending, every DAO transaction, issuing a token and showing the recovery phrase ask again.
 - The recovery phrase is hidden while the screen is recorded, mirrored or captured. Copied text leaves the clipboard after a minute and is not shared with other Apple devices.
 - No analytics or crash reporting.
 

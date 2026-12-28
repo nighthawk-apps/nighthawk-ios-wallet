@@ -57,9 +57,10 @@ public struct AppReducer {
             for id in path.ids {
                 guard let home = path[id: id, case: \.home] else { continue }
                 switch home.chat.callPhase {
-                case .incoming, .outgoing, .active:
+                case .outgoing, .active:
                     return true
-                case .ended, nil:
+                // Ringing must not hold the lock off: whoever has the phone would be in the wallet.
+                case .incoming, .ended, nil:
                     break
                 }
             }

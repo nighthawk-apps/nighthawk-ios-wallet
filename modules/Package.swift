@@ -327,6 +327,7 @@ let package = Package(
             name: "LocalAuthenticationClient",
             dependencies: [
                 "Generated",
+                "Models",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture")
             ],
             path: "Sources/Dependencies/LocalAuthenticationClient"

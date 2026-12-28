@@ -235,7 +235,11 @@ private extension SecurityPinStore {
             return .unavailable
         }
         guard let record = try? JSONDecoder().decode(PinLockoutRecord.self, from: data) else {
-            return .empty
+            // Damaged: as if every attempt was used. One more wrong PIN locks for the longest time,
+            // and the right PIN clears the record.
+            return .record(
+                PinLockoutRecord(failureCount: maxFailedAttempts, lockedUntil: nil, lastLockoutSeconds: maxLockoutSeconds)
+            )
         }
         return .record(record)
     }

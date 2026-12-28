@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "ವಾಲೆಟ್ ಮತ್ತು ಚಾಟ್ ಎರಡರಲ್ಲೂ Direct (clearnet) ಫಾಲ್‌ಬ್ಯಾಕ್ ಹಾಗೂ \"Nym ಇಲ್ಲದೆ ಮುಂದುವರಿಸಿ\" ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ನಿರ್ಬಂಧಿಸಿ. ಎಲ್ಲಾ ಟ್ರಾಫಿಕ್‌ಗೆ Nym ಅಥವಾ Tor ಬೇಕಾಗುತ್ತದೆ.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "ವಾಲೆಟ್ ಮತ್ತು ಚಾಟ್ ಎರಡರಲ್ಲೂ Direct (clearnet) ಫಾಲ್‌ಬ್ಯಾಕ್ ಹಾಗೂ \"Nym ಇಲ್ಲದೆ ಮುಂದುವರಿಸಿ\" ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ನಿರ್ಬಂಧಿಸಿ.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct (ಕ್ಲಿಯರ್‌ನೆಟ್) ಸಂಪರ್ಕಗಳನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಸುಧಾರಿತದಲ್ಲಿ ಶಾಶ್ವತವಾಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "ಮರುಪಡೆಯುವಿಕೆ ಪದಗುಚ್ಛವನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಆ್ಯಪ್ ಮುಚ್ಚಿ ಮತ್ತೆ ತೆರೆಯಿರಿ.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "ವಾಲೆಟ್ ತೆರೆಯಲಾಗುತ್ತಿದೆ…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "ನೆಟ್‌ವರ್ಕ್ ಪ್ರಾರಂಭವಾಗುವಾಗ ಮೊದಲ ಆರಂಭಕ್ಕೆ ಕೆಲವು ನಿಮಿಷಗಳು ಬೇಕಾಗಬಹುದು.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "ಸೀಡ್ ಪದಗುಚ್ಛವನ್ನು ಉಳಿಸಿದ್ದೀರಿ ಎಂದು ಖಚಿತಪಡಿಸಲು ಚೆಕ್‌ಬಾಕ್ಸ್ ಆಯ್ಕೆಮಾಡಿ.";

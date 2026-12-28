@@ -288,7 +288,7 @@ extension Chat {
             removedId = nil
         }
         bucket.append(message)
-        state.channelMessages[message.channel] = bucket
+        state.channelMessages[message.channel] = ChatHistoryStore.capped(bucket)
         if let removedId {
             state.seenEventIds.remove(removedId)
         }
@@ -420,7 +420,7 @@ extension Chat {
             removedId = nil
         }
         dmBucket.append(message)
-        state.dmMessages[contactId] = dmBucket
+        state.dmMessages[contactId] = ChatHistoryStore.capped(dmBucket)
         if let removedId {
             state.seenEventIds.remove(removedId)
         }

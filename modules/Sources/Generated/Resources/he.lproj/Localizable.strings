@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "לחסום לצמיתות את החזרה ל-Direct (clearnet) ואת \"המשך בלי Nym\" בארנק ובצ'אט. כל התעבורה תדרוש Nym או Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "לחסום לצמיתות את החזרה ל-Direct (clearnet) ואת \"המשך בלי Nym\" בארנק ובצ'אט.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "חיבורים ישירים (clearnet) מושבתים לצמיתות בהגדרות ← מתקדם.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "לא ניתן היה לקרוא את ביטוי השחזור. סגרו את האפליקציה ופתחו אותה שוב.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "פותח את הארנק…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "ההפעלה הראשונה עשויה להימשך כמה דקות בזמן שהרשת עולה.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "סמנו את התיבה כדי לאשר ששמרתם את ביטוי השחזור.";

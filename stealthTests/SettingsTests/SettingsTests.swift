@@ -219,6 +219,87 @@ final class SettingsTests: XCTestCase {
         )
     }
 
+    /// A damaged record gave five new attempts.
+    func testADamagedLockoutRecordGivesNoNewAttempts() {
+        let service = "com.nighthawkapps.darkfi.testPin.\(UUID().uuidString)"
+        let account = "unit_test_lockout_damaged"
+        defer { SecurityPinStore.clearPin(service: service, account: account) }
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        func damageRecord() {
+            let status = KeychainGenericPassword.upsert(
+                service: service,
+                account: "\(account).lockout",
+                data: Data("damaged".utf8)
+            )
+            XCTAssertEqual(status, errSecSuccess)
+        }
+
+        XCTAssertTrue(SecurityPinStore.setPin("482910", service: service, account: account))
+        damageRecord()
+        XCTAssertEqual(
+            SecurityPinStore.verifyPin("482910", service: service, account: account, now: now),
+            .success
+        )
+        damageRecord()
+        XCTAssertEqual(
+            SecurityPinStore.verifyPin("000000", service: service, account: account, now: now),
+            .lockedOut(retryAfterSeconds: SecurityPinStore.maxLockoutSeconds)
+        )
+    }
+
+    /// With an app PIN and no passcode on the phone the recovery phrase opened unasked.
+    func testTheRecoveryPhraseAsksForThePinWithoutADeviceLock() async {
+        for knowsPin in [true, false] {
+            var initial = NighthawkSettings.State()
+            initial.alert = .confirmViewSeedWords()
+            let store = TestStore(initialState: initial, reducer: NighthawkSettings.init) {
+                $0.localAuthenticationContext = Self.device(available: false, accepts: false)
+                $0.ownerPin = OwnerPinClient(isSet: { true }, ask: { _ in knowsPin })
+            }
+            store.exhaustivity = .off(showSkippedAssertions: false)
+            await store.send(.alert(.presented(.viewSeed)))
+            if knowsPin {
+                await store.receive(.delegate(.goTo(.backup)))
+            }
+            await store.finish()
+        }
+    }
+
+    func testTheOwnerCheckFallsBackToThePin() async {
+        func passes(device: LocalAuthContextClientGenerator, pinSet: Bool, knowsPin: Bool = false, open: Bool = false) async -> Bool {
+            await OwnerCheck.passes(
+                reason: "",
+                asksDevice: true,
+                opensWithoutLock: open,
+                device: device,
+                pin: OwnerPinClient(isSet: { pinSet }, ask: { _ in knowsPin })
+            )
+        }
+        let accepts = Self.device(available: true, accepts: true)
+        let refuses = Self.device(available: true, accepts: false)
+        let none = Self.device(available: false, accepts: true)
+        let results = [
+            await passes(device: accepts, pinSet: true),
+            await passes(device: refuses, pinSet: false, open: true),
+            await passes(device: refuses, pinSet: true, knowsPin: true),
+            await passes(device: none, pinSet: true, open: true),
+            await passes(device: none, pinSet: true, knowsPin: true),
+            await passes(device: none, pinSet: false),
+            await passes(device: none, pinSet: false, open: true)
+        ]
+        XCTAssertEqual(results, [true, false, true, false, true, false, true])
+    }
+
+    private static func device(available: Bool, accepts: Bool) -> LocalAuthContextClientGenerator {
+        LocalAuthContextClientGenerator {
+            LocalAuthenticationContextClient(
+                biometryType: { .none },
+                canEvaluatePolicy: { _ in available },
+                evaluatePolicy: { _, _ in accepts }
+            )
+        }
+    }
+
     func testSecurityReducerShowsLockoutAfterFiveFailures() async {
         SecurityPinStore.clearPin()
         XCTAssertTrue(SecurityPinStore.setPin("482910"))

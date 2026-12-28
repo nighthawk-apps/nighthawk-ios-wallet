@@ -169,6 +169,26 @@ final class CallFrameTests: XCTestCase {
 @MainActor
 final class CallFlowTests: XCTestCase {
     private let media = FakeCallMedia()
+    private let installedLock = ChatNotificationPolicy.isAppLocked
+
+    override func setUp() {
+        super.setUp()
+        ChatNotificationPolicy.isAppLocked = { false }
+    }
+
+    override func tearDown() {
+        ChatNotificationPolicy.isAppLocked = installedLock
+        super.tearDown()
+    }
+
+    func testALockedWalletDoesNotAnswer() async {
+        let store = store(media)
+        await ringing(store)
+        ChatNotificationPolicy.isAppLocked = { true }
+        await store.send(.answerCallTapped)
+        XCTAssertEqual(store.state.callPhase, .incoming)
+        XCTAssertEqual(media.log.value, ["offer"])
+    }
 
     func testAnOfferRingsAndAnsweringConnects() async {
         let store = store(media)

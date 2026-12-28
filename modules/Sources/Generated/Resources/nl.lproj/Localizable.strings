@@ -911,6 +911,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Blokkeer permanent de terugval naar Direct (clearnet) en \"Doorgaan zonder Nym\" in wallet en chat. Al het verkeer vereist Nym of Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Blokkeer permanent de terugval naar Direct (clearnet) en \"Doorgaan zonder Nym\" in wallet en chat.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct-verbindingen (clearnet) zijn permanent uitgeschakeld in Instellingen → Geavanceerd.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "De herstelzin kon niet worden gelezen. Sluit de app en open hem opnieuw.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Wallet openen…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "De eerste start kan een paar minuten duren terwijl het netwerk opstart.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Vink het vakje aan om te bevestigen dat je de herstelzin hebt opgeslagen.";

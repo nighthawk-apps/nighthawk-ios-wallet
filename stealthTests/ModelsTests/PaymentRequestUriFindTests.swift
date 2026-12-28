@@ -17,6 +17,8 @@ final class PaymentRequestUriFindTests: XCTestCase {
     func testALinkThatCanBeReadInTwoWaysIsRefused() {
         XCTAssertNil(PaymentRequestUri.parse("drk:drk1abc?amount=1&amount=1000"))
         XCTAssertNil(PaymentRequestUri.parse("drk:drk1abc?amount=1&AMOUNT=1000"))
+        XCTAssertNil(PaymentRequestUri.parse("drk:drk1abc?amount=1&token=USDC"), "would be paid in DRK")
+        XCTAssertNotNil(PaymentRequestUri.parse("drk:drk1abc?amount=1&token=drk"))
     }
 
     func testAnImpossibleAmountRefusesTheLink() {

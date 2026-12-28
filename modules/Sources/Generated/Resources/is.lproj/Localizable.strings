@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Loka varanlega fyrir beina (opið net) varaleið og \"Halda áfram án Nym\" í veski og spjalli. Öll umferð mun krefjast Nym eða Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Loka varanlega fyrir beina (opið net) varaleið og \"Halda áfram án Nym\" í veski og spjalli.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Beint-tengingar (opið net) eru varanlega óvirkar í Stillingum → Ítarlegt.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Ekki tókst að lesa endurheimtarfrasann. Lokaðu forritinu og opnaðu það aftur.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Opna veski…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Fyrsta ræsing getur tekið nokkrar mínútur á meðan netið ræsist.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Hakaðu í reitinn til að staðfesta að þú hefur vistað fræorðin.";

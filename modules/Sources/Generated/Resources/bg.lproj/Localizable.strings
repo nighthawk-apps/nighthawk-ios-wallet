@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Трайно блокиране на резервната връзка Direct (clearnet) и „Продължи без Nym“ в портфейла и чата. Целият трафик ще изисква Nym или Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Трайно блокиране на резервната връзка Direct (clearnet) и „Продължи без Nym“ в портфейла и чата.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Връзките Директен (clearnet) са трайно изключени в Настройки → Разширени.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Фразата за възстановяване не може да бъде прочетена. Затворете приложението и го отворете отново.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Отваряне на портфейла…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Първото стартиране може да отнеме няколко минути, докато мрежата се стартира.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Отметнете квадратчето, за да потвърдите, че сте запазили фразата за възстановяване.";

@@ -8,7 +8,6 @@
 import ComposableArchitecture
 import DerivationTool
 import Generated
-import LocalAuthenticationClient
 import Models
 import SDKSynchronizer
 import UIKit
@@ -84,8 +83,11 @@ public struct Review {
         }
     }
 
+    private enum CancelID { case spendCheck }
+
+    private let spendCheck = SpendCheck()
+
     @Dependency(\.derivationTool) var derivationTool
-    @Dependency(\.localAuthenticationContext) var localAuthenticationContext
     @Dependency(\.sdkSynchronizer) var sdkSynchronizer
     @Dependency(\.userStoredPreferences) var userStoredPreferences
 
@@ -116,27 +118,11 @@ public struct Review {
                 }
                 return .none
             case .sendDrkTapped:
-                if userStoredPreferences.areBiometricsEnabled() {
-                    return .run { send in
-                        let context = localAuthenticationContext()
-
-                        do {
-                            if try context.canEvaluatePolicy(.deviceOwnerAuthentication) {
-                                let response = try await context.evaluatePolicy(
-                                    .deviceOwnerAuthentication,
-                                    L10n.Nighthawk.LocalAuthentication.sendFundsReason
-                                )
-                                await send(.authenticationResponse(response))
-                            } else {
-                                await send(.authenticationResponse(false))
-                            }
-                        } catch {
-                            await send(.authenticationResponse(false))
-                        }
-                    }
-                } else {
-                    return .send(.delegate(.sendDrk))
+                guard spendCheck.isNeeded else { return .send(.delegate(.sendDrk)) }
+                return .run { [spendCheck] send in
+                    await send(.authenticationResponse(await spendCheck.passes()))
                 }
+                .cancellable(id: CancelID.spendCheck, cancelInFlight: true)
             case let .warnBeforeLeavingApp(blockExplorerURL):
                 state.alert = AlertState.warnBeforeLeavingApp(blockExplorerURL)
                 return .none

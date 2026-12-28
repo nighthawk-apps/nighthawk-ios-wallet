@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Blochează permanent revenirea la Direct (clearnet) și opțiunea „Continuă fără Nym” în portofel și chat. Tot traficul va necesita Nym sau Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Blochează permanent revenirea la Direct (clearnet) și opțiunea „Continuă fără Nym” în portofel și chat.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Conexiunile Direct (clearnet) sunt dezactivate permanent în Setări → Avansat.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Fraza de recuperare nu a putut fi citită. Închideți aplicația și deschideți-o din nou.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Se deschide portofelul…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Prima lansare poate dura câteva minute, cât timp pornește rețeaua.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Bifează caseta pentru a confirma că ai salvat fraza seed.";

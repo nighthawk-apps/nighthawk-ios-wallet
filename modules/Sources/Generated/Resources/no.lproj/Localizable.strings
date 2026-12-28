@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Blokker permanent Direct (clearnet) som reserve og \"Fortsett uten Nym\" i lommebok og chat. All trafikk krever Nym eller Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Blokker permanent Direct (clearnet) som reserve og \"Fortsett uten Nym\" i lommebok og chat.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct-tilkoblinger (clearnet) er permanent slått av under Innstillinger → Avansert.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Gjenopprettingsfrasen kunne ikke leses. Lukk appen og åpne den igjen.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Åpner lommebok…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Første oppstart kan ta noen minutter mens nettverket starter.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Kryss av i boksen for å bekrefte at du har lagret seed-frasen.";

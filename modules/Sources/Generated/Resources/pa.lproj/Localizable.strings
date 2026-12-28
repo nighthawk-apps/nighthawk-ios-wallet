@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "ਵਾਲਿਟ ਅਤੇ ਚੈਟ ਦੋਵਾਂ ਵਿੱਚ ਸਿੱਧਾ (clearnet) ਫਾਲਬੈਕ ਅਤੇ \"Nym ਤੋਂ ਬਿਨਾਂ ਜਾਰੀ ਰੱਖੋ\" ਨੂੰ ਪੱਕੇ ਤੌਰ 'ਤੇ ਬਲਾਕ ਕਰੋ। ਸਾਰੇ ਟ੍ਰੈਫ਼ਿਕ ਲਈ Nym ਜਾਂ Tor ਲਾਜ਼ਮੀ ਹੋਵੇਗਾ।";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "ਵਾਲਿਟ ਅਤੇ ਚੈਟ ਦੋਵਾਂ ਵਿੱਚ ਸਿੱਧਾ (clearnet) ਫਾਲਬੈਕ ਅਤੇ \"Nym ਤੋਂ ਬਿਨਾਂ ਜਾਰੀ ਰੱਖੋ\" ਨੂੰ ਪੱਕੇ ਤੌਰ 'ਤੇ ਬਲਾਕ ਕਰੋ।";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct (ਕਲੀਅਰਨੈੱਟ) ਕਨੈਕਸ਼ਨ ਸੈਟਿੰਗਾਂ → ਉੱਨਤ ਵਿੱਚ ਪੱਕੇ ਤੌਰ 'ਤੇ ਬੰਦ ਹਨ।";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "ਰਿਕਵਰੀ ਵਾਕਾਂਸ਼ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਐਪ ਬੰਦ ਕਰੋ ਅਤੇ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "ਵਾਲਿਟ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "ਪਹਿਲੀ ਸ਼ੁਰੂਆਤ ਵਿੱਚ ਨੈੱਟਵਰਕ ਚੱਲਣ ਤੱਕ ਕੁਝ ਮਿੰਟ ਲੱਗ ਸਕਦੇ ਹਨ।";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "ਇਹ ਪੁਸ਼ਟੀ ਕਰਨ ਲਈ ਖਾਨਾ ਚੁਣੋ ਕਿ ਤੁਸੀਂ ਬੀਜ ਵਾਕੰਸ਼ ਸੰਭਾਲ ਲਿਆ ਹੈ।";

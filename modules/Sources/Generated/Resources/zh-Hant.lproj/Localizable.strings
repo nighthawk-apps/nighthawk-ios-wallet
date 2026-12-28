@@ -911,6 +911,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "在錢包與聊天中永久封鎖 Direct（明文網路）備援，以及「不使用 Nym 繼續」。所有流量都必須經由 Nym 或 Tor。";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "在錢包與聊天中永久封鎖 Direct（明文網路）備援，以及「不使用 Nym 繼續」。";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct（明文網路）連線已在「設定 → 進階」中永久停用。";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "無法讀取恢復短語。請關閉應用程式後重新開啟。";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "正在開啟錢包…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "首次啟動時，網路啟動可能需要幾分鐘。";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "請勾選方塊，確認你已儲存助記詞。";

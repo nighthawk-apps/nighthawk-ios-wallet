@@ -885,6 +885,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Blokir permanen cadangan Direct (clearnet) dan \"Lanjutkan tanpa Nym\" di seluruh dompet dan obrolan. Semua lalu lintas akan memerlukan Nym atau Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Blokir permanen cadangan Direct (clearnet) dan \"Lanjutkan tanpa Nym\" di seluruh dompet dan obrolan.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Koneksi Direct (clearnet) dinonaktifkan permanen di Pengaturan → Lanjutan.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Frasa pemulihan tidak dapat dibaca. Tutup aplikasi lalu buka lagi.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Membuka dompet…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Peluncuran pertama dapat memakan waktu beberapa menit saat jaringan dimulai.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Centang kotak untuk mengonfirmasi Anda sudah menyimpan frasa benih.";

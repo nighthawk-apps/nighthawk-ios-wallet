@@ -42,11 +42,13 @@ public struct SendFailedView: View {
             Spacer()
 
             VStack(spacing: 20) {
-                Button(
-                    L10n.Nighthawk.TransferTab.Failed.tryAgain,
-                    action: { store.send(.tryAgainTapped) }
-                )
-                .buttonStyle(.nighthawkPrimary())
+                if !store.mayStillLand {
+                    Button(
+                        L10n.Nighthawk.TransferTab.Failed.tryAgain,
+                        action: { store.send(.tryAgainTapped) }
+                    )
+                    .buttonStyle(.nighthawkPrimary())
+                }
 
                 Button(
                     L10n.Nighthawk.TransferTab.Failed.cancel,

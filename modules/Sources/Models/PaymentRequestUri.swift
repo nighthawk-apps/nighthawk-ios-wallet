@@ -73,6 +73,8 @@ public enum PaymentRequestUri {
         let address = String(parts[0]).trimmingCharacters(in: .whitespacesAndNewlines)
         guard isAddressShaped(address),
               let query = queryItems(parts.count > 1 ? parts[1] : "") else { return nil }
+        // This wallet would pay the request in DRK.
+        if let token = query["token"], !token.isEmpty, token.uppercased() != "DRK" { return nil }
 
         var amount: String?
         if let text = query["amount"], !text.isEmpty {

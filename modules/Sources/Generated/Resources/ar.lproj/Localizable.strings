@@ -886,6 +886,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "حظر الرجوع إلى الاتصال المباشر (الشبكة الواضحة) وخيار «المتابعة بدون Nym» بشكل دائم في المحفظة والدردشة. ستتطلب كل حركة المرور Nym أو Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "حظر الرجوع إلى الاتصال المباشر (الشبكة الواضحة) وخيار «المتابعة بدون Nym» بشكل دائم في المحفظة والدردشة.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "اتصالات Direct (clearnet) معطَّلة نهائيًا في الإعدادات ← متقدم.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "تعذّرت قراءة عبارة الاسترداد. أغلق التطبيق وافتحه من جديد.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "جارٍ فتح المحفظة…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "قد يستغرق التشغيل الأول بضع دقائق أثناء بدء الشبكة.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "حدد المربع لتأكيد أنك حفظت عبارة الاسترداد.";

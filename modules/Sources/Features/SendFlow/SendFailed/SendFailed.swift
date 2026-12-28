@@ -6,12 +6,15 @@
 //
 
 import ComposableArchitecture
+import Models
 
 @Reducer
 public struct SendFailed {
     @ObservableState
     public struct State: Equatable {
         public var errorMessage: String?
+
+        public var mayStillLand: Bool { SendOutcome.mayStillLand(errorMessage) }
 
         public init(errorMessage: String? = nil) {
             self.errorMessage = errorMessage

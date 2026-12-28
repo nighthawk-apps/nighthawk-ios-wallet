@@ -885,6 +885,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Bloquear permanentemente o recurso de reserva Direto (clearnet) e \"Continuar sem Nym\" na carteira e no chat. Todo o tráfego exigirá Nym ou Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Bloquear permanentemente o recurso de reserva Direto (clearnet) e \"Continuar sem Nym\" na carteira e no chat.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "As ligações Direto (clearnet) estão permanentemente desativadas em Definições → Avançado.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Não foi possível ler a frase de recuperação. Feche a aplicação e abra-a novamente.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "A abrir a carteira…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "O primeiro arranque pode demorar alguns minutos enquanto a rede inicia.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Marque a caixa para confirmar que guardou a frase semente.";

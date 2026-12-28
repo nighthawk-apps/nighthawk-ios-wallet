@@ -137,4 +137,22 @@ final class RecoveryPhraseDisplayReducerTests: XCTestCase {
         }
         XCTAssertTrue(settingsStore.state.verificationWords.isEmpty)
     }
+
+    /// Nothing was shown, so nothing can have been written down.
+    func testAPhraseThatCannotBeReadDoesNotCountAsBackedUp() async {
+        var storage = WalletStorageClient.noOp
+        storage.exportWallet = { throw NSError(domain: "keychain", code: -25_308) }
+        let store = TestStore(
+            initialState: RecoveryPhraseDisplay.State(flow: .onboarding),
+            reducer: RecoveryPhraseDisplay.init
+        ) {
+            $0.walletStorage = storage
+        }
+        await store.send(.onAppear) { $0.phraseIsMissing = true }
+        await store.send(.binding(.set(\.isConfirmSeedPhraseWrittenChecked, true))) {
+            $0.isConfirmSeedPhraseWrittenChecked = true
+        }
+        XCTAssertFalse(store.state.canContinueOnboarding)
+        await store.send(.continuePressed)
+    }
 }

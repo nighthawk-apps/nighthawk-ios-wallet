@@ -66,6 +66,7 @@ public struct NighthawkSettings {
     @Dependency(\.appVersion) var appVersion
     @Dependency(\.localAuthenticationContext) var localAuthenticationContext
     @Dependency(\.mnemonic) var mnemonic
+    @Dependency(\.ownerPin) var ownerPin
     @Dependency(\.walletStorage) var walletStorage
 
     public var body: some ReducerOf<Self> {
@@ -77,21 +78,15 @@ public struct NighthawkSettings {
                 return .none
             case .alert(.presented(.viewSeed)):
                 return .run { send in
-                    let context = localAuthenticationContext()
-                    do {
-                        if try context.canEvaluatePolicy(.deviceOwnerAuthentication) {
-                            let response = try await context.evaluatePolicy(
-                                .deviceOwnerAuthentication,
-                                L10n.Nighthawk.SettingsTab.Backup.viewSeedWarningAlertTitle
-                            )
-                            if response {
-                                await send(.delegate(.goTo(.backup)))
-                            }
-                        } else {
-                            await send(.delegate(.goTo(.backup)))
-                        }
-                    } catch {
-                        // Authentication failed or canceled - do not show seed
+                    let isOwner = await OwnerCheck.passes(
+                        reason: L10n.Nighthawk.SettingsTab.Backup.viewSeedWarningAlertTitle,
+                        asksDevice: true,
+                        opensWithoutLock: true,
+                        device: localAuthenticationContext,
+                        pin: ownerPin
+                    )
+                    if isOwner {
+                        await send(.delegate(.goTo(.backup)))
                     }
                 }
             case .onAppear:

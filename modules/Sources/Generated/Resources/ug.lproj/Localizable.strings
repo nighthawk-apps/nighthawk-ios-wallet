@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "ھەميان ۋە پاراڭدا بىۋاسىتە (ئوچۇق تور) زاپاس ئۇلىنىش ۋە «Nym سىز داۋاملاشتۇرۇش» نى مەڭگۈلۈك چەكلەش. بارلىق ئېقىم Nym ياكى Tor نى تەلەپ قىلىدۇ.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "ھەميان ۋە پاراڭدا بىۋاسىتە (ئوچۇق تور) زاپاس ئۇلىنىش ۋە «Nym سىز داۋاملاشتۇرۇش» نى مەڭگۈلۈك چەكلەش.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct (ئوچۇق تور) ئۇلىنىشى تەڭشەك → ئىلغار دا مەڭگۈلۈك تاقالغان.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "ئەسلىگە كەلتۈرۈش ئىبارىسىنى ئوقۇغىلى بولمىدى. ئەپنى تاقاپ قايتا ئېچىڭ.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "ھەميان ئېچىلىۋاتىدۇ…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "تور قوزغىلىۋاتقاندا تۇنجى قېتىم ئېچىش بىر نەچچە مىنۇت كېتىشى مۇمكىن.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "ئۇرۇق ئىبارىسىنى ساقلىغانلىقىڭىزنى جەزملەش ئۈچۈن رامكىنى تاللاڭ.";

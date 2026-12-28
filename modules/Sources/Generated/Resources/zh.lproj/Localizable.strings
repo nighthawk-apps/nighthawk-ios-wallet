@@ -886,6 +886,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "永久屏蔽钱包和聊天中的直连（明网）回退以及“不使用 Nym 继续”。所有流量都必须使用 Nym 或 Tor。";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "永久屏蔽钱包和聊天中的直连（明网）回退以及“不使用 Nym 继续”。";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "直连（明文网络）已在设置 → 高级中永久禁用。";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "无法读取恢复短语。请关闭应用后重新打开。";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "正在打开钱包…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "首次启动时，网络启动可能需要几分钟。";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "请勾选以确认已保存助记词。";

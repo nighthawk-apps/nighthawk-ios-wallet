@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "వాలెట్ మరియు చాట్ అంతటా డైరెక్ట్ (క్లియర్‌నెట్) ఫాల్‌బ్యాక్‌ను మరియు \"Nym లేకుండా కొనసాగించండి\"ను శాశ్వతంగా నిరోధించండి. అన్ని ట్రాఫిక్‌కు Nym లేదా Tor అవసరం అవుతుంది.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "వాలెట్ మరియు చాట్ అంతటా డైరెక్ట్ (క్లియర్‌నెట్) ఫాల్‌బ్యాక్‌ను మరియు \"Nym లేకుండా కొనసాగించండి\"ను శాశ్వతంగా నిరోధించండి.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "డైరెక్ట్ (క్లియర్‌నెట్) కనెక్షన్‌లు సెట్టింగ్‌లు → అధునాతనంలో శాశ్వతంగా నిలిపివేయబడ్డాయి.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "రికవరీ పదబంధాన్ని చదవడం సాధ్యపడలేదు. యాప్‌ను మూసివేసి మళ్లీ తెరవండి.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "వాలెట్ తెరుస్తోంది…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "నెట్‌వర్క్ ప్రారంభమవుతుండగా మొదటి ప్రారంభానికి కొన్ని నిమిషాలు పట్టవచ్చు.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "సీడ్ పదబంధాన్ని సేవ్ చేశారని నిర్ధారించడానికి పెట్టెను టిక్ చేయండి.";

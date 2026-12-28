@@ -7,6 +7,7 @@
 
 import ComposableArchitecture
 import DarkfiCore
+import ExportSeed
 import Generated
 import Models
 import Splash
@@ -118,6 +119,47 @@ final class SecurityGapTests: XCTestCase {
         )
         XCTAssertFalse(ignored)
         XCTAssertEqual(stillLive.path.count, 1)
+    }
+
+    /// A call that rings held the lock off, and the wallet was open for whoever had the phone.
+    func testARingingCallDoesNotHoldTheLockOff() async {
+        for (phase, staysOpen) in [(Chat.State.CallPhase.incoming, false), (.active, true)] {
+            var home = HomeTestSupport.makeState()
+            home.chat.callPhase = phase
+            var state = AppReducer.State()
+            state.splash.phase = .background
+            state.splash.lastInactiveTime = Date().addingTimeInterval(-(11 * 60))
+            state.path.append(AppReducer.Path.State.home(home))
+            let store = TestStore(initialState: state, reducer: AppReducer.init) {
+                $0.date = .constant(Date())
+                $0.userStoredPreferences.areBiometricsEnabled = { true }
+            }
+            store.exhaustivity = .off(showSkippedAssertions: false)
+            await store.send(.scenePhaseChanged(.active))
+            XCTAssertEqual(!store.state.path.isEmpty, staysOpen, "\(phase)")
+        }
+    }
+
+    /// The history file was cut to its limit, the thread on the screen was not.
+    func testAThreadKeepsOnlyItsNewestMessages() {
+        let messages = (0..<ChatHistoryStore.maxPerThread + 3).map { index in
+            Chat.State.Message(id: "\(index)", sender: "alice", content: "\(index)", channel: "alice", timestamp: Date(), isOutgoing: false)
+        }
+        let kept = ChatHistoryStore.capped(messages)
+        XCTAssertEqual(kept.count, ChatHistoryStore.maxPerThread)
+        XCTAssertEqual(kept.first?.id, "3")
+        XCTAssertEqual(kept.last?.id, messages.last?.id)
+    }
+
+    func testAnExportLeftBehindIsDeletedAtLaunch() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Export-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        for name in ["encrypted_seed_1.pdf", "photo.jpg"] {
+            try Data("x".utf8).write(to: dir.appendingPathComponent(name))
+        }
+        ExportSeedFile.deleteLeftovers(in: dir)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dir.path), ["photo.jpg"])
     }
 
     func testUnsignedContactUriDropsIdentityClaims() {

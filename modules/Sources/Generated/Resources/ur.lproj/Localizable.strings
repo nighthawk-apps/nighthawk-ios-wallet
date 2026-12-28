@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "والیٹ اور چیٹ میں براہ راست (کلئر نیٹ) متبادل اور \"Nym کے بغیر جاری رکھیں\" کو مستقل طور پر روک دیں۔ تمام ٹریفک کے لیے Nym یا Tor لازم ہوگا۔";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "والیٹ اور چیٹ میں براہ راست (کلئر نیٹ) متبادل اور \"Nym کے بغیر جاری رکھیں\" کو مستقل طور پر روک دیں۔";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "براہِ راست (کھلا نیٹ) کنکشنز سیٹنگز → ایڈوانسڈ میں مستقل بند ہیں۔";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "ریکوری فقرہ پڑھا نہیں جا سکا۔ ایپ بند کریں اور دوبارہ کھولیں۔";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "والیٹ کھل رہا ہے…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "پہلی بار نیٹ ورک شروع ہونے میں چند منٹ لگ سکتے ہیں۔";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "خانے پر نشان لگا کر تصدیق کریں کہ آپ نے سیڈ فریز محفوظ کر لی ہے۔";

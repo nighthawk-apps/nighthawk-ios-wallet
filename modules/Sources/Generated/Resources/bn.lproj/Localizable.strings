@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "ওয়ালেট ও চ্যাট জুড়ে Direct (clearnet) ফলব্যাক এবং \"Nym ছাড়া চালিয়ে যান\" স্থায়ীভাবে ব্লক করুন। সব ট্রাফিকে Nym বা Tor লাগবে।";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "ওয়ালেট ও চ্যাট জুড়ে Direct (clearnet) ফলব্যাক এবং \"Nym ছাড়া চালিয়ে যান\" স্থায়ীভাবে ব্লক করুন।";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "সেটিংস → উন্নত-এ Direct (ক্লিয়ারনেট) সংযোগ স্থায়ীভাবে বন্ধ।";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "পুনরুদ্ধার বাক্যাংশটি পড়া যায়নি। অ্যাপটি বন্ধ করে আবার খুলুন।";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "ওয়ালেট খোলা হচ্ছে…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "প্রথম চালুতে নেটওয়ার্ক শুরু হতে কয়েক মিনিট লাগতে পারে।";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "সিড ফ্রেজ সেভ করেছেন তা নিশ্চিত করতে বাক্সে টিক দিন।";

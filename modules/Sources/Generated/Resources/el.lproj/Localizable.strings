@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Αποκλείει οριστικά την εφεδρική σύνδεση Απευθείας (ανοιχτό δίκτυο) και το «Συνέχεια χωρίς Nym» στο πορτοφόλι και στη συνομιλία. Όλη η κίνηση θα απαιτεί Nym ή Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Αποκλείει οριστικά την εφεδρική σύνδεση Απευθείας (ανοιχτό δίκτυο) και το «Συνέχεια χωρίς Nym» στο πορτοφόλι και στη συνομιλία.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Οι συνδέσεις Απευθείας (clearnet) είναι μόνιμα απενεργοποιημένες στις Ρυθμίσεις → Σύνθετα.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "Δεν ήταν δυνατή η ανάγνωση της φράσης ανάκτησης. Κλείστε την εφαρμογή και ανοίξτε την ξανά.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Άνοιγμα πορτοφολιού…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "Η πρώτη εκκίνηση μπορεί να διαρκέσει λίγα λεπτά μέχρι να ξεκινήσει το δίκτυο.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Επιλέξτε το πλαίσιο για να επιβεβαιώσετε ότι αποθηκεύσατε τη φράση ανάκτησης.";

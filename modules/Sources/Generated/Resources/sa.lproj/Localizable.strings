@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "कोशसंलापयोः साक्षात् (स्पष्टजालम्) प्रतिसारणं \"Nym विना अनुवर्त्यताम्\" इति च नित्यं निषिध्यते। सर्वसंचाराय Nym वा Tor आवश्यकम् भविष्यति।";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "कोशसंलापयोः साक्षात् (स्पष्टजालम्) प्रतिसारणं \"Nym विना अनुवर्त्यताम्\" इति च नित्यं निषिध्यते।";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "प्रत्यक्षानि (क्लियरनेट्) सम्बन्धानि विन्यासाः → उन्नतम् इत्यत्र स्थायिरूपेण निष्क्रियानि सन्ति।";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "पुनःप्राप्तिवाक्यं पठितुं न शक्तम्। अनुप्रयोगं पिधाय पुनः उद्घाटयतु।";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "कोशः उन्मील्यते…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "प्रथमारम्भः, जाले आरभमाणे, कतिपयानि मिनटानि ग्रहीतुम् अर्हति।";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "बीजवाक्यं रक्षितम् इति पुष्ट्यर्थं कोष्ठः चिह्नीयताम्।";

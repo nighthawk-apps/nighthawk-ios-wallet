@@ -911,6 +911,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "Bloquear permanentemente el respaldo directo (clearnet) y \"Continuar sin Nym\" en la cartera y el chat. Todo el tráfico requerirá Nym o Tor.";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "Bloquear permanentemente el respaldo directo (clearnet) y \"Continuar sin Nym\" en la cartera y el chat.";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Las conexiones directas (red abierta) están desactivadas de forma permanente en Ajustes → Avanzado.";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "No se pudo leer la frase de recuperación. Cierra la app y vuelve a abrirla.";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "Abriendo la cartera…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "El primer inicio puede tardar unos minutos mientras se inicia la red.";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "Marca la casilla para confirmar que guardaste la frase semilla.";

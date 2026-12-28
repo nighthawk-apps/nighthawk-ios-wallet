@@ -883,6 +883,7 @@
 "nighthawk.settingsTab.advanced.disableDirect.message" = "वालेट र च्याट दुवैमा प्रत्यक्ष (क्लियनेट) फलब्याक र \"Nym बिना जारी राख्नुहोस्\" लाई स्थायी रूपमा रोक्नुहोस्। सबै ट्राफिकका लागि Nym वा Tor चाहिनेछ।";
 "nighthawk.settingsTab.advanced.disableDirect.detail" = "वालेट र च्याट दुवैमा प्रत्यक्ष (क्लियनेट) फलब्याक र \"Nym बिना जारी राख्नुहोस्\" लाई स्थायी रूपमा रोक्नुहोस्।";
 "nighthawk.settingsTab.torNetwork.directDisabled" = "Direct (खुला नेट) जडान सेटिङ → उन्नत मा स्थायी रूपमा बन्द छन्।";
+"nighthawk.recoveryPhraseDisplay.notReadable" = "रिकभरी वाक्यांश पढ्न सकिएन। एप बन्द गरेर फेरि खोल्नुहोस्।";
 "nighthawk.recoveryPhraseDisplay.openingWallet" = "वालेट खोलिँदै…";
 "nighthawk.recoveryPhraseDisplay.firstLaunchSlow" = "पहिलो पटक खोल्दा नेटवर्क सुरु हुँदासम्म केही मिनेट लाग्न सक्छ।";
 "nighthawk.recoveryPhraseDisplay.confirmSavedHint" = "सीड वाक्यांश सुरक्षित राखेको पुष्टि गर्न बाकसमा चिन्ह लगाउनुहोस्।";

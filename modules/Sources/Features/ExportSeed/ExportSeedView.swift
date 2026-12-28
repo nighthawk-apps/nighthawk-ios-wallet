@@ -122,7 +122,7 @@ private extension ExportSeedView {
         // Temp dir only — Documents is backed up to iCloud/Finder and must never
         // retain recovery-phrase PDFs after the share sheet closes.
         let url = FileManager.default.temporaryDirectory
-            .appending(path: "encrypted_seed_\(UUID().uuidString).pdf")
+            .appending(path: "\(ExportSeedFile.prefix)\(UUID().uuidString).pdf")
         renderer.render { size, context in
             guard let pdfData = CFDataCreateMutable(nil, 0) else { return }
             var box = CGRect(x: 0, y: 0, width: size.width, height: size.height)

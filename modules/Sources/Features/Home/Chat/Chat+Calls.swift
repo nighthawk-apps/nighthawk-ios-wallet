@@ -242,7 +242,8 @@ extension Chat {
     static let pendingNotificationAnswerTtl: TimeInterval = 45
 
     func answerCall(withVideo: Bool? = nil, state: inout State) -> Effect<Action> {
-        guard state.callPhase == .incoming, let peer = state.callPeer else { return .none }
+        guard state.callPhase == .incoming, let peer = state.callPeer,
+              !ChatNotificationPolicy.appLocked() else { return .none }
         let video = state.callVideo && (withVideo ?? true)
         // Stop the ringer before the call takes over the audio session.
         stopCallFeedback()

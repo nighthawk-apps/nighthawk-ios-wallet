@@ -36,6 +36,12 @@ public struct RecoveryPhraseDisplayView: View {
                             .multilineTextAlignment(.center)
                             .padding(.top, 25)
                             .padding(.horizontal, 16)
+                    } else if store.phraseIsMissing {
+                        Text(L10n.Nighthawk.RecoveryPhraseDisplay.notReadable)
+                            .caption(color: StealthTheme.Colors.statusDanger)
+                            .multilineTextAlignment(.center)
+                            .padding(.top, 25)
+                            .padding(.horizontal, 16)
                     } else {
                         SeedView(groups: groups, birthday: store.birthday)
                             .padding(.top, 25)

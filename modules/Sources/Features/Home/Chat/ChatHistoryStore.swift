@@ -50,6 +50,11 @@ public enum ChatHistoryStore {
         return message.timestamp < oldest
     }
 
+    /// The newest messages of a thread; a busy channel would otherwise grow until the app is closed.
+    static func capped(_ messages: [Chat.State.Message]) -> [Chat.State.Message] {
+        messages.count > maxPerThread ? Array(messages.suffix(maxPerThread)) : messages
+    }
+
     static func load() -> Snapshot {
         load(encryptedURL: encryptedFileURL)
     }

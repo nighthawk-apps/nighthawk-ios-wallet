@@ -11,6 +11,7 @@ import ComposableArchitecture
 import DerivationTool
 import Foundation
 import Generated
+import Models
 import Pasteboard
 import SDKSynchronizer
 import SendFlow
@@ -123,6 +124,7 @@ public struct DaoTxFlow {
         case continueTapped
         case backTapped
         case confirmTapped
+        case ownerAnswered(Bool)
         case finished(Result<String, Failure>)
         case retryTapped
         case doneTapped
@@ -137,6 +139,10 @@ public struct DaoTxFlow {
             case completed
         }
     }
+
+    private enum CancelID { case spendCheck }
+
+    private let spendCheck = SpendCheck()
 
     @Dependency(\.derivationTool) var derivationTool
     @Dependency(\.dismiss) var dismiss
@@ -240,9 +246,15 @@ public struct DaoTxFlow {
 
             case .confirmTapped:
                 guard state.step == .review else { return .none }
-                state.step = .sending
-                state.errorMessage = nil
-                return submit(state)
+                guard spendCheck.isNeeded else { return broadcast(&state) }
+                return .run { [spendCheck] send in
+                    await send(.ownerAnswered(await spendCheck.passes()))
+                }
+                .cancellable(id: CancelID.spendCheck, cancelInFlight: true)
+
+            case let .ownerAnswered(isOwner):
+                guard isOwner, state.step == .review else { return .none }
+                return broadcast(&state)
 
             case let .finished(.success(id)):
                 state.resultId = id
@@ -255,6 +267,7 @@ public struct DaoTxFlow {
                 return .none
 
             case .retryTapped:
+                guard !state.mayStillLand else { return .none }
                 state.step = .review
                 state.errorMessage = nil
                 return .none
@@ -272,6 +285,8 @@ public struct DaoTxFlow {
 // MARK: - Derived values
 
 extension DaoTxFlow.State {
+    var mayStillLand: Bool { SendOutcome.mayStillLand(errorMessage) }
+
     static func treasuryChoices(_ treasury: DaoTreasury, names: DaoTokenNames) -> [TokenChoice] {
         let held = treasury.balances.map {
             TokenChoice(tokenArg: $0.token, label: names.label($0.token), available: $0.amount)
@@ -382,6 +397,12 @@ extension DaoTxFlow {
                 await send(.finished(.failure(Action.Failure(message: DaoTxFlow.message(for: error)))))
             }
         }
+    }
+
+    private func broadcast(_ state: inout State) -> Effect<Action> {
+        state.step = .sending
+        state.errorMessage = nil
+        return submit(state)
     }
 
     /// "12.50000000" → "12.5".

@@ -52,6 +52,8 @@ public struct RecoveryPhraseDisplay {
         public var isConfirmSeedPhraseWrittenChecked = false
         /// After Continue, wallet SDK init can take a while; keeps the screen from looking stuck.
         public var isFinishingBackup = false
+        /// The phrase could not be read from the Keychain.
+        public var phraseIsMissing = false
         /// 3 randomly selected words the user must type to prove they backed up the seed during onboarding.
         public var verificationWords: [VerificationWord] = []
 
@@ -63,9 +65,7 @@ public struct RecoveryPhraseDisplay {
             guard flow == .onboarding, isConfirmSeedPhraseWrittenChecked else {
                 return false
             }
-            if phrase.words.count < 3 {
-                return true
-            }
+            // Without a phrase on the screen there is no quiz, and nothing was backed up.
             return isQuizPassed
         }
 
@@ -143,6 +143,7 @@ public struct RecoveryPhraseDisplay {
                     let storedWallet = try walletStorage.exportWallet()
                     let phraseWords = mnemonic.asWords(storedWallet.seedPhrase.value())
                     state.phrase = RecoveryPhrase(words: phraseWords.map { $0.redacted })
+                    state.phraseIsMissing = false
                     // DarkFi: no checkpoint concept
                     state.birthday = storedWallet.birthday?.value() ?? 0
                     if state.flow == .onboarding && state.verificationWords.isEmpty {
@@ -150,6 +151,7 @@ public struct RecoveryPhraseDisplay {
                     }
                     return .none
                 } catch {
+                    state.phraseIsMissing = true
                     return .none
                 }
             case let .verificationWordChanged(index, value):

@@ -8,6 +8,7 @@
 
 import XCTest
 import ComposableArchitecture
+import LocalAuthenticationClient
 import SDKSynchronizer
 import Utils
 import Generated
@@ -473,6 +474,7 @@ class DaoHubTests: XCTestCase {
         let made = LockIsolated(0)
         let minted = LockIsolated<[String]>([])
         let store = TestStore(initialState: DaoHub.State(), reducer: DaoHub.init) {
+            $0.userStoredPreferences.areBiometricsEnabled = { false }
             $0.sdkSynchronizer.tokenGenerate = { _ in
                 made.withValue { $0 += 1 }
                 return "token\(made.value)"
@@ -529,6 +531,7 @@ final class DaoTxFlowTests: XCTestCase {
             reducer: DaoTxFlow.init
         ) {
             $0.derivationTool.isDarkFiAddress = { address, _ in address == "good-address" }
+            $0.userStoredPreferences.areBiometricsEnabled = { false }
             $0.sdkSynchronizer.daoProposeTransfer = { dao, windows, amount, token, recipient in
                 call.setValue(Call(dao: dao, windows: windows, amount: amount, token: token, recipient: recipient))
                 return "proposal-bulla"
@@ -584,6 +587,7 @@ final class DaoTxFlowTests: XCTestCase {
             initialState: DaoTxFlow.State(kind: .fund, dao: makeDao()),
             reducer: DaoTxFlow.init
         ) {
+            $0.userStoredPreferences.areBiometricsEnabled = { false }
             $0.sdkSynchronizer.listTokenBalances = { [drk] }
             $0.sdkSynchronizer.listMintAuthorities = { [] }
             $0.sdkSynchronizer.daoFund = { _, amount, token in
@@ -619,6 +623,7 @@ final class DaoTxFlowTests: XCTestCase {
             initialState: DaoTxFlow.State(kind: .vote(yes: true), dao: makeDao(), proposal: proposal),
             reducer: DaoTxFlow.init
         ) {
+            $0.userStoredPreferences.areBiometricsEnabled = { false }
             $0.sdkSynchronizer.daoVote = { _, _ in throw DarkfiError(message: "Not enough DRK for the fee") }
         }
 
@@ -632,6 +637,62 @@ final class DaoTxFlowTests: XCTestCase {
             $0.errorMessage = nil
             $0.step = .review
         }
+    }
+
+    /// A vote, a proposal and a payout take coins out of the wallet, as Send does.
+    func testADaoTransactionAsksForThePin() async {
+        for knowsPin in [true, false] {
+            let votes = LockIsolated(0)
+            let store = TestStore(
+                initialState: DaoTxFlow.State(kind: .vote(yes: true), dao: makeDao(), proposal: makeProposal()),
+                reducer: DaoTxFlow.init
+            ) {
+                $0.userStoredPreferences.areBiometricsEnabled = { false }
+                $0.localAuthenticationContext = Self.noDevice
+                $0.ownerPin = OwnerPinClient(isSet: { true }, ask: { _ in knowsPin })
+                $0.sdkSynchronizer.daoVote = { _, _ in
+                    votes.withValue { $0 += 1 }
+                    return "vote-tx"
+                }
+            }
+            store.exhaustivity = .off(showSkippedAssertions: false)
+            await store.send(.confirmTapped)
+            await store.receive(.ownerAnswered(knowsPin))
+            await store.finish()
+            XCTAssertEqual(votes.value, knowsPin ? 1 : 0)
+        }
+    }
+
+    func testIssuingAndFreezingATokenAskForThePin() async {
+        let store = TestStore(initialState: DaoHub.State(), reducer: DaoHub.init) {
+            $0.userStoredPreferences.areBiometricsEnabled = { false }
+            $0.localAuthenticationContext = Self.noDevice
+            $0.ownerPin = OwnerPinClient(isSet: { true }, ask: { _ in false })
+            $0.sdkSynchronizer.tokenMint = { _, _, _ in XCTFail("issued"); return "" }
+            $0.sdkSynchronizer.tokenGenerate = { _ in XCTFail("created"); return "" }
+            $0.sdkSynchronizer.tokenFreeze = { _ in XCTFail("frozen"); return "" }
+        }
+        for action in [DaoHub.Action.submitFreeze("t"), .submitMint("t", "1", "r"), .submitIssue("a", "1", "r")] {
+            await store.send(action) { $0.actionInProgress = true }
+            await store.receive(.actionCancelled) { $0.actionInProgress = false }
+        }
+    }
+
+    func testAVoteThatMayStillLandIsNotOfferedAgain() async {
+        var initial = DaoTxFlow.State(kind: .vote(yes: true), dao: makeDao(), proposal: makeProposal())
+        initial.step = .failed
+        initial.errorMessage = "Timed out. The payment may still go through. Check your history before you send it again."
+        let store = TestStore(initialState: initial, reducer: DaoTxFlow.init)
+        XCTAssertTrue(store.state.mayStillLand)
+        await store.send(.retryTapped)
+    }
+
+    private static let noDevice = LocalAuthContextClientGenerator {
+        LocalAuthenticationContextClient(
+            biometryType: { .none },
+            canEvaluatePolicy: { _ in false },
+            evaluatePolicy: { _, _ in false }
+        )
     }
 
     func testSending_IgnoresBackAndSecondConfirm() async {
@@ -650,6 +711,7 @@ final class DaoTxFlowTests: XCTestCase {
             initialState: DaoTxFlow.State(kind: .create),
             reducer: DaoTxFlow.init
         ) {
+            $0.userStoredPreferences.areBiometricsEnabled = { false }
             $0.sdkSynchronizer.daoCreate = { name, proposer, quorum, early, approval, token in
                 created.setValue([name, proposer, quorum, early, token])
                 ratio.setValue(approval)
