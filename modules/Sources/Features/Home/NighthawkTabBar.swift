@@ -60,7 +60,7 @@ struct NighthawkTabBar: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: Constants.barHeight)
-        .background { chromeBackground.ignoresSafeArea(edges: .bottom) }
+        .background { chromeBackground.ignoresSafeArea(edges: [.bottom, .horizontal]) }
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 
@@ -114,8 +114,9 @@ struct NighthawkTabBar: View {
         if sketch == nil {
             Asset.Colors.Nighthawk.navy.color
         } else {
-            // The same ground as the screen, with one line between them.
-            StealthTheme.Colors.backgroundStart
+            // The same ground as the screen, with one line between them. Pages scroll under the bottom
+            // bar, so it is solid. Nothing goes under the rail, so the street shows through it.
+            (placement == .bottomBar ? StealthTheme.Colors.backgroundStart : Color.clear)
                 .overlay(alignment: placement == .bottomBar ? .top : .trailing) {
                     Color.clear
                         .frame(
