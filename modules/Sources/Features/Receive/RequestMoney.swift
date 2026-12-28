@@ -15,7 +15,7 @@ public struct RequestMoney {
 
         public var isAmountValid: Bool {
             let entered = amount.trimmingCharacters(in: .whitespacesAndNewlines)
-            return entered.isEmpty || DrkAmount.from(decimalString: entered).map { $0 > 0 } == true
+            return entered.isEmpty || DrkAmount.fromDecimalString(entered).map { $0 > 0 } == true
         }
 
         public var invoice: String {

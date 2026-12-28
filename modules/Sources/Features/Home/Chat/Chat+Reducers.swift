@@ -381,12 +381,13 @@ extension Chat {
             state.diagnosticDetail = L10n.Nighthawk.Chat.Errors.enterPayAddress
             return .none
         }
-        let amountText = amount.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Typed with the decimal separator of the phone's region. A payment carries a dot.
+        let typedAmount = amount.trimmingCharacters(in: .whitespacesAndNewlines)
         let typedMemo = memo.trimmingCharacters(in: .whitespacesAndNewlines)
         let memoText: String? = typedMemo.isEmpty ? (tip ? "Tip" : nil) : typedMemo
         return payEffect(
             address: trimmedAddress,
-            amount: amountText.isEmpty ? nil : amountText,
+            amount: DrkAmount.fromDecimalString(typedAmount)?.inputDecimalString(),
             memo: memoText,
             state: state
         )

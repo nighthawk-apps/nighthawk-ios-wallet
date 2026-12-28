@@ -26,8 +26,8 @@ final class DrkAmountTests: XCTestCase {
 
     func testFromDecimalStringRoundTrip() {
         XCTAssertEqual(DrkAmount.fromDecimalString("1"), 100_000_000)
-        XCTAssertEqual(DrkAmount.fromDecimalString("0.5"), 50_000_000)
-        XCTAssertEqual(DrkAmount.fromDecimalString("0.00000001"), 1)
+        XCTAssertEqual(DrkAmount.fromDecimalString("0.5", separator: "."), 50_000_000)
+        XCTAssertEqual(DrkAmount.fromDecimalString("0.00000001", separator: "."), 1)
         XCTAssertEqual(DrkAmount.from(decimalString: "2.25"), 225_000_000)
         XCTAssertNil(DrkAmount.fromDecimalString("not-a-number"))
     }
@@ -47,6 +47,15 @@ final class DrkAmountTests: XCTestCase {
         XCTAssertNil(DrkAmount.fromDecimalString("1,000", separator: "."))
     }
 
+    /// Payment links, blackhawk and `inputDecimalString()` use a dot. Run with
+    /// `-testRegion DE` this fails when the phone's separator is used to read them.
+    func testAmountsWithADotAreReadInEveryRegion() {
+        for amount: DrkAmount in [1, 725_000_000, 150_000_000, 100_000_000] {
+            XCTAssertEqual(DrkAmount.from(decimalString: amount.inputDecimalString()), amount)
+        }
+        XCTAssertNil(DrkAmount.from(decimalString: "7,25"))
+    }
+
     func testAddingAndSubtractingAtomicDrkAmounts() {
         let amountA: DrkAmount = 100_000
         let amountB: DrkAmount = 200_000
@@ -58,6 +67,6 @@ final class DrkAmountTests: XCTestCase {
     func testCustomDecimalsSupport() {
         let sixDecimals: DrkAmount = 1_500_000
         XCTAssertEqual(sixDecimals.inputDecimalString(decimals: 6), "1.5")
-        XCTAssertEqual(DrkAmount.fromDecimalString("1.5", decimals: 6), 1_500_000)
+        XCTAssertEqual(DrkAmount.fromDecimalString("1.5", decimals: 6, separator: "."), 1_500_000)
     }
 }

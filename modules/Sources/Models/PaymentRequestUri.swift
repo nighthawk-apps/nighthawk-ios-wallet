@@ -16,14 +16,20 @@ public enum PaymentRequestUri {
         }
     }
 
-    /// An amount that is not a positive number is left out. The link always has a
-    /// dot as decimal separator, whatever the phone's region.
-    public static func build(address: String, amount: String?, memo: String?) -> String {
+    /// `amount` is what the user typed, with the decimal `separator` of the phone's
+    /// region. One that is not a positive number is left out. The link always has a
+    /// dot as decimal separator.
+    public static func build(
+        address: String,
+        amount: String?,
+        memo: String?,
+        separator: String = Locale.current.decimalSeparator ?? "."
+    ) -> String {
         let cleanAddress = address.trimmingCharacters(in: .whitespacesAndNewlines)
         var parts = ["drk:\(cleanAddress)"]
         var query: [String] = []
         if let amount = amount?.trimmingCharacters(in: .whitespacesAndNewlines),
-           let value = DrkAmount.from(decimalString: amount), value > 0 {
+           let value = DrkAmount.fromDecimalString(amount, separator: separator), value > 0 {
             query.append("amount=\(value.inputDecimalString())")
         }
         if let memo = memo?.trimmingCharacters(in: .whitespacesAndNewlines), !memo.isEmpty {

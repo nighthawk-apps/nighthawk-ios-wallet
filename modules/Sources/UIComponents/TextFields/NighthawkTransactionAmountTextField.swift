@@ -13,11 +13,18 @@ import Utils
 public struct NighthawkTransactionAmountTextField: UIViewRepresentable {
     private var text: Binding<String>
     private let tokenName: String
-    private let decimalSeparator = Locale.current.decimalSeparator ?? "."
+    private let decimalSeparator: String
 
-    public init(text: Binding<String>, tokenName: String) {
+    /// `text` has a dot as decimal separator in every region. The field shows and
+    /// takes `decimalSeparator`.
+    public init(
+        text: Binding<String>,
+        tokenName: String,
+        decimalSeparator: String = Locale.current.decimalSeparator ?? "."
+    ) {
         self.text = text
         self.tokenName = tokenName
+        self.decimalSeparator = decimalSeparator
     }
 
     public func makeUIView(context: Context) -> DrkAmountRenderingView {
@@ -34,7 +41,6 @@ public struct NighthawkTransactionAmountTextField: UIViewRepresentable {
     }
 
     public func updateUIView(_ uiView: DrkAmountRenderingView, context: Context) {
-        // An amount from a payment request has a dot in every region.
         uiView.input = text.wrappedValue.replacingOccurrences(of: ".", with: decimalSeparator)
     }
 
@@ -46,7 +52,7 @@ public struct NighthawkTransactionAmountTextField: UIViewRepresentable {
         }
 
         public func textDidChange(_ text: String) {
-            parent.text.wrappedValue = text
+            parent.text.wrappedValue = text.replacingOccurrences(of: parent.decimalSeparator, with: ".")
         }
     }
 

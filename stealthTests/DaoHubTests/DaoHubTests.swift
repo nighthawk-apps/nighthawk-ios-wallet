@@ -536,7 +536,9 @@ final class DaoTxFlowTests: XCTestCase {
         }
 
         await store.send(.continueTapped)
-        await store.send(.binding(.set(\.amountInput, "2.50"))) { $0.amountInput = "2.50" }
+        // The keypad types the decimal separator of the phone's region.
+        let typed = "2\(Locale.current.decimalSeparator ?? ".")50"
+        await store.send(.binding(.set(\.amountInput, typed))) { $0.amountInput = typed }
         await store.send(.continueTapped) { $0.step = .recipient }
 
         await store.send(.binding(.set(\.recipient, "bad"))) { $0.recipient = "bad" }

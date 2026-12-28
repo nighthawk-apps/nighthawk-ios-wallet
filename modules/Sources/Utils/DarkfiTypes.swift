@@ -33,8 +33,8 @@ extension DrkAmount {
         return formatter.string(from: value) ?? "0"
     }
 
-    /// Parse a decimal string into atomic DrkAmount. `separator` is the decimal
-    /// separator of the phone's region.
+    /// Parse an amount the user typed into atomic DrkAmount. `separator` is the
+    /// decimal separator of the phone's region.
     public static func fromDecimalString(
         _ string: String,
         decimals: Int = drkDisplayDecimals,
@@ -91,8 +91,10 @@ extension DrkAmount {
         return formatter.string(from: value) ?? "0"
     }
 
+    /// Parse an amount from a payment link, blackhawk or `inputDecimalString()`.
+    /// These have a dot as decimal separator, whatever the phone's region.
     public static func from(decimalString: String) -> DrkAmount? {
-        fromDecimalString(decimalString)
+        fromDecimalString(decimalString, separator: ".")
     }
 }
 

@@ -419,7 +419,7 @@ extension ChatView {
     /// not turn into a request without an amount.
     var paySheet: some View {
         let amount = payAmount.trimmingCharacters(in: .whitespacesAndNewlines)
-        let isAmountValid = amount.isEmpty || (DrkAmount.from(decimalString: amount) ?? 0) > 0
+        let isAmountValid = amount.isEmpty || (DrkAmount.fromDecimalString(amount) ?? 0) > 0
         let hasAddress = !payAddress.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return NavigationStack {
             ScrollView {

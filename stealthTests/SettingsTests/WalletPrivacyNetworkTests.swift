@@ -12,6 +12,7 @@ import SwiftUI
 import UIComponents
 import UserDefaults
 import UserPreferencesStorage
+import Utils
 import XCTest
 
 final class WalletPrivacyNetworkTests: XCTestCase {
@@ -122,8 +123,14 @@ final class ThemeParityTests: XCTestCase {
 }
 
 final class PaymentRequestUriTests: XCTestCase {
+    func testLinkHasADotWhenTheAmountWasTypedWithAComma() {
+        let uri = PaymentRequestUri.build(address: "drk1abc", amount: "7,25", memo: nil, separator: ",")
+        XCTAssertEqual(uri, "drk:drk1abc?amount=7.25")
+        XCTAssertEqual(PaymentRequestUri.parse(uri)?.amount.flatMap(DrkAmount.from(decimalString:)), 725_000_000)
+    }
+
     func testInvoiceIncludesAmountAndMemo() {
-        let uri = PaymentRequestUri.build(address: "drk1abc", amount: "1.5", memo: "lunch & tea")
+        let uri = PaymentRequestUri.build(address: "drk1abc", amount: "1.5", memo: "lunch & tea", separator: ".")
         XCTAssertTrue(uri.hasPrefix("drk:drk1abc?"))
         XCTAssertTrue(uri.contains("amount=1.5"))
         XCTAssertTrue(uri.contains("memo="))

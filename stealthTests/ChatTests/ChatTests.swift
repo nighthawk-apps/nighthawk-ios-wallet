@@ -392,13 +392,13 @@ class ChatTests: XCTestCase {
         XCTAssertEqual(unchanged?.nhId, parsed.nhid)
         XCTAssertEqual(unchanged?.signatureVerified, true)
 
-        // A verified replacement with a different key succeeds, keeps the id, and clears queued outbox messages.
-        let root2 = Data(repeating: 8, count: 32)
-        let bob2 = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root2))
+        // A newer card of the same Nighthawk ID changes the key, keeps the id, and clears queued outbox messages.
+        let bob2 = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: root, dmEpoch: 1))
         let card2 = NighthawkIdentityBridge.formatContactCard(
-            nhidRoot: root2,
+            nhidRoot: root,
             nhid: bob2.nhid,
             dmPublicKeyB58: bob2.dmPublicKeyB58,
+            dmEpoch: 1,
             nickname: "bob"
         )
         let parsed2 = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard(card2))
@@ -559,7 +559,9 @@ class ChatTests: XCTestCase {
         state.dmContacts = [bob]
         let store = TestStore(initialState: state, reducer: Chat.init)
 
-        await store.send(.walletSend(address: "drk1dest", amount: "2.5", memo: "coffee", tip: false))
+        // Typed with the separator of the region, sent on with a dot.
+        let typed = "2\(Locale.current.decimalSeparator ?? ".")5"
+        await store.send(.walletSend(address: "drk1dest", amount: typed, memo: "coffee", tip: false))
         await store.receive(.delegate(.payInvoice(address: "drk1dest", amount: "2.5", memo: "coffee", receiptFor: nil)))
 
         state.selectedTab = .direct
