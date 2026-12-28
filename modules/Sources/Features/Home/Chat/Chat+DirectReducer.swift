@@ -148,17 +148,19 @@ extension Chat {
     }
 
     private func routeNotification(_ state: inout State, _ action: Action) -> Effect<Action>? {
-        guard case .answerCallFromNotification = action else { return nil }
+        guard case let .answerCallFromNotification(peer) = action else { return nil }
         guard !ChatNotificationPolicy.appLocked() else {
-            state.pendingNotificationAnswerAt = nil
+            state.pendingNotificationAnswer = nil
             return .none
         }
+        let answer = State.PendingAnswer(peer: peer, since: Date())
         if state.callPhase == .incoming {
-            state.pendingNotificationAnswerAt = nil
+            state.pendingNotificationAnswer = nil
+            guard answer.isFor(state.callPeer) else { return .none }
             return answerCall(withVideo: nil, state: &state)
         }
         if state.callPhase == nil || state.callPhase == .ended {
-            state.pendingNotificationAnswerAt = Date()
+            state.pendingNotificationAnswer = answer
         }
         return .none
     }

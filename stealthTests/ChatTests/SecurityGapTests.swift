@@ -146,9 +146,10 @@ final class SecurityGapTests: XCTestCase {
         XCTAssertFalse(NhCallIceConfig.isPlainUdpTurn("turn:relay.example:3478?transport=tls"))
         XCTAssertFalse(NhCallIceConfig.isPlainUdpTurn("turn:relay.example:3478?transport=tls#frag"))
         XCTAssertFalse(NhCallIceConfig.isPlainUdpTurn("turns:relay.example:443"))
+        // The call engine splits at the last "@" and dials this host, so the check must see it.
         XCTAssertEqual(
             NhCallIceConfig.extractHost("turn:turn.example.org:3478?x=@evil.example"),
-            "turn.example.org"
+            "evil.example"
         )
         XCTAssertEqual(
             NhCallIceConfig.extractHost("turns:user:pa/ss+w=@turn.example.org:443?transport=tcp"),
@@ -325,7 +326,7 @@ final class SecurityGapTests: XCTestCase {
         await store.send(.addContactDialog(.presented(.addTapped))) {
             $0.addContactDialog?.isSaving = true
         }
-        await store.receive(.contactSaveFailed) {
+        await store.receive(.contactSaveFailed(L10n.Nighthawk.Chat.NewDm.errorSaveKeychain)) {
             $0.addContactDialog?.isSaving = false
             $0.addContactDialog?.errorMessage = L10n.Nighthawk.Chat.NewDm.errorSaveKeychain
         }
@@ -685,7 +686,7 @@ final class AuditRegressionTests: XCTestCase {
         let homeView = HomeView(store: homeStore)
         homeView.handlePendingCallAction()
         XCTAssertEqual(homeStore.selectedTab, .chat)
-        XCTAssertNil(homeStore.chat.pendingNotificationAnswerAt, "Locked HomeView must not queue call Answer")
+        XCTAssertNil(homeStore.chat.pendingNotificationAnswer, "Locked HomeView must not queue call Answer")
         XCTAssertNil(homeStore.chat.callPhase)
 
         // Gate 2: Chat+DirectReducer.routeNotification blocks `.answerCallFromNotification` while locked.
@@ -694,8 +695,8 @@ final class AuditRegressionTests: XCTestCase {
         let store1 = TestStore(initialState: reducerState, reducer: Chat.init) {
             $0.continuousClock = TestClock()
         }
-        await store1.send(.answerCallFromNotification)
-        XCTAssertNil(store1.state.pendingNotificationAnswerAt)
+        await store1.send(.answerCallFromNotification(peer: "alice"))
+        XCTAssertNil(store1.state.pendingNotificationAnswer)
 
         var incomingState = Chat.State()
         incomingState.dmContacts = [alice]
@@ -705,16 +706,16 @@ final class AuditRegressionTests: XCTestCase {
         let store2 = TestStore(initialState: incomingState, reducer: Chat.init) {
             $0.continuousClock = TestClock()
         }
-        await store2.send(.answerCallFromNotification)
+        await store2.send(.answerCallFromNotification(peer: "alice"))
         XCTAssertEqual(store2.state.callPhase, .incoming)
-        XCTAssertNil(store2.state.pendingNotificationAnswerAt)
+        XCTAssertNil(store2.state.pendingNotificationAnswer)
 
         // Gate 3: Chat+CallFrames.mergePendingNotificationAnswer drops pending answer if app locked.
         var queuedState = Chat.State()
         queuedState.selectedTab = .direct
         queuedState.dmContacts = [alice]
         queuedState.selectedDmContact = alice
-        queuedState.pendingNotificationAnswerAt = Date()
+        queuedState.pendingNotificationAnswer = .init(peer: "alice", since: Date())
         let store3 = TestStore(initialState: queuedState, reducer: Chat.init) {
             $0.userStoredPreferences.disableDirectConnection = { false }
             $0.userStoredPreferences.torSocksPort = { nil }
@@ -730,8 +731,65 @@ final class AuditRegressionTests: XCTestCase {
             message(id: "offer-locked", content: CallFrames.offer(), channel: "alice")
         ))
         await store3.receive(\.callEvent)
-        XCTAssertNil(store3.state.pendingNotificationAnswerAt, "Locked offer merge must drop pendingNotificationAnswerAt")
+        XCTAssertNil(store3.state.pendingNotificationAnswer, "Locked offer merge must drop pendingNotificationAnswer")
         XCTAssertEqual(store3.state.callPhase, .incoming, "Locked offer must remain incoming, not auto-answer")
+    }
+
+    /// Answer was tapped for Alice, and Mallory calls first. Mallory's call must only ring.
+    func testANotificationAnswerIsOnlyForTheCallerItNamed() async throws {
+        let previousLock = ChatNotificationPolicy.isAppLocked
+        defer { ChatNotificationPolicy.isAppLocked = previousLock }
+        ChatNotificationPolicy.isAppLocked = { false }
+        let alice = contact(id: "alice-id", label: "alice")
+        let mallory = contact(id: "mallory-id", label: "mallory")
+
+        for (caller, answered) in [(mallory, false), (alice, true)] {
+            var state = Chat.State()
+            state.selectedTab = .direct
+            state.dmContacts = [alice, mallory]
+            let store = TestStore(initialState: state, reducer: Chat.init) {
+                $0.userStoredPreferences.disableDirectConnection = { false }
+                $0.userStoredPreferences.torSocksPort = { nil }
+                $0.userStoredPreferences.torSocksHost = { nil }
+                $0.userStoredPreferences.useEmbeddedTor = { true }
+                $0.continuousClock = TestClock()
+                $0.callMedia = FakeCallMedia().client
+            }
+            store.exhaustivity = .off
+            await store.send(.answerCallFromNotification(peer: "Alice"))
+            await store.send(.dmMessageReceived(
+                caller.id,
+                message(id: "offer-\(caller.id)", content: CallFrames.offer(), channel: caller.contactLabel)
+            ))
+            await store.receive(\.callEvent)
+            XCTAssertEqual(store.state.callPeer, caller.contactLabel)
+            XCTAssertEqual(store.state.callPhase != .incoming, answered, caller.contactLabel)
+            XCTAssertEqual(store.state.pendingNotificationAnswer == nil, answered, caller.contactLabel)
+
+            // Tapped again while it rings: still not Mallory's call.
+            await store.send(.answerCallFromNotification(peer: "alice"))
+            XCTAssertEqual(store.state.callPhase != .incoming, answered, caller.contactLabel)
+        }
+    }
+
+    /// The phone was locked at the start: the history file is there, but cannot be read yet.
+    func testAChatFileThatCannotBeReadIsNotReplaced() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let file = dir.appendingPathComponent("history.enc")
+        XCTAssertEqual(ChatEncryptedFileStore.loadOrSetAside(encryptedURL: file) { _ in true }, .readable(nil))
+
+        ChatEncryptedFileStore.saveAsync(Data("new format".utf8), encryptedURL: file)
+        XCTAssertEqual(
+            ChatEncryptedFileStore.loadOrSetAside(encryptedURL: file) { _ in true },
+            .readable(Data("new format".utf8))
+        )
+        // The store does not understand it: it starts empty, and the old file stays as a copy.
+        XCTAssertEqual(ChatEncryptedFileStore.loadOrSetAside(encryptedURL: file) { _ in false }, .readable(nil))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dir.path).count, 1)
     }
 
     // MARK: - IOS-04 / M3 / L5: Unavailable outbox preserved, late load persists, corrupt quarantined
@@ -1091,6 +1149,10 @@ final class AuditRegressionTests: XCTestCase {
 
     func testIsPlainUdpTurnStripsUserinfoBeforeQuerySplit() {
         XCTAssertFalse(NhCallIceConfig.isPlainUdpTurn("turn:user:p?ass@relay.example:3478?transport=tcp"))
+        // A `#` in the password: the engine reads the credentials first, up to the last `@`.
+        XCTAssertFalse(NhCallIceConfig.isPlainUdpTurn("turn:user:p#ss@relay.example:3478?transport=tcp"))
+        XCTAssertTrue(NhCallIceConfig.isPlainUdpTurn("turn:user:p#ss@relay.example:3478"))
+        XCTAssertTrue(NhCallIceConfig.isSupportedServerUri("turn:user:p#s?s@relay.example:3478"))
         XCTAssertFalse(NhCallIceConfig.isPlainUdpTurn("turn:user:p@ss?w@relay.example:3478?transport=tls"))
         XCTAssertTrue(NhCallIceConfig.isPlainUdpTurn("turn:user:p?transport=tcp@relay.example:3478"))
         // The Tor exit would see the login of a relay without TLS, so the engine refuses it.

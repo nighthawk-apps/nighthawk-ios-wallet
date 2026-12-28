@@ -36,6 +36,8 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
     private var dialBackoff = NighthawkMeshDialBackoff()
     /// Peripherals we are disconnecting. Their late callbacks must not end a newer connection.
     private var cancelling: [UUID: (peripheral: CBPeripheral, since: Date)] = [:]
+    /// Restored connections that were given up before Bluetooth was ready.
+    private var cancelWhenOn: [CBPeripheral] = []
     private var setupAttempts: [UUID: Int] = [:]
     private var setupCounter = 0
     private var dutyTimer: DispatchSourceTimer?
@@ -93,6 +95,7 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
             self.linkedMeshIDs.removeAll()
             self.setupAttempts.removeAll()
             self.cancelling.removeAll()
+            self.cancelWhenOn.removeAll()
             self.dialBackoff.clear()
             self.peers.clear()
             self.central = nil
@@ -127,6 +130,7 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
             guard self.isOpen(linkID) else { return }
             let cap = self.payloadCap(linkID)
             let chunks = NighthawkMeshFraming.chunks(frame: frame, attPayload: cap)
+            guard !chunks.isEmpty else { return }
             self.pending[linkID, default: NighthawkMeshSendQueue()].append(chunks)
             self.drain(linkID)
         }
@@ -228,8 +232,12 @@ final class NighthawkBLELink: NSObject, @unchecked Sendable {
     }
 
     private func cancel(_ peripheral: CBPeripheral) {
-        // CoreBluetooth refuses this while Bluetooth is off, when the connection is gone anyway.
-        guard let central, central.state == .poweredOn else { return }
+        // CoreBluetooth refuses this while Bluetooth is off, when the connection is gone anyway, and
+        // while it still starts. A restored connection stays open then.
+        guard let central, central.state == .poweredOn else {
+            if central?.state == .unknown { cancelWhenOn.append(peripheral) }
+            return
+        }
         cancelling[peripheral.identifier] = (peripheral, Date())
         central.cancelPeripheralConnection(peripheral)
     }
@@ -374,6 +382,9 @@ private extension NighthawkBLELink {
 extension NighthawkBLELink: CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         if central.state == .poweredOn {
+            let givenUp = cancelWhenOn
+            cancelWhenOn.removeAll()
+            givenUp.forEach(cancel)
             resumeRestoredLinks()
             applyDuty()
         } else {
@@ -568,6 +579,16 @@ extension NighthawkBLELink: CBPeripheralManagerDelegate {
         linksChanged()
     }
 
+    /// iOS tells us when a phone unsubscribes, but not when one leaves that never subscribed. That one
+    /// would keep its slot for good, and it cannot receive anything.
+    private func expireUnlessSubscribed(_ central: CBCentral) {
+        queue.asyncAfter(deadline: .now() + Self.setupTimeout) { [weak self] in
+            guard let self, self.subscribed[central.identifier] === central,
+                  !self.notifying.contains(central.identifier) else { return }
+            self.drop(linkID: self.linkID(central: central))
+        }
+    }
+
     func peripheralManager(
         _ peripheral: CBPeripheralManager,
         central: CBCentral,
@@ -596,6 +617,7 @@ extension NighthawkBLELink: CBPeripheralManagerDelegate {
             matchedAny = true
             if subscribed[request.central.identifier] == nil {
                 open(request.central, notifies: false)
+                expireUnlessSubscribed(request.central)
             }
             if let value = request.value, !value.isEmpty {
                 onBytes?(linkID(central: request.central), value)

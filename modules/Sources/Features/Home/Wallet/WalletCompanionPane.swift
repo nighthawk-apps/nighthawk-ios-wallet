@@ -111,7 +111,7 @@ struct WalletCompanionPane: View {
                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 28))
                 .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
             if let date = tx.date {
-                Text(date.asHumanReadable())
+                Text(date.timestamp())
                     .caption()
             }
             if let memo, !memo.isEmpty {

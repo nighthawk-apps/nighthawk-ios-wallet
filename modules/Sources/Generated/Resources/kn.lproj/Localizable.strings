@@ -794,6 +794,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "DM ಕೀಜೋಡಿ ರಚಿಸಲು ವಿಫಲವಾಗಿದೆ";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಮಾನ್ಯವಾದ base58 ಸಾರ್ವಜನಿಕ ಕೀ ಇಲ್ಲ.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "ಈ ಸಂಪರ್ಕವನ್ನು Keychain ಗೆ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "ಇದು ನಿಮ್ಮಲ್ಲಿ ಈಗಾಗಲೇ ಇರುವ ಪರಿಶೀಲಿಸಿದ ಸಂಪರ್ಕಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕದಿಂದ ಹೊಸ ಕಾರ್ಡ್ ಕೇಳಿ.";
 "nighthawk.calls.incomingVideo" = "ಒಳಬರುವ ವೀಡಿಯೊ ಕರೆ";
 "nighthawk.calls.incomingAudio" = "ಒಳಬರುವ ಧ್ವನಿ ಕರೆ";
 "nighthawk.calls.ringing" = "ಕರೆ ಬರುತ್ತಿದೆ…";

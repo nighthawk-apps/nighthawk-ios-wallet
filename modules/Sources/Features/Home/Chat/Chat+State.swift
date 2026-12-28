@@ -284,9 +284,25 @@ extension Chat {
         public var callPeerCameraOn: Bool = false
         /// An offer the call engine still checks. It rings once the engine takes it.
         public var incomingOffer: IncomingOffer?
-        /// Notification Answer tapped before the offer was absorbed (cold launch / resume);
-        /// applied when the offer arrives, if still fresh.
-        public var pendingNotificationAnswerAt: Date?
+        /// Answer was tapped in a notification before the offer was here (cold launch / resume).
+        /// Applied when that peer's offer arrives, if still fresh.
+        public var pendingNotificationAnswer: PendingAnswer?
+
+        public struct PendingAnswer: Equatable, Sendable {
+            /// Nil when the notification did not name the caller.
+            public let peer: String?
+            public let since: Date
+
+            public init(peer: String?, since: Date) {
+                self.peer = peer
+                self.since = since
+            }
+
+            func isFor(_ caller: String?) -> Bool {
+                guard let peer else { return true }
+                return caller?.caseInsensitiveCompare(peer) == .orderedSame
+            }
+        }
 
         public struct IncomingOffer: Equatable, Sendable {
             public let peer: String

@@ -214,6 +214,7 @@ final class NighthawkMeshEngine: @unchecked Sendable {
             self.publishPeerCount()
             self.updatePump()
             self.assemblers.removeValue(forKey: linkID)
+            self.sessionWatch.forget(linkID: linkID)
             // The session goes on while another link to the same phone is up.
             if let meshID = self.routes.remove(linkID) { self.endSession(with: meshID) }
         }
@@ -246,7 +247,7 @@ final class NighthawkMeshEngine: @unchecked Sendable {
                 // second session and drop the peer's reply.
                 let announce = frame.count > 3 && frame[3] == NighthawkMeshFraming.announceType
                 self.bind(linkID, meshID: hint.sender, handshake: announce)
-                if self.sessionWatch.lostByPeer(hint.sender, frame: frame, now: Date()) {
+                if self.sessionWatch.lostByPeer(hint.sender, on: linkID, frame: frame, now: Date()) {
                     hint.sender.withUnsafeBytes { raw in
                         _ = NighthawkMeshABI.neighborDown(raw.bindMemory(to: UInt8.self).baseAddress)
                     }
@@ -263,6 +264,9 @@ final class NighthawkMeshEngine: @unchecked Sendable {
     private func bind(_ linkID: String, meshID: Data, handshake: Bool) {
         guard meshID.count == NighthawkMeshFraming.senderLength else { return }
         if meshID == localID { return }
+        // Anyone nearby can send a frame in another phone's name. It must not end a link in use.
+        let current = routes.counterpart(of: linkID, meshID: meshID)
+        if let current, sessionWatch.isActive(meshID, on: current, now: Date()) { return }
         let previous = routes.meshID(of: linkID)
         if let previous, previous != meshID, let gone = routes.remove(linkID) {
             endSession(with: gone)

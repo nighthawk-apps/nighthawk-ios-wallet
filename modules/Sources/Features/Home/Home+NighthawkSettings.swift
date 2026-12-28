@@ -64,6 +64,6 @@ extension Home {
                 }
                 .receive(on: mainQueue)
         }
-        .cancellable(id: CancelId.timer, cancelInFlight: true)
+        .cancellable(id: CancelId.rescan, cancelInFlight: true)
     }
 }

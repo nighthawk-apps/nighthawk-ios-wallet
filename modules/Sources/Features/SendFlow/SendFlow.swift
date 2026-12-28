@@ -96,7 +96,7 @@ public struct SendFlow {
             }
             if isNativeDrkSelected {
                 if feeRequired > .zero {
-                    return amountToSend + feeRequired <= spendableBalance
+                    return feeRequired <= spendableBalance - amountToSend
                 }
                 return true
             }

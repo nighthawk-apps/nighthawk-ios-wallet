@@ -591,6 +591,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "Falha ao gerar o par de chaves de DM";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "A área de transferência não contém uma chave pública base58 válida.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Não foi possível guardar este contacto no Porta-chaves.";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "Isto não corresponde a um contacto verificado que já tem. Peça um novo cartão ao seu contacto.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "Endereço DarkFi para receber fundos";
 "nighthawk.settingsTab.displayTitle" = "Ecrã";

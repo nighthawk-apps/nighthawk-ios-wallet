@@ -794,6 +794,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "Nu s-a putut genera perechea de chei DM";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Clipboardul nu conține o cheie publică base58 validă.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Nu s-a putut salva acest contact în Keychain.";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "Nu se potrivește cu un contact verificat pe care îl aveți deja. Cereți contactului un card nou.";
 "nighthawk.calls.incomingVideo" = "Apel video primit";
 "nighthawk.calls.incomingAudio" = "Apel audio primit";
 "nighthawk.calls.ringing" = "Sună…";

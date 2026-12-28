@@ -28,10 +28,14 @@ extension Chat {
         var isSyncing = false
         var failedSyncs = 0
 
+        static let syncPhases: Set<String> = ["static_sync", "syncing_dag", "loading_history"]
+
         /// The first sync over Nym takes minutes, so a sync that runs has no time limit. What ends the wait
         /// after three minutes is a daemon that still has not started, or whose sync failed again and again.
+        /// The wait for peers has its own limit.
         var isStuck: Bool {
-            pollCount >= 180 && (status == "starting" || (!isSyncing && failedSyncs >= 5))
+            pollCount >= 180 && !isSyncing
+                && (status == "starting" || phase != "waiting_for_peers" || failedSyncs >= 5)
         }
     }
 
@@ -108,9 +112,13 @@ extension Chat {
         if snapshot.phase == "waiting_for_peers" {
             return await observePeerWait(send: send, relay: relay, snapshot: &snapshot)
         }
+        if snapshot.phase == "failed" {
+            await reportDagFailure(send: send, relay: relay)
+            return .failed
+        }
         snapshot.peerWait = 0
-        snapshot.isSyncing = true
-        await send(.embeddedNodeStatusChanged(.syncingDag))
+        snapshot.isSyncing = DagSnapshot.syncPhases.contains(snapshot.phase)
+        await send(.embeddedNodeStatusChanged(snapshot.isSyncing ? .syncingDag : .starting))
         await send(.dagSyncStatusUpdate(phaseLabel(snapshot)))
         return .pending
     }

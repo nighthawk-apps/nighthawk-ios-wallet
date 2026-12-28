@@ -51,8 +51,14 @@ public enum ChatHistoryStore {
     }
 
     static func load() -> Snapshot {
-        guard let data = ChatEncryptedFileStore.load(encryptedURL: encryptedFileURL),
-              let model = try? JSONDecoder().decode(FileModel.self, from: data) else {
+        load(encryptedURL: encryptedFileURL)
+    }
+
+    static func load(encryptedURL: URL) -> Snapshot {
+        let decode = { (data: Data) in try? JSONDecoder().decode(FileModel.self, from: data) }
+        let contents = ChatEncryptedFileStore.loadOrSetAside(encryptedURL: encryptedURL) { decode($0) != nil }
+        writer.setLocked(contents == .locked)
+        guard case let .readable(data?) = contents, let model = decode(data) else {
             return Snapshot(channels: [:], dms: [:], ids: [], readMarks: [:])
         }
         let channels = model.channels.mapValues { $0.map(message).filter { !NhCallSignal.isCall($0.content) } }
@@ -77,6 +83,10 @@ public enum ChatHistoryStore {
 
     private static let writer = PendingWriter()
 
+    /// The history could not be read at the last `load()`. What the app shows is then not all of it,
+    /// so nothing is saved until a `load()` succeeds.
+    static var isLocked: Bool { writer.locked }
+
     private struct Pending {
         var channels: [String: [Chat.State.Message]]
         var dms: [String: [Chat.State.Message]]
@@ -88,10 +98,25 @@ public enum ChatHistoryStore {
         private let lock = NSLock()
         private var pending: Pending?
         private var drainScheduled = false
+        private var isLocked = false
+
+        var locked: Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            return isLocked
+        }
+
+        func setLocked(_ locked: Bool) {
+            lock.lock()
+            isLocked = locked
+            if locked { pending = nil }
+            lock.unlock()
+        }
 
         func stage(_ snapshot: Pending) -> Bool {
             lock.lock()
             defer { lock.unlock() }
+            if isLocked { return false }
             pending = snapshot
             if drainScheduled { return false }
             drainScheduled = true
@@ -110,6 +135,7 @@ public enum ChatHistoryStore {
         func discard() {
             lock.lock()
             pending = nil
+            isLocked = false
             lock.unlock()
         }
     }
@@ -135,6 +161,7 @@ public enum ChatHistoryStore {
         writer.discard()
         let dir = storageDir
         ChatEncryptedFileStore.remove(encryptedURL: encryptedFileURL)
+        ChatEncryptedFileStore.removeQuarantined(for: encryptedFileURL)
         if let contents = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil),
            contents.isEmpty {
             try? FileManager.default.removeItem(at: dir)

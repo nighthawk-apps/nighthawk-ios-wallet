@@ -577,7 +577,7 @@ extension DarkfiTransactionOverview {
     init(_ record: DrkTransactionRecord, memo: String?, sentAt: TimeInterval?) {
         self.init(
             rawId: record.txHash,
-            minedHeight: record.blockHeight >= 0 ? BlockHeight(record.blockHeight) : nil,
+            minedHeight: BlockHeight(exactly: record.blockHeight),
             timestampEpochSeconds: record.timestampUnix.map { TimeInterval($0) } ?? sentAt,
             totalAtomicValue: record.netValueAtomic,
             fee: record.feeAtomic,

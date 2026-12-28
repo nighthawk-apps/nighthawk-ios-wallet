@@ -406,6 +406,10 @@ class ChatTests: XCTestCase {
         defer {
             Task { await ChatOutboxStore.shared.remove(id: queuedOutboxId) }
         }
+        NighthawkContactStore.upsert(
+            NighthawkContact(id: "bob", nickname: "bob", dmPublicKey: parsed.dmPublicKeyB58, walletAddress: "bobs-address"),
+            syncAddressBook: false
+        )
         let rekeyed = try await store.addContact(
             contactLabel: "bob",
             theirPublicB58: parsed2.dmPublicKeyB58,
@@ -422,6 +426,25 @@ class ChatTests: XCTestCase {
         XCTAssertTrue(remainingOutbox.isEmpty)
         // The messages belong to the id.
         XCTAssertEqual([resaved.id, rekeyed.id], [first.id, first.id])
+        // The card shows that it is the same person, so payments still go to the same address.
+        XCTAssertEqual(NighthawkContactStore.findByNick("bob")?.walletAddress, "bobs-address")
+
+        // Nothing shows who owns the new key of an unverified contact.
+        for (key, address) in [(other.publicB58, "carols-address"), (generateDmKeypair().publicB58, nil)] {
+            _ = try await store.addContact(
+                contactLabel: "carol",
+                theirPublicB58: key,
+                mySecretB58: mine.secretB58,
+                myPublicB58: mine.publicB58
+            )
+            if let address {
+                NighthawkContactStore.upsert(
+                    NighthawkContact(id: "carol", nickname: "carol", dmPublicKey: key, walletAddress: address),
+                    syncAddressBook: false
+                )
+            }
+            XCTAssertEqual(NighthawkContactStore.findByNick("carol")?.walletAddress, address)
+        }
         await store.clearAll()
     }
 
@@ -1106,6 +1129,7 @@ class ChatTests: XCTestCase {
 
     private struct SyncResult {
         let connected: Bool
+        let stops: Int
         let polls: Int
         let sent: [Chat.Action]
     }
@@ -1117,19 +1141,21 @@ class ChatTests: XCTestCase {
     ) async -> SyncResult {
         let sent = LockIsolated<[Chat.Action]>([])
         let polls = LockIsolated(0)
+        let stops = LockIsolated(0)
         let chat = withDependencies {
             $0.continuousClock = NoWaitClock()
             $0.darkircRuntime = DarkircRuntimeClient(
                 status: { status(polls.withValue { $0 += 1; return $0 }) },
                 connectionPhase: { phase(polls.value) },
-                nudgePeers: {}
+                nudgePeers: {},
+                stop: { stops.withValue { $0 += 1 } }
             )
         } operation: {
             Chat()
         }
         let relay = Chat.ChatEventRelay(continuation: AsyncStream<Chat.RelayEvent>.makeStream().continuation)
         let connected = await chat.awaitDagConnected(send: recorder(into: sent), relay: relay, peerWaitSeconds: 90)
-        return SyncResult(connected: connected, polls: polls.value, sent: sent.value)
+        return SyncResult(connected: connected, stops: stops.value, polls: polls.value, sent: sent.value)
     }
 
     func testASlowSyncIsNotCutOff() async {
@@ -1140,6 +1166,26 @@ class ChatTests: XCTestCase {
         XCTAssertTrue(result.connected)
         XCTAssertEqual(result.polls, 1_001)
         XCTAssertFalse(result.sent.contains(.connectionStateChanged(.error)))
+        XCTAssertEqual(result.stops, 0)
+    }
+
+    /// A daemon that chat has given up must not go on in the background, where nobody sees its messages.
+    func testAFailedPhaseEndsTheWaitAndStopsTheDaemon() async {
+        let result = await awaitSync { poll in
+            if poll <= 5 { return "syncing_dag" }
+            return poll <= 1_000 ? "failed" : "connected"
+        }
+        XCTAssertFalse(result.connected)
+        XCTAssertEqual([result.polls, result.stops], [6, 1])
+    }
+
+    /// Only a sync that runs has no time limit.
+    func testAPhaseThatIsNoSyncIsNotWaitedForForever() async {
+        for phase in ["starting", "stopped", "something_new"] {
+            let result = await awaitSync { $0 <= 1_000 ? phase : "connected" }
+            XCTAssertFalse(result.connected, phase)
+            XCTAssertEqual(result.polls, 180, phase)
+        }
     }
 
     /// The scripted daemons below connect after 1,000 polls, so that a missing limit fails and does not hang.
@@ -1511,6 +1557,28 @@ final class ChatReadMarkTests: XCTestCase {
 
         ChatHistoryStore.clearAll()
         XCTAssertTrue(ChatHistoryStore.load().readMarks.isEmpty)
+    }
+
+    /// `/clear` in a direct chat used to clear only the screen: the messages came back at the next start.
+    func testClearInADirectChatAlsoClearsTheSavedMessages() async {
+        ChatHistoryStore.clearAll()
+        defer { ChatHistoryStore.clearAll() }
+        let alice = DmContact(id: "alice-id", contactLabel: "Alice", theirPublicB58: "peer", mySecretB58: "secret", myPublicB58: "mine")
+        var state = Chat.State()
+        state.selectedTab = .direct
+        state.dmContacts = [alice]
+        state.selectedDmContact = alice
+        state.dmMessages = ["alice-id": [message("a", at: 10)]]
+        ChatHistoryStore.save(channels: [:], dms: state.dmMessages, readMarks: [:])
+        ChatEncryptedFileStore.diskQueue.sync {}
+        XCTAssertEqual(ChatHistoryStore.load().dms["alice-id"]?.count, 1)
+
+        let store = TestStore(initialState: state, reducer: Chat.init)
+        store.exhaustivity = .off
+        await store.send(.binding(.set(\.composedMessage, "/clear")))
+        await store.send(.sendMessage)
+        ChatEncryptedFileStore.diskQueue.sync {}
+        XCTAssertEqual(ChatHistoryStore.load().dms["alice-id"]?.count ?? 0, 0)
     }
 
     func testLeavingAChannelDropsItsMark() async {

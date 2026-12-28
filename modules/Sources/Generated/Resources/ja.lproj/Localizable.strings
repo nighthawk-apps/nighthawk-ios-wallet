@@ -617,6 +617,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "DM の鍵ペアを生成できませんでした";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "クリップボードに有効な base58 の公開鍵がありません。";
 "nighthawk.chat.newDm.errorSaveKeychain" = "この連絡先を Keychain に保存できませんでした。";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "すでに登録されている確認済みの連絡先と一致しません。相手に新しいカードを送ってもらってください。";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "受取用DarkFiアドレス";
 "nighthawk.settingsTab.displayTitle" = "表示";

@@ -5,6 +5,7 @@
 //  Reducer tests for Home tab selection and initial state.
 //
 
+import Combine
 import ComposableArchitecture
 import DarkfiCore
 import Models
@@ -212,6 +213,31 @@ final class HomeTests: XCTestCase {
         XCTAssertNotNil(closed.state.chatPayment)
         await closed.send(.transfer(.destination(.presented(.send(.closeButtonTapped)))))
         XCTAssertNil(closed.state.chatPayment)
+    }
+
+    /// A rescan that fails has changed nothing: the wallet goes on, and shows its progress as before.
+    func testAFailedRescanLeavesTheWalletAsItWas() async {
+        for fails in [true, false] {
+            let marked = LockIsolated(false)
+            let store = TestStore(initialState: HomeTestSupport.makeState(), reducer: Home.init) {
+                HomeTestSupport.configureDependencies(&$0)
+                $0.userStoredPreferences.setIsFirstSync = { _ in marked.setValue(true) }
+                $0.sdkSynchronizer.stateStream = { Empty(completeImmediately: false).eraseToAnyPublisher() }
+                $0.sdkSynchronizer.rewind = {
+                    fails
+                        ? Fail(error: DarkfiError(message: "busy")).eraseToAnyPublisher()
+                        : Just(()).setFailureType(to: Error.self).eraseToAnyPublisher()
+                }
+            }
+            store.exhaustivity = .off
+            let listening = await store.send(.listenForSynchronizerUpdates)
+            await store.send(.settings(.delegate(.rescan)))
+            await store.receive(\.rescanDone)
+            XCTAssertEqual(marked.value, !fails)
+            XCTAssertEqual(store.state.alert != nil, fails)
+            if fails { XCTAssertFalse(listening.isCancelled) }
+            await store.send(.cancelSynchronizerUpdates)
+        }
     }
 
     /// Removing a contact in the chat settings deletes its messages from the phone too, and no other thread.

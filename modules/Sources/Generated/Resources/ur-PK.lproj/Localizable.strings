@@ -794,6 +794,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "DM کلید جوڑی بنانے میں ناکامی";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "کلپ بورڈ میں درست base58 عوامی کلید نہیں ہے۔";
 "nighthawk.chat.newDm.errorSaveKeychain" = "یہ رابطہ کیی چین میں محفوظ نہیں ہو سکا۔";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "یہ آپ کے پاس پہلے سے موجود تصدیق شدہ رابطے سے میل نہیں کھاتا۔ اپنے رابطے سے نیا کارڈ مانگیں۔";
 "nighthawk.calls.incomingVideo" = "آنے والی ویڈیو کال";
 "nighthawk.calls.incomingAudio" = "آنے والی آڈیو کال";
 "nighthawk.calls.ringing" = "بج رہی ہے…";

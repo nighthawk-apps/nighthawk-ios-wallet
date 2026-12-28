@@ -27,7 +27,10 @@ public struct Review {
         public var memo: RedactableString?
         public var recipient: String
         public var recipientIsExternal = false
-        public var total: DrkAmount { drkAmount + fee }
+        public var total: DrkAmount {
+            let (sum, isTooLarge) = drkAmount.addingReportingOverflow(fee)
+            return isTooLarge ? .max : sum
+        }
         public var preferredCurrency: NighthawkSetting.FiatCurrency = .off
         public var latestFiatPrice: Double?
         public var fiatConversion: (NighthawkSetting.FiatCurrency, Double)? {

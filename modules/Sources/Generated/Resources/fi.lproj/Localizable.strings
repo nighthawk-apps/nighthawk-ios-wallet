@@ -794,6 +794,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "DM-avainparin luonti epäonnistui";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Leikepöydällä ei ole kelvollista base58-julkista avainta.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Tätä yhteystietoa ei voitu tallentaa Avainnippuun.";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "Tämä ei vastaa vahvistettua yhteystietoa, joka sinulla jo on. Pyydä yhteyshenkilöltäsi uusi kortti.";
 "nighthawk.calls.incomingVideo" = "Saapuva videopuhelu";
 "nighthawk.calls.incomingAudio" = "Saapuva äänipuhelu";
 "nighthawk.calls.ringing" = "Soi…";

@@ -617,6 +617,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "DM कुंजी-जोड़ी नहीं बन सकी";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "क्लिपबोर्ड में मान्य Base58 सार्वजनिक कुंजी नहीं है।";
 "nighthawk.chat.newDm.errorSaveKeychain" = "यह संपर्क Keychain में सहेजा नहीं जा सका।";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "यह आपके पास पहले से मौजूद सत्यापित संपर्क से मेल नहीं खाता। अपने संपर्क से नया कार्ड माँगें।";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "धन प्राप्त करने के लिए DarkFi पता";
 "nighthawk.settingsTab.displayTitle" = "डिस्प्ले";

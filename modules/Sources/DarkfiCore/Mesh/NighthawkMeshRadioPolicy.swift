@@ -89,11 +89,16 @@ struct NighthawkMeshRoutes {
 
     func link(to meshID: Data) -> String? { meshToLink[NighthawkMeshFraming.hex(meshID)] }
 
+    /// Another link to the same identity in the direction of `linkID`.
+    func counterpart(of linkID: String, meshID: Data) -> String? {
+        linkToMesh.first { $0.value == meshID && $0.key != linkID && $0.key.prefix(2) == linkID.prefix(2) }?.key
+    }
+
     mutating func bind(_ linkID: String, meshID: Data) -> Change {
         if linkToMesh[linkID] == meshID { return .unchanged }
         _ = remove(linkID)
         let hex = NighthawkMeshFraming.hex(meshID)
-        let stale = linkToMesh.first { $0.value == meshID && $0.key.prefix(2) == linkID.prefix(2) }?.key
+        let stale = counterpart(of: linkID, meshID: meshID)
         linkToMesh[linkID] = meshID
         if let stale {
             linkToMesh.removeValue(forKey: stale)
@@ -130,30 +135,64 @@ struct NighthawkMeshRoutes {
 /// So after a one-sided loss the neighbor asks again and again, and is refused each time. A
 /// neighbor that asks a second time, at least one handshake timeout later and without a sealed
 /// frame in between, has no session with us, and ours can go.
+///
+/// Each link counts for itself, so that a phone on another link cannot end the session by asking in
+/// the neighbor's name.
 struct NighthawkMeshSessionWatch {
+    private struct Key: Hashable {
+        let linkID: String
+        let peer: Data
+    }
+
     /// `HANDSHAKE_TIMEOUT_MS` in `mesh/types.rs`.
     static let handshakeTimeout: TimeInterval = 8
-    private static let maxTracked = 64
+    static let maxTracked = 64
 
-    private var askedAt: [Data: Date] = [:]
+    private var askedAt: [Key: Date] = [:]
+    private var sealedAt: [Key: Date] = [:]
 
     /// True when our session with the sender has to be dropped before `frame` reaches the engine.
-    mutating func lostByPeer(_ peer: Data, frame: Data, now: Date) -> Bool {
-        if NighthawkMeshFraming.isSealed(frame) { askedAt.removeValue(forKey: peer) }
-        guard NighthawkMeshFraming.isHandshakeStart(frame) else { return false }
-        let before = askedAt[peer]
+    mutating func lostByPeer(_ peer: Data, on linkID: String, frame: Data, now: Date) -> Bool {
+        let key = Key(linkID: linkID, peer: peer)
+        if NighthawkMeshFraming.isSealed(frame) {
+            askedAt.removeValue(forKey: key)
+            Self.note(key, at: now, in: &sealedAt)
+        }
+        guard NighthawkMeshFraming.isHandshakeStart(frame),
+              !isActive(peer, on: linkID, now: now) else { return false }
+        let before = askedAt[key]
         if let before, now.timeIntervalSince(before) < Self.handshakeTimeout { return false }
-        if askedAt.count >= Self.maxTracked { askedAt.removeAll() }
-        askedAt[peer] = now
+        Self.note(key, at: now, in: &askedAt)
         return before != nil
     }
 
+    /// True when a sealed frame came over this link within the last `handshakeTimeout`.
+    func isActive(_ peer: Data, on linkID: String, now: Date) -> Bool {
+        guard let last = sealedAt[Key(linkID: linkID, peer: peer)] else { return false }
+        return now.timeIntervalSince(last) < Self.handshakeTimeout
+    }
+
     mutating func forget(_ peer: Data) {
-        askedAt.removeValue(forKey: peer)
+        askedAt = askedAt.filter { $0.key.peer != peer }
+        sealedAt = sealedAt.filter { $0.key.peer != peer }
+    }
+
+    mutating func forget(linkID: String) {
+        askedAt = askedAt.filter { $0.key.linkID != linkID }
+        sealedAt = sealedAt.filter { $0.key.linkID != linkID }
     }
 
     mutating func removeAll() {
         askedAt.removeAll()
+        sealedAt.removeAll()
+    }
+
+    /// A full table gives up its oldest entry only: anyone nearby can fill it.
+    private static func note(_ key: Key, at now: Date, in table: inout [Key: Date]) {
+        if table[key] == nil, table.count >= maxTracked, let oldest = table.min(by: { $0.value < $1.value }) {
+            table.removeValue(forKey: oldest.key)
+        }
+        table[key] = now
     }
 }
 

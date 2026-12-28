@@ -139,9 +139,8 @@ extension SendFlow {
         _ result: QRCodeParseResult,
         state: inout SendFlow.State
     ) -> Effect<SendFlow.Action> {
-        if result.address.isEmpty, result.contactInvite != nil {
+        if let cardUri = result.contactCardUri {
             _ = state.path.popLast()
-            guard let cardUri = result.contactCardUri else { return .none }
             // A contact card is not a payment: close Send and let the user confirm the contact in
             // the New DM sheet. The pause lets this sheet finish closing before that one opens.
             return .run { _ in

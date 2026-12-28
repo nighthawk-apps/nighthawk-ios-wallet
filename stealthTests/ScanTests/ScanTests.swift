@@ -53,7 +53,7 @@ final class ScanTests: XCTestCase {
     func testScannedDrkPaymentUriEmitsParsedResult() async {
         let clock = TestClock()
         let address = "fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm"
-        let uri = "drk:\(address)?amount=1.25&memo=coffee"
+        let uri = "drk:\(address)?amount=1.25&memo=Y29mZmVl"
 
         let store = TestStore(
             initialState: Scan.State(),

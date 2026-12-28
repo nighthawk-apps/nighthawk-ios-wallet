@@ -143,19 +143,21 @@ extension Chat {
 
     /// The user tapped Answer in the notification before the offer was here.
     private func pendingNotificationAnswer(state: inout State) -> Effect<Action> {
-        guard let queuedAt = state.pendingNotificationAnswerAt else { return .none }
-        state.pendingNotificationAnswerAt = nil
-        guard !ChatNotificationPolicy.appLocked(),
-              Date().timeIntervalSince(queuedAt) < Self.pendingNotificationAnswerTtl else {
-            return .none
-        }
+        guard let answer = state.pendingNotificationAnswer else { return .none }
+        let isOpen = !ChatNotificationPolicy.appLocked()
+            && Date().timeIntervalSince(answer.since) < Self.pendingNotificationAnswerTtl
+        // Someone else calls first: their call rings, and the answer still waits for the one it was for.
+        if isOpen, !answer.isFor(state.callPeer) { return .none }
+        state.pendingNotificationAnswer = nil
+        guard isOpen else { return .none }
         return answerCall(withVideo: nil, state: &state)
     }
 
     // MARK: - Later frames
 
     private func absorbCandidate(_ frame: NhCallFrame, wire: String, peer: String, state: inout State) {
-        let isOffered = state.incomingOffer?.callId == frame.callId && state.incomingOffer?.peer == peer
+        let isOffered = state.incomingOffer?.callId == frame.callId
+            && state.incomingOffer?.peer.caseInsensitiveCompare(peer) == .orderedSame
         if isOffered || isLiveCall(frame, peer: peer, state: state) {
             callMedia.applySignal(wire)
         } else if !isTerminatedCall(peer: peer, callId: frame.callId, state: state) {
@@ -186,7 +188,8 @@ extension Chat {
 
     private func absorbTerminal(_ frame: NhCallFrame, contact: DmContact, state: inout State) {
         let peer = contact.contactLabel
-        if let offer = state.incomingOffer, offer.callId == frame.callId, offer.peer == peer {
+        if let offer = state.incomingOffer, offer.callId == frame.callId,
+           offer.peer.caseInsensitiveCompare(peer) == .orderedSame {
             callMedia.stop(false)
             state.incomingOffer = nil
             appendDmSystemMessage(L10n.Nighthawk.Calls.missed, contactId: contact.id, peerLabel: peer, state: &state)

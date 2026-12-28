@@ -256,7 +256,7 @@ public struct NewDmConversation {
                         )
                         await send(.contactSaved(contact))
                     } catch {
-                        await send(.saveFailed(L10n.Nighthawk.Chat.NewDm.errorSaveKeychain))
+                        await send(.saveFailed(DarkircCryptoStore.saveErrorMessage(error)))
                     }
                 }
 

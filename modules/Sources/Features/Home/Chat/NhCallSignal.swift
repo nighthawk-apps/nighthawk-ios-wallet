@@ -104,18 +104,11 @@ public struct NhCallIceConfig: Equatable, Sendable {
         uriLower.hasPrefix("turns:")
     }
 
-    /// `turn:` without `transport=tcp` or `transport=tls`. Both `#fragment` and `userinfo@`
-    /// are stripped before reading the query so a `?` inside TURN credentials cannot hide `?transport=tcp`.
+    /// `turn:` without `transport=tcp` or `transport=tls`. The credentials go first, up to the last
+    /// `@` as in blackhawk-rtc: a `#` or `?` in the password cannot hide `?transport=tcp`.
     static func isPlainUdpTurn(_ uriLower: String) -> Bool {
         guard uriLower.hasPrefix("turn:") else { return false }
-        let beforeFragment = String(uriLower.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
-        let rest = afterScheme(beforeFragment)
-        let afterUserinfo: Substring
-        if let at = rest.lastIndex(of: "@") {
-            afterUserinfo = rest[rest.index(after: at)...]
-        } else {
-            afterUserinfo = rest[...]
-        }
+        let afterUserinfo = withoutCredentials(uriLower).prefix { $0 != "#" }
         let query: String
         if let queryIdx = afterUserinfo.firstIndex(of: "?") {
             query = String(afterUserinfo[afterUserinfo.index(after: queryIdx)...])
@@ -268,15 +261,13 @@ public struct NhCallIceConfig: Equatable, Sendable {
     /// `host[:port]` after credentials. Query and fragment are removed before `@`, and `/`
     /// ends the authority only after the last `@`, so a slash inside a TURN password stays.
     private static func authorityOf(_ uriLower: String) -> String {
-        let beforeQuery = String(afterScheme(uriLower).split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
-        let beforeFragment = String(beforeQuery.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
-        let afterCredentials: String
-        if let at = beforeFragment.lastIndex(of: "@") {
-            afterCredentials = String(beforeFragment[beforeFragment.index(after: at)...])
-        } else {
-            afterCredentials = beforeFragment
-        }
-        return String(afterCredentials.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+        String(withoutCredentials(uriLower).prefix { $0 != "?" && $0 != "#" && $0 != "/" })
+    }
+
+    private static func withoutCredentials(_ uriLower: String) -> String {
+        let rest = afterScheme(uriLower)
+        guard let at = rest.lastIndex(of: "@") else { return rest }
+        return String(rest[rest.index(after: at)...])
     }
 
     private static func hostOf(_ authority: String) -> String {

@@ -243,6 +243,10 @@ extension Chat {
         message: String = L10n.Nighthawk.Chat.Status.failed
     ) async {
         relay.finish()
+        // After `disconnect` or a new connect the node is not ours to stop.
+        guard !Task.isCancelled else { return }
+        // Nothing would show what it still receives. The next connect starts it again.
+        darkircRuntime.stop()
         await send(.ircBridgeError(message))
         await send(.connectionStateChanged(.error))
         await send(.embeddedNodeStatusChanged(.failed))
@@ -323,15 +327,18 @@ public struct DarkircRuntimeClient: Sendable {
     public var status: @Sendable () -> String
     public var connectionPhase: @Sendable () -> String
     public var nudgePeers: @Sendable () -> Void
+    public var stop: @Sendable () -> Void
 
     public init(
         status: @escaping @Sendable () -> String,
         connectionPhase: @escaping @Sendable () -> String,
-        nudgePeers: @escaping @Sendable () -> Void
+        nudgePeers: @escaping @Sendable () -> Void,
+        stop: @escaping @Sendable () -> Void = {}
     ) {
         self.status = status
         self.connectionPhase = connectionPhase
         self.nudgePeers = nudgePeers
+        self.stop = stop
     }
 }
 
@@ -339,7 +346,8 @@ extension DarkircRuntimeClient: DependencyKey {
     public static let liveValue = DarkircRuntimeClient(
         status: { darkircStatus() },
         connectionPhase: { darkircConnectionPhase() },
-        nudgePeers: { darkircNudgePeers() }
+        nudgePeers: { darkircNudgePeers() },
+        stop: { DarkircDaemonManager.shared.stop() }
     )
 
     public static let testValue = liveValue

@@ -617,6 +617,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "DM-Schlüsselpaar konnte nicht erzeugt werden";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Die Zwischenablage enthält keinen gültigen öffentlichen Base58-Schlüssel.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Dieser Kontakt konnte nicht im Schlüsselbund gespeichert werden.";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "Das passt nicht zu einem verifizierten Kontakt, den du schon hast. Bitte deinen Kontakt um eine neue Karte.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "DarkFi-Adresse zum Empfangen von Guthaben";
 "nighthawk.settingsTab.displayTitle" = "Darstellung";

@@ -82,7 +82,7 @@ public struct ChatSettings {
         case syncDmContacts([DmContact])
         case addContactDialog(PresentationAction<AddContactDialog.Action>)
         case contactSaved(State.EncryptedContact)
-        case contactSaveFailed
+        case contactSaveFailed(String)
 
         // DM keys & Contact Invite QR
         case generateDmKeysTapped
@@ -172,9 +172,9 @@ public struct ChatSettings {
                 state.encryptedContacts.append(contact)
                 state.addContactDialog = nil
                 return .none
-            case .contactSaveFailed:
+            case let .contactSaveFailed(message):
                 state.addContactDialog?.isSaving = false
-                state.addContactDialog?.errorMessage = L10n.Nighthawk.Chat.NewDm.errorSaveKeychain
+                state.addContactDialog?.errorMessage = message
                 return .none
             case .generateDmKeysTapped:
                 // Rotate to the next DM epoch of the NHID root so the signed card still covers the
@@ -393,7 +393,7 @@ private extension ChatSettings {
                         signatureVerified: verified
                     )
                 } catch {
-                    await send(.contactSaveFailed)
+                    await send(.contactSaveFailed(DarkircCryptoStore.saveErrorMessage(error)))
                     return
                 }
                 // The store decides what identity the contact keeps (an unsigned re-save of a

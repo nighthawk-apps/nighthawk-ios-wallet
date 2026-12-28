@@ -356,6 +356,8 @@ public enum L10n {
         public static let errorSaveKeychain = L10n.tr("Localizable", "nighthawk.chat.newDm.errorSaveKeychain", fallback: "Could not save this contact to the Keychain.")
         /// The signature of this contact card is not valid. Ask your contact for a new card.
         public static let errorSignatureInvalid = L10n.tr("Localizable", "nighthawk.chat.newDm.errorSignatureInvalid", fallback: "The signature of this contact card is not valid. Ask your contact for a new card.")
+        /// This does not match a verified contact you already have. Ask your contact for a new card.
+        public static let errorVerifiedConflict = L10n.tr("Localizable", "nighthawk.chat.newDm.errorVerifiedConflict", fallback: "This does not match a verified contact you already have. Ask your contact for a new card.")
         /// Generate My Keys
         public static let generateKeys = L10n.tr("Localizable", "nighthawk.chat.newDm.generateKeys", fallback: "Generate My Keys")
         /// Paste from Clipboard

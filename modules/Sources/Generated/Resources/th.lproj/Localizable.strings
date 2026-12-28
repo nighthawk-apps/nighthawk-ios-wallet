@@ -794,6 +794,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "สร้างคู่กุญแจ DM ไม่สำเร็จ";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "คลิปบอร์ดไม่มีกุญแจสาธารณะ base58 ที่ถูกต้อง";
 "nighthawk.chat.newDm.errorSaveKeychain" = "บันทึกผู้ติดต่อนี้ลงพวงกุญแจไม่ได้";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "ข้อมูลนี้ไม่ตรงกับผู้ติดต่อที่ยืนยันแล้วซึ่งคุณมีอยู่ ขอการ์ดใหม่จากผู้ติดต่อของคุณ";
 "nighthawk.calls.incomingVideo" = "มีสายวิดีโอเรียกเข้า";
 "nighthawk.calls.incomingAudio" = "มีสายเสียงเรียกเข้า";
 "nighthawk.calls.ringing" = "กำลังเรียก…";

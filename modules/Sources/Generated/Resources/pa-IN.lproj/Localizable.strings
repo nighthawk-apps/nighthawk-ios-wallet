@@ -794,6 +794,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "DM ਕੁੰਜੀ ਜੋੜਾ ਬਣਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "ਕਲਿੱਪਬੋਰਡ ਵਿੱਚ ਵੈਧ base58 ਪਬਲਿਕ ਕੁੰਜੀ ਨਹੀਂ ਹੈ।";
 "nighthawk.chat.newDm.errorSaveKeychain" = "ਇਹ ਸੰਪਰਕ ਕੀਚੇਨ ਵਿੱਚ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "ਇਹ ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਤੋਂ ਮੌਜੂਦ ਤਸਦੀਕਸ਼ੁਦਾ ਸੰਪਰਕ ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ। ਆਪਣੇ ਸੰਪਰਕ ਤੋਂ ਨਵਾਂ ਕਾਰਡ ਮੰਗੋ।";
 "nighthawk.calls.incomingVideo" = "ਆ ਰਹੀ ਵੀਡੀਓ ਕਾਲ";
 "nighthawk.calls.incomingAudio" = "ਆ ਰਹੀ ਆਡੀਓ ਕਾਲ";
 "nighthawk.calls.ringing" = "ਘੰਟੀ ਵੱਜ ਰਹੀ ਹੈ…";

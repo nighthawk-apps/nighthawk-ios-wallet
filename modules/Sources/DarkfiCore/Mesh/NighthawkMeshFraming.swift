@@ -13,7 +13,8 @@ enum NighthawkMeshFraming {
     static let defaultFragmentBytes = 469
     static let minAttPayload = 20
     static let maxConnections = 8
-    static let maxFrameBytes = (1024 * 1024) + headerLength + senderLength
+    /// The largest payload is `EVENT_INNER_MAX + NOISE_ENC_OVERHEAD` in `mesh/types.rs`.
+    static let maxFrameBytes = 65_792 + headerLength + senderLength
 
     struct Hint {
         var sender: Data
@@ -53,7 +54,7 @@ enum NighthawkMeshFraming {
     static func announce(sender: Data, now: Date) -> Data? {
         guard sender.count == senderLength else { return nil }
         var frame = Data([0x4E, 0x48, 1, announceType, 0, 0])
-        withUnsafeBytes(of: UInt64(now.timeIntervalSince1970 * 1_000).bigEndian) { frame.append(contentsOf: $0) }
+        withUnsafeBytes(of: UInt64(max(0, now.timeIntervalSince1970) * 1_000).bigEndian) { frame.append(contentsOf: $0) }
         frame.append(sender)
         frame.append(Data(count: 4))
         return frame
@@ -64,6 +65,7 @@ enum NighthawkMeshFraming {
     }
 
     static func chunks(frame: Data, attPayload: Int) -> [Data] {
+        guard frame.count <= maxFrameBytes else { return [] }
         let cap = payloadCap(mtu: attPayload + 3)
         var length = UInt32(frame.count).bigEndian
         var stream = Data(bytes: &length, count: 4)

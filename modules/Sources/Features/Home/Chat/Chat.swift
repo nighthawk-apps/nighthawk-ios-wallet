@@ -58,7 +58,7 @@ public struct Chat {
         case videoCallTapped
         case answerCallTapped
         case answerCallAudioOnlyTapped
-        case answerCallFromNotification
+        case answerCallFromNotification(peer: String?)
         case incomingRingTimedOut(callId: String)
         case declineCallTapped
         case endCallTapped

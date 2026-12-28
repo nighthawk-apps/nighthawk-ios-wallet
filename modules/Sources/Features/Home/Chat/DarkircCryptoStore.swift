@@ -8,6 +8,7 @@
 
 import DarkfiCore
 import Foundation
+import Generated
 import Models
 import Security
 
@@ -275,48 +276,26 @@ public actor DarkircCryptoStore {
         conversations.append(convo)
 
         // Case-only rename: the old label is a distinct Rust registration; drop it first.
-        let renamedFrom = replaced.flatMap { $0.contactLabel == cleanLabel ? nil : $0.contactLabel }
-        if let renamedFrom {
-            unregisterDmContact(nick: renamedFrom)
-            registeredRustLabels.remove(renamedFrom)
+        if let replaced, replaced.contactLabel != cleanLabel {
+            unregister(replaced)
         }
 
-        guard registerInRust(contact) else {
-            contacts = previousContacts
-            conversations = previousConversations
-            if let replaced, renamedFrom != nil, registerInRust(replaced) {
-                registeredRustLabels.insert(replaced.contactLabel)
-            }
-            throw KeychainWriteError.status(errSecParam)
-        }
-        registeredRustLabels.insert(contact.contactLabel)
-        let status = saveContactsToKeychainStatus()
+        let status = registerInRust(contact) ? saveContactsToKeychainStatus() : errSecParam
         guard status == errSecSuccess else {
             contacts = previousContacts
             conversations = previousConversations
-            if let replaced {
-                if renamedFrom != nil {
-                    unregisterDmContact(nick: contact.contactLabel)
-                    registeredRustLabels.remove(contact.contactLabel)
-                    if registerInRust(replaced) { registeredRustLabels.insert(replaced.contactLabel) }
-                } else if !registerInRust(replaced) {
-                    registeredRustLabels.remove(contact.contactLabel)
-                }
-            } else {
-                unregisterDmContact(nick: contact.contactLabel)
-                registeredRustLabels.remove(contact.contactLabel)
-            }
+            undoRegistration(of: contact, replacing: replaced)
             throw KeychainWriteError.status(status)
         }
+        registeredRustLabels.insert(contact.contactLabel)
         saveConversationsToDisk()
         // The store only carries an existing NHID over when the DM key is unchanged.
-        let existing = NighthawkContactStore.findByNick(contact.contactLabel)
         NighthawkContactStore.upsert(
             NighthawkContact(
                 id: contact.contactLabel.lowercased(),
                 nickname: contact.contactLabel,
                 dmPublicKey: theirPublicB58,
-                walletAddress: existing?.walletAddress,
+                walletAddress: walletAddressToKeep(for: contact, replacing: replaced),
                 ratchetCapable: contact.ratchetCapable,
                 nhId: contact.verifiedNhId,
                 dmEpoch: contact.dmEpoch,
@@ -331,49 +310,13 @@ public actor DarkircCryptoStore {
 
     /// Remove a contact by ID.
     public func removeContact(id: String) {
-        ensureLoaded()
-        guard loaded else { return }
-        let previousContacts = contacts
-        let previousConversations = conversations
-        let removed = contacts.first { $0.id == id }
-        contacts.removeAll { $0.id == id }
-        conversations.removeAll { $0.id == id }
-        guard saveContactsToKeychain() else {
-            contacts = previousContacts
-            conversations = previousConversations
-            return
-        }
-        saveConversationsToDisk()
-        if let removed {
-            unregisterDmContact(nick: removed.contactLabel)
-            registeredRustLabels.remove(removed.contactLabel)
-            NighthawkContactStore.remove(nick: removed.contactLabel)
-        }
+        removeContacts { $0.id == id }
     }
 
     /// Remove contacts matching label (case-insensitive).
     public func removeContact(byLabel label: String) {
-        ensureLoaded()
-        guard loaded else { return }
         let normalized = label.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let removed = contacts.filter { $0.contactLabel.lowercased() == normalized }
-        guard !removed.isEmpty else { return }
-        let previousContacts = contacts
-        let previousConversations = conversations
-        let removedIds = Set(removed.map(\.id))
-        contacts.removeAll { removedIds.contains($0.id) }
-        conversations.removeAll { removedIds.contains($0.id) }
-        guard saveContactsToKeychain() else {
-            contacts = previousContacts
-            conversations = previousConversations
-            return
-        }
-        saveConversationsToDisk()
-        for item in removed {
-            unregisterDmContact(nick: item.contactLabel)
-            registeredRustLabels.remove(item.contactLabel)
-            NighthawkContactStore.remove(nick: item.contactLabel)
-        }
+        removeContacts { $0.contactLabel.lowercased() == normalized }
     }
 
     /// Wipe all DM contacts, secrets, and conversations (e.g. on wallet delete).
@@ -432,8 +375,62 @@ public actor DarkircCryptoStore {
     }
 }
 
+extension DarkircCryptoStore {
+    /// What to tell the user when `addContact` threw `error`.
+    static func saveErrorMessage(_ error: Error) -> String {
+        if case KeychainWriteError.status(errSecDuplicateItem) = error {
+            return L10n.Nighthawk.Chat.NewDm.errorVerifiedConflict
+        }
+        return L10n.Nighthawk.Chat.NewDm.errorSaveKeychain
+    }
+}
+
 // MARK: - Persistence & Migration
 private extension DarkircCryptoStore {
+    /// A payment must not go to the person who had this name before. The key shows that it is the same
+    /// person, or a card of the same Nighthawk ID.
+    func walletAddressToKeep(for contact: DmContact, replacing previous: DmContact?) -> String? {
+        let isSamePerson = contact.verifiedNhId != nil && previous?.verifiedNhId == contact.verifiedNhId
+        let isSameKey = previous == nil || previous?.theirPublicB58 == contact.theirPublicB58
+        guard isSamePerson || isSameKey else { return nil }
+        return NighthawkContactStore.findByNick(contact.contactLabel)?.walletAddress
+    }
+
+    func removeContacts(where matches: (DmContact) -> Bool) {
+        ensureLoaded()
+        guard loaded else { return }
+        let removed = contacts.filter(matches)
+        guard !removed.isEmpty else { return }
+        let previousContacts = contacts
+        let previousConversations = conversations
+        let removedIds = Set(removed.map(\.id))
+        contacts.removeAll { removedIds.contains($0.id) }
+        conversations.removeAll { removedIds.contains($0.id) }
+        guard saveContactsToKeychain() else {
+            contacts = previousContacts
+            conversations = previousConversations
+            return
+        }
+        saveConversationsToDisk()
+        for item in removed {
+            unregister(item)
+            NighthawkContactStore.remove(nick: item.contactLabel)
+        }
+    }
+
+    func unregister(_ contact: DmContact) {
+        unregisterDmContact(nick: contact.contactLabel)
+        registeredRustLabels.remove(contact.contactLabel)
+    }
+
+    /// `contact` was not saved, so Rust gets the contact back that it was to replace.
+    func undoRegistration(of contact: DmContact, replacing replaced: DmContact?) {
+        unregister(contact)
+        if let replaced, registerInRust(replaced) {
+            registeredRustLabels.insert(replaced.contactLabel)
+        }
+    }
+
     /// A signature only proves who made the card, and anyone can sign a card with somebody else's
     /// nickname or key. So a card never takes over the verified contact of another Nighthawk ID,
     /// and an old card never brings back a key its owner has replaced. `nhId` is nil for an unsigned save.
@@ -475,20 +472,20 @@ private extension DarkircCryptoStore {
         if status == errSecInteractionNotAllowed {
             return
         }
-        if status == errSecItemNotFound {
-            loaded = true
-        } else if status == errSecSuccess,
+        var stored: [DmContact] = []
+        if status != errSecItemNotFound {
+            guard status == errSecSuccess,
                   let data = keychainData,
-                  let decoded = try? decoder.decode([DmContact].self, from: data) {
-            contacts = decoded
-            loaded = true
-        } else {
-            return
+                  let decoded = try? decoder.decode([DmContact].self, from: data) else { return }
+            stored = decoded
         }
-
-        if let data = ChatEncryptedFileStore.load(encryptedURL: conversationsURL()) {
-            conversations = (try? decoder.decode([DmConversation].self, from: data)) ?? []
-        }
+        // A file that is only locked now must not be replaced by an empty one.
+        guard case let .readable(data) = ChatEncryptedFileStore.loadOrSetAside(encryptedURL: conversationsURL(), reads: {
+            (try? decoder.decode([DmConversation].self, from: $0)) != nil
+        }) else { return }
+        contacts = stored
+        conversations = data.flatMap { try? decoder.decode([DmConversation].self, from: $0) } ?? []
+        loaded = true
     }
 
     @discardableResult

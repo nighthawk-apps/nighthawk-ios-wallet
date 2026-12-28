@@ -1,5 +1,5 @@
 import DarkfiCore
-import Models
+@testable import Models
 import XCTest
 
 final class PaymentRequestUriFindTests: XCTestCase {
@@ -11,6 +11,53 @@ final class PaymentRequestUriFindTests: XCTestCase {
         XCTAssertEqual(parsed?.address, "drk1abc")
         XCTAssertEqual(parsed?.amount, "1.25")
         XCTAssertEqual(parsed?.memo, "lunch")
+    }
+
+    /// Two amounts in one link: one wallet would pay the first and another the second.
+    func testALinkThatCanBeReadInTwoWaysIsRefused() {
+        XCTAssertNil(PaymentRequestUri.parse("drk:drk1abc?amount=1&amount=1000"))
+        XCTAssertNil(PaymentRequestUri.parse("drk:drk1abc?amount=1&AMOUNT=1000"))
+    }
+
+    func testAnImpossibleAmountRefusesTheLink() {
+        let bad = ["0", "-1", "1e9", "1,5", "0.000000001", "21000001", "abc", String(repeating: "0", count: 64) + "1"]
+        for amount in bad {
+            XCTAssertNil(PaymentRequestUri.parse("drk:drk1abc?amount=\(amount)"), amount)
+        }
+        XCTAssertEqual(PaymentRequestUri.parse("drk:drk1abc?amount=21000000")?.amount, "21000000")
+        XCTAssertEqual(PaymentRequestUri.parse("drk:drk1abc?amount=")?.address, "drk1abc")
+    }
+
+    func testAnImpossibleAddressRefusesTheLink() {
+        XCTAssertNil(PaymentRequestUri.parse("drk:?amount=1"))
+        XCTAssertNil(PaymentRequestUri.parse("drk:drk1 abc"))
+        XCTAssertNil(PaymentRequestUri.parse("drk:drk1\u{0007}abc"))
+        XCTAssertNil(PaymentRequestUri.parse("drk:" + String(repeating: "a", count: 257)))
+    }
+
+    /// A memo is shown before the payment. One that cannot be read is left out, not shown as it is.
+    func testAMemoThatCannotBeReadIsLeftOut() {
+        let link = { (memo: String) in PaymentRequestUri.parse("drk:drk1abc?amount=1&memo=\(memo)") }
+        for memo in ["coffee", "%%%", Data("a\u{0007}b".utf8).base64EncodedString(), Data(count: 256).base64EncodedString()] {
+            XCTAssertEqual(link(memo)?.amount, "1", memo)
+            XCTAssertNil(link(memo)?.memo, memo)
+        }
+        // Not escaped, not padded, and in the alphabet for URLs.
+        XCTAssertEqual(link("YT5+Yj8+")?.memo, "a>~b?>")
+        XCTAssertEqual(link("YT5-Yj8-")?.memo, "a>~b?>")
+        XCTAssertEqual(link("bHVuY2g")?.memo, "lunch")
+    }
+
+    func testARequestIsMadeOnlyForAnAmountThatTheOtherWalletAccepts() {
+        XCTAssertEqual(PaymentRequestUri.build(address: "drk1abc", amount: "21000001", memo: nil, separator: "."), "drk:drk1abc")
+    }
+
+    /// The Keychain cannot be read while the phone is locked. A save would then replace all contacts.
+    func testContactsThatCannotBeReadAreNotAnEmptyList() {
+        XCTAssertEqual(NighthawkContactStore.decode(nil, status: errSecItemNotFound), [])
+        XCTAssertNil(NighthawkContactStore.decode(nil, status: errSecInteractionNotAllowed))
+        XCTAssertNil(NighthawkContactStore.decode(Data("broken".utf8), status: errSecSuccess))
+        XCTAssertEqual(NighthawkContactStore.decode(Data("[]".utf8), status: errSecSuccess), [])
     }
 
     func testInviteUriRoundTrip() {

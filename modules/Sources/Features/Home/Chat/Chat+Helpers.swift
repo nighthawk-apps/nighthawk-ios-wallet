@@ -12,15 +12,28 @@ import Generated
 import Models
 
 func restoreChatHistoryIfEmpty(_ state: inout Chat.State) {
-    guard state.channelMessages.isEmpty && state.dmMessages.isEmpty else { return }
+    let isEmpty = state.channelMessages.isEmpty && state.dmMessages.isEmpty
+    // After a start with the phone locked, new messages can be here before the old ones.
+    guard isEmpty || ChatHistoryStore.isLocked else { return }
     let loaded = ChatHistoryStore.load()
-    state.channelMessages = loaded.channels
-    state.dmMessages = loaded.dms
-    state.readMarks = loaded.readMarks
+    state.channelMessages = merged(loaded.channels, with: state.channelMessages)
+    state.dmMessages = merged(loaded.dms, with: state.dmMessages)
+    state.readMarks.merge(loaded.readMarks) { current, _ in current }
     state.seenEventIds.formUnion(loaded.ids)
     state.seenEventIds.evictOldest(to: Chat.State.maxSeenEventIds)
     if state.selectedTab == .channels, let name = state.selectedChannel?.name {
         state.messages = IdentifiedArrayOf(uniqueElements: state.channelMessages[name] ?? [])
+    }
+}
+
+/// The saved threads, each followed by the messages that arrived before they could be read.
+private func merged(
+    _ saved: [String: [Chat.State.Message]],
+    with arrived: [String: [Chat.State.Message]]
+) -> [String: [Chat.State.Message]] {
+    saved.merging(arrived) { old, new in
+        let known = Set(old.map(\.id))
+        return old + new.filter { !known.contains($0.id) }
     }
 }
 
@@ -203,6 +216,7 @@ private func handleDirectSlash(
     case "/clear":
         state.dmMessages[contact.id] = []
         state.messages = []
+        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
         return .none
     case "/help":
         local(L10n.Nighthawk.Chat.Slash.dmHelp(contact.contactLabel))

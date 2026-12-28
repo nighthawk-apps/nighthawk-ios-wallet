@@ -794,6 +794,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "Kunne ikke generere DM-nøkkelpar";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Utklippstavlen inneholder ikke en gyldig offentlig base58-nøkkel.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Kunne ikke lagre denne kontakten i Nøkkelringen.";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "Dette stemmer ikke med en bekreftet kontakt du allerede har. Be kontakten din om et nytt kort.";
 "nighthawk.calls.incomingVideo" = "Innkommende videoanrop";
 "nighthawk.calls.incomingAudio" = "Innkommende lydanrop";
 "nighthawk.calls.ringing" = "Ringer…";

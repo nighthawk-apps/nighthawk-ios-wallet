@@ -75,6 +75,28 @@ enum ChatEncryptedFileStore {
         }
     }
 
+    enum Contents: Equatable {
+        /// What the file holds. Nil when there is no file, or when it was damaged and is set aside.
+        case readable(Data?)
+        /// The phone is locked, or the key is not available. Nothing may be written over the file.
+        case locked
+    }
+
+    /// Reads the file for a store that will write it again. `reads` tells whether the store
+    /// understands the contents.
+    static func loadOrSetAside(encryptedURL: URL, reads: (Data) -> Bool) -> Contents {
+        switch loadOutcome(encryptedURL: encryptedURL) {
+        case .missing:
+            return .readable(nil)
+        case .unavailable:
+            return .locked
+        case let .loaded(data) where reads(data):
+            return .readable(data)
+        case .loaded, .corrupt:
+            return quarantine(encryptedURL: encryptedURL) == nil ? .locked : .readable(nil)
+        }
+    }
+
     /// Overwrites and removes any quarantined copies associated with `encryptedURL`.
     static func removeQuarantined(for encryptedURL: URL) {
         diskQueue.sync {

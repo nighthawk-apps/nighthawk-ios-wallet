@@ -22,7 +22,7 @@ import Utils
 
 @Reducer
 public struct Home {
-    enum CancelId { case timer, autoRetry }
+    enum CancelId { case timer, autoRetry, rescan }
 
     @ObservableState
     public struct State: Equatable {
@@ -267,11 +267,11 @@ private extension Home {
     }
 
     func handleRescanDone(_ error: DarkfiError?, state: inout State) -> Effect<Action> {
-        userStoredPreferences.setIsFirstSync(true)
         if let error {
             state.alert = .rescanFailed(error.toDarkFiError())
             return .none
         }
+        userStoredPreferences.setIsFirstSync(true)
         if let eventsCache = URL.latestEventsCache(for: DarkfiNetwork.activeLabel) {
             ChatEncryptedFileStore.remove(encryptedURL: eventsCache)
         }

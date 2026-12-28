@@ -29,7 +29,7 @@ public enum PaymentRequestUri {
         var parts = ["drk:\(cleanAddress)"]
         var query: [String] = []
         if let amount = amount?.trimmingCharacters(in: .whitespacesAndNewlines),
-           let value = DrkAmount.fromDecimalString(amount, separator: separator), value > 0 {
+           let value = DrkAmount.fromDecimalString(amount, separator: separator), (1...maxAmount).contains(value) {
             query.append("amount=\(value.inputDecimalString())")
         }
         if let memo = memo?.trimmingCharacters(in: .whitespacesAndNewlines), !memo.isEmpty {
@@ -57,69 +57,76 @@ public enum PaymentRequestUri {
         return nil
     }
 
+    /// Nil for a link that a wallet could read in two ways or that asks for an impossible amount.
+    /// A memo that cannot be read is left out. Text without the scheme is taken as a bare address,
+    /// which the caller checks.
     public static func parse(_ raw: String) -> Parsed? {
         let input = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else { return nil }
-
-        let withoutScheme: String
-        if input.lowercased().hasPrefix("drk:") {
-            withoutScheme = String(input.dropFirst(4))
-        } else if input.lowercased().hasPrefix("darkfi:") {
-            withoutScheme = String(input.dropFirst(7))
-        } else {
-            // Bare address candidate
+        guard let scheme = ["drk:", "darkfi:"].first(where: { input.lowercased().hasPrefix($0) }) else {
             return Parsed(address: input)
         }
 
-        let clean = withoutScheme.hasPrefix("//") ? String(withoutScheme.dropFirst(2)) : withoutScheme
-        let parts = clean.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        let rest = input.dropFirst(scheme.count)
+        let parts = (rest.hasPrefix("//") ? rest.dropFirst(2) : rest)
+            .split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
         let address = String(parts[0]).trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !address.isEmpty else { return nil }
+        guard isAddressShaped(address),
+              let query = queryItems(parts.count > 1 ? parts[1] : "") else { return nil }
 
         var amount: String?
-        var memo: String?
-
-        if parts.count > 1 {
-            let queryString = String(parts[1])
-            let pairs = queryString.split(separator: "&")
-            for pair in pairs {
-                let keyValue = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
-                let key = String(keyValue[0]).lowercased()
-                let val = keyValue.count > 1 ? String(keyValue[1]) : ""
-                let decodedVal = val.removingPercentEncoding ?? val
-
-                if key == "amount" && !decodedVal.isEmpty {
-                    amount = decodedVal
-                } else if key == "memo" && !decodedVal.isEmpty {
-                    // Try base64 / unpadded base64url decoding first
-                    if let data = decodeBase64OrBase64Url(decodedVal),
-                       let text = String(data: data, encoding: .utf8),
-                       !text.isEmpty {
-                        memo = text
-                    } else {
-                        // Fallback to plain percent-decoded text
-                        memo = decodedVal
-                    }
-                }
-            }
+        if let text = query["amount"], !text.isEmpty {
+            guard let value = atomicAmount(text) else { return nil }
+            amount = value.inputDecimalString()
         }
+        return Parsed(address: address, amount: amount, memo: query["memo"].flatMap(memoText))
+    }
 
-        return Parsed(address: address, amount: amount, memo: memo)
+    private static let maxAddressLength = 256
+    private static let maxAmountLength = 64
+    /// 21 million DRK.
+    private static let maxAmount: DrkAmount = 21_000_000 * 100_000_000
+
+    private static func isAddressShaped(_ address: String) -> Bool {
+        !address.isEmpty && address.count <= maxAddressLength
+            && !address.contains(where: \.isWhitespace) && !hasControlCharacter(address)
+    }
+
+    private static func hasControlCharacter(_ text: String) -> Bool {
+        text.unicodeScalars.contains { $0.properties.generalCategory == .control }
+    }
+
+    private static func atomicAmount(_ text: String) -> DrkAmount? {
+        guard text.count <= maxAmountLength,
+              let value = DrkAmount.from(decimalString: text), (1...maxAmount).contains(value) else { return nil }
+        return value
+    }
+
+    /// The query by lowercase name. Nil when a name comes twice, because then two wallets could read
+    /// two different amounts.
+    private static func queryItems(_ query: Substring) -> [String: String]? {
+        var items: [String: String] = [:]
+        for pair in query.split(separator: "&") {
+            let keyValue = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+            let value = keyValue.count > 1 ? keyValue[1] : ""
+            let name = (keyValue[0].removingPercentEncoding ?? keyValue[0]).lowercased()
+            guard items.updateValue(value.removingPercentEncoding ?? value, forKey: name) == nil else { return nil }
+        }
+        return items
+    }
+
+    private static func memoText(_ encoded: String) -> String? {
+        guard let data = decodeBase64OrBase64Url(encoded), !data.isEmpty, data.count <= Memo.maxBytes,
+              let text = String(data: data, encoding: .utf8), !hasControlCharacter(text) else { return nil }
+        return text
     }
 
     private static func decodeBase64OrBase64Url(_ raw: String) -> Data? {
-        var normalized = raw
+        let plain = raw
             .replacingOccurrences(of: "-", with: "+")
             .replacingOccurrences(of: "_", with: "/")
-        let remainder = normalized.count % 4
-        if remainder == 2 {
-            normalized.append("==")
-        } else if remainder == 3 {
-            normalized.append("=")
-        } else if remainder == 1 {
-            return nil
-        }
-        return Data(base64Encoded: normalized)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "="))
+        return Data(base64Encoded: plain.padding(toLength: (plain.count + 3) / 4 * 4, withPad: "=", startingAt: 0))
     }
 
     private static func percentEncode(_ value: String) -> String {

@@ -794,6 +794,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "DM কীপেয়ার তৈরি হয়নি";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "ক্লিপবোর্ডে বৈধ base58 পাবলিক কী নেই।";
 "nighthawk.chat.newDm.errorSaveKeychain" = "এই পরিচিতি Keychain-এ সেভ করা যায়নি।";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "এটি আপনার কাছে থাকা একটি যাচাইকৃত পরিচিতির সঙ্গে মেলে না। আপনার পরিচিতির কাছে একটি নতুন কার্ড চান।";
 "nighthawk.calls.incomingVideo" = "আগত ভিডিও কল";
 "nighthawk.calls.incomingAudio" = "আগত অডিও কল";
 "nighthawk.calls.ringing" = "রিং হচ্ছে…";

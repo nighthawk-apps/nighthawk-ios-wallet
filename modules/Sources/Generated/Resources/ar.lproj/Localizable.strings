@@ -592,6 +592,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "تعذّر إنشاء زوج مفاتيح الرسائل المباشرة";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "لا تحتوي الحافظة على مفتاح عام base58 صالح.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "تعذّر حفظ جهة الاتصال هذه في Keychain.";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "لا يتطابق هذا مع جهة اتصال موثّقة لديك بالفعل. اطلب من جهة الاتصال بطاقة جديدة.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "عنوان DarkFi لاستلام الأموال";
 "nighthawk.settingsTab.displayTitle" = "العرض";

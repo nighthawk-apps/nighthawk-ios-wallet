@@ -200,13 +200,51 @@ final class NighthawkMeshRadioPolicyTests: XCTestCase {
         start[3] = 0xA2
         start.append(contentsOf: [2, 0x11])
         let sealed = frame(to: other)
-        XCTAssertFalse(watch.lostByPeer(peer, frame: start, now: t0))
+        XCTAssertFalse(watch.lostByPeer(peer, on: "p:1", frame: start, now: t0))
         // A repeat within the handshake timeout belongs to the same attempt.
-        XCTAssertFalse(watch.lostByPeer(peer, frame: start, now: t0.addingTimeInterval(3)))
-        XCTAssertTrue(watch.lostByPeer(peer, frame: start, now: t0.addingTimeInterval(10)))
+        XCTAssertFalse(watch.lostByPeer(peer, on: "p:1", frame: start, now: t0.addingTimeInterval(3)))
+        XCTAssertTrue(watch.lostByPeer(peer, on: "p:1", frame: start, now: t0.addingTimeInterval(10)))
         // A sealed frame proves that the neighbor has a session.
-        XCTAssertFalse(watch.lostByPeer(peer, frame: sealed, now: t0.addingTimeInterval(11)))
-        XCTAssertFalse(watch.lostByPeer(peer, frame: start, now: t0.addingTimeInterval(30)))
+        XCTAssertFalse(watch.lostByPeer(peer, on: "p:1", frame: sealed, now: t0.addingTimeInterval(11)))
+        XCTAssertFalse(watch.lostByPeer(peer, on: "p:1", frame: start, now: t0.addingTimeInterval(30)))
+    }
+
+    /// A phone on another link asks in the neighbor's name. The neighbor's own link is in use.
+    func testEachLinkCountsForItself() {
+        var watch = NighthawkMeshSessionWatch()
+        var start = frame(to: other)
+        start[3] = 0xA2
+        start.append(contentsOf: [2, 0x11])
+        XCTAssertFalse(watch.lostByPeer(peer, on: "p:real", frame: start, now: t0))
+        XCTAssertFalse(watch.lostByPeer(peer, on: "c:spoof", frame: start, now: t0.addingTimeInterval(10)))
+
+        XCTAssertFalse(watch.lostByPeer(peer, on: "p:real", frame: frame(to: other), now: t0.addingTimeInterval(11)))
+        XCTAssertTrue(watch.isActive(peer, on: "p:real", now: t0.addingTimeInterval(12)))
+        XCTAssertFalse(watch.isActive(peer, on: "c:spoof", now: t0.addingTimeInterval(12)))
+        XCTAssertFalse(watch.isActive(peer, on: "p:real", now: t0.addingTimeInterval(20)))
+    }
+
+    /// Anyone nearby can send frames under made-up ids. They must not push out everyone else.
+    func testAFullSessionWatchForgetsOnlyTheOldest() {
+        var watch = NighthawkMeshSessionWatch()
+        for index in 0...NighthawkMeshSessionWatch.maxTracked {
+            let made = Data([UInt8(index >> 8), UInt8(index & 0xFF)]) + Data(count: 6)
+            _ = watch.lostByPeer(made, on: "c:1", frame: frame(to: other), now: t0.addingTimeInterval(Double(index) / 1_000))
+        }
+        let now = t0.addingTimeInterval(1)
+        XCTAssertFalse(watch.isActive(Data(count: 8), on: "c:1", now: now))
+        XCTAssertTrue(watch.isActive(Data([0, 1]) + Data(count: 6), on: "c:1", now: now))
+    }
+
+    func testAFrameThatNoPhoneAcceptsIsNotSent() {
+        XCTAssertTrue(NighthawkMeshFraming.chunks(frame: Data(count: 65_827), attPayload: 180).isEmpty)
+        let chunks = NighthawkMeshFraming.chunks(frame: Data(count: 65_826), attPayload: 180)
+        XCTAssertEqual(chunks.reduce(0) { $0 + $1.count }, 65_826 + 4)
+    }
+
+    /// The clock can be before 1970 after the battery was empty.
+    func testAnAnnounceWithAWrongClockDoesNotCrash() {
+        XCTAssertNotNil(NighthawkMeshFraming.announce(sender: peer, now: Date(timeIntervalSince1970: -5)))
     }
 
     func testOnlyAMatchingRestoredServiceIsReused() {

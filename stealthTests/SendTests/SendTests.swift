@@ -10,6 +10,7 @@ import Home
 import LocalAuthenticationClient
 import Models
 import Splash
+import URIParser
 import UserPreferencesStorage
 import Utils
 @testable import DarkfiCore
@@ -533,6 +534,45 @@ final class AmountFieldTests: XCTestCase {
         var again = AddMemo.State(receiveAddress: state.receiveAddress)
         again.restore(memo: page.fullMemo)
         XCTAssertEqual(again, page)
+    }
+
+    /// A card can carry a wallet address. It is still a contact to confirm, not a payment.
+    func testAScannedCardWithAWalletAddressDoesNotBecomeThePayee() async throws {
+        var state = SendFlow.State(latestFiatPrice: nil)
+        state.path.append(.scan(.init()))
+        let id = try XCTUnwrap(state.path.ids.last)
+        let dismissed = LockIsolated(false)
+        let store = TestStore(initialState: state, reducer: SendFlow.init) {
+            $0.derivationTool.isDarkFiAddress = { _, _ in true }
+            $0.dismiss = DismissEffect { dismissed.setValue(true) }
+        }
+        store.exhaustivity = .off
+        let card = QRCodeParseResult(
+            memo: nil,
+            amount: nil,
+            address: "bobs-address",
+            contactInvite: NighthawkContact(id: "bob", nickname: "Bob", dmPublicKey: "key", walletAddress: "bobs-address"),
+            contactCardUri: "nighthawk://card?test"
+        )
+        // A Home screen in the app that hosts the tests may take the card before the test can.
+        let offered = expectation(forNotification: ContactCardHandoff.pendingNotification, object: nil)
+        await store.send(.path(.element(id: id, action: .scan(.delegate(.handleParseResult(card))))))
+        await fulfillment(of: [offered], timeout: 5)
+        await store.finish(timeout: .seconds(5))
+        XCTAssertNil(store.state.recipient)
+        XCTAssertTrue(store.state.path.isEmpty)
+        XCTAssertTrue(dismissed.value)
+        ContactCardHandoff.clear()
+    }
+
+    /// The largest amounts must not end the app.
+    func testAmountsNearTheLimitDoNotOverflow() {
+        var state = SendFlow.State(latestFiatPrice: nil)
+        state.spendableBalance = .max
+        state.amountToSendInput = DrkAmount.max.inputDecimalString()
+        state.proposal = Proposal(estimatedFee: 1)
+        XCTAssertEqual(state.amountToSend, .max)
+        XCTAssertFalse(state.canSendEnteredAmount)
     }
 
     /// The network counts bytes. A longer text used to fail only when the payment was built.

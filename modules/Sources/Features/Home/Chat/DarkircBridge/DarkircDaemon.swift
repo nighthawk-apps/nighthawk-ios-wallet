@@ -147,7 +147,11 @@ public final class DarkircDaemonManager: @unchecked Sendable {
             try await Task.sleep(for: .milliseconds(250))
         }
         await DarkircCryptoStore.shared.registerAllWithRust()
-        try start(callback: callback, transport: transport, socksPort: socksPort)
+        // The user can switch chat off while the old node stops.
+        try Task.checkCancellation()
+        // Not `start`: it does nothing when a node runs, and the caller would then wait for a node
+        // that never got this callback.
+        try startDarkirc(datastorePath: datastorePath, transport: transport, socksPort: socksPort, callback: callback)
     }
 
     // MARK: - App Lifecycle

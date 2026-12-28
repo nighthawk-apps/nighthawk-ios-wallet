@@ -794,6 +794,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "Αποτυχία δημιουργίας ζεύγους κλειδιών DM";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Το πρόχειρο δεν περιέχει έγκυρο δημόσιο κλειδί base58.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Δεν ήταν δυνατή η αποθήκευση αυτής της επαφής στην Κλειδοθήκη.";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "Αυτό δεν ταιριάζει με μια επαληθευμένη επαφή που έχετε ήδη. Ζητήστε από την επαφή σας νέα κάρτα.";
 "nighthawk.calls.incomingVideo" = "Εισερχόμενη βιντεοκλήση";
 "nighthawk.calls.incomingAudio" = "Εισερχόμενη φωνητική κλήση";
 "nighthawk.calls.ringing" = "Καλεί…";

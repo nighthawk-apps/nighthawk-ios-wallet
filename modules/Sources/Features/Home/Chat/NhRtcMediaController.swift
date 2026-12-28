@@ -133,8 +133,17 @@ public final class NhRtcMediaController: @unchecked Sendable {
         lock.withLock { liveCallId = callId }
         let (stream, events) = AsyncStream<NhCallEvent>.makeStream()
         queue.async { [self] in
+            guard isLive(callId) else {
+                events.finish()
+                return
+            }
             do {
                 let engine = try Self.makeEngine(iceConfig)
+                // Resolving the TURN server took a while. The call can be over by now.
+                guard isLive(callId) else {
+                    events.finish()
+                    return
+                }
                 try start(engine)
                 let call = ActiveCall(callId: callId, engine: engine, events: events)
                 active = call
@@ -226,6 +235,10 @@ public final class NhRtcMediaController: @unchecked Sendable {
     }
 
     /// Only the call that ended: the user may already have started the next one.
+    private func isLive(_ callId: String) -> Bool {
+        lock.withLock { liveCallId == callId }
+    }
+
     private func forget(_ callId: String) {
         lock.withLock {
             if liveCallId == callId {

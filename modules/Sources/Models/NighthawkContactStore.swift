@@ -8,11 +8,19 @@ public enum NighthawkContactStore {
     public static let keychainAccount = "nighthawk_contacts_v1"
     public static let maxEntries = 200
 
-    public static func load() -> [NighthawkContact] {
-        guard let data = readFromKeychain(),
-              let decoded = try? JSONDecoder().decode([Stored].self, from: data) else {
-            return []
-        }
+    public static func load() -> [NighthawkContact] { loadForChange() ?? [] }
+
+    /// Nil when there are contacts that cannot be read now, for example while the phone is locked.
+    /// A save would then replace them all with the new one.
+    private static func loadForChange() -> [NighthawkContact]? {
+        let (data, status) = readFromKeychain()
+        return decode(data, status: status)
+    }
+
+    static func decode(_ data: Data?, status: OSStatus) -> [NighthawkContact]? {
+        if status == errSecItemNotFound { return [] }
+        guard status == errSecSuccess, let data,
+              let decoded = try? JSONDecoder().decode([Stored].self, from: data) else { return nil }
         return decoded.map(\.contact).filter {
             let hasNick = !$0.nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             let hasDm = !$0.dmPublicKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -54,7 +62,7 @@ public enum NighthawkContactStore {
         let cleanAddr = (addr?.isEmpty == false) ? addr : nil
         let nhId = contact.nhId?.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanNhId = (nhId?.isEmpty == false) ? nhId : nil
-        guard !dmKey.isEmpty || cleanAddr != nil || cleanNhId != nil else { return load() }
+        guard !dmKey.isEmpty || cleanAddr != nil || cleanNhId != nil, let saved = loadForChange() else { return load() }
 
         // Identity fields (NHID, epoch, capabilities, ratchet) carry over only from a record with
         // the same DM key. A new key under an existing nickname must not inherit a verified NHID,
@@ -81,7 +89,6 @@ public enum NighthawkContactStore {
             ? contact.capabilities
             : (existingByNhId?.capabilities ?? existingByNick?.capabilities ?? existingByAddr?.capabilities ?? [])
         let resolvedRatchet = contact.ratchetCapable
-            || resolvedCapabilities.contains("dr")
             || (existingByNhId?.ratchetCapable ?? false)
             || (existingByNick?.ratchetCapable ?? false)
             || (existingByAddr?.ratchetCapable ?? false)
@@ -89,7 +96,7 @@ public enum NighthawkContactStore {
             ? resolvedNick.lowercased()
             : (resolvedAddr ?? resolvedNhId ?? resolvedDm)
 
-        var next = load().filter {
+        var next = saved.filter {
             $0.id != id
                 && (resolvedAddr == nil || $0.walletAddress != resolvedAddr)
                 && (resolvedNhId == nil || $0.nhId != resolvedNhId)
@@ -117,8 +124,8 @@ public enum NighthawkContactStore {
 
     public static func remove(nick: String) {
         let id = nick.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let next = load().filter { $0.id != id }
-        save(next)
+        guard let saved = loadForChange() else { return }
+        save(saved.filter { $0.id != id })
     }
 
     public static func removeAll() {
@@ -192,7 +199,7 @@ public enum NighthawkContactStore {
         ) == errSecSuccess
     }
 
-    private static func readFromKeychain() -> Data? {
+    private static func readFromKeychain() -> (Data?, OSStatus) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: keychainService,
@@ -202,7 +209,6 @@ public enum NighthawkContactStore {
         ]
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
-        guard status == errSecSuccess, let data = item as? Data else { return nil }
-        return data
+        return (item as? Data, status)
     }
 }

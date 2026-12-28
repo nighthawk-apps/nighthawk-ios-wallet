@@ -617,6 +617,7 @@
 "nighthawk.chat.newDm.errorKeygen" = "Échec de la génération de la paire de clés MP";
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Le presse-papiers ne contient pas de clé publique base58 valide.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Impossible d'enregistrer ce contact dans le Trousseau.";
+"nighthawk.chat.newDm.errorVerifiedConflict" = "Cela ne correspond pas à un contact vérifié que vous avez déjà. Demandez une nouvelle carte à votre contact.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "Adresse DarkFi pour recevoir des fonds";
 "nighthawk.settingsTab.displayTitle" = "Affichage";
