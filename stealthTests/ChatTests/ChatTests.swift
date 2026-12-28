@@ -639,6 +639,24 @@ class ChatTests: XCTestCase {
         await store.skipInFlightEffects(strict: false)
     }
 
+    func testAPaymentRequestLeavesTheTypedTextInTheBox() async throws {
+        await ChatOutboxStore.shared.clearAll()
+        var state = Chat.State()
+        let channel = try XCTUnwrap(state.channels.first)
+        state.selectedChannel = channel
+        state.receiveAddress = "drk1self"
+        state.composedMessage = "half a sentence"
+        let store = TestStore(initialState: state, reducer: Chat.init)
+        store.exhaustivity = .off
+
+        await store.send(.walletRequest(amount: "", memo: "lunch"))
+        await store.finish()
+        XCTAssertEqual(store.state.composedMessage, "half a sentence")
+        let posted = try XCTUnwrap(store.state.channelMessages[channel.name]?.last)
+        XCTAssertEqual(PaymentRequestUri.parse(posted.content)?.address, "drk1self")
+        await ChatOutboxStore.shared.clearAll()
+    }
+
     /// Next to the open thread the list stays on screen, so its count has to go at once.
     func testOpeningAThreadClearsItsUnreadCount() async {
         var state = Chat.State()

@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "Транспорт: %@";
 "nighthawk.chat.directE2eBadge" = "Лично съобщение · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Публичен канал · открит текст в DAG";
+"nighthawk.chat.publicRequestConfirm" = "Прикачи въпреки това";
+"nighthawk.chat.publicRequestWarning" = "Публичните # канали са в открит текст. Да се прикачи ли тази фактура въпреки това?";
 "nighthawk.chat.sharePubkeyTitle" = "Споделете публичния си ключ";
 "nighthawk.chat.sharePubkeyCopy" = "Копирай публичния ключ";
 "nighthawk.chat.sharePubkeyMessage" = "Копира публичния ви DM ключ. Двойка ключове се създава само първия път. Споделете го по канал, на който имате доверие. Всеки с този ключ може да ви изпраща шифровани лични съобщения.";

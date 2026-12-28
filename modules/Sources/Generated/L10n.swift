@@ -264,6 +264,10 @@ public enum L10n {
       public static let peers = L10n.tr("Localizable", "nighthawk.chat.peers", fallback: "Peers")
       /// Public channel · anyone can read this
       public static let publicPlaintextBadge = L10n.tr("Localizable", "nighthawk.chat.publicPlaintextBadge", fallback: "Public channel · anyone can read this")
+      /// Attach anyway
+      public static let publicRequestConfirm = L10n.tr("Localizable", "nighthawk.chat.publicRequestConfirm", fallback: "Attach anyway")
+      /// Public # channels are plaintext. Attach this invoice anyway?
+      public static let publicRequestWarning = L10n.tr("Localizable", "nighthawk.chat.publicRequestWarning", fallback: "Public # channels are plaintext. Attach this invoice anyway?")
       /// Queue %@
       public static func queueFile(_ p1: Any) -> String {
         return L10n.tr("Localizable", "nighthawk.chat.queueFile", String(describing: p1), fallback: "Queue %@")

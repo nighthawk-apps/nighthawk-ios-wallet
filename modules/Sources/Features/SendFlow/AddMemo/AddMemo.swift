@@ -68,6 +68,8 @@ public struct AddMemo {
                 return .send(.delegate(.goBack))
             case .binding(\.memo):
                 state.memo = Memo.fitting(state.memo)
+                // No room left for the address: show that it is not sent.
+                if !state.canIncludeReplyTo { state.isIncludeReplyToChecked = false }
                 return .none
             case .binding:
                 return .none

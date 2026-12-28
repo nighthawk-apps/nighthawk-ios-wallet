@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "Transport: %@";
 "nighthawk.chat.directE2eBadge" = "Direktemelding · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Offentlig kanal · klartekst på DAG-en";
+"nighthawk.chat.publicRequestConfirm" = "Legg ved likevel";
+"nighthawk.chat.publicRequestWarning" = "Offentlige #-kanaler er klartekst. Vil du legge ved denne fakturaen likevel?";
 "nighthawk.chat.sharePubkeyTitle" = "Del den offentlige nøkkelen din";
 "nighthawk.chat.sharePubkeyCopy" = "Kopier offentlig nøkkel";
 "nighthawk.chat.sharePubkeyMessage" = "Kopierer den offentlige DM-nøkkelen din. Et nøkkelpar opprettes bare første gang. Del den via en kanal du stoler på. Alle med denne nøkkelen kan sende deg krypterte DM-er.";

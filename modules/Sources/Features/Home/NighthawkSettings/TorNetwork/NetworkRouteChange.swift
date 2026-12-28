@@ -27,7 +27,7 @@ struct NetworkRoute: Equatable, Sendable {
         self.init(network: network, torPort: preferences.torSocksPort(), usesBuiltInTor: preferences.useEmbeddedTor())
     }
 
-    fileprivate var transportKind: Int32 {
+    var transportKind: Int32 {
         switch network {
         case .nym: 0
         case .tor: 1

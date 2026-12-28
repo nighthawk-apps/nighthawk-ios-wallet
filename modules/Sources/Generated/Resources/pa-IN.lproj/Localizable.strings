@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "ਟ੍ਰਾਂਸਪੋਰਟ: %@";
 "nighthawk.chat.directE2eBadge" = "ਸਿੱਧਾ ਸੁਨੇਹਾ · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "ਜਨਤਕ ਚੈਨਲ · DAG ਉੱਤੇ ਸਾਦਾ ਲਿਖਤ";
+"nighthawk.chat.publicRequestConfirm" = "ਫਿਰ ਵੀ ਜੋੜੋ";
+"nighthawk.chat.publicRequestWarning" = "ਜਨਤਕ # ਚੈਨਲ ਸਾਦਾ ਲਿਖਤ ਹਨ। ਫਿਰ ਵੀ ਇਹ ਇਨਵੌਇਸ ਜੋੜਨਾ ਹੈ?";
 "nighthawk.chat.sharePubkeyTitle" = "ਆਪਣੀ ਪਬਲਿਕ ਕੁੰਜੀ ਸਾਂਝੀ ਕਰੋ";
 "nighthawk.chat.sharePubkeyCopy" = "ਪਬਲਿਕ ਕੁੰਜੀ ਕਾਪੀ ਕਰੋ";
 "nighthawk.chat.sharePubkeyMessage" = "ਤੁਹਾਡੀ DM ਪਬਲਿਕ ਕੁੰਜੀ ਕਾਪੀ ਹੁੰਦੀ ਹੈ। ਕੁੰਜੀ-ਜੋੜੀ ਸਿਰਫ਼ ਪਹਿਲੀ ਵਾਰ ਬਣਦੀ ਹੈ। ਇਸ ਨੂੰ ਉਸ ਚੈਨਲ ’ਤੇ ਸਾਂਝਾ ਕਰੋ ਜਿਸ ’ਤੇ ਤੁਹਾਨੂੰ ਭਰੋਸਾ ਹੈ। ਇਸ ਕੁੰਜੀ ਵਾਲਾ ਕੋਈ ਵੀ ਤੁਹਾਨੂੰ ਇਨਕ੍ਰਿਪਟਡ DM ਭੇਜ ਸਕਦਾ ਹੈ।";

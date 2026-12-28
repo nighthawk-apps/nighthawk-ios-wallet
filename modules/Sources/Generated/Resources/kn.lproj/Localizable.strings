@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್: %@";
 "nighthawk.chat.directE2eBadge" = "ನೇರ ಸಂದೇಶ · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "ಸಾರ್ವಜನಿಕ ಚಾನೆಲ್ · DAG ನಲ್ಲಿ ಸರಳ ಪಠ್ಯ";
+"nighthawk.chat.publicRequestConfirm" = "ಆದರೂ ಲಗತ್ತಿಸಿ";
+"nighthawk.chat.publicRequestWarning" = "ಸಾರ್ವಜನಿಕ # ಚಾನೆಲ್‌ಗಳು ಸರಳ ಪಠ್ಯ. ಈ ಇನ್‌ವಾಯ್ಸ್ ಅನ್ನು ಆದರೂ ಲಗತ್ತಿಸುವುದೇ?";
 "nighthawk.chat.sharePubkeyTitle" = "ನಿಮ್ಮ ಸಾರ್ವಜನಿಕ ಕೀ ಹಂಚಿಕೊಳ್ಳಿ";
 "nighthawk.chat.sharePubkeyCopy" = "ಸಾರ್ವಜನಿಕ ಕೀ ನಕಲಿಸಿ";
 "nighthawk.chat.sharePubkeyMessage" = "ನಿಮ್ಮ DM ಸಾರ್ವಜನಿಕ ಕೀ ನಕಲಾಗುತ್ತದೆ. ಕೀಪೇರ್ ಮೊದಲ ಬಾರಿಗೆ ಮಾತ್ರ ರಚನೆಯಾಗುತ್ತದೆ. ನೀವು ನಂಬುವ ಚಾನೆಲ್ ಮೂಲಕ ಹಂಚಿಕೊಳ್ಳಿ. ಈ ಕೀ ಇರುವ ಯಾರಾದರೂ ನಿಮಗೆ ಎನ್‌ಕ್ರಿಪ್ಟ್ DM ಕಳುಹಿಸಬಹುದು.";

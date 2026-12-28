@@ -585,6 +585,8 @@
 "nighthawk.chat.transportSummary" = "Транспорт: %@";
 "nighthawk.chat.directE2eBadge" = "Особисте повідомлення · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Публічний канал · відкритий текст у DAG";
+"nighthawk.chat.publicRequestConfirm" = "Додати все одно";
+"nighthawk.chat.publicRequestWarning" = "Публічні канали # передаються відкритим текстом. Усе одно додати цей інвойс?";
 "nighthawk.chat.sharePubkeyTitle" = "Поділитися відкритим ключем";
 "nighthawk.chat.sharePubkeyCopy" = "Копіювати відкритий ключ";
 "nighthawk.chat.sharePubkeyMessage" = "Копіює ваш відкритий ключ особистого повідомлення. Пара ключів створюється лише вперше. Передайте його каналом, якому довіряєте. Будь-хто з цим ключем зможе надсилати вам зашифровані особисті повідомлення.";

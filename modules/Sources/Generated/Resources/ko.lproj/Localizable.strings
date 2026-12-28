@@ -579,6 +579,8 @@
 "nighthawk.chat.transportSummary" = "전송: %@";
 "nighthawk.chat.directE2eBadge" = "개인 메시지 · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "공개 채널 · DAG 평문";
+"nighthawk.chat.publicRequestConfirm" = "그래도 첨부";
+"nighthawk.chat.publicRequestWarning" = "공개 # 채널은 평문입니다. 그래도 이 청구서를 첨부할까요?";
 "nighthawk.chat.sharePubkeyTitle" = "공개 키 공유";
 "nighthawk.chat.sharePubkeyCopy" = "공개 키 복사";
 "nighthawk.chat.sharePubkeyMessage" = "DM 공개 키를 복사합니다. 키 쌍은 처음 한 번만 만듭니다. 신뢰하는 채널로 공유하세요. 이 키를 가진 사람은 누구나 암호화된 DM을 보낼 수 있습니다.";

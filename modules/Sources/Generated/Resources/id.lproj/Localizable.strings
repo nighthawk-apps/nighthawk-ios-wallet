@@ -559,6 +559,8 @@
 "nighthawk.chat.transportSummary" = "Transport: %@";
 "nighthawk.chat.directE2eBadge" = "Pesan langsung · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Kanal publik · teks polos di DAG";
+"nighthawk.chat.publicRequestConfirm" = "Tetap lampirkan";
+"nighthawk.chat.publicRequestWarning" = "Kanal # publik berupa teks polos. Tetap lampirkan tagihan ini?";
 "nighthawk.chat.sharePubkeyTitle" = "Bagikan kunci publik Anda";
 "nighthawk.chat.sharePubkeyCopy" = "Salin kunci publik";
 "nighthawk.chat.sharePubkeyMessage" = "Menyalin kunci publik DM Anda. Pasangan kunci hanya dibuat saat pertama kali. Bagikan lewat kanal yang Anda percaya. Siapa pun yang punya kunci ini dapat mengirim DM terenkripsi kepada Anda.";

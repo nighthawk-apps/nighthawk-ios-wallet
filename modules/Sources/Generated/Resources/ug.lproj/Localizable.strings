@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "يەتكۈزۈش: %@";
 "nighthawk.chat.directE2eBadge" = "شەخسىي ئۇچۇر · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "ئاممىۋى قانال · DAG دا ئوچۇق تېكىست";
+"nighthawk.chat.publicRequestConfirm" = "يەنىلا قوشۇش";
+"nighthawk.chat.publicRequestWarning" = "ئاممىۋى # قاناللار ئوچۇق تېكىست. بۇ تالوننى يەنىلا قوشامسىز؟";
 "nighthawk.chat.sharePubkeyTitle" = "ئوچۇق ئاچقۇچىڭىزنى ئورتاقلىشىڭ";
 "nighthawk.chat.sharePubkeyCopy" = "ئوچۇق ئاچقۇچنى كۆچۈرۈش";
 "nighthawk.chat.sharePubkeyMessage" = "DM ئوچۇق ئاچقۇچىڭىزنى كۆچۈرىدۇ. ئاچقۇچ جۈپى پەقەت تۇنجى قېتىم ھاسىل قىلىنىدۇ. ئىشىنىدىغان يولدا ئورتاقلىشىڭ. بۇ ئاچقۇچى بار ھەر قانداق كىشى سىزگە شىفىرلانغان DM ئەۋەتەلەيدۇ.";

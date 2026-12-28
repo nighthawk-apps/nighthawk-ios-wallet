@@ -428,11 +428,21 @@ extension ChatView {
                         .keyboardType(.decimalPad)
                     NighthawkTextField(placeholder: L10n.Nighthawk.RequestMoney.memo, text: $payMemo)
                     Button(L10n.Nighthawk.WalletTab.actionRequest) {
-                        showPaySheet = false
-                        store.send(.walletRequest(amount: payAmount, memo: payMemo))
+                        if store.selectedTab == .direct {
+                            postRequest()
+                        } else {
+                            confirmsPublicRequest = true
+                        }
                     }
                     .buttonStyle(.nighthawkPrimary())
                     .disabled(!isAmountValid)
+                    // A request shows the wallet address to everybody who reads the channel.
+                    .alert(L10n.Nighthawk.Chat.request, isPresented: $confirmsPublicRequest) {
+                        Button(L10n.Nighthawk.Chat.publicRequestConfirm, action: postRequest)
+                        Button(L10n.General.cancel, role: .cancel) {}
+                    } message: {
+                        Text(L10n.Nighthawk.Chat.publicRequestWarning)
+                    }
 
                     NighthawkTextField(placeholder: L10n.Nighthawk.Chat.payToAddressPlaceholder, text: $payAddress)
                         .padding(.top, 10)
@@ -454,6 +464,11 @@ extension ChatView {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func postRequest() {
+        showPaySheet = false
+        store.send(.walletRequest(amount: payAmount, memo: payMemo))
     }
 
     private func payButton(_ title: String, tip: Bool) -> some View {

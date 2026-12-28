@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "वहनम्: %@";
 "nighthawk.chat.directE2eBadge" = "प्रत्यक्षसन्देशः · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "सार्वजनिकवाहिनी · DAG उपरि स्पष्टपाठः";
+"nighthawk.chat.publicRequestConfirm" = "तथापि योजयतु";
+"nighthawk.chat.publicRequestWarning" = "सार्वजनिक # वाहिन्यः स्पष्टपाठः। तथापि एतत् बीजकं योजयतु?";
 "nighthawk.chat.sharePubkeyTitle" = "स्वसार्वजनिककुञ्जिकां साझीकुरु";
 "nighthawk.chat.sharePubkeyCopy" = "सार्वजनिककुञ्जिकां प्रतिलिपिं कुरु";
 "nighthawk.chat.sharePubkeyMessage" = "तव DM सार्वजनिककुञ्जिकायाः प्रतिलिपिं करोति। कुञ्जिकायुग्मं केवलं प्रथमवारं निर्मीयते। विश्वसनीयायां वाहिन्यां तां साझीकुरु। अनया कुञ्जिकया कोऽपि तुभ्यं गुप्तीकृतान् DM प्रेषयितुम् अर्हति।";

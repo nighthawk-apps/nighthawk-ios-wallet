@@ -585,6 +585,8 @@
 "nighthawk.chat.transportSummary" = "Transport : %@";
 "nighthawk.chat.directE2eBadge" = "Message privé · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Canal public · en clair sur le DAG";
+"nighthawk.chat.publicRequestConfirm" = "Joindre quand même";
+"nighthawk.chat.publicRequestWarning" = "Les canaux publics # sont en clair. Joindre cette facture quand même ?";
 "nighthawk.chat.sharePubkeyTitle" = "Partager votre clé publique";
 "nighthawk.chat.sharePubkeyCopy" = "Copier la clé publique";
 "nighthawk.chat.sharePubkeyMessage" = "Cela copie votre clé publique MP. Une paire de clés n'est créée que la première fois. Partagez-la sur un canal de confiance. Quiconque possède cette clé peut vous envoyer des MP chiffrés.";

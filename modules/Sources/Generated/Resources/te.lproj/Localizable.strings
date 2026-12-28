@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "ట్రాన్స్‌పోర్ట్: %@";
 "nighthawk.chat.directE2eBadge" = "డైరెక్ట్ సందేశం · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "పబ్లిక్ ఛానెల్ · DAGపై సాదా వచనం";
+"nighthawk.chat.publicRequestConfirm" = "అయినా జోడించు";
+"nighthawk.chat.publicRequestWarning" = "పబ్లిక్ # ఛానెల్‌లు సాదా వచనం. ఈ ఇన్‌వాయిస్‌ను అయినా జోడించాలా?";
 "nighthawk.chat.sharePubkeyTitle" = "మీ పబ్లిక్ కీని షేర్ చేయండి";
 "nighthawk.chat.sharePubkeyCopy" = "పబ్లిక్ కీ కాపీ చేయి";
 "nighthawk.chat.sharePubkeyMessage" = "మీ DM పబ్లిక్ కీని కాపీ చేస్తుంది. కీ జత మొదటిసారి మాత్రమే సృష్టించబడుతుంది. మీరు నమ్మే ఛానెల్‌లో షేర్ చేయండి. ఈ కీ ఉన్న ఎవరైనా మీకు ఎన్‌క్రిప్టెడ్ DMలు పంపవచ్చు.";

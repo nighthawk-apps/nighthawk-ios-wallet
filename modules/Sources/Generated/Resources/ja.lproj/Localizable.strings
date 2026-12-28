@@ -585,6 +585,8 @@
 "nighthawk.chat.transportSummary" = "トランスポート: %@";
 "nighthawk.chat.directE2eBadge" = "ダイレクトメッセージ · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "公開チャンネル · DAG 上は平文";
+"nighthawk.chat.publicRequestConfirm" = "それでも添付";
+"nighthawk.chat.publicRequestWarning" = "公開の # チャンネルは平文です。この請求を添付しますか？";
 "nighthawk.chat.sharePubkeyTitle" = "公開鍵を共有";
 "nighthawk.chat.sharePubkeyCopy" = "公開鍵をコピー";
 "nighthawk.chat.sharePubkeyMessage" = "DM の公開鍵をコピーします。鍵ペアが作られるのは、最初の一度だけです。信頼できる経路で共有してください。この鍵を持つ人は、誰でも暗号化された DM をあなたに送れます。";

@@ -352,12 +352,15 @@ extension Chat {
         }
         let amountText = amount.trimmingCharacters(in: .whitespacesAndNewlines)
         let memoText = memo.trimmingCharacters(in: .whitespacesAndNewlines)
+        // The text the user has typed so far stays in the message box.
+        let draft = state.composedMessage
+        defer { state.composedMessage = draft }
         state.composedMessage = PaymentRequestUri.build(
             address: address,
             amount: amountText.isEmpty ? nil : amountText,
             memo: memoText.isEmpty ? nil : memoText
         )
-        return .send(.sendMessage)
+        return handleSendMessage(state: &state)
     }
 
     func handleWalletSend(

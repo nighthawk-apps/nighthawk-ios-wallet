@@ -790,6 +790,8 @@
 "nighthawk.chat.transportSummary" = "Transport: %@";
 "nighthawk.chat.directE2eBadge" = "Direct message · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Public channel · anyone can read this";
+"nighthawk.chat.publicRequestConfirm" = "Attach anyway";
+"nighthawk.chat.publicRequestWarning" = "Public # channels are plaintext. Attach this invoice anyway?";
 "nighthawk.chat.sharePubkeyTitle" = "Share Your Public Key";
 "nighthawk.chat.sharePubkeyCopy" = "Copy public key";
 "nighthawk.chat.sharePubkeyMessage" = "Copies your DM public key. A keypair is created only the first time. Share it over a channel you trust. Anyone with this key can send you encrypted DMs.";

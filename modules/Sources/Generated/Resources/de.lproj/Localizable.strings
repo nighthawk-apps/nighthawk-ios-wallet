@@ -585,6 +585,8 @@
 "nighthawk.chat.transportSummary" = "Transport: %@";
 "nighthawk.chat.directE2eBadge" = "Direktnachricht · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Öffentlicher Kanal · Klartext im DAG";
+"nighthawk.chat.publicRequestConfirm" = "Trotzdem anhängen";
+"nighthawk.chat.publicRequestWarning" = "Öffentliche #-Kanäle sind Klartext. Diese Rechnung trotzdem anhängen?";
 "nighthawk.chat.sharePubkeyTitle" = "Öffentlichen Schlüssel teilen";
 "nighthawk.chat.sharePubkeyCopy" = "Öffentlichen Schlüssel kopieren";
 "nighthawk.chat.sharePubkeyMessage" = "Kopiert deinen öffentlichen DM-Schlüssel. Ein Schlüsselpaar wird nur beim ersten Mal erzeugt. Teile ihn über einen Kanal, dem du vertraust. Wer diesen Schlüssel hat, kann dir verschlüsselte Direktnachrichten senden.";

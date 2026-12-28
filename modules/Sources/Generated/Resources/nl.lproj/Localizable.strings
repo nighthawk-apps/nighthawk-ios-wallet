@@ -585,6 +585,8 @@
 "nighthawk.chat.transportSummary" = "Transport: %@";
 "nighthawk.chat.directE2eBadge" = "Direct bericht · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Openbaar kanaal · platte tekst op de DAG";
+"nighthawk.chat.publicRequestConfirm" = "Toch bijvoegen";
+"nighthawk.chat.publicRequestWarning" = "Openbare #-kanalen zijn onversleuteld. Deze factuur toch bijvoegen?";
 "nighthawk.chat.sharePubkeyTitle" = "Publieke sleutel delen";
 "nighthawk.chat.sharePubkeyCopy" = "Publieke sleutel kopiëren";
 "nighthawk.chat.sharePubkeyMessage" = "Kopieert je publieke DM-sleutel. Een sleutelpaar wordt alleen de eerste keer aangemaakt. Deel hem via een kanaal dat je vertrouwt. Iedereen met deze sleutel kan je versleutelde DM's sturen.";

@@ -559,6 +559,8 @@
 "nighthawk.chat.transportSummary" = "Transporte: %@";
 "nighthawk.chat.directE2eBadge" = "Mensagem direta · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Canal público · texto simples no DAG";
+"nighthawk.chat.publicRequestConfirm" = "Anexar mesmo assim";
+"nighthawk.chat.publicRequestWarning" = "Os canais públicos # são texto simples. Anexar este pedido mesmo assim?";
 "nighthawk.chat.sharePubkeyTitle" = "Partilhar a sua chave pública";
 "nighthawk.chat.sharePubkeyCopy" = "Copiar chave pública";
 "nighthawk.chat.sharePubkeyMessage" = "Copia a sua chave pública de DM. O par de chaves só é criado na primeira vez. Partilhe-a por um canal da sua confiança. Qualquer pessoa com esta chave pode enviar-lhe DM encriptadas.";

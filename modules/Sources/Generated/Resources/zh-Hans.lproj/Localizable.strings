@@ -560,6 +560,8 @@
 "nighthawk.chat.transportSummary" = "传输：%@";
 "nighthawk.chat.directE2eBadge" = "私信 · 端到端加密";
 "nighthawk.chat.publicPlaintextBadge" = "公开频道 · DAG 上为明文";
+"nighthawk.chat.publicRequestConfirm" = "仍然附上";
+"nighthawk.chat.publicRequestWarning" = "公开的 # 频道是明文。仍要附上这份账单吗？";
 "nighthawk.chat.sharePubkeyTitle" = "分享你的公钥";
 "nighthawk.chat.sharePubkeyCopy" = "复制公钥";
 "nighthawk.chat.sharePubkeyMessage" = "复制你的私信公钥。密钥对只在第一次创建。请通过你信任的渠道分享。任何持有此密钥的人都可以给你发送加密私信。";

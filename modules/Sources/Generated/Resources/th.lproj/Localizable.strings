@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "ทรานสปอร์ต: %@";
 "nighthawk.chat.directE2eBadge" = "ข้อความส่วนตัว · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "ช่องสาธารณะ · ไม่เข้ารหัสบน DAG";
+"nighthawk.chat.publicRequestConfirm" = "แนบต่อ";
+"nighthawk.chat.publicRequestWarning" = "ช่อง # สาธารณะไม่เข้ารหัส แนบอินวอยซ์นี้ต่อหรือไม่?";
 "nighthawk.chat.sharePubkeyTitle" = "แชร์กุญแจสาธารณะของคุณ";
 "nighthawk.chat.sharePubkeyCopy" = "คัดลอกกุญแจสาธารณะ";
 "nighthawk.chat.sharePubkeyMessage" = "คัดลอกกุญแจสาธารณะ DM ของคุณ จะสร้างคู่กุญแจเฉพาะครั้งแรก แชร์ผ่านช่องทางที่คุณไว้ใจ ใครก็ตามที่มีกุญแจนี้ส่ง DM ที่เข้ารหัสถึงคุณได้";

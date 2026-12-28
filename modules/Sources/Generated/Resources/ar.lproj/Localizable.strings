@@ -560,6 +560,8 @@
 "nighthawk.chat.transportSummary" = "النقل: ‎%@";
 "nighthawk.chat.directE2eBadge" = "رسالة مباشرة · مشفّرة طرفًا لطرف";
 "nighthawk.chat.publicPlaintextBadge" = "قناة عامة · نص واضح على DAG";
+"nighthawk.chat.publicRequestConfirm" = "إرفاق على أي حال";
+"nighthawk.chat.publicRequestWarning" = "قنوات # العامة بنص واضح. هل تُرفق هذه الفاتورة على أي حال؟";
 "nighthawk.chat.sharePubkeyTitle" = "مشاركة مفتاحك العام";
 "nighthawk.chat.sharePubkeyCopy" = "نسخ المفتاح العام";
 "nighthawk.chat.sharePubkeyMessage" = "ينسخ مفتاحك العام للرسائل المباشرة. يُنشأ زوج المفاتيح في المرة الأولى فقط. شارِكه عبر قناة تثق بها. يستطيع أي شخص يملك هذا المفتاح إرسال رسائل مباشرة مشفّرة إليك.";

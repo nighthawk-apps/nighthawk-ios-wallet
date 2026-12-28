@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "תעבורה: %@";
 "nighthawk.chat.directE2eBadge" = "הודעה ישירה · מקצה לקצה";
 "nighthawk.chat.publicPlaintextBadge" = "ערוץ ציבורי · טקסט גלוי ב-DAG";
+"nighthawk.chat.publicRequestConfirm" = "צרף בכל זאת";
+"nighthawk.chat.publicRequestWarning" = "ערוצי # ציבוריים הם טקסט גלוי. לצרף את החשבונית בכל זאת?";
 "nighthawk.chat.sharePubkeyTitle" = "שתף את המפתח הציבורי שלך";
 "nighthawk.chat.sharePubkeyCopy" = "העתק מפתח ציבורי";
 "nighthawk.chat.sharePubkeyMessage" = "מעתיק את המפתח הציבורי שלך ל-DM. צמד מפתחות נוצר רק בפעם הראשונה. שתף אותו בערוץ שאתה סומך עליו. כל מי שיש לו את המפתח יכול לשלוח אליך הודעות מוצפנות.";

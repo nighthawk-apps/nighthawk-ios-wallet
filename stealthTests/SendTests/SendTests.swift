@@ -536,6 +536,22 @@ final class AmountFieldTests: XCTestCase {
         XCTAssertEqual(again, page)
     }
 
+    /// The network refuses a longer memo.
+    func testTheReplyAddressIsLeftOutOnceTheMemoHasNoRoomForIt() async throws {
+        let address = "fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm"
+        var state = AddMemo.State(receiveAddress: DarkfiAddress(stringEncoded: address))
+        state.memo = "lunch"
+        state.isIncludeReplyToChecked = true
+        let store = TestStore(initialState: state, reducer: AddMemo.init)
+        store.exhaustivity = .off
+
+        await store.send(.binding(.set(\.memo, "lunch today")))
+        XCTAssertEqual(store.state.fullMemo, "lunch today\nReply to: \(address)")
+        await store.send(.binding(.set(\.memo, String(repeating: "x", count: 250))))
+        XCTAssertFalse(store.state.isIncludeReplyToChecked)
+        XCTAssertLessThanOrEqual(store.state.fullMemo.utf8.count, Memo.maxBytes)
+    }
+
     /// A card can carry a wallet address. It is still a contact to confirm, not a payment.
     func testAScannedCardWithAWalletAddressDoesNotBecomeThePayee() async throws {
         var state = SendFlow.State(latestFiatPrice: nil)

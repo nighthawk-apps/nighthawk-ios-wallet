@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "ٹرانسپورٹ: %@";
 "nighthawk.chat.directE2eBadge" = "براہ راست پیغام · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "عوامی چینل · DAG پر سادہ متن";
+"nighthawk.chat.publicRequestConfirm" = "پھر بھی منسلک کریں";
+"nighthawk.chat.publicRequestWarning" = "عوامی # چینلز سادہ متن ہوتے ہیں۔ پھر بھی یہ انوائس منسلک کریں؟";
 "nighthawk.chat.sharePubkeyTitle" = "اپنی پبلک کلید شیئر کریں";
 "nighthawk.chat.sharePubkeyCopy" = "پبلک کلید کاپی کریں";
 "nighthawk.chat.sharePubkeyMessage" = "آپ کی DM پبلک کلید کاپی ہوتی ہے۔ کلیدی جوڑی صرف پہلی بار بنتی ہے۔ اسے بھروسے والے چینل پر شیئر کریں۔ اس کلید والا کوئی بھی آپ کو خفیہ DM بھیج سکتا ہے۔";

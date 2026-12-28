@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "ट्रान्सपोर्ट: %@";
 "nighthawk.chat.directE2eBadge" = "थेट संदेश · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "सार्वजनिक चॅनल · DAG वर साधा मजकूर";
+"nighthawk.chat.publicRequestConfirm" = "तरीही जोडा";
+"nighthawk.chat.publicRequestWarning" = "सार्वजनिक # चॅनल साध्या मजकुरात आहेत. हा इनव्हॉइस तरीही जोडायचा?";
 "nighthawk.chat.sharePubkeyTitle" = "तुमची सार्वजनिक की शेअर करा";
 "nighthawk.chat.sharePubkeyCopy" = "सार्वजनिक की कॉपी करा";
 "nighthawk.chat.sharePubkeyMessage" = "तुमची DM सार्वजनिक की कॉपी होते. कीपेअर फक्त पहिल्या वेळी तयार होते. ती विश्वासू चॅनेलवर शेअर करा. ही की असलेला कोणीही तुम्हाला एन्क्रिप्टेड DM पाठवू शकतो.";

@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "Transport: %@";
 "nighthawk.chat.directE2eBadge" = "Mesaj direct · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Canal public · text clar pe DAG";
+"nighthawk.chat.publicRequestConfirm" = "Atașează oricum";
+"nighthawk.chat.publicRequestWarning" = "Canalele publice # sunt în text clar. Atașezi totuși această factură?";
 "nighthawk.chat.sharePubkeyTitle" = "Partajează cheia publică";
 "nighthawk.chat.sharePubkeyCopy" = "Copiază cheia publică";
 "nighthawk.chat.sharePubkeyMessage" = "Copiază cheia publică DM. Perechea de chei se creează doar prima dată. Partajați-o printr-un canal în care aveți încredere. Oricine are această cheie vă poate trimite DM-uri criptate.";

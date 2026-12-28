@@ -26,6 +26,7 @@ struct ChatView: View {
     @State var showPeers = false
     @State var clearnetURL: String?
     @State var showPaySheet = false
+    @State var confirmsPublicRequest = false
     @State var payAmount = ""
     @State var payMemo = ""
     @State var payAddress = ""

@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "Siirtotapa: %@";
 "nighthawk.chat.directE2eBadge" = "Yksityisviesti · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Julkinen kanava · selväkielinen DAG:ssa";
+"nighthawk.chat.publicRequestConfirm" = "Liitä silti";
+"nighthawk.chat.publicRequestWarning" = "Julkiset #-kanavat ovat selväkielisiä. Liitetäänkö tämä lasku silti?";
 "nighthawk.chat.sharePubkeyTitle" = "Jaa julkinen avaimesi";
 "nighthawk.chat.sharePubkeyCopy" = "Kopioi julkinen avain";
 "nighthawk.chat.sharePubkeyMessage" = "Kopioi DM-julkisen avaimesi. Avainpari luodaan vain ensimmäisellä kerralla. Jaa se kanavalla, johon luotat. Kuka tahansa, jolla on tämä avain, voi lähettää sinulle salattuja yksityisviestejä.";

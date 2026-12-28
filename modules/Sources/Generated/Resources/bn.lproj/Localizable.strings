@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "ট্রান্সপোর্ট: %@";
 "nighthawk.chat.directE2eBadge" = "সরাসরি বার্তা · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "পাবলিক চ্যানেল · DAG-এ খোলা পাঠ্য";
+"nighthawk.chat.publicRequestConfirm" = "তবু যুক্ত করুন";
+"nighthawk.chat.publicRequestWarning" = "পাবলিক # চ্যানেল খোলা পাঠ্য। তবু এই ইনভয়েস যুক্ত করবেন?";
 "nighthawk.chat.sharePubkeyTitle" = "আপনার পাবলিক কী শেয়ার করুন";
 "nighthawk.chat.sharePubkeyCopy" = "পাবলিক কী কপি করুন";
 "nighthawk.chat.sharePubkeyMessage" = "আপনার DM পাবলিক কী কপি করে। কীপেয়ার শুধু প্রথমবার তৈরি হয়। বিশ্বস্ত চ্যানেলে শেয়ার করুন। এই কী যাদের কাছে আছে, তারা আপনাকে এনক্রিপ্টেড DM পাঠাতে পারে।";

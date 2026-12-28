@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "Flutningur: %@";
 "nighthawk.chat.directE2eBadge" = "Einkaskilaboð · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Opinber rás · ódulkóðað á DAG";
+"nighthawk.chat.publicRequestConfirm" = "Hengja við samt";
+"nighthawk.chat.publicRequestWarning" = "Opinberar #-rásir eru ódulkóðaðar. Hengja þennan reikning við samt?";
 "nighthawk.chat.sharePubkeyTitle" = "Deila opinberum lykli þínum";
 "nighthawk.chat.sharePubkeyCopy" = "Afrita opinberan lykil";
 "nighthawk.chat.sharePubkeyMessage" = "Afritar opinberan DM-lykil þinn. Lykilpar er aðeins búið til í fyrsta sinn. Deildu honum á rás sem þú treystir. Hver sem hefur þennan lykil getur sent þér dulkóðuð DM.";

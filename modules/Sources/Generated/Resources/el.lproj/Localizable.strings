@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "Μεταφορά: %@";
 "nighthawk.chat.directE2eBadge" = "Προσωπικό μήνυμα · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Δημόσιο κανάλι · απλό κείμενο στο DAG";
+"nighthawk.chat.publicRequestConfirm" = "Επισύναψη ούτως ή άλλως";
+"nighthawk.chat.publicRequestWarning" = "Τα δημόσια κανάλια # είναι απλό κείμενο. Να επισυναφθεί αυτό το τιμολόγιο ούτως ή άλλως;";
 "nighthawk.chat.sharePubkeyTitle" = "Κοινοποίηση δημόσιου κλειδιού";
 "nighthawk.chat.sharePubkeyCopy" = "Αντιγραφή δημόσιου κλειδιού";
 "nighthawk.chat.sharePubkeyMessage" = "Αντιγράφει το δημόσιο κλειδί DM σας. Το ζεύγος κλειδιών δημιουργείται μόνο την πρώτη φορά. Μοιραστείτε το σε κανάλι που εμπιστεύεστε. Όποιος έχει αυτό το κλειδί μπορεί να σας στέλνει κρυπτογραφημένα DM.";

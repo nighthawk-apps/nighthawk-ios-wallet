@@ -585,6 +585,8 @@
 "nighthawk.chat.transportSummary" = "ट्रांसपोर्ट: %@";
 "nighthawk.chat.directE2eBadge" = "सीधा संदेश · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "सार्वजनिक चैनल · DAG पर प्लेनटेक्स्ट";
+"nighthawk.chat.publicRequestConfirm" = "फिर भी जोड़ें";
+"nighthawk.chat.publicRequestWarning" = "सार्वजनिक # चैनल प्लेनटेक्स्ट होते हैं। यह इनवॉइस फिर भी जोड़ें?";
 "nighthawk.chat.sharePubkeyTitle" = "अपनी सार्वजनिक कुंजी साझा करें";
 "nighthawk.chat.sharePubkeyCopy" = "सार्वजनिक कुंजी कॉपी करें";
 "nighthawk.chat.sharePubkeyMessage" = "यह आपकी DM सार्वजनिक कुंजी कॉपी करता है। कुंजी-जोड़ी केवल पहली बार बनती है। इसे किसी भरोसेमंद चैनल पर साझा करें। इस कुंजी वाला कोई भी आपको एन्क्रिप्टेड DM भेज सकता है।";

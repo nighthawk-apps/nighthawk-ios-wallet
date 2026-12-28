@@ -585,6 +585,8 @@
 "nighthawk.chat.transportSummary" = "傳輸：%@";
 "nighthawk.chat.directE2eBadge" = "私訊 · 端對端";
 "nighthawk.chat.publicPlaintextBadge" = "公開頻道 · DAG 上為明文";
+"nighthawk.chat.publicRequestConfirm" = "仍然附上";
+"nighthawk.chat.publicRequestWarning" = "公開的 # 頻道是明文。仍要附上這份帳單嗎？";
 "nighthawk.chat.sharePubkeyTitle" = "分享你的公鑰";
 "nighthawk.chat.sharePubkeyCopy" = "複製公鑰";
 "nighthawk.chat.sharePubkeyMessage" = "這會複製你的私訊公鑰。密鑰對只會在第一次建立。請透過你信任的管道分享。持有這把公鑰的人，都能向你傳送加密私訊。";

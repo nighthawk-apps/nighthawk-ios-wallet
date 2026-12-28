@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "போக்குவரத்து: %@";
 "nighthawk.chat.directE2eBadge" = "நேரடி செய்தி · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "பொது சேனல் · DAG-இல் வெளி உரை";
+"nighthawk.chat.publicRequestConfirm" = "இருந்தாலும் இணை";
+"nighthawk.chat.publicRequestWarning" = "பொது # சேனல்கள் வெளிப்படையான உரை. இந்த விலைப்பட்டியலை இருந்தாலும் இணைக்கவா?";
 "nighthawk.chat.sharePubkeyTitle" = "உங்கள் பொது விசையைப் பகிரவும்";
 "nighthawk.chat.sharePubkeyCopy" = "பொது விசையை நகலெடு";
 "nighthawk.chat.sharePubkeyMessage" = "உங்கள் DM பொது விசையை நகலெடுக்கும். விசை இணை முதல் முறை மட்டுமே உருவாகும். நம்பும் சேனல் வழியாகப் பகிரவும். இந்த விசை உள்ள எவரும் மறைகுறியாக்கப்பட்ட DM அனுப்பலாம்.";

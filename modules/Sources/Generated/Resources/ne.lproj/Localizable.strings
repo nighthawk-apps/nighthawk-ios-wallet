@@ -762,6 +762,8 @@
 "nighthawk.chat.transportSummary" = "ट्रान्सपोर्ट: %@";
 "nighthawk.chat.directE2eBadge" = "सीधा सन्देश · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "सार्वजनिक च्यानल · DAG मा सादा पाठ";
+"nighthawk.chat.publicRequestConfirm" = "जे भए पनि संलग्न";
+"nighthawk.chat.publicRequestWarning" = "सार्वजनिक # च्यानल सादा पाठ हुन्। यो इनभ्वाइस जे भए पनि संलग्न गर्ने?";
 "nighthawk.chat.sharePubkeyTitle" = "आफ्नो सार्वजनिक कुञ्जी साझा गर्नुहोस्";
 "nighthawk.chat.sharePubkeyCopy" = "सार्वजनिक कुञ्जी प्रतिलिपि गर्नुहोस्";
 "nighthawk.chat.sharePubkeyMessage" = "तपाईंको DM सार्वजनिक कुञ्जी प्रतिलिपि गर्छ। कुञ्जीजोडी पहिलो पटक मात्र बन्छ। विश्वास गर्ने च्यानलबाट साझा गर्नुहोस्। यो कुञ्जी भएको जोकोहीले इन्क्रिप्टेड DM पठाउन सक्छ।";

@@ -559,6 +559,8 @@
 "nighthawk.chat.transportSummary" = "Транспорт: %@";
 "nighthawk.chat.directE2eBadge" = "Личное сообщение · E2E";
 "nighthawk.chat.publicPlaintextBadge" = "Публичный канал · открытый текст в DAG";
+"nighthawk.chat.publicRequestConfirm" = "Всё равно прикрепить";
+"nighthawk.chat.publicRequestWarning" = "Публичные #-каналы передаются открытым текстом. Всё равно прикрепить этот счёт?";
 "nighthawk.chat.sharePubkeyTitle" = "Поделиться открытым ключом";
 "nighthawk.chat.sharePubkeyCopy" = "Копировать открытый ключ";
 "nighthawk.chat.sharePubkeyMessage" = "Копирует ваш открытый ключ для ЛС. Пара ключей создаётся только в первый раз. Передайте его по каналу, которому доверяете. Любой, у кого есть этот ключ, сможет отправлять вам зашифрованные ЛС.";
