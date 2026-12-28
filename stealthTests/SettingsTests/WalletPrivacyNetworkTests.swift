@@ -5,7 +5,7 @@
 //  Wallet network preference (Nym default) and the Nym SOCKS endpoint rewrite.
 //
 
-import DarkfiCore
+@testable import DarkfiCore
 import Generated
 @testable import Models
 import SwiftUI
@@ -227,6 +227,47 @@ final class FudOfferTests: XCTestCase {
         XCTAssertEqual(json?["infoHash"] as? String, "abcd")
         XCTAssertEqual(json?["fileName"] as? String, "file.bin")
         try? FileManager.default.removeItem(at: dir)
+    }
+}
+
+final class NymConnectionTests: XCTestCase {
+    /// Another app holds port 1080, so Rust listens elsewhere. Price quotes and calls go there.
+    func testNymTrafficFollowsTheProxyToAnotherPort() {
+        let moved = #"{"kind":"nym","phase":"ready","mesh":false,"socksPort":51234}"#
+        XCTAssertEqual(DarkfiFfiSafe.nymDialPort(1080, snapshotJson: moved), 51_234)
+
+        let tor = #"{"kind":"tor","phase":"ready","mesh":false,"socksPort":9050}"#
+        let direct = #"{"kind":"direct","phase":"ready","mesh":false,"socksPort":null}"#
+        for other in [tor, direct, ""] {
+            XCTAssertEqual(DarkfiFfiSafe.nymDialPort(1080, snapshotJson: other), 1080)
+        }
+    }
+
+    /// The names in the snapshot are the ones that Rust writes.
+    func testTheDialPortComesFromRust() {
+        defer { TransportHooks.apply(kind: 2, nymPort: 1080, torPort: 9050) }
+        TransportHooks.apply(kind: 0, nymPort: 1234, torPort: 9050)
+        XCTAssertEqual(DarkfiFfiSafe.nymDialPort(1080), 1234)
+        TransportHooks.apply(kind: 1, nymPort: 1234, torPort: 9050)
+        XCTAssertEqual(DarkfiFfiSafe.nymDialPort(1080), 1080)
+    }
+
+    /// Every one of these updates dropped the Nym tunnel, the one at launch included.
+    func testOnlyAMoveToAnotherNetworkCounts() {
+        var moves = NetworkMoves()
+        XCTAssertFalse(moves.isMove(online: true, interface: "en0"), "the network the app started on")
+        XCTAssertFalse(moves.isMove(online: true, interface: "en0"), "a detail of the same path")
+        XCTAssertTrue(moves.isMove(online: true, interface: "pdp_ip0"), "Wi-Fi to mobile data")
+
+        XCTAssertFalse(moves.isMove(online: false, interface: ""), "nothing to connect to")
+        XCTAssertTrue(moves.isMove(online: true, interface: "pdp_ip0"), "back after a gap")
+        XCTAssertFalse(moves.isMove(online: true, interface: "pdp_ip0"))
+    }
+
+    func testAnAppThatStartsOfflineHasNoTunnelToDrop() {
+        var moves = NetworkMoves()
+        XCTAssertFalse(moves.isMove(online: false, interface: ""))
+        XCTAssertFalse(moves.isMove(online: true, interface: "en0"))
     }
 }
 

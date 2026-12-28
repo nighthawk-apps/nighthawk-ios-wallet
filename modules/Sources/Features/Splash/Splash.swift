@@ -294,36 +294,42 @@ private extension Splash {
         )
     }
 
+    /// Two minutes. Rust may still be trying then, but the user should get to choose.
+    static let nymPollsBeforeFailure = 240
+
     func nymPollEffect() -> Effect<Action> {
         let port = NighthawkSetting.PrivacyNetwork.nymSocksPort
         return .run { [clock, nymBootstrap] send in
-            _ = await Task.detached(priority: .utility) {
-                nymBootstrap.start(port)
-            }.value
-            var autoRetriesRemaining = 1
+            let start = {
+                _ = await Task.detached(priority: .utility) {
+                    nymBootstrap.start(port)
+                }.value
+            }
+            await start()
+            var polls = 0
+            var restarts = 0
+            var saidFailed = false
 
-            for _ in 0..<240 {
+            // Goes on after `.nymFailed`, so that the splash ends by itself once Nym does connect.
+            while !Task.isCancelled {
                 let status = nymBootstrap.status()
                 if nymBootstrap.isRunning() || NymBootstrapClient.isReadyStatus(status) {
                     await send(.nymReady)
                     return
                 }
-                if status == "failed" || status == "stopped" {
-                    if autoRetriesRemaining > 0 {
-                        autoRetriesRemaining -= 1
-                        try await clock.sleep(for: .milliseconds(1500))
-                        _ = await Task.detached(priority: .utility) {
-                            nymBootstrap.start(port)
-                        }.value
-                        try await clock.sleep(for: .milliseconds(500))
-                        continue
-                    }
+                let gaveUp = status == "failed" || status == "stopped"
+                if !saidFailed, polls >= Self.nymPollsBeforeFailure || (gaveUp && restarts > 0) {
+                    saidFailed = true
                     await send(.nymFailed)
-                    return
+                }
+                if gaveUp {
+                    try await clock.sleep(for: saidFailed ? .seconds(10) : .milliseconds(1500))
+                    await start()
+                    restarts += 1
                 }
                 try await clock.sleep(for: .milliseconds(500))
+                polls += 1
             }
-            await send(.nymFailed)
         }
         .cancellable(id: CancelID.nymPoll, cancelInFlight: true)
     }

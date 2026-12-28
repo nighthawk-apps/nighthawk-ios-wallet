@@ -110,7 +110,8 @@ public final class WalletHandleManager: @unchecked Sendable {
     }
 
     /// Tears down and recreates the Rust wallet handle using the last prepared seed so
-    /// a stalled/disconnected gRPC or Nym/Tor session actually reconnects on retry.
+    /// a stalled or disconnected gRPC session actually reconnects on retry. The Nym tunnel
+    /// stays: chat uses it too, and Rust replaces it when it turns out to be dead.
     func reconnectForRetry() throws {
         lock.lock()
         let seed = lastPreparedSeed
@@ -131,7 +132,6 @@ public final class WalletHandleManager: @unchecked Sendable {
             lightStatusMessage: prev.lightStatusMessage,
             scannedHeight: prev.scannedHeight
         ))
-        TransportHooks.onNetworkChanged()
         WalletNetworkWarmStart.startIfNeeded()
 
         lock.lock()

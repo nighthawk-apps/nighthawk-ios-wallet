@@ -151,34 +151,48 @@ private struct NymSplashProgressView: View {
     let onContinue: () -> Void
 
     var body: some View {
-        TimelineView(.periodic(from: startedAt, by: 0.5)) { context in
-            let elapsed = context.date.timeIntervalSince(startedAt)
-            let stuck = elapsed >= 20 || failed
-            VStack(spacing: 12) {
-                NighthawkProgressBar(value: NymSplashEstimate.fraction(elapsed: elapsed, ready: false))
-                Text(failed ? L10n.Nighthawk.Splash.nymFailed : L10n.Nighthawk.Splash.nymConnecting(Int(elapsed)))
-                    .paragraph(color: failed ? StealthTheme.Colors.statusDanger : Asset.Colors.Nighthawk.textHeader.color)
+        VStack(spacing: 12) {
+            if failed {
+                Text(L10n.Nighthawk.Splash.nymFailed)
+                    .paragraph(color: StealthTheme.Colors.statusDanger)
                     .multilineTextAlignment(.center)
-                if stuck {
-                    Text(L10n.Nighthawk.Splash.nymStatus(DarkfiFfiSafe.nymStatus()))
-                        .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                        .multilineTextAlignment(.center)
-                    Text(L10n.Nighthawk.Splash.nymSlow)
-                        .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                        .multilineTextAlignment(.center)
-                    if failed {
-                        Button(L10n.Nighthawk.Splash.retry, action: onRetry)
-                            .buttonStyle(.nighthawkPrimary())
-                    }
-                    if allowContinueWithoutNym {
-                        Button(L10n.Nighthawk.Splash.continueWithoutNym, action: onContinue)
-                            .buttonStyle(.nighthawkSecondary())
-                        Text(L10n.Nighthawk.Splash.nymSessionHint)
-                            .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                            .multilineTextAlignment(.center)
-                    }
+                Button(L10n.Nighthawk.Splash.retry, action: onRetry)
+                    .buttonStyle(.nighthawkPrimary())
+                continueWithoutNym
+            } else {
+                TimelineView(.periodic(from: startedAt, by: 0.5)) { context in
+                    connecting(elapsed: context.date.timeIntervalSince(startedAt))
                 }
             }
+        }
+    }
+
+    private func connecting(elapsed: TimeInterval) -> some View {
+        VStack(spacing: 12) {
+            NighthawkProgressBar(value: NymSplashEstimate.fraction(elapsed: elapsed, ready: false))
+            Text(L10n.Nighthawk.Splash.nymConnecting(Int(elapsed)))
+                .paragraph(color: Asset.Colors.Nighthawk.textHeader.color)
+                .multilineTextAlignment(.center)
+            if elapsed >= 20 {
+                Text(L10n.Nighthawk.Splash.nymStatus(DarkfiFfiSafe.nymStatus()))
+                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                    .multilineTextAlignment(.center)
+                Text(L10n.Nighthawk.Splash.nymSlow)
+                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                    .multilineTextAlignment(.center)
+                continueWithoutNym
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var continueWithoutNym: some View {
+        if allowContinueWithoutNym {
+            Button(L10n.Nighthawk.Splash.continueWithoutNym, action: onContinue)
+                .buttonStyle(.nighthawkSecondary())
+            Text(L10n.Nighthawk.Splash.nymSessionHint)
+                .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                .multilineTextAlignment(.center)
         }
     }
 }

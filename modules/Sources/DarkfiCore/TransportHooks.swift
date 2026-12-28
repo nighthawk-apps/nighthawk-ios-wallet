@@ -1,9 +1,33 @@
 import Foundation
 import Network
+import os
 
 private enum TransportApplyABI {
     @_silgen_name("nh_transport_apply")
     static func apply(_ kind: Int32, _ nymPort: Int32, _ torPort: Int32) -> Int32
+}
+
+/// Tells a move to another network from the many path updates that are none.
+///
+/// iOS reports the path at launch and again whenever a detail of it changes. Each report used to drop
+/// the Nym tunnel, which takes about ten seconds to replace and cuts chat off meanwhile.
+struct NetworkMoves {
+    private var interface: String?
+    private var wasOffline = false
+
+    /// `interface` is the preferred one, such as `en0` for Wi-Fi.
+    mutating func isMove(online: Bool, interface: String) -> Bool {
+        guard online else {
+            wasOffline = true
+            return false
+        }
+        defer {
+            self.interface = interface
+            wasOffline = false
+        }
+        guard let previous = self.interface else { return false }
+        return wasOffline || previous != interface
+    }
 }
 
 /// Direct UniFFI + C ABI transport lifecycle hooks (no runtime `dlsym` lookup).
@@ -11,6 +35,7 @@ public enum TransportHooks {
     private static let lock = NSLock()
     private static var didInstall = false
     private static let pathMonitor = NWPathMonitor()
+    private static let moves = OSAllocatedUnfairLock(initialState: NetworkMoves())
 
     public static func install() {
         lock.lock()
@@ -18,14 +43,14 @@ public enum TransportHooks {
         didInstall = true
         lock.unlock()
         guard start else { return }
-        pathMonitor.pathUpdateHandler = { _ in
-            onNetworkChanged()
+        pathMonitor.pathUpdateHandler = { path in
+            let online = path.status == .satisfied
+            let interface = path.availableInterfaces.first?.name ?? ""
+            if moves.withLock({ $0.isMove(online: online, interface: interface) }) {
+                transportOnNetworkChanged()
+            }
         }
         pathMonitor.start(queue: DispatchQueue(label: "nh.transport.path"))
-    }
-
-    public static func onNetworkChanged() {
-        transportOnNetworkChanged()
     }
 
     public static func onBackground() {

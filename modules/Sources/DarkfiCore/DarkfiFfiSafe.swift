@@ -11,6 +11,7 @@ private let ffiIsNymRunning: () -> Bool = { isNymRunning() }
 private let ffiNymStatus: () -> String = { nymStatus() }
 private let ffiStopNymProxy: () -> Void = { stopNymProxy() }
 private let ffiStartNymProxy: (String) throws -> Bool = { try startNymProxy(socksListen: $0) }
+private let ffiTransportSnapshot: () -> String = { transportSnapshotJson() }
 
 public enum DarkfiFfiSafe {
     public static func isArtiRunning() -> Bool {
@@ -50,5 +51,25 @@ public enum DarkfiFfiSafe {
     /// `stopped` | `bootstrapping` | `connected` | `reconnecting` | `failed`.
     public static func nymStatus() -> String {
         ffiNymStatus()
+    }
+
+    /// The port to dial for a Nym proxy that was asked to listen on `configured`. Rust takes a free
+    /// port when another app holds that one, and the other app must not get our traffic.
+    ///
+    /// The wallet and DarkIRC do not need this. Rust looks the port up for them.
+    public static func nymDialPort(_ configured: UInt16) -> UInt16 {
+        nymDialPort(configured, snapshotJson: ffiTransportSnapshot())
+    }
+
+    static func nymDialPort(_ configured: UInt16, snapshotJson: String) -> UInt16 {
+        struct Snapshot: Decodable {
+            let kind: String
+            let socksPort: UInt16?
+        }
+        guard let snapshot = try? JSONDecoder().decode(Snapshot.self, from: Data(snapshotJson.utf8)),
+              snapshot.kind == "nym" else {
+            return configured
+        }
+        return snapshot.socksPort ?? configured
     }
 }

@@ -65,7 +65,7 @@ private struct FiatProxyConfig: Equatable {
         case .tor:
             port = Int(UserDefaults.standard.string(forKey: "darkfiTorSocksPort") ?? "") ?? 9050
         case .nym:
-            port = Int(NighthawkSetting.PrivacyNetwork.nymSocksPort)
+            port = Int(DarkfiFfiSafe.nymDialPort(NighthawkSetting.PrivacyNetwork.nymSocksPort))
         }
         guard let port else {
             return FiatProxyConfig(port: nil, username: nil, password: nil)

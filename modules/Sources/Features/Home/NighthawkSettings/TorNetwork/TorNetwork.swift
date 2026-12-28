@@ -348,8 +348,9 @@ private extension TorNetwork {
                 await send(.nymStatusChanged(.failed))
                 return
             }
-            // Topology fetch, gateway handshake and IPR connect can exceed a minute.
-            for _ in 0..<240 {
+            // Rust reports `failed` once it has given up. Until then it is still trying, however long
+            // that takes, and `stopped` means that the user chose another network.
+            while true {
                 let status = DarkfiFfiSafe.nymStatus()
                 if DarkfiFfiSafe.isNymRunning() || status == "connected" || status == "reconnecting" {
                     await send(.nymStatusChanged(.connected))
@@ -359,9 +360,11 @@ private extension TorNetwork {
                     await send(.nymStatusChanged(.failed))
                     return
                 }
+                if status == "stopped" {
+                    return
+                }
                 try await Task.sleep(nanoseconds: 500_000_000)
             }
-            await send(.nymStatusChanged(.failed))
         }
     }
 }

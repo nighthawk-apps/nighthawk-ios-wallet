@@ -75,6 +75,7 @@ public extension NhCallIceConfig {
         torHost: String?,
         useEmbeddedTor: Bool,
         disableDirectConnection: Bool,
+        nymPort: UInt16 = DarkfiFfiSafe.nymDialPort(NighthawkSetting.PrivacyNetwork.nymSocksPort),
         relayOverNetwork: Bool = UserDefaults.standard.bool(forKey: relayOverNetworkDefaultsKey)
     ) -> RelaySocksResolution {
         guard relayOverNetwork || disableDirectConnection else { return .direct }
@@ -82,7 +83,7 @@ public extension NhCallIceConfig {
         case .direct where !disableDirectConnection:
             return .direct
         case .direct, .nym:
-            return .loopback(port: NighthawkSetting.PrivacyNetwork.nymSocksPort, inProcessAuth: true)
+            return .loopback(port: nymPort, inProcessAuth: true)
         case .tor:
             if useEmbeddedTor {
                 return .loopback(port: torPort, inProcessAuth: true)

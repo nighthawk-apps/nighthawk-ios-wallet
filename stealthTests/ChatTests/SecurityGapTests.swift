@@ -1044,7 +1044,7 @@ final class AuditRegressionTests: XCTestCase {
 
     func testTheRelayIsReachedDirectlyOnlyWhenDirectConnectionsAreAllowed() {
         let nym = NhCallIceConfig.RelaySocksResolution.loopback(
-            port: NighthawkSetting.PrivacyNetwork.nymSocksPort,
+            port: 51_234,
             inProcessAuth: true
         )
         XCTAssertEqual(relayRoute(relayOverNetwork: false), .direct)
@@ -1072,6 +1072,7 @@ final class AuditRegressionTests: XCTestCase {
             torHost: torHost,
             useEmbeddedTor: embedded,
             disableDirectConnection: directDisabled,
+            nymPort: 51_234,
             relayOverNetwork: relayOverNetwork
         )
     }

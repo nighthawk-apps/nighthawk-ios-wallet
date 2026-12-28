@@ -335,6 +335,76 @@ final class AppInitializationTests: XCTestCase {
     }
 }
 
+@MainActor
+final class SplashNymRecoveryTests: XCTestCase {
+    /// Nym gives up twice, and then connects by itself. The splash showed the failure until the user
+    /// tapped a button.
+    func testSplashGoesOnByItselfWhenNymConnectsAfterAFailure() async {
+        let mock = MockNymController(initialStatus: "stopped") { startCall in
+            startCall < 3 ? ("failed", false) : ("connected", true)
+        }
+        let clock = TestClock()
+        let store = splashWaitingForNym(mock, clock: clock)
+        await store.send(.checkWalletInitialization)
+
+        await mock.waitForStartCalls(1)
+        await clock.advance(by: .milliseconds(1500))
+        await mock.waitForStartCalls(2)
+        await clock.advance(by: .milliseconds(500))
+        await store.receive(.nymFailed)
+        XCTAssertTrue(store.state.nymFailed)
+
+        await clock.advance(by: .seconds(10))
+        await mock.waitForStartCalls(3)
+        await clock.advance(by: .milliseconds(500))
+        await store.receive(.nymReady)
+        XCTAssertFalse(store.state.nymFailed)
+        XCTAssertFalse(store.state.waitingForNym)
+        await store.receive(.delegate(.handleNewUser))
+    }
+
+    /// Rust can go on for longer than the splash waits. The tunnel that came up then was not noticed.
+    func testSplashNoticesANymTunnelThatComesUpAfterTwoMinutes() async {
+        let mock = MockNymController(initialStatus: "stopped") { _ in ("bootstrapping", false) }
+        let clock = TestClock()
+        let store = splashWaitingForNym(mock, clock: clock)
+        await store.send(.checkWalletInitialization)
+
+        await mock.waitForStartCalls(1)
+        await clock.advance(by: .seconds(121))
+        await store.receive(.nymFailed)
+
+        mock.setState(status: "connected", running: true)
+        await clock.advance(by: .milliseconds(500))
+        await store.receive(.nymReady)
+        await store.receive(.delegate(.handleNewUser))
+        XCTAssertEqual(mock.startCalls, 1)
+    }
+
+    private func splashWaitingForNym(
+        _ mock: MockNymController,
+        clock: TestClock<Duration>
+    ) -> TestStoreOf<Splash> {
+        var prefs = UserPreferencesStorageClient.liveValue
+        prefs.walletPrivacyNetwork = { .nym }
+        prefs.areBiometricsEnabled = { false }
+        prefs.isUserBackupComplete = { false }
+        let store = TestStore(
+            initialState: Splash.State(),
+            reducer: Splash.init
+        ) {
+            $0.continuousClock = clock
+            $0.date = .constant(Date(timeIntervalSince1970: 1_700_000_000))
+            $0.databaseFiles = .testValue
+            $0.walletStorage = .noOp
+            $0.userStoredPreferences = prefs
+            $0.nymBootstrap = mock.client
+        }
+        store.exhaustivity = .off
+        return store
+    }
+}
+
 private final class MockNymController: @unchecked Sendable {
     private let lock = NSLock()
     private var _status: String
