@@ -147,7 +147,7 @@ private extension TorNetworkView {
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
-    func statusColor(_ status: TorNetwork.State.ArtiStatus) -> Color {
+    func statusColor(_ status: TorNetwork.State.NymStatus) -> Color {
         switch status {
         case .connected: return StealthTheme.Colors.statusSuccess
         case .bootstrapping: return StealthTheme.Colors.statusWarning
@@ -269,7 +269,7 @@ private extension TorNetworkView {
                 label: L10n.Nighthawk.SettingsTab.TorNetwork.socksHost,
                 text: $store.externalSocksAddress,
                 placeholder: "127.0.0.1",
-                enabled: store.isTorEnabled,
+                enabled: store.isTorEnabled && !store.isUsingEmbedded,
                 keyboardType: .default
             )
 

@@ -52,8 +52,6 @@ public struct UserPreferencesStorageClient {
     public var disableDirectConnection: () -> Bool
     public var setDisableDirectConnection: (Bool) -> Void
     public var torForWalletEnabled: () -> Bool
-    public var torForChatEnabled: () -> Bool
-    public var setTorForChatEnabled: (Bool) -> Void
     public var useEmbeddedTor: () -> Bool
     public var setUseEmbeddedTor: (Bool) -> Void
     public var torSocksHost: () -> String?
@@ -110,8 +108,6 @@ extension UserPreferencesStorageClient: DependencyKey {
         disableDirectConnection: { UserPreferencesStorage.live.disableDirectConnection },
         setDisableDirectConnection: UserPreferencesStorage.live.setDisableDirectConnection(_:),
         torForWalletEnabled: { UserPreferencesStorage.live.torForWalletEnabled },
-        torForChatEnabled: { UserPreferencesStorage.live.torForChatEnabled },
-        setTorForChatEnabled: UserPreferencesStorage.live.setTorForChatEnabled(_:),
         useEmbeddedTor: { UserPreferencesStorage.live.useEmbeddedTor },
         setUseEmbeddedTor: UserPreferencesStorage.live.setUseEmbeddedTor(_:),
         torSocksHost: { UserPreferencesStorage.live.torSocksHost },

@@ -24,15 +24,18 @@ public struct TorNetwork {
         // ── Sync server (top of the screen) ─────────────────────────────
         public var server = ChangeServer.State()
 
-        // ── Wallet network and chat routing ─────────────────────────────
+        // ── App network ─────────────────────────────────────────────────
         public var privacyNetwork: NighthawkSetting.PrivacyNetwork = .default
         public var disableDirectConnection: Bool = false
-        public var torForChat: Bool = false
-
-        public var torForWallet: Bool { privacyNetwork == .tor }
 
         // ── Nym status (wallet network = .nym) ─────────────────────────
-        public var nymStatus: ArtiStatus = .stopped
+        public enum NymStatus: String, Equatable {
+            case stopped = "Stopped"
+            case bootstrapping = "Bootstrapping…"
+            case connected = "Connected"
+            case failed = "Failed"
+        }
+        public var nymStatus: NymStatus = .stopped
 
         // ── Tor provider ────────────────────────────────────────────────
         public enum TorMode: String, Equatable, CaseIterable {
@@ -41,32 +44,14 @@ public struct TorNetwork {
         }
         public var torMode: TorMode = .embeddedArti
 
-        // ── External SOCKS (used when torMode == .externalSocks) ───────
-        public var externalSocksAddress: String = "127.0.0.1"
+        // ── SOCKS address. The built-in Tor uses only the port. ─────────
+        public var externalSocksAddress: String = TorDarkfidEndpoint.defaultSocksHost
         public var externalSocksPort: String = "9050"
 
-        // ── Arti status ────────────────────────────────────────────────
-        public enum ArtiStatus: String, Equatable {
-            case stopped = "Stopped"
-            case bootstrapping = "Bootstrapping…"
-            case connected = "Connected"
-            case failed = "Failed"
-        }
-        public var artiStatus: ArtiStatus = .stopped
-        public var artiBootstrapProgress: Double = 0.0
-        public var pendingDismiss: Bool = false
-
         // ── Derived ────────────────────────────────────────────────────
-        public var isTorEnabled: Bool { torForWallet }
+        public var isTorEnabled: Bool { privacyNetwork == .tor }
         public var isNymEnabled: Bool { privacyNetwork == .nym }
         public var isUsingEmbedded: Bool { torMode == .embeddedArti }
-
-        public var socksEndpoint: String {
-            if isUsingEmbedded {
-                return "127.0.0.1:9050"
-            }
-            return "\(externalSocksAddress):\(externalSocksPort)"
-        }
 
         /// Descriptive text for the SOCKS section.
         public var socksDescription: String {
@@ -84,27 +69,13 @@ public struct TorNetwork {
         case onAppear
         case server(ChangeServer.Action)
 
-        // Wallet network and chat routing
         case privacyNetworkSelected(NighthawkSetting.PrivacyNetwork)
-        case torForChatToggled(Bool)
+        case torModeChanged(State.TorMode)
 
         // Nym lifecycle
         case startNym
-        case stopNym
-        case nymStatusChanged(State.ArtiStatus)
+        case nymStatusChanged(State.NymStatus)
 
-        // Provider
-        case torModeChanged(State.TorMode)
-
-        // Arti lifecycle
-        case startArti
-        case stopArti
-        case artiStatusChanged(State.ArtiStatus)
-        case artiBootstrapProgressUpdated(Double)
-
-        // Apply & restart
-        case applyAndReconnect
-        case applyCompleted
         case doneTapped
 
         // Delegate
@@ -119,6 +90,9 @@ public struct TorNetwork {
     @Dependency(\.userStoredPreferences) var userStoredPreferences
     @Dependency(\.walletStorage) var walletStorage
     @Dependency(\.mnemonic) var mnemonic
+    @Dependency(\.networkRouteChange) var networkRouteChange
+
+    private enum CancelID { case move }
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -138,7 +112,6 @@ public struct TorNetwork {
                     stored: userStoredPreferences.walletPrivacyNetwork()
                 )
                 state.nymStatus = Self.currentNymStatus()
-                state.torForChat = userStoredPreferences.torForChatEnabled()
                 state.torMode = userStoredPreferences.useEmbeddedTor()
                     ? .embeddedArti : .externalSocks
                 if let host = userStoredPreferences.torSocksHost() {
@@ -146,10 +119,6 @@ public struct TorNetwork {
                 }
                 if let port = userStoredPreferences.torSocksPort() {
                     state.externalSocksPort = port
-                }
-                if DarkfiFfiSafe.isArtiRunning() {
-                    state.artiStatus = .connected
-                    state.artiBootstrapProgress = 1.0
                 }
                 return .none
 
@@ -162,140 +131,37 @@ public struct TorNetwork {
                 // Explicit user choice clears session-only Direct override.
                 SessionPrivacyOverride.clear()
                 TransportHooks.clearSessionOverride()
-                let kind: Int32
-                switch network {
-                case .tor: kind = 1
-                case .direct: kind = 2
-                case .nym: kind = 0
-                }
-                TransportHooks.apply(
-                    kind: kind,
-                    nymPort: Int32(NighthawkSetting.PrivacyNetwork.nymSocksPort),
-                    torPort: Int32(state.externalSocksPort) ?? 9050
-                )
                 userStoredPreferences.setWalletPrivacyNetwork(network)
-                let nymEffect: Effect<Action> = network == .nym ? .send(.startNym) : .send(.stopNym)
-                return .merge(
-                    nymEffect,
-                    resolveArtiLifecycle(state: &state),
-                    .run { [walletStorage, sdkSynchronizer, mnemonic] _ in
-                        DarkircDaemonManager.shared.requestRestart()
-                        // Rebuild handle so Rust installs the new SOCKS/direct route.
-                        try? await WalletTransportReprepare.reprepareExisting(
-                            walletStorage: walletStorage,
-                            sdkSynchronizer: sdkSynchronizer,
-                            mnemonic: mnemonic
-                        )
-                    }
-                )
+                if network != .nym { state.nymStatus = .stopped }
+                return moveEffect(state)
+
+            case let .torModeChanged(mode):
+                guard mode != state.torMode else { return .none }
+                state.torMode = mode
+                userStoredPreferences.setUseEmbeddedTor(mode == .embeddedArti)
+                return state.isTorEnabled ? moveEffect(state) : .none
 
             case .startNym:
-                guard state.nymStatus != .bootstrapping,
+                guard state.isNymEnabled, state.nymStatus != .bootstrapping,
                       state.nymStatus != .connected else { return .none }
                 state.nymStatus = .bootstrapping
                 return Self.nymBootstrapEffect()
 
-            case .stopNym:
-                DarkfiFfiSafe.stopNymProxy()
-                state.nymStatus = .stopped
-                return .none
-
             case let .nymStatusChanged(status):
+                // A late report of a Nym that the user has left.
+                guard state.isNymEnabled else { return .none }
                 state.nymStatus = status
                 return .none
 
-            case let .torForChatToggled(enabled):
-                state.torForChat = enabled
-                userStoredPreferences.setTorForChatEnabled(enabled)
-                return resolveArtiLifecycle(state: &state)
-
-            case let .torModeChanged(mode):
-                state.torMode = mode
-                userStoredPreferences.setUseEmbeddedTor(mode == .embeddedArti)
-                return resolveArtiLifecycle(state: &state)
-
-            case .startArti:
-                guard state.artiStatus != .bootstrapping,
-                      state.artiStatus != .connected else { return .none }
-                state.artiStatus = .bootstrapping
-                state.artiBootstrapProgress = 0.0
-                let portString = state.externalSocksPort
-                return .run { send in
-                    await send(.artiBootstrapProgressUpdated(0.1))
-                    let port = UInt16(portString) ?? 9050
-                    _ = DarkfiFfiSafe.startArtiProxySafely(socksPort: port)
-                    // Arti bootstrap is async — poll readiness instead of reporting immediately.
-                    for i in 0..<60 {
-                        if DarkfiFfiSafe.isArtiRunning() {
-                            await send(.artiBootstrapProgressUpdated(1.0))
-                            await send(.artiStatusChanged(.connected))
-                            return
-                        }
-                        await send(.artiBootstrapProgressUpdated(min(0.95, 0.1 + Double(i) / 60.0)))
-                        try await Task.sleep(nanoseconds: 500_000_000)
-                    }
-                    await send(.artiStatusChanged(.failed))
-                }
-
-            case .stopArti:
-                DarkfiFfiSafe.stopArtiProxy()
-                state.artiStatus = .stopped
-                state.artiBootstrapProgress = 0.0
-                return .none
-
-            case let .artiStatusChanged(status):
-                state.artiStatus = status
-                return .none
-
-            case let .artiBootstrapProgressUpdated(progress):
-                state.artiBootstrapProgress = progress
-                return .none
-
-            case .applyAndReconnect:
+            case .doneTapped:
+                let isAddressChanged = state.externalSocksAddress != userStoredPreferences.torSocksHost()
+                    || state.externalSocksPort != userStoredPreferences.torSocksPort()
                 userStoredPreferences.setTorSocksHost(state.externalSocksAddress)
                 userStoredPreferences.setTorSocksPort(state.externalSocksPort)
-
-                let torForWallet = state.torForWallet
-                let torEnabled = state.isTorEnabled
-                let useEmbedded = state.isUsingEmbedded
-                let socksPort = state.externalSocksPort
-                let hadSessionOverride = SessionPrivacyOverride.forceDirectThisSession
-                if state.privacyNetwork != .direct {
-                    SessionPrivacyOverride.clear()
-                    TransportHooks.clearSessionOverride()
-                }
-
-                return .run { [walletStorage, sdkSynchronizer, mnemonic] send in
-                    WalletNetworkWarmStart.ensureNetworkStorageConfigured()
-                    if torEnabled && useEmbedded {
-                        let port = UInt16(socksPort) ?? 9050
-                        _ = DarkfiFfiSafe.startArtiProxySafely(socksPort: port)
-                    } else if !torEnabled || !useEmbedded {
-                        DarkfiFfiSafe.stopArtiProxy()
-                    }
-
-                    if torForWallet || hadSessionOverride {
-                        DarkircDaemonManager.shared.requestRestart()
-                        try? await WalletTransportReprepare.reprepareExisting(
-                            walletStorage: walletStorage,
-                            sdkSynchronizer: sdkSynchronizer,
-                            mnemonic: mnemonic
-                        )
-                    }
-
-                    await send(.applyCompleted)
-                }
-
-            case .applyCompleted:
-                if state.pendingDismiss {
-                    state.pendingDismiss = false
-                    return .send(.delegate(.dismiss))
-                }
-                return .none
-
-            case .doneTapped:
-                state.pendingDismiss = true
-                return .send(.applyAndReconnect)
+                return .concatenate(
+                    isAddressChanged && state.isTorEnabled ? moveEffect(state) : .none,
+                    .send(.delegate(.dismiss))
+                )
 
             case .delegate:
                 return .none
@@ -303,25 +169,27 @@ public struct TorNetwork {
         }
     }
 
-    // ── Arti lifecycle resolution (matches AppTorCoordinator logic) ────────
-    private func resolveArtiLifecycle(state: inout State) -> Effect<Action> {
-        if state.isTorEnabled && state.isUsingEmbedded {
-            if state.artiStatus == .stopped || state.artiStatus == .failed {
-                return .send(.startArti)
+    private func moveEffect(_ state: State) -> Effect<Action> {
+        let route = NetworkRoute(network: state.privacyNetwork, preferences: userStoredPreferences)
+        return .run { [networkRouteChange, walletStorage, sdkSynchronizer, mnemonic] send in
+            await networkRouteChange.move(to: route) {
+                // Rebuild handle so Rust installs the new SOCKS/direct route.
+                try? await WalletTransportReprepare.reprepareExisting(
+                    walletStorage: walletStorage,
+                    sdkSynchronizer: sdkSynchronizer,
+                    mnemonic: mnemonic
+                )
             }
-        } else if !state.isTorEnabled || !state.isUsingEmbedded {
-            if state.artiStatus == .connected || state.artiStatus == .bootstrapping {
-                return .send(.stopArti)
-            }
+            await send(.startNym)
         }
-        return .none
+        .cancellable(id: CancelID.move, cancelInFlight: true)
     }
 
     public init() {}
 }
 
 private extension TorNetwork {
-    static func currentNymStatus() -> State.ArtiStatus {
+    static func currentNymStatus() -> State.NymStatus {
         switch DarkfiFfiSafe.nymStatus() {
         case "connected", "reconnecting":
             return .connected

@@ -521,7 +521,10 @@ extension WalletHandleManager {
         )
         let torForWallet = walletNetwork == .tor
         let nymForWallet = walletNetwork == .nym
-        let socksHost = UserPreferencesStorage.live.torSocksHost ?? TorDarkfidEndpoint.defaultSocksHost
+        let socksHost = TorDarkfidEndpoint.torSocksHost(
+            stored: UserPreferencesStorage.live.torSocksHost,
+            usesBuiltInTor: UserPreferencesStorage.live.useEmbeddedTor
+        )
         let socksPort = UInt16(UserPreferencesStorage.live.torSocksPort ?? "9050")
             ?? TorDarkfidEndpoint.defaultSocksPort
         let nymSocksPort = NighthawkSetting.PrivacyNetwork.nymSocksPort

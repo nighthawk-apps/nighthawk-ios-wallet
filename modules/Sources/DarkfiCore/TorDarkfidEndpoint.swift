@@ -30,6 +30,11 @@ public enum TorDarkfidEndpoint {
         return isIPv4LoopbackHost(h) || h == "::1" || h == "[::1]"
     }
 
+    /// Where Tor listens. The built-in one is always on this phone, also after the user had a proxy elsewhere.
+    public static func torSocksHost(stored: String?, usesBuiltInTor: Bool) -> String {
+        usesBuiltInTor ? defaultSocksHost : stored ?? defaultSocksHost
+    }
+
     /// Plain URL when Tor is off or host is loopback; otherwise DarkFi
     /// `socks5://proxy:port/dest:port` transport URI for the Rust FFI.
     public static func toConnectUrl(

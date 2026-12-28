@@ -41,6 +41,12 @@ final class TorDarkfidEndpointTests: XCTestCase {
         XCTAssertEqual(url, "socks5://10.0.0.5:9150/lw.example:9067")
     }
 
+    func testBuiltInTorIsOnThisPhoneEvenAfterAProxyElsewhere() {
+        XCTAssertEqual(TorDarkfidEndpoint.torSocksHost(stored: "10.0.0.5", usesBuiltInTor: true), "127.0.0.1")
+        XCTAssertEqual(TorDarkfidEndpoint.torSocksHost(stored: "10.0.0.5", usesBuiltInTor: false), "10.0.0.5")
+        XCTAssertEqual(TorDarkfidEndpoint.torSocksHost(stored: nil, usesBuiltInTor: false), "127.0.0.1")
+    }
+
     func testAlreadySocks5LeftAlone() {
         let url = TorDarkfidEndpoint.toConnectUrl(
             endpoint: "socks5://127.0.0.1:9050/node.dark.fi:9067",

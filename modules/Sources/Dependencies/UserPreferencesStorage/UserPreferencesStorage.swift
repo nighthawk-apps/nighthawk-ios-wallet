@@ -246,14 +246,6 @@ public struct UserPreferencesStorage {
         walletPrivacyNetwork == .tor
     }
 
-    public var torForChatEnabled: Bool {
-        getValue(forKey: Constants.darkfiTorForChat.rawValue, default: false)
-    }
-
-    public func setTorForChatEnabled(_ enabled: Bool) {
-        setValue(enabled, forKey: Constants.darkfiTorForChat.rawValue)
-    }
-
     public var useEmbeddedTor: Bool {
         getValue(forKey: Constants.darkfiUseEmbeddedTor.rawValue, default: true)
     }

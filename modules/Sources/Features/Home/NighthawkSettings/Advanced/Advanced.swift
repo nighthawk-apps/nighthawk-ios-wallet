@@ -63,6 +63,7 @@ public struct Advanced {
     @Dependency(\.walletStorage) var walletStorage
     @Dependency(\.sdkSynchronizer) var sdkSynchronizer
     @Dependency(\.mnemonic) var mnemonic
+    @Dependency(\.networkRouteChange) var networkRouteChange
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -82,24 +83,15 @@ public struct Advanced {
                 TransportHooks.clearSessionOverride()
                 TransportHooks.setDirectDisabled(true)
                 if wasDirectOrOverride {
-                    let torPort = Int32(userStoredPreferences.torSocksPort() ?? "9050") ?? 9050
-                    TransportHooks.apply(
-                        kind: 0,
-                        nymPort: Int32(NighthawkSetting.PrivacyNetwork.nymSocksPort),
-                        torPort: torPort
-                    )
-                    return .run { [walletStorage, sdkSynchronizer, mnemonic] _ in
-                        DarkircDaemonManager.shared.requestRestart()
-                        await Task.detached(priority: .utility) {
-                            _ = DarkfiFfiSafe.startNymProxySafely(
-                                socksPort: NighthawkSetting.PrivacyNetwork.nymSocksPort
+                    let route = NetworkRoute(network: .nym, preferences: userStoredPreferences)
+                    return .run { [networkRouteChange, walletStorage, sdkSynchronizer, mnemonic] _ in
+                        await networkRouteChange.move(to: route) {
+                            try? await WalletTransportReprepare.reprepareExisting(
+                                walletStorage: walletStorage,
+                                sdkSynchronizer: sdkSynchronizer,
+                                mnemonic: mnemonic
                             )
-                        }.value
-                        try? await WalletTransportReprepare.reprepareExisting(
-                            walletStorage: walletStorage,
-                            sdkSynchronizer: sdkSynchronizer,
-                            mnemonic: mnemonic
-                        )
+                        }
                     }
                 }
                 return .none
