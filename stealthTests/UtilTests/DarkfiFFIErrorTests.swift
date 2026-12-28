@@ -198,7 +198,7 @@ final class NighthawkMeshRadioPolicyTests: XCTestCase {
         var watch = NighthawkMeshSessionWatch()
         var start = frame(to: other)
         start[3] = 0xA2
-        start.append(contentsOf: [2, 0x11])
+        start.append(contentsOf: [2, 0x11] + Array(repeating: 0xAA, count: 32))
         let sealed = frame(to: other)
         XCTAssertFalse(watch.lostByPeer(peer, on: "p:1", frame: start, now: t0))
         // A repeat within the handshake timeout belongs to the same attempt.
@@ -209,12 +209,35 @@ final class NighthawkMeshRadioPolicyTests: XCTestCase {
         XCTAssertFalse(watch.lostByPeer(peer, on: "p:1", frame: start, now: t0.addingTimeInterval(30)))
     }
 
+    /// The engine refuses a cut-off handshake, so it must not end a session either.
+    func testACutOffHandshakeIsNoAttempt() {
+        var watch = NighthawkMeshSessionWatch()
+        var short = frame(to: other)
+        short[3] = 0xA2
+        short.append(contentsOf: [2, 0x11])
+        XCTAssertFalse(watch.lostByPeer(peer, on: "p:1", frame: short, now: t0))
+        XCTAssertFalse(watch.lostByPeer(peer, on: "p:1", frame: short, now: t0.addingTimeInterval(10)))
+    }
+
+    /// A phone on another link keeps asking in the name of a neighbor whose own link is in use.
+    func testAskingInAnotherNameDoesNotEndASessionInUse() {
+        var watch = NighthawkMeshSessionWatch()
+        var start = frame(to: other)
+        start[3] = 0xA2
+        start.append(contentsOf: [2, 0x11] + Array(repeating: 0xAA, count: 32))
+        for step in 0...12 {
+            let now = t0.addingTimeInterval(Double(step) * 5)
+            XCTAssertFalse(watch.lostByPeer(peer, on: "p:real", frame: frame(to: other), now: now))
+            XCTAssertFalse(watch.lostByPeer(peer, on: "c:spoof", frame: start, now: now.addingTimeInterval(0.1)))
+        }
+    }
+
     /// A phone on another link asks in the neighbor's name. The neighbor's own link is in use.
     func testEachLinkCountsForItself() {
         var watch = NighthawkMeshSessionWatch()
         var start = frame(to: other)
         start[3] = 0xA2
-        start.append(contentsOf: [2, 0x11])
+        start.append(contentsOf: [2, 0x11] + Array(repeating: 0xAA, count: 32))
         XCTAssertFalse(watch.lostByPeer(peer, on: "p:real", frame: start, now: t0))
         XCTAssertFalse(watch.lostByPeer(peer, on: "c:spoof", frame: start, now: t0.addingTimeInterval(10)))
 

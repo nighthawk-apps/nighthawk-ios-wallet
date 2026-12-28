@@ -445,6 +445,20 @@ class ChatTests: XCTestCase {
             }
             XCTAssertEqual(NighthawkContactStore.findByNick("carol")?.walletAddress, address)
         }
+
+        // A name saved with an address only. A contact added later may be somebody else.
+        NighthawkContactStore.upsert(
+            NighthawkContact(id: "sam", nickname: "sam", dmPublicKey: "", walletAddress: "sams-address"),
+            syncAddressBook: false
+        )
+        _ = try await store.addContact(
+            contactLabel: "sam",
+            theirPublicB58: generateDmKeypair().publicB58,
+            mySecretB58: mine.secretB58,
+            myPublicB58: mine.publicB58
+        )
+        XCTAssertNotNil(NighthawkContactStore.findByNick("sam"))
+        XCTAssertNil(NighthawkContactStore.findByNick("sam")?.walletAddress)
         await store.clearAll()
     }
 

@@ -136,8 +136,8 @@ struct NighthawkMeshRoutes {
 /// neighbor that asks a second time, at least one handshake timeout later and without a sealed
 /// frame in between, has no session with us, and ours can go.
 ///
-/// Each link counts for itself, so that a phone on another link cannot end the session by asking in
-/// the neighbor's name.
+/// Asks count per link, but a sealed frame counts for all links of the neighbor: a phone on another
+/// link cannot end a session in use by asking in the neighbor's name.
 struct NighthawkMeshSessionWatch {
     private struct Key: Hashable {
         let linkID: String
@@ -155,11 +155,11 @@ struct NighthawkMeshSessionWatch {
     mutating func lostByPeer(_ peer: Data, on linkID: String, frame: Data, now: Date) -> Bool {
         let key = Key(linkID: linkID, peer: peer)
         if NighthawkMeshFraming.isSealed(frame) {
-            askedAt.removeValue(forKey: key)
+            askedAt = askedAt.filter { $0.key.peer != peer }
             Self.note(key, at: now, in: &sealedAt)
         }
-        guard NighthawkMeshFraming.isHandshakeStart(frame),
-              !isActive(peer, on: linkID, now: now) else { return false }
+        let isInUse = sealedAt.contains { $0.key.peer == peer && now.timeIntervalSince($0.value) < Self.handshakeTimeout }
+        guard NighthawkMeshFraming.isHandshakeStart(frame), !isInUse else { return false }
         let before = askedAt[key]
         if let before, now.timeIntervalSince(before) < Self.handshakeTimeout { return false }
         Self.note(key, at: now, in: &askedAt)

@@ -31,11 +31,11 @@ enum NighthawkMeshFraming {
         frame.count >= headerLength && (frame[3] == 0xA3 || frame[3] == 0xA4)
     }
 
-    /// The first handshake message: type `0xA2`, payload `[version, 0x11, ...]`.
+    /// The first handshake message: type `0xA2`, payload `[version, 0x11, key(32)]`, see `mesh/session.rs`.
     static func isHandshakeStart(_ frame: Data) -> Bool {
         guard frame.count >= headerLength, frame[3] == 0xA2 else { return false }
         let payload = headerLength + (frame[5] & flagHasRecipient != 0 ? senderLength : 0)
-        return frame.count > payload + 1 && frame[payload + 1] == 0x11
+        return frame.count == payload + 34 && frame[payload] == 0x02 && frame[payload + 1] == 0x11
     }
 
     static func hint(_ frame: Data) -> Hint? {

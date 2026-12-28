@@ -87,7 +87,7 @@ struct SketchStreetFit {
     var isWideWindow: Bool { shape >= 0.6 }
 
     /// From here on the wide drawing loses less than the tall one.
-    var drawing: String { shape >= 0.8 ? "street-wide" : "street" }
+    var drawing: String { shape >= 0.82 ? "street-wide" : "street" }
 
     /// Where a drawing of `size` goes so that it covers the window.
     func frame(for size: CGSize) -> CGRect {

@@ -390,10 +390,11 @@ private extension DarkircCryptoStore {
     /// A payment must not go to the person who had this name before. The key shows that it is the same
     /// person, or a card of the same Nighthawk ID.
     func walletAddressToKeep(for contact: DmContact, replacing previous: DmContact?) -> String? {
+        guard let known = NighthawkContactStore.findByNick(contact.contactLabel) else { return nil }
         let isSamePerson = contact.verifiedNhId != nil && previous?.verifiedNhId == contact.verifiedNhId
-        let isSameKey = previous == nil || previous?.theirPublicB58 == contact.theirPublicB58
-        guard isSamePerson || isSameKey else { return nil }
-        return NighthawkContactStore.findByNick(contact.contactLabel)?.walletAddress
+        // A name saved with an address only has no key: nothing ties it to this contact.
+        let isSameKey = (previous?.theirPublicB58 ?? known.dmPublicKey) == contact.theirPublicB58
+        return isSamePerson || isSameKey ? known.walletAddress : nil
     }
 
     func removeContacts(where matches: (DmContact) -> Bool) {
