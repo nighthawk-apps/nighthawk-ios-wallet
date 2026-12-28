@@ -509,7 +509,7 @@ extension WalletHandleManager {
         }
 
         // Fail-closed TLS pin verification before opening any remote HTTPS/TLS endpoint.
-        let resolvedTlsPin = LightwalletTlsPin.activePinDataOrNil()
+        let resolvedTlsPin = LightwalletTlsPin.activePinsOrNil()
         if LightwalletTlsPin.requiresPin(forEndpoint: endpoint) && resolvedTlsPin == nil {
             throw DarkfiWalletNativeError.InvalidBootstrapConfig(
                 message: "TLS pin (LIGHTWALLET_TLS_PIN_SHA256) is required for remote HTTPS lightwalletd endpoints."
@@ -545,16 +545,15 @@ extension WalletHandleManager {
         )
     }
 
-    private static func resolvedBirthdayHeight(birthday: BlockHeight, mode: WalletInitMode) -> Int64 {
+    static func resolvedBirthdayHeight(birthday: BlockHeight, mode: WalletInitMode) -> Int64 {
         switch mode {
         case .newWallet:
-            // Checkpoint birthday stored at create. Wallets created before
-            // that stored 0, which still seeds at the tip.
+            // Checkpoint birthday stored at create.
             return Int64(birthday)
-        case .restoreWallet:
+        case .restoreWallet, .existingWallet:
+            // 0 means an unknown birthday: scan from the start. The core reads a plain 0 as a wallet
+            // made just now, and would skip the whole chain when no block was scanned yet.
             return birthday == 0 ? -1 : Int64(birthday)
-        case .existingWallet:
-            return Int64(birthday)
         }
     }
 

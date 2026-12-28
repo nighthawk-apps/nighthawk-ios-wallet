@@ -120,4 +120,13 @@ class DatabaseFilesTests: XCTestCase {
 
         try WalletDbRecovery.quarantineWalletDatabase(at: database.path)
     }
+
+    /// The core skips the chain for a birthday of 0 as long as no block was scanned. A restored wallet
+    /// without a birthday kept 0, so deleting the local databases lost its coins from view.
+    func testAnUnknownBirthdayScansFromTheStartEveryTime() {
+        XCTAssertEqual(WalletHandleManager.resolvedBirthdayHeight(birthday: 0, mode: .restoreWallet), -1)
+        XCTAssertEqual(WalletHandleManager.resolvedBirthdayHeight(birthday: 0, mode: .existingWallet), -1)
+        XCTAssertEqual(WalletHandleManager.resolvedBirthdayHeight(birthday: 0, mode: .newWallet), 0)
+        XCTAssertEqual(WalletHandleManager.resolvedBirthdayHeight(birthday: 91_808, mode: .existingWallet), 91_808)
+    }
 }

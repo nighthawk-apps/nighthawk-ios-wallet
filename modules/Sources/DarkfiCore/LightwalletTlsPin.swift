@@ -76,17 +76,19 @@ public enum LightwalletTlsPin {
         return pins
     }
 
-    /// Primary pin for Rust FFI bootstrap, falling back to rotation pin if primary is absent.
-    public static func activePinDataOrNil(
+    /// The pins for the Rust core, one after the other, 32 bytes each. With both of them the wallet
+    /// stays connected while the server changes its certificate.
+    public static func activePinsOrNil(
         defaults: UserDefaults = .standard,
         bundle: Bundle = .main,
         allowUserDefaultsOverride: Bool = true
     ) -> Data? {
-        allowedPins(
+        let pins = allowedPins(
             defaults: defaults,
             bundle: bundle,
             allowUserDefaultsOverride: allowUserDefaultsOverride
-        ).first
+        )
+        return pins.isEmpty ? nil : pins.reduce(into: Data()) { $0.append($1) }
     }
 
     /// Fail-closed check: returns true only when `leafCertSha256` is 32 bytes and matches

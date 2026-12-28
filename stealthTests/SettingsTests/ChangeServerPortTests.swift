@@ -153,6 +153,7 @@ final class ChangeServerPortTests: XCTestCase {
 
         #if DEBUG
         XCTAssertEqual(LightwalletTlsPin.allowedPins(defaults: defaults, bundle: emptyBundle).count, 2)
+        XCTAssertEqual(LightwalletTlsPin.activePinsOrNil(defaults: defaults, bundle: emptyBundle), primaryData + previousData)
         XCTAssertTrue(LightwalletTlsPin.matches(leafCertSha256: primaryData, defaults: defaults, bundle: emptyBundle))
         XCTAssertTrue(LightwalletTlsPin.matches(leafCertSha256: previousData, defaults: defaults, bundle: emptyBundle))
         XCTAssertFalse(LightwalletTlsPin.matches(leafCertSha256: wrongData, defaults: defaults, bundle: emptyBundle))
@@ -173,6 +174,7 @@ final class ChangeServerPortTests: XCTestCase {
         )
         #else
         XCTAssertTrue(LightwalletTlsPin.allowedPins(defaults: defaults, bundle: emptyBundle).isEmpty)
+        XCTAssertNil(LightwalletTlsPin.activePinsOrNil(defaults: defaults, bundle: emptyBundle))
         XCTAssertFalse(LightwalletTlsPin.matches(leafCertSha256: primaryData, defaults: defaults, bundle: emptyBundle))
         XCTAssertFalse(LightwalletTlsPin.matches(leafCertSha256: previousData, defaults: defaults, bundle: emptyBundle))
         XCTAssertFalse(
