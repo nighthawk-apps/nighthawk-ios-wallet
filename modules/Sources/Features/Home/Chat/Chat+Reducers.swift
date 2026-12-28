@@ -97,8 +97,6 @@ extension Chat {
             case let .meshPeerCountChanged(count):
                 state.meshPeerCount = count
                 return .none
-            case let .bootstrapMessagesReceived(messages):
-                return handleBootstrapMessages(messages, state: &state)
             case let .ircBridgeError(detail):
                 state.diagnosticDetail = detail
                 return .none
@@ -192,7 +190,7 @@ extension Chat {
             state.newDmConversation = dmState
             return .none
         case let .openContactCard(raw):
-            state.selectedTab = .direct
+            let contactsFx = handleTabSelected(.direct, state: &state)
             var dmState = NewDmConversation.State(initialPeerPublicKey: raw)
             dmState.myPublicKey = userStoredPreferences.dmPublicKey() ?? ""
             dmState.mySecretKey = userStoredPreferences.dmSecretKey() ?? ""
@@ -204,7 +202,7 @@ extension Chat {
             dmState.myNickname = state.nickname
             dmState.myContactCard = NewDmConversation.signedContactCard(nhidRoot: secure.nhidRoot, state: dmState)
             state.newDmConversation = dmState
-            return loadDmContactsEffect()
+            return contactsFx
         case .newDmConversation(.presented(.dismiss)):
             state.newDmConversation = nil
             return loadDmContactsEffect()
@@ -213,25 +211,15 @@ extension Chat {
                 userStoredPreferences.setDmSecretKey(contact.mySecretB58)
                 userStoredPreferences.setDmPublicKey(contact.myPublicB58)
             }
+            let previous = state.composerKey
             state.selectedTab = .direct
             state.selectedDmContact = contact
+            state.moveComposer(from: previous)
             state.messages = IdentifiedArrayOf(uniqueElements: state.dmMessages[contact.id] ?? [])
             return .none
         default:
             return .none
         }
-    }
-
-    func handleBootstrapMessages(_ messages: [State.Message], state: inout State) -> Effect<Action> {
-        state.dagSyncCount = messages.count
-        for msg in messages {
-            state.channelMessages[msg.channel, default: []].append(msg)
-        }
-        if let selected = state.selectedChannel {
-            state.messages = IdentifiedArrayOf(uniqueElements: state.channelMessages[selected.name] ?? [])
-        }
-        ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
-        return .none
     }
 
     func handleTabSelected(_ tab: State.ChatTab, state: inout State) -> Effect<Action> {
@@ -261,6 +249,9 @@ extension Chat {
         state.selectedDmContact = contact
         state.moveComposer(from: previous)
         state.messages = IdentifiedArrayOf(uniqueElements: state.dmMessages[contact.id] ?? [])
+        if let index = state.dmConversations.firstIndex(where: { $0.id == contact.id }) {
+            state.dmConversations[index].unreadCount = 0
+        }
         return .run { _ in await DarkircCryptoStore.shared.clearUnread(contactId: contact.id) }
     }
 

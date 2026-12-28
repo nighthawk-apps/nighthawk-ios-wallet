@@ -611,6 +611,49 @@ class ChatTests: XCTestCase {
         XCTAssertTrue(direct.state.dmMessages.isEmpty)
     }
 
+    /// A card can open over a channel, and its contact is saved from there. The text typed for the
+    /// channel must not wait in the private chat, nor the messages of the channel show there.
+    func testAnOpenedCardAndASavedContactLeaveTheChannelDraftBehind() async {
+        var state = Chat.State()
+        let channel = state.channels[0]
+        let bob = DmContact(id: "bob-id", contactLabel: "bob", theirPublicB58: "peer", mySecretB58: "", myPublicB58: "mine")
+        let line = Chat.State.Message(sender: "ann", content: "hi all", channel: channel.name)
+        state.selectedChannel = channel
+        state.channelMessages[channel.name] = [line]
+        state.messages = [line]
+        state.composedMessage = "for the channel"
+        let store = TestStore(initialState: state, reducer: Chat.init) {
+            $0.userStoredPreferences.dmPublicKey = { "mine" }
+            $0.userStoredPreferences.dmSecretKey = { "secret" }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.openContactCard("not a card"))
+        XCTAssertEqual(store.state.selectedTab, .direct)
+        XCTAssertEqual(store.state.composedMessage, "")
+        XCTAssertTrue(store.state.messages.isEmpty)
+        await store.send(.newDmConversation(.presented(.contactSaved(bob))))
+        XCTAssertEqual(store.state.composedMessage, "")
+        await store.send(.tabSelected(.channels))
+        XCTAssertEqual(store.state.composedMessage, "for the channel")
+        await store.skipInFlightEffects(strict: false)
+    }
+
+    /// Next to the open thread the list stays on screen, so its count has to go at once.
+    func testOpeningAThreadClearsItsUnreadCount() async {
+        var state = Chat.State()
+        let bob = DmContact(id: "bob-id", contactLabel: "bob", theirPublicB58: "peer", mySecretB58: "", myPublicB58: "mine")
+        state.selectedTab = .direct
+        state.dmContacts = [bob]
+        state.dmConversations = [DmConversation(id: bob.id, contactLabel: bob.contactLabel, unreadCount: 3)]
+        let store = TestStore(initialState: state, reducer: Chat.init)
+        store.exhaustivity = .off
+
+        await store.send(.dmContactSelected(bob))
+        XCTAssertEqual(store.state.dmConversations.first?.unreadCount, 0)
+        await store.skipInFlightEffects(strict: false)
+    }
+
     func testAReceiptTooLongForOneMessageLeavesOutTheMemo() {
         var receipt = ChatReceipt(
             id: UUID().uuidString,

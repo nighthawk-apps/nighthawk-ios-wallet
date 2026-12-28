@@ -35,7 +35,6 @@ public struct Chat {
         case messageReceived(State.Message)
         /// A contact acknowledged the DM blackhawk gave this delivery id.
         case messageDelivered(String)
-        case bootstrapMessagesReceived([State.Message])
         case ircBridgeError(String)
         case dagSyncStatusUpdate(String?)
         case meshPeerCountChanged(Int)
