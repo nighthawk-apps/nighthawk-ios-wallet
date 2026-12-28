@@ -229,6 +229,12 @@ public actor DarkircCryptoStore {
         if let replaced, replaced.signatureVerified, !signatureVerified, keyChanged {
             throw KeychainWriteError.status(errSecDuplicateItem)
         }
+        try requireCardMayBeSaved(
+            nhId: signatureVerified ? resolvedNhId : nil,
+            dmEpoch: dmEpoch ?? 0,
+            key: theirPublicB58,
+            over: replaced
+        )
         // An unsigned save (raw key, `contact?` link, settings) of a verified contact with the same
         // DM key only renames it. It must not strip the ML-KEM key while the NHID store keeps the
         // NHID: that would downgrade DMs to plain saltbox under a "verified" safety number.
@@ -428,6 +434,21 @@ public actor DarkircCryptoStore {
 
 // MARK: - Persistence & Migration
 private extension DarkircCryptoStore {
+    /// A signature only proves who made the card, and anyone can sign a card with somebody else's
+    /// nickname or key. So a card never takes over the verified contact of another Nighthawk ID,
+    /// and an old card never brings back a key its owner has replaced. `nhId` is nil for an unsigned save.
+    func requireCardMayBeSaved(nhId: String?, dmEpoch: UInt64, key: String, over replaced: DmContact?) throws {
+        guard let nhId else { return }
+        let isSamePerson = { (contact: DmContact) in contact.nhId?.caseInsensitiveCompare(nhId) == .orderedSame }
+        let takesOver = replaced.map { $0.signatureVerified && !isSamePerson($0) } ?? false
+        let conflicts = contacts.contains { known in
+            guard known.signatureVerified, known.nhId != nil else { return false }
+            let sameKey = known.theirPublicB58 == key
+            return isSamePerson(known) ? !sameKey && dmEpoch <= (known.dmEpoch ?? 0) : sameKey
+        }
+        if takesOver || conflicts { throw KeychainWriteError.status(errSecDuplicateItem) }
+    }
+
     func registerInRust(_ contact: DmContact) -> Bool {
         guard !contact.contactLabel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               let secretBytes = Base58.decode(contact.mySecretB58), secretBytes.count == 32,

@@ -26,6 +26,54 @@ final class SecurityGapTests: XCTestCase {
         super.tearDown()
     }
 
+    /// Anyone can sign a card that says "Bob". It must not take the place of the Bob we know, and
+    /// an old card of Bob must not bring back a key he has replaced.
+    func testASignedCardDoesNotTakeOverAnotherContact() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("CardTakeover-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = DarkircCryptoStore(
+            storageDirectory: dir,
+            keychainService: "com.nighthawkapps.darkfi.test.\(UUID().uuidString)",
+            keychainAccount: "test_contacts"
+        )
+        let mine = generateDmKeypair()
+        func save(_ label: String, root: UInt8, epoch: UInt64, key: String? = nil) async throws -> DmContact {
+            let identity = try XCTUnwrap(
+                NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: Data(repeating: root, count: 32), dmEpoch: epoch)
+            )
+            return try await store.addContact(
+                contactLabel: label,
+                theirPublicB58: key ?? identity.dmPublicKeyB58,
+                mySecretB58: mine.secretB58,
+                myPublicB58: mine.publicB58,
+                nhId: identity.nhid,
+                dmEpoch: epoch,
+                signatureVerified: true
+            )
+        }
+        func assertRefused(_ label: String, root: UInt8, epoch: UInt64, key: String? = nil, _ why: String) async {
+            do {
+                _ = try await save(label, root: root, epoch: epoch, key: key)
+                XCTFail(why)
+            } catch {
+                XCTAssertEqual(error as? KeychainWriteError, .status(errSecDuplicateItem), why)
+            }
+        }
+
+        let bob = try await save("Bob", root: 7, epoch: 3)
+        await assertRefused("bob", root: 8, epoch: 9, "another Nighthawk ID took over the name")
+        await assertRefused("Bob", root: 7, epoch: 2, "an older card brought back an old key")
+        await assertRefused("Robert", root: 7, epoch: 2, "an older card was saved under another name")
+        await assertRefused("Eve", root: 8, epoch: 0, key: bob.theirPublicB58, "another Nighthawk ID claimed the key")
+        let contacts = await store.allContacts()
+        XCTAssertEqual(contacts.map(\.theirPublicB58), [bob.theirPublicB58])
+
+        let newer = try await save("Bob", root: 7, epoch: 4)
+        XCTAssertEqual(newer.id, bob.id)
+        XCTAssertNotEqual(newer.theirPublicB58, bob.theirPublicB58)
+        await store.clearAll()
+    }
+
     func testLockAfterCallWhenAwayThresholdElapsed() {
         WalletSessionAuth.setAuthenticated(true)
         var state = AppReducer.State()
