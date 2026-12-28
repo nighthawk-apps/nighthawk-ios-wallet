@@ -44,13 +44,34 @@ final class DrawnThemeTests: XCTestCase {
     }
 
     func testAllPicturesLoad() {
-        let shared = ["grain", "fill", "hatch", "street", "street-top", "trail", "wing", "failed", "empty"]
+        let shared = ["grain", "fill", "hatch", "street", "street-wide", "street-top", "trail", "wing", "failed", "empty"]
         for name in shared + ["board", "dust"] {
             XCTAssertNotNil(SketchFile.image(name, look: .chalk), name)
         }
         for name in shared + ["paper"] {
             XCTAssertNotNil(SketchFile.image(name, look: .pencil), name)
         }
+    }
+
+    /// iPhone, iPhone on its side, both screens of an iPhone Duo, iPad, and iPad in a narrow split.
+    func testTheStreetCoversEveryWindow() throws {
+        let windows = [(402, 874), (874, 402), (590, 820), (820, 590), (744, 800), (1024, 1366), (1366, 1024), (375, 1024)]
+        for (width, height) in windows {
+            let window = CGRect(x: 0, y: 0, width: width, height: height)
+            let fit = SketchStreetFit(window: window.size)
+            let image = try XCTUnwrap(SketchFile.image(fit.drawing, look: .chalk))
+            let frame = fit.frame(for: image.size)
+            XCTAssertTrue(frame.insetBy(dx: -0.01, dy: -0.01).contains(window), "\(width) x \(height)")
+            XCTAssertEqual(frame.width / frame.height, image.size.width / image.size.height, accuracy: 0.001)
+        }
+    }
+
+    func testOnlyPhonesKeepTheStreetInACorner() {
+        XCTAssertFalse(SketchStreetFit(window: CGSize(width: 402, height: 874)).isWideWindow)
+        XCTAssertFalse(SketchStreetFit(window: CGSize(width: 375, height: 667)).isWideWindow)
+        XCTAssertTrue(SketchStreetFit(window: CGSize(width: 744, height: 800)).isWideWindow)
+        XCTAssertTrue(SketchStreetFit(window: CGSize(width: 1024, height: 1366)).isWideWindow)
+        XCTAssertTrue(SketchStreetFit(window: CGSize(width: 1366, height: 1024)).isWideWindow)
     }
 
     func testDrawnIconsLoad() {

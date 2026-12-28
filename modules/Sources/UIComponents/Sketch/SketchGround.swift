@@ -41,18 +41,24 @@ struct SketchGround: View {
         }
     }
 
+    /// Phones have the top of the street in a corner. A wider window has all of it.
     private var faintStreet: some View {
         GeometryReader { proxy in
-            picture("street-top")
-                .frame(width: proxy.size.height * 0.46, height: proxy.size.height * 0.46)
-                .mask {
-                    LinearGradient(
-                        stops: [.init(color: .black, location: 0.55), .init(color: .clear, location: 1)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                }
-                .opacity(0.15)
+            if SketchStreetFit(window: proxy.size).isWideWindow {
+                SketchStreet(sketch: sketch)
+                    .opacity(0.15)
+            } else {
+                picture("street-top")
+                    .frame(width: proxy.size.height * 0.46, height: proxy.size.height * 0.46)
+                    .mask {
+                        LinearGradient(
+                            stops: [.init(color: .black, location: 0.55), .init(color: .clear, location: 1)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    }
+                    .opacity(0.15)
+            }
         }
     }
 
@@ -71,24 +77,52 @@ struct SketchGround: View {
     }
 }
 
+/// How the street covers a window. Same rules as `SketchStage.kt` on Android.
+struct SketchStreetFit {
+    let window: CGSize
+
+    private var shape: CGFloat { window.height > 0 ? window.width / window.height : 0 }
+
+    /// Phones are narrower than this, tablets and unfolded phones are wider.
+    var isWideWindow: Bool { shape >= 0.6 }
+
+    /// From here on the wide drawing loses less than the tall one.
+    var drawing: String { shape >= 0.8 ? "street-wide" : "street" }
+
+    /// Where a drawing of `size` goes so that it covers the window.
+    func frame(for size: CGSize) -> CGRect {
+        guard size.width > 0, size.height > 0 else { return .zero }
+        let scale = max(window.width / size.width, window.height / size.height)
+        let scaled = CGSize(width: size.width * scale, height: size.height * scale)
+        // The sun, the wing and most signs are on the right of the wide drawing, so the left side is cut.
+        let side: CGFloat = drawing == "street-wide" ? 1 : 0.5
+        // Phones show the street from the top. Else a part of the cut comes off the empty sky.
+        let sky: CGFloat = isWideWindow ? 0.15 : 0
+        return CGRect(
+            origin: CGPoint(x: (window.width - scaled.width) * side, y: (window.height - scaled.height) * sky),
+            size: scaled
+        )
+    }
+}
+
 /// The street, scaled until it covers the screen.
 private struct SketchStreet: View {
     let sketch: Sketch
 
     var body: some View {
         GeometryReader { proxy in
-            if let image = SketchFile.image("street", look: sketch.look) {
-                let size = proxy.size
-                let scale = max(size.width / image.size.width, size.height / image.size.height)
-                // Phones show it from the top. A wide window skips the empty sky, so that the sun is in it.
-                let sky = size.width > size.height ? image.size.height * scale * 0.1 : 0
+            let fit = SketchStreetFit(window: proxy.size)
+            if let image = SketchFile.image(fit.drawing, look: sketch.look) {
+                let frame = fit.frame(for: image.size)
                 Image(uiImage: image)
                     .resizable()
-                    .frame(width: image.size.width * scale, height: image.size.height * scale)
-                    .offset(x: (size.width - image.size.width * scale) / 2, y: -sky)
-                    .frame(width: size.width, height: size.height, alignment: .topLeading)
+                    .frame(width: frame.width, height: frame.height)
+                    .offset(x: frame.minX, y: frame.minY)
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
                     .clipped()
             }
         }
+        // The drawing has writing on it, so it does not flip in Arabic.
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
