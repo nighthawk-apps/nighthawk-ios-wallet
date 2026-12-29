@@ -4,8 +4,14 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Leaves time for a bad release to be found and pulled. Security updates do not wait.
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: "swift"
     directory: "/modules"
     schedule:
       interval: "weekly"
+    # Leaves time for a bad release to be found and pulled. Security updates do not wait.
+    cooldown:
+      default-days: 7
