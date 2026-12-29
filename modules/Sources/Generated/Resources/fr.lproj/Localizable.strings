@@ -620,6 +620,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Le presse-papiers ne contient pas de clé publique base58 valide.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Impossible d'enregistrer ce contact dans le Trousseau.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "Cela ne correspond pas à un contact vérifié que vous avez déjà. Demandez une nouvelle carte à votre contact.";
+"nighthawk.chat.newDm.errorNameTaken" = "Ce nom est déjà utilisé par un contact avec une autre clé. Retirez d’abord ce contact ou choisissez un autre nom.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "Adresse DarkFi pour recevoir des fonds";
 "nighthawk.settingsTab.displayTitle" = "Affichage";

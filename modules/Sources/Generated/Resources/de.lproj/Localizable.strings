@@ -620,6 +620,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Die Zwischenablage enthält keinen gültigen öffentlichen Base58-Schlüssel.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Dieser Kontakt konnte nicht im Schlüsselbund gespeichert werden.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "Das passt nicht zu einem verifizierten Kontakt, den du schon hast. Bitte deinen Kontakt um eine neue Karte.";
+"nighthawk.chat.newDm.errorNameTaken" = "Dieser Name wird schon von einem Kontakt mit einem anderen Schlüssel verwendet. Entferne zuerst diesen Kontakt oder wähle einen anderen Namen.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "DarkFi-Adresse zum Empfangen von Guthaben";
 "nighthawk.settingsTab.displayTitle" = "Darstellung";

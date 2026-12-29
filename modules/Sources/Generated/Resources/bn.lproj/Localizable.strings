@@ -797,6 +797,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "ক্লিপবোর্ডে বৈধ base58 পাবলিক কী নেই।";
 "nighthawk.chat.newDm.errorSaveKeychain" = "এই পরিচিতি Keychain-এ সেভ করা যায়নি।";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "এটি আপনার কাছে থাকা একটি যাচাইকৃত পরিচিতির সঙ্গে মেলে না। আপনার পরিচিতির কাছে একটি নতুন কার্ড চান।";
+"nighthawk.chat.newDm.errorNameTaken" = "এই নামটি ইতিমধ্যে অন্য কী-যুক্ত একটি পরিচিতির জন্য ব্যবহৃত হচ্ছে। আগে সেই পরিচিতি সরান, অথবা অন্য নাম বেছে নিন।";
 "nighthawk.calls.incomingVideo" = "আগত ভিডিও কল";
 "nighthawk.calls.incomingAudio" = "আগত অডিও কল";
 "nighthawk.calls.ringing" = "রিং হচ্ছে…";

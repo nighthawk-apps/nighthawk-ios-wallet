@@ -620,6 +620,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Het klembord bevat geen geldige publieke Base58-sleutel.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Dit contact kon niet worden opgeslagen in de Sleutelhanger.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "Dit past niet bij een geverifieerd contact dat je al hebt. Vraag je contact om een nieuwe kaart.";
+"nighthawk.chat.newDm.errorNameTaken" = "Deze naam wordt al gebruikt door een contact met een andere sleutel. Verwijder eerst dat contact of kies een andere naam.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "DarkFi-adres om geld te ontvangen";
 "nighthawk.settingsTab.displayTitle" = "Weergave";

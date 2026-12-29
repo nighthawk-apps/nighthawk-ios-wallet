@@ -429,22 +429,35 @@ class ChatTests: XCTestCase {
         // The card shows that it is the same person, so payments still go to the same address.
         XCTAssertEqual(NighthawkContactStore.findByNick("bob")?.walletAddress, "bobs-address")
 
-        // Nothing shows who owns the new key of an unverified contact.
-        for (key, address) in [(other.publicB58, "carols-address"), (generateDmKeypair().publicB58, nil)] {
+        // Nothing shows who owns the new key of an unverified contact, so it does not replace the old one.
+        func saveCarol(_ key: String) async throws {
             _ = try await store.addContact(
                 contactLabel: "carol",
                 theirPublicB58: key,
                 mySecretB58: mine.secretB58,
                 myPublicB58: mine.publicB58
             )
-            if let address {
-                NighthawkContactStore.upsert(
-                    NighthawkContact(id: "carol", nickname: "carol", dmPublicKey: key, walletAddress: address),
-                    syncAddressBook: false
-                )
-            }
-            XCTAssertEqual(NighthawkContactStore.findByNick("carol")?.walletAddress, address)
         }
+        try await saveCarol(other.publicB58)
+        NighthawkContactStore.upsert(
+            NighthawkContact(id: "carol", nickname: "carol", dmPublicKey: other.publicB58, walletAddress: "carols-address"),
+            syncAddressBook: false
+        )
+        let newKey = generateDmKeypair().publicB58
+        do {
+            try await saveCarol(newKey)
+            XCTFail("Expected a different key for an unverified contact to throw")
+        } catch {
+            XCTAssertEqual(error as? KeychainWriteError, .status(errSecDuplicateItem))
+        }
+        let carol = await store.findContact(byLabel: "carol")
+        XCTAssertEqual(carol?.theirPublicB58, other.publicB58)
+        XCTAssertEqual(NighthawkContactStore.findByNick("carol")?.walletAddress, "carols-address")
+        // The user removes the contact first. The new one does not get the old address.
+        await store.removeContact(byLabel: "carol")
+        try await saveCarol(newKey)
+        XCTAssertEqual(NighthawkContactStore.findByNick("carol")?.dmPublicKey, newKey)
+        XCTAssertNil(NighthawkContactStore.findByNick("carol")?.walletAddress)
 
         // A name saved with an address only. A contact added later may be somebody else.
         NighthawkContactStore.upsert(

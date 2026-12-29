@@ -825,6 +825,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Clipboard does not contain a valid base58 public key.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Could not save this contact to the Keychain.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "This does not match a verified contact you already have. Ask your contact for a new card.";
+"nighthawk.chat.newDm.errorNameTaken" = "This name is already used by a contact with another key. Remove that contact first, or choose another name.";
 "nighthawk.chat.newDm.signatureVerified" = "Signature verified (Ed25519)";
 "nighthawk.chat.newDm.unsignedImport" = "Unsigned DM key: no verified identity";
 

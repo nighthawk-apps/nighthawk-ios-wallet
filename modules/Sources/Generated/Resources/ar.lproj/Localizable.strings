@@ -595,6 +595,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "لا تحتوي الحافظة على مفتاح عام base58 صالح.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "تعذّر حفظ جهة الاتصال هذه في Keychain.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "لا يتطابق هذا مع جهة اتصال موثّقة لديك بالفعل. اطلب من جهة الاتصال بطاقة جديدة.";
+"nighthawk.chat.newDm.errorNameTaken" = "هذا الاسم مستخدم بالفعل لجهة اتصال بمفتاح آخر. أزل جهة الاتصال تلك أولًا، أو اختر اسمًا آخر.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "عنوان DarkFi لاستلام الأموال";
 "nighthawk.settingsTab.displayTitle" = "العرض";

@@ -225,9 +225,9 @@ public actor DarkircCryptoStore {
         let resolvedNhId = (cleanNhId?.isEmpty == false) ? cleanNhId : nil
         let replaced = contacts.first { $0.contactLabel.caseInsensitiveCompare(cleanLabel) == .orderedSame }
         let keyChanged = replaced.map { $0.theirPublicB58 != theirPublicB58 } ?? false
-        // Refuse unsigned replacement of a verified contact with a different key: remove it first
-        // or re-add from a verified signed card.
-        if let replaced, replaced.signatureVerified, !signatureVerified, keyChanged {
+        // Another key under a known name may be somebody else, who must not get the contact and its
+        // messages. Only a card of the same Nighthawk ID changes the key; else remove the contact first.
+        if let replaced, keyChanged, !signatureVerified || !replaced.signatureVerified {
             throw KeychainWriteError.status(errSecDuplicateItem)
         }
         try requireCardMayBeSaved(
@@ -243,7 +243,8 @@ public actor DarkircCryptoStore {
             !signatureVerified && previous.signatureVerified && previous.theirPublicB58 == theirPublicB58
                 ? previous : nil
         }
-        // The messages belong to the id, so a contact that changed keys keeps it.
+        // The messages belong to the id. A replaced contact is the same person here: it has the same
+        // key or the same Nighthawk ID.
         let contact = DmContact(
             id: replaced?.id ?? UUID().uuidString,
             contactLabel: cleanLabel,
@@ -376,12 +377,16 @@ public actor DarkircCryptoStore {
 }
 
 extension DarkircCryptoStore {
-    /// What to tell the user when `addContact` threw `error`.
-    static func saveErrorMessage(_ error: Error) -> String {
-        if case KeychainWriteError.status(errSecDuplicateItem) = error {
-            return L10n.Nighthawk.Chat.NewDm.errorVerifiedConflict
+    /// What to tell the user when `addContact` threw `error` for `label` and `key`.
+    func saveErrorMessage(_ error: Error, label: String, key: String) -> String {
+        guard case KeychainWriteError.status(errSecDuplicateItem) = error else {
+            return L10n.Nighthawk.Chat.NewDm.errorSaveKeychain
         }
-        return L10n.Nighthawk.Chat.NewDm.errorSaveKeychain
+        // A new card does not help when an unverified contact has the name with another key.
+        if let known = findContact(byLabel: label), !known.signatureVerified, known.theirPublicB58 != key {
+            return L10n.Nighthawk.Chat.NewDm.errorNameTaken
+        }
+        return L10n.Nighthawk.Chat.NewDm.errorVerifiedConflict
     }
 }
 

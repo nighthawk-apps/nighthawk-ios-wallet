@@ -595,6 +595,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "剪贴板里没有有效的 base58 公钥。";
 "nighthawk.chat.newDm.errorSaveKeychain" = "无法将此联系人保存到钥匙串。";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "这与您已有的已验证联系人不符。请让对方发送新的名片。";
+"nighthawk.chat.newDm.errorNameTaken" = "此名称已被使用其他密钥的联系人占用。请先移除该联系人，或选择其他名称。";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "用于接收资金的 DarkFi 地址";
 "nighthawk.settingsTab.displayTitle" = "显示";

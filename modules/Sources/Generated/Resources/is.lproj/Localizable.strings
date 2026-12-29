@@ -797,6 +797,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Klippiborðið inniheldur ekki gildan opinberan base58-lykil.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Tókst ekki að vista þennan tengilið í lyklakippunni.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "Þetta passar ekki við staðfestan tengilið sem þú átt nú þegar. Biddu tengiliðinn um nýtt kort.";
+"nighthawk.chat.newDm.errorNameTaken" = "Þetta nafn er þegar notað af tengilið með annan lykil. Fjarlægðu þann tengilið fyrst eða veldu annað nafn.";
 "nighthawk.calls.incomingVideo" = "Innkomið myndsímtal";
 "nighthawk.calls.incomingAudio" = "Innkomið hljóðsímtal";
 "nighthawk.calls.ringing" = "Hringir…";

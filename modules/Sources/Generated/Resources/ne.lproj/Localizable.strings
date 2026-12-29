@@ -797,6 +797,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "क्लिपबोर्डमा मान्य base58 सार्वजनिक कुञ्जी छैन।";
 "nighthawk.chat.newDm.errorSaveKeychain" = "यो सम्पर्क Keychain मा राख्न सकिएन।";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "यो तपाईंसँग पहिले नै भएको प्रमाणित सम्पर्कसँग मेल खाँदैन। आफ्नो सम्पर्कसँग नयाँ कार्ड माग्नुहोस्।";
+"nighthawk.chat.newDm.errorNameTaken" = "यो नाम अर्कै कुञ्जी भएको सम्पर्कका लागि पहिले नै प्रयोग भइसकेको छ। पहिले त्यो सम्पर्क हटाउनुहोस् वा अर्को नाम छान्नुहोस्।";
 "nighthawk.calls.incomingVideo" = "आउँदै गरेको भिडियो कल";
 "nighthawk.calls.incomingAudio" = "आउँदै गरेको अडियो कल";
 "nighthawk.calls.ringing" = "घण्टी बज्दै…";
