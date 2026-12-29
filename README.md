@@ -6,6 +6,8 @@ Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO tool
 
 **3.4.01** (`CURRENT_PROJECT_VERSION=30400801`) · `blackhawk` `0.4.13` (proto `3.0.0`) · DarkFi pin `5d4ee050f` · Arti `0.49` · Minimum iOS `17.0`.
 
+**Current status (2026-12-29):** GitHub release [`v3.4.01`](https://github.com/nighthawk-apps/nighthawk-ios-wallet/releases/tag/v3.4.01) is tagged. This train belongs with Android `3.4.01` and lightwalletd `0.3.27`. Testers use the public TestFlight link on [nighthawkwallet.com](https://nighthawkwallet.com). DarkFi is still testnet. The DEX tab is a placeholder.
+
 ## Highlights
 
 - **Private transfers, tokens & DAOs:** Shielded-only DarkFi transfers (DRK + custom tokens), 22-word recovery phrase with mandatory backup check, and an interactive **DAO Hub**. The DEX tab is a placeholder.
