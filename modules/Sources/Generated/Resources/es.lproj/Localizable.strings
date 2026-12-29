@@ -620,6 +620,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "El portapapeles no contiene una clave pública base58 válida.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "No se ha podido guardar este contacto en el Llavero.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "Esto no coincide con un contacto verificado que ya tienes. Pide a tu contacto una tarjeta nueva.";
+"nighthawk.chat.newDm.errorNameTaken" = "Este nombre ya lo usa un contacto con otra clave. Quita primero ese contacto o elige otro nombre.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "Dirección DarkFi para recibir fondos";
 "nighthawk.settingsTab.displayTitle" = "Pantalla";

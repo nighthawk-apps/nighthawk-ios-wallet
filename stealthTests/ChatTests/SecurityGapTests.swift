@@ -75,6 +75,197 @@ final class SecurityGapTests: XCTestCase {
         await store.clearAll()
     }
 
+    /// An unverified contact has only its key. Another key under the same name, signed or not, is
+    /// somebody else, who must not get the contact and its messages.
+    func testAnotherKeyDoesNotTakeOverAnUnverifiedContact() async throws {
+        try await assertCarolIsNotReplaced(signed: true, "a signed card took over the name")
+        try await assertCarolIsNotReplaced(signed: false, "an unsigned key took over the name")
+    }
+
+    private func assertCarolIsNotReplaced(signed: Bool, _ why: String) async throws {
+        let service = "com.nighthawkapps.darkfi.test.\(UUID().uuidString)"
+        let (store, dir) = makeContactStore(service: service)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let mine = generateDmKeypair()
+        let carol = try await store.addContact(
+            contactLabel: "Carol",
+            theirPublicB58: generateDmKeypair().publicB58,
+            mySecretB58: mine.secretB58,
+            myPublicB58: mine.publicB58
+        )
+        await store.updateConversation(contactId: carol.id, lastMessage: "hello")
+        NighthawkContactStore.upsert(
+            NighthawkContact(id: "carol", nickname: "Carol", dmPublicKey: carol.theirPublicB58, walletAddress: "carols-address"),
+            syncAddressBook: false
+        )
+        let queued = await ChatOutboxStore.shared.enqueue(channel: "Carol", text: "for carol")
+        let contacts = await store.allContacts()
+        let conversations = await store.allConversations()
+        let linked = NighthawkContactStore.findByNick("Carol")
+
+        let mallory = try signedCard(root: 8, epoch: 1)
+        do {
+            _ = try await store.addContact(
+                contactLabel: "carol",
+                theirPublicB58: mallory.key,
+                mySecretB58: mine.secretB58,
+                myPublicB58: mine.publicB58,
+                nhId: signed ? mallory.nhid : nil,
+                dmEpoch: signed ? 1 : nil,
+                signatureVerified: signed
+            )
+            XCTFail(why)
+        } catch {
+            XCTAssertEqual(error as? KeychainWriteError, .status(errSecDuplicateItem), why)
+        }
+        let message = await startDmError(store: store, label: "carol", peer: signed ? mallory.uri : mallory.key)
+        XCTAssertEqual(message, L10n.Nighthawk.Chat.NewDm.errorNameTaken, why)
+
+        let contactsAfter = await store.allContacts()
+        let conversationsAfter = await store.allConversations()
+        let outbox = await ChatOutboxStore.shared.loadAll()
+        XCTAssertEqual(contactsAfter, contacts, why)
+        XCTAssertEqual(conversationsAfter, conversations, why)
+        XCTAssertEqual(NighthawkContactStore.findByNick("Carol"), linked, why)
+        XCTAssertTrue(outbox.contains { $0.id == queued }, why)
+        let reloaded = DarkircCryptoStore(storageDirectory: dir, keychainService: service, keychainAccount: "test_contacts")
+        let stored = await reloaded.allContacts()
+        XCTAssertEqual(stored.map(\.id), [carol.id], why)
+        XCTAssertEqual(stored.map(\.theirPublicB58), [carol.theirPublicB58], why)
+        await ChatOutboxStore.shared.remove(id: queued)
+        NighthawkContactStore.remove(nick: "Carol")
+        await store.clearAll()
+    }
+
+    /// The name is not the problem when the key is the one we have: another verified contact is.
+    func testAnOldCardUnderAnUnverifiedNameTellsAboutTheVerifiedContact() async throws {
+        let (store, dir) = makeContactStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let mine = generateDmKeypair()
+        let old = try signedCard(root: 7, epoch: 1)
+        let current = try signedCard(root: 7, epoch: 2)
+        _ = try await store.addContact(
+            contactLabel: "Carol",
+            theirPublicB58: old.key,
+            mySecretB58: mine.secretB58,
+            myPublicB58: mine.publicB58
+        )
+        _ = try await store.addContact(
+            contactLabel: "Bob",
+            theirPublicB58: current.key,
+            mySecretB58: mine.secretB58,
+            myPublicB58: mine.publicB58,
+            nhId: current.nhid,
+            dmEpoch: 2,
+            signatureVerified: true
+        )
+        for label in ["Carol", "Bob"] {
+            let message = await startDmError(store: store, label: label, peer: old.uri)
+            XCTAssertEqual(message, L10n.Nighthawk.Chat.NewDm.errorVerifiedConflict, label)
+        }
+        NighthawkContactStore.remove(nick: "Carol")
+        NighthawkContactStore.remove(nick: "Bob")
+        await store.clearAll()
+    }
+
+    /// The card shows who owns the key we already have, so it is the same person and the same thread.
+    func testACardWithTheSameKeyVerifiesTheContactAndKeepsTheThread() async throws {
+        let (store, dir) = makeContactStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let mine = generateDmKeypair()
+        let identity = try XCTUnwrap(
+            NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: Data(repeating: 9, count: 32), dmEpoch: 1)
+        )
+        let carol = try await store.addContact(
+            contactLabel: "Carol",
+            theirPublicB58: identity.dmPublicKeyB58,
+            mySecretB58: mine.secretB58,
+            myPublicB58: mine.publicB58
+        )
+        await store.updateConversation(contactId: carol.id, lastMessage: "hello")
+        let verified = try await store.addContact(
+            contactLabel: "carol",
+            theirPublicB58: identity.dmPublicKeyB58,
+            mySecretB58: mine.secretB58,
+            myPublicB58: mine.publicB58,
+            nhId: identity.nhid,
+            dmEpoch: 1,
+            signatureVerified: true
+        )
+        XCTAssertEqual(verified.id, carol.id)
+        XCTAssertEqual(verified.verifiedNhId, identity.nhid)
+        let conversations = await store.allConversations()
+        XCTAssertEqual(conversations.map(\.lastMessageText), ["hello"])
+        NighthawkContactStore.remove(nick: "carol")
+        await store.clearAll()
+    }
+
+    /// Removing the contact first is how a user replaces it on purpose. The new one starts empty.
+    func testAContactAddedAfterRemovalStartsANewThread() async throws {
+        let (store, dir) = makeContactStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let mine = generateDmKeypair()
+        func addCarol() async throws -> DmContact {
+            try await store.addContact(
+                contactLabel: "Carol",
+                theirPublicB58: generateDmKeypair().publicB58,
+                mySecretB58: mine.secretB58,
+                myPublicB58: mine.publicB58
+            )
+        }
+        let old = try await addCarol()
+        await store.updateConversation(contactId: old.id, lastMessage: "hello")
+        await store.removeContact(id: old.id)
+        let new = try await addCarol()
+        XCTAssertNotEqual(new.id, old.id)
+        let conversations = await store.allConversations()
+        XCTAssertEqual(conversations.map(\.id), [new.id])
+        XCTAssertNil(conversations.first?.lastMessageText)
+        NighthawkContactStore.remove(nick: "Carol")
+        await store.clearAll()
+    }
+
+    private func makeContactStore(
+        service: String = "com.nighthawkapps.darkfi.test.\(UUID().uuidString)"
+    ) -> (store: DarkircCryptoStore, dir: URL) {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Contacts-\(UUID().uuidString)", isDirectory: true)
+        return (DarkircCryptoStore(storageDirectory: dir, keychainService: service, keychainAccount: "test_contacts"), dir)
+    }
+
+    private struct SignedCard {
+        let uri: String
+        let key: String
+        let nhid: String
+    }
+
+    private func signedCard(root: UInt8, epoch: UInt64) throws -> SignedCard {
+        let nhidRoot = Data(repeating: root, count: 32)
+        let identity = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: nhidRoot, dmEpoch: epoch))
+        let uri = NighthawkIdentityBridge.formatContactCard(
+            nhidRoot: nhidRoot,
+            nhid: identity.nhid,
+            dmPublicKeyB58: identity.dmPublicKeyB58,
+            dmEpoch: epoch
+        )
+        XCTAssertEqual(NighthawkIdentityBridge.parseContactCard(uri)?.signatureVerified, true)
+        return SignedCard(uri: uri, key: identity.dmPublicKeyB58, nhid: identity.nhid)
+    }
+
+    /// Taps "Start DM" for `peer` and returns the error on the sheet.
+    private func startDmError(store: DarkircCryptoStore, label: String, peer: String) async -> String? {
+        let mine = generateDmKeypair()
+        var state = NewDmConversation.State(initialPeerPublicKey: peer)
+        state.contactLabel = label
+        state.mySecretKey = mine.secretB58
+        state.myPublicKey = mine.publicB58
+        let sheet = TestStore(initialState: state) { NewDmConversation(cryptoStore: store) }
+        sheet.exhaustivity = .off(showSkippedAssertions: false)
+        await sheet.send(.startDmTapped)
+        await sheet.finish()
+        await sheet.skipReceivedActions(strict: false)
+        return sheet.state.errorMessage
+    }
+
     func testLockAfterCallWhenAwayThresholdElapsed() {
         WalletSessionAuth.setAuthenticated(true)
         var state = AppReducer.State()

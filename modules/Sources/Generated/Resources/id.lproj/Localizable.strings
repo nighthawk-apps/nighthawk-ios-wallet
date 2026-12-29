@@ -594,6 +594,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Papan klip tidak berisi kunci publik base58 yang valid.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Tidak dapat menyimpan kontak ini ke Keychain.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "Ini tidak cocok dengan kontak terverifikasi yang sudah Anda miliki. Minta kartu baru kepada kontak Anda.";
+"nighthawk.chat.newDm.errorNameTaken" = "Nama ini sudah dipakai oleh kontak dengan kunci lain. Hapus kontak itu terlebih dahulu atau pilih nama lain.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "Alamat DarkFi untuk menerima dana";
 "nighthawk.settingsTab.displayTitle" = "Tampilan";

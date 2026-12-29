@@ -393,7 +393,8 @@ private extension ChatSettings {
                         signatureVerified: verified
                     )
                 } catch {
-                    await send(.contactSaveFailed(DarkircCryptoStore.saveErrorMessage(error)))
+                    let message = await DarkircCryptoStore.shared.saveErrorMessage(error, label: nick, key: theirPublic)
+                    await send(.contactSaveFailed(message))
                     return
                 }
                 // The store decides what identity the contact keeps (an unsigned re-save of a

@@ -256,7 +256,8 @@ public struct NewDmConversation {
                         )
                         await send(.contactSaved(contact))
                     } catch {
-                        await send(.saveFailed(DarkircCryptoStore.saveErrorMessage(error)))
+                        let message = await cryptoStore.saveErrorMessage(error, label: label, key: peer.dmPublicKeyB58)
+                        await send(.saveFailed(message))
                     }
                 }
 

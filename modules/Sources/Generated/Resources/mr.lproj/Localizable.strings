@@ -797,6 +797,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "क्लिपबोर्डमध्ये वैध base58 सार्वजनिक की नाही.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "हा संपर्क Keychain मध्ये जतन करता आला नाही.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "हे तुमच्याकडे आधीपासून असलेल्या सत्यापित संपर्काशी जुळत नाही. तुमच्या संपर्काकडे नवीन कार्ड मागा.";
+"nighthawk.chat.newDm.errorNameTaken" = "हे नाव दुसरी की असलेल्या संपर्कासाठी आधीपासून वापरात आहे. आधी तो संपर्क काढा किंवा दुसरे नाव निवडा.";
 "nighthawk.calls.incomingVideo" = "येणारा व्हिडिओ कॉल";
 "nighthawk.calls.incomingAudio" = "येणारा ऑडिओ कॉल";
 "nighthawk.calls.ringing" = "रिंग होत आहे…";

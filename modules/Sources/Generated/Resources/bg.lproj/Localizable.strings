@@ -797,6 +797,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Клипбордът не съдържа валиден публичен ключ в base58.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Контактът не можа да бъде запазен във „Връзка с ключове“.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "Това не съвпада с потвърден контакт, който вече имате. Поискайте нова карта от контакта си.";
+"nighthawk.chat.newDm.errorNameTaken" = "Това име вече се използва от контакт с друг ключ. Първо премахнете този контакт или изберете друго име.";
 "nighthawk.calls.incomingVideo" = "Входящо видеообаждане";
 "nighthawk.calls.incomingAudio" = "Входящо аудиообаждане";
 "nighthawk.calls.ringing" = "Звънене…";

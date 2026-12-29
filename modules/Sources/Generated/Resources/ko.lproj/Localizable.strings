@@ -614,6 +614,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "클립보드에 올바른 Base58 공개 키가 없습니다.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "이 연락처를 Keychain에 저장하지 못했습니다.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "이미 있는 확인된 연락처와 일치하지 않습니다. 연락처에 새 카드를 요청하세요.";
+"nighthawk.chat.newDm.errorNameTaken" = "이 이름은 다른 키를 가진 연락처에서 이미 사용 중입니다. 먼저 그 연락처를 제거하거나 다른 이름을 선택하세요.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "자금을 받을 DarkFi 주소";
 "nighthawk.settingsTab.displayTitle" = "디스플레이";

@@ -622,6 +622,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "A área de transferência não contém uma chave pública base58 válida.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Não foi possível salvar este contato no Keychain.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "Isto não corresponde a um contato verificado que você já tem. Peça um novo cartão ao seu contato.";
+"nighthawk.chat.newDm.errorNameTaken" = "Este nome já é usado por um contato com outra chave. Remova primeiro esse contato ou escolha outro nome.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "Endereço DarkFi para receber fundos";
 "nighthawk.settingsTab.displayTitle" = "Exibição";
