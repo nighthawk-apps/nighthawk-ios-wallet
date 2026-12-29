@@ -239,6 +239,99 @@ final class SecurityGapTests: XCTestCase {
         }
     }
 
+    private let firstAddress = "fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm"
+    private let secondAddress = "fWnYMrPf2ACXemapSZtZUxsAwPXReYu9U5b2Nic2rEU4VS17EogCweNY"
+
+    private func makeContactDialog() -> TestStoreOf<ChatSettings.AddContactDialog> {
+        let store = TestStore(initialState: .init(), reducer: ChatSettings.AddContactDialog.init)
+        store.exhaustivity = .off
+        return store
+    }
+
+    private func scan(_ card: String, into store: TestStoreOf<ChatSettings.AddContactDialog>) async {
+        await store.send(.binding(.set(\.inviteUriInput, card)))
+        await store.send(.parseInviteUriTapped)
+    }
+
+    /// A signed card names a key and never an address. A `drk:` code gives the address.
+    private func signedCard(root: UInt8) throws -> (uri: String, key: String) {
+        let nhidRoot = Data(repeating: root, count: 32)
+        let key = try XCTUnwrap(NighthawkIdentityBridge.deriveNhIdentity(nhidRoot: nhidRoot)).dmPublicKeyB58
+        let uri = NighthawkIdentityBridge.formatContactCard(nhidRoot: nhidRoot, dmPublicKeyB58: key)
+        XCTAssertTrue(uri.hasPrefix("nighthawk://card?"))
+        return (uri, key)
+    }
+
+    /// The address of one person must not stay with the key of another: payments would go wrong.
+    func testEditingContactKeyClearsTheScannedAddress() async throws {
+        let store = makeContactDialog()
+        await scan(try signedCard(root: 7).uri, into: store)
+        await scan("drk:\(firstAddress)?amount=1.5", into: store)
+        XCTAssertEqual(store.state.walletAddress, firstAddress)
+        // The text field writes the same value back when it gets the focus.
+        await store.send(.binding(.set(\.walletAddress, firstAddress)))
+        await store.send(.binding(.set(\.theirPublicKey, sampleKey)))
+        XCTAssertEqual(store.state.walletAddress, "", "the scanned address stayed with another key")
+    }
+
+    func testScanningACardWithoutAddressClearsTheScannedAddress() async throws {
+        let bob = try signedCard(root: 8)
+        for (card, key) in [(bob.uri, bob.key), ("nighthawk://contact?k=\(sampleKey)", sampleKey)] {
+            let store = makeContactDialog()
+            await scan(try signedCard(root: 7).uri, into: store)
+            await scan("drk:\(firstAddress)", into: store)
+            XCTAssertEqual(store.state.walletAddress, firstAddress)
+            await scan(card, into: store)
+            XCTAssertEqual(store.state.theirPublicKey, key)
+            XCTAssertEqual(store.state.walletAddress, "", "the scanned address stayed with another card")
+        }
+    }
+
+    func testASecondScannedAddressReplacesTheFirst() async {
+        let store = makeContactDialog()
+        await scan("drk:\(firstAddress)", into: store)
+        await scan("darkfi:\(secondAddress)", into: store)
+        XCTAssertEqual(store.state.walletAddress, secondAddress)
+    }
+
+    func testATypedAddressStaysWithTheContact() async throws {
+        for scannedFirst in [false, true] {
+            let store = makeContactDialog()
+            if scannedFirst { await scan("drk:\(firstAddress)", into: store) }
+            await store.send(.binding(.set(\.walletAddress, secondAddress)))
+            await store.send(.binding(.set(\.theirPublicKey, sampleKey)))
+            XCTAssertEqual(store.state.walletAddress, secondAddress)
+            await scan(try signedCard(root: 7).uri, into: store)
+            XCTAssertEqual(store.state.walletAddress, secondAddress)
+        }
+    }
+
+    func testAnInvalidInviteKeepsTheScannedAddress() async {
+        let store = makeContactDialog()
+        await scan("drk:\(firstAddress)", into: store)
+        await scan("nighthawk://card?id=nhid1broken", into: store)
+        XCTAssertEqual(store.state.errorMessage, L10n.Nighthawk.SettingsTab.ChatSettings.errorInvalidInvite)
+        XCTAssertEqual(store.state.walletAddress, firstAddress)
+    }
+
+    /// A blank field after a failed Add would save the contact without its address on the next try.
+    func testAFailedAddKeepsTheScannedAddress() async {
+        var initial = ChatSettings.State()
+        initial.addContactDialog = .init()
+        let store = TestStore(initialState: initial, reducer: ChatSettings.init)
+        store.exhaustivity = .off
+        for card in ["nighthawk://contact?k=\(sampleKey)", "drk:\(firstAddress)"] {
+            await store.send(.addContactDialog(.presented(.binding(.set(\.inviteUriInput, card)))))
+            await store.send(.addContactDialog(.presented(.parseInviteUriTapped)))
+        }
+        await store.send(.addContactDialog(.presented(.addTapped)))
+        XCTAssertEqual(
+            store.state.addContactDialog?.errorMessage,
+            L10n.Nighthawk.SettingsTab.ChatSettings.errorInvalidNick
+        )
+        XCTAssertEqual(store.state.addContactDialog?.walletAddress, firstAddress)
+    }
+
     func testOutboxCapsAwaitingAckAndKeepsFailedIdDistinct() async {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("outbox-\(UUID().uuidString).enc")
