@@ -51,6 +51,7 @@ public struct TransactionDetail {
         }
         public var fee: DrkAmount { walletEvent.transaction.fee }
         public var id: String { walletEvent.id }
+        public var isNoticeOnly: Bool { walletEvent.transaction.isNoticeOnly }
         public var isSending: Bool { walletEvent.transaction.isSending }
         public var memo: Memo? { walletEvent.transaction.textMemo }
         public var minedHeight: BlockHeight? { walletEvent.transaction.minedHeight }
@@ -148,25 +149,32 @@ public struct TransactionDetail {
                 state.isLoaded = sdkSynchronizer.latestState().syncStatus.isSynced
                 state.latestMinedHeight = sdkSynchronizer.latestState().latestBlockHeight
                 state.requiredTransactionConfirmations = 10
+                let isNoticeOnly = state.isNoticeOnly
                 let txHash = state.id
                 if diskSpaceChecker.hasEnoughFreeSpaceForSync() {
-                    return .merge(
+                    var effects: [Effect<Action>] = [
                         .publisher {
                             sdkSynchronizer.stateStream()
                                 .throttle(for: .seconds(0.2), scheduler: mainQueue, latest: true)
                                 .map(Action.synchronizerStateChanged)
                         }
-                        .cancellable(id: CancelId.timer, cancelInFlight: true),
-                        // Fetch memo and recipient from Rust FFI
-                        .run { send in
-                            let memo = try? await sdkSynchronizer.getTransactionMemo(txHash)
-                            await send(.memoLoaded(memo))
-                        },
-                        .run { send in
-                            let recipient = try? await sdkSynchronizer.getTransactionRecipient(txHash)
-                            await send(.recipientLoaded(recipient))
-                        }
-                    )
+                        .cancellable(id: CancelId.timer, cancelInFlight: true)
+                    ]
+                    if !isNoticeOnly {
+                        effects.append(
+                            .run { send in
+                                let memo = try? await sdkSynchronizer.getTransactionMemo(txHash)
+                                await send(.memoLoaded(memo))
+                            }
+                        )
+                        effects.append(
+                            .run { send in
+                                let recipient = try? await sdkSynchronizer.getTransactionRecipient(txHash)
+                                await send(.recipientLoaded(recipient))
+                            }
+                        )
+                    }
+                    return .merge(effects)
                 } else {
                     return .run { send in
                         await send(.delegate(.handleDiskFull))

@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (ఆప్ట్-ఇన్)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ఆఫ్ (డిఫాల్ట్) padded compact-block ట్రయల్ డిక్రిప్షన్ ఉపయోగించి ప్రతి వాలెట్ చెల్లింపును కనుగొంటుంది. ఆన్ చేసి UnifOMR v3 + streaming Batch PIRకు ఆప్ట్-ఇన్ చేయండి: రెండు వాలెట్‌లు ముందుగా ఈ అదే unifomr lightwalletdలో నమోదు చేయాలి; Nym/Tor ద్వారా ఒకసారి ~30 MiB pooled detection key అప్‌లోడ్ అవుతుంది.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (ఐచ్ఛికం)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ఆఫ్ (డిఫాల్ట్): ప్యాడెడ్ ట్రయల్ డీక్రిప్షన్ drk లేదా మరొక సర్వర్ నుండి పంపిన వాటితో సహా ప్రతి చెల్లింపును కనుగొంటుంది. ఆన్: UnifOMR v4, రద్దీ చైన్ల కోసం రూపొందించబడింది. Nym లేదా Tor ద్వారా రోజుకు ~31.1 MiB సెషన్ కీలను అప్‌లోడ్ చేస్తుంది, కాబట్టి నిశ్శబ్ద చైన్లలో సాధారణ సింక్ కంటే ఎక్కువ మొత్తం ట్రాఫిక్ అవుతుంది. విండోకు గరిష్టంగా 20 సరిపోలికలను అందిస్తుంది మరియు ఎక్కువ వస్తే స్పష్టంగా ఆగిపోతుంది. డైరెక్టరీ గరిష్టంగా 512 ఎంట్రీలను కలిగి ఉంటుంది (తాత్కాలిక పరిమితి); చాట్ పరిచయాలు నేరుగా కీలను పంచుకోవచ్చు. DarkFi చెల్లింపులు పోస్ట్-క్వాంటమ్ కావు.";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "మీరు %@";
 "nighthawk.daoHub.youCanIssue" = "మీరు మరిన్ని జారీ చేయవచ్చు";
 "nighthawk.daoHub.youHave" = "మీ వద్ద %@ %@ ఉన్నాయి.";
-"nighthawk.walletCompanion.shieldedNote" = "బదిలీలు షీల్డ్‌గా ఉంటాయి. ట్రయల్ డిక్రిప్షన్ డిఫాల్ట్. ప్రయోగాత్మక UnifOMRను అధునాతన సెట్టింగ్‌లలో ఎంచుకోవాలి; దీనికి unifomr lightwalletd అవసరం.";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 ఆన్‌లో ఉంది, కాబట్టి ఈ బదిలీలోని ప్రతి కనిపించే అవుట్‌పుట్ అనుకూల సర్వర్‌లో UnifOMR v4 ఉపయోగించే గ్రహీతల కోసం ఒక సూచనను కలిగి ఉంటుంది.";
 "nighthawk.walletCompanion.trialDecrypt" = "ట్రయల్ డిక్రిప్ట్";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "బ్లాక్ %@";
 "nighthawk.walletCompanion.waitingForHeight" = "బ్లాక్ ఎత్తు కోసం వేచి ఉంది";
-"nighthawk.walletCompanion.trialActive" = "UnifOMR బదులు ట్రయల్ డిక్రిప్షన్ చురుకుగా ఉంది.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMRతో సింక్ అయింది.";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 నిలిపివేయబడింది — ట్రయల్ డీక్రిప్షన్ అవసరం";
+"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR v4తో సింక్ అయింది.";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "తర్వాతి దశలు";
 "nighthawk.walletCompanion.copyTxId" = "TxID కాపీ చేయి";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "“%@” క్యూలో ఉంచబడింది. ఈ ఫోన్ క్లియర్‌నెట్ ద్వారా ఫైల్ బైట్లను తీసుకోదు.";
 "nighthawk.chat.errors.fudInvalid" = "ఆ fud:// లింక్ చెల్లుబాటు అయ్యే infohash/ఫైల్‌పేరు కాదు.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "ఈ సంప్రదింపు కార్డ్ సంతకం చెల్లదు. మీ పరిచయస్తుని కొత్త కార్డ్ అడగండి.";
+"nighthawk.walletCompanion.overflowTitle" = "బ్లాక్ %@ వద్ద UnifOMR v4 నిలిపివేయబడింది";
+"nighthawk.walletCompanion.overflowBody" = "ఒకే సింక్ విండోలో (బ్లాక్ %@ నుండి) 20 కంటే ఎక్కువ చెల్లింపులు వచ్చాయి. ఏ నిధులూ తప్పిపోకుండా ఉండేందుకు UnifOMR v4 ఆగిపోయింది. ప్యాడెడ్ ట్రయల్ డీక్రిప్షన్‌కు మారడం ద్వారా అక్కడి నుండి చదవవచ్చు; సర్వర్ ఈ విరామాన్ని మరియు రికవరీ డౌన్‌లోడ్‌ను గమనించగలదు.";
+"nighthawk.walletCompanion.overflowAction" = "ట్రయల్ డీక్రిప్షన్‌కు మారండి";
+"nighthawk.walletCompanion.directoryFull" = "క్లూ-కీ డైరెక్టరీ నిండింది (512 ఎంట్రీలు, తాత్కాలిక పరిమితి). సింక్ కొనసాగుతుంది; Nighthawk పరిచయాలతో చాట్‌లో మీ ప్రైవేట్ పే కీని భాగస్వామ్యం చేయండి.";
+"nighthawk.walletCompanion.clueKeyFailed" = "క్లూ-కీ నమోదు విఫలమైంది — స్వయంచాలకంగా మళ్లీ ప్రయత్నిస్తోంది";
+"nighthawk.chat.shareClueKey" = "ప్రైవేట్ పే కీని భాగస్వామ్యం చేయండి";
+"nighthawk.chat.shareClueKeyNote" = "ఈ కీని పంచుకోవడం ద్వారా ఈ పరిచయం శోధన లేకుండానే ఈ చిరునామాకు UnifOMR v4 చెల్లింపులు పంపగలదు, మరియు మీ చాట్ గుర్తింపు ఆ చెల్లింపు చిరునామాకు లింక్ అవుతుంది.";
+"nighthawk.chat.shareClueKeyQueued" = "ప్రైవేట్ పే కీ డెలివరీ కోసం క్యూలో ఉంచబడింది.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "ఈ పరిచయం వద్ద ఇప్పటికే మీ ప్రస్తుత ప్రైవేట్ పే కీ ఉంది.";
+"nighthawk.chat.paymentNoticeIncoming" = "చెల్లింపు సూచన";
+"nighthawk.chat.paymentNoticeOutgoing" = "చెల్లింపు పంపబడింది";
+"nighthawk.chat.paymentNoticeSent" = "పంపబడింది — నిర్ధారణ కోసం వేచి ఉంది";
+"nighthawk.chat.paymentNoticePending" = "ఆన్-చైన్ నిర్ధారణ కోసం వేచి ఉంది — బ్యాలెన్స్‌లో లేదు";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "ఇంకా కనుగొనబడలేదు — రీస్కాన్ అవసరం కావచ్చు";
+"nighthawk.chat.paymentNoticeVerified" = "ఆన్-చైన్ ధృవీకరించబడింది (బ్లాక్ %@)";
+"nighthawk.chat.paymentNoticeExpired" = "గడువు ముగిసింది — ఆన్-చైన్‌లో కనుగొనబడలేదు";
+"nighthawk.chat.paymentNoticeClaimedTx" = "పంపినవారు పేర్కొన్న లావాదేవీ (ధృవీకరించబడనిది)";
+"nighthawk.chat.paymentNoticeUnreadable" = "చదవలేని చెల్లింపు సూచన";
+"nighthawk.chat.receiptUnverifiedBadge" = "ధృవీకరించబడని చాట్ స్థితి";

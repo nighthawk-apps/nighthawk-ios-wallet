@@ -70,11 +70,12 @@ public struct Home {
         public var selectedTab = Tab.chat
         public var toast: Toast?
 
-        /// Set while Send is open for a private chat: who gets a receipt, and for which address.
+        /// Set while Send is open for a private chat: who gets a receipt or payment notice, and for which address.
         var chatPayment: ChatPayment?
         struct ChatPayment: Equatable {
             let address: String
             let contactLabel: String
+            let supportsWalletFrames: Bool
         }
 
         public var synchronizerFailedToStart = false
@@ -308,7 +309,10 @@ private extension Home {
             return true
         }
         if latestState.confirmedBalance != state.walletInfo.balance
-            || latestState.latestBlockHeight != state.walletInfo.latestMinedHeight {
+            || latestState.latestBlockHeight != state.walletInfo.latestMinedHeight
+            || latestState.scannedHeight != state.walletInfo.synchronizerState.scannedHeight
+            || latestState.omrOverflowHeight != state.walletInfo.synchronizerState.omrOverflowHeight
+            || latestState.clueKeyStatus != state.walletInfo.synchronizerState.clueKeyStatus {
             return true
         }
         return latestState.fallbackReason != state.walletInfo.synchronizerState.fallbackReason
@@ -326,6 +330,7 @@ private extension Home {
             return .none
         }
 
+        let previousScannedHeight = state.walletInfo.synchronizerState.scannedHeight
         let balance = latestState.confirmedBalance
         var showExpectingToast = false
         state.$walletInfo.withLock { info in
@@ -379,9 +384,20 @@ private extension Home {
                 }
             }
             : .none
-        return cancelAutoRetry
-            ? .merge(.cancel(id: CancelId.autoRetry), refreshEffect)
-            : refreshEffect
+        let isReorg = latestState.fallbackReason.caseInsensitiveCompare("Reorg") == .orderedSame
+        let shouldRefreshNotices = !state.chat.paymentNoticeMessagesToRefresh(includeTerminal: isReorg).isEmpty
+            && (latestState.scannedHeight != previousScannedHeight || latestState.syncStatus == .upToDate || isReorg)
+        var effects: [Effect<Action>] = []
+        if cancelAutoRetry {
+            effects.append(.cancel(id: CancelId.autoRetry))
+        }
+        if needsRefresh {
+            effects.append(refreshEffect)
+        }
+        if shouldRefreshNotices {
+            effects.append(.send(.chat(.refreshPaymentNotices(includeTerminal: isReorg))))
+        }
+        return effects.isEmpty ? .none : .merge(effects)
     }
 
     func handleUpdateWalletEvents(

@@ -46,6 +46,9 @@ public struct Wallet {
         }
 
         public var isDisconnectedForAutoRetry: Bool {
+            if walletInfo.synchronizerState.isOmrHalted {
+                return false
+            }
             switch walletInfo.synchronizerStatusSnapshot.syncStatus {
             case .syncing:
                 return false
@@ -121,6 +124,7 @@ public struct Wallet {
         case copyMemo(String)
         case refreshPreferences
         case sendAgainTapped
+        case switchToTrialDecryptionTapped
 
         public enum Delegate: Equatable {
             case scanPaymentRequest
@@ -138,6 +142,7 @@ public struct Wallet {
 
     @Dependency(\.pasteboard) var pasteboard
     @Dependency(\.processInfo) var processInfo
+    @Dependency(\.sdkSynchronizer) var sdkSynchronizer
     @Dependency(\.userStoredPreferences) var userStoredPreferences
 
     public var body: some ReducerOf<Self> {
@@ -170,6 +175,7 @@ public struct Wallet {
             case let .tokenTapped(token):
                 return .send(.delegate(.sendToken(tokenId: token.tokenId)))
             case let .copyTransactionId(id):
+                guard !DarkfiNoticeTransaction.isNoticeId(id) else { return .none }
                 pasteboard.setString(id.redacted)
                 return .none
             case let .copyMemo(memo):
@@ -192,6 +198,10 @@ public struct Wallet {
                 // The net value of a send is the amount plus the fee.
                 let amount = max(abs(event.transaction.drkAmount) - event.transaction.fee, 0)
                 return .send(.delegate(.sendAgain(recipient: recipient, amount: amount)))
+            case .switchToTrialDecryptionTapped:
+                return .run { _ in
+                    sdkSynchronizer.setUnifomrV4Enabled(false)
+                }
             }
         }
     }

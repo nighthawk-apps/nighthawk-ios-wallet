@@ -197,52 +197,57 @@ extension ChatView {
     }
 
     func messageContent(_ message: Chat.State.Message) -> some View {
-        HStack(alignment: .top, spacing: 4) {
+        let isNoticeFrame = ChatWalletFrames.isPaymentNoticeFrame(message.content)
+        return HStack(alignment: .top, spacing: 4) {
             nickGutter(message)
             VStack(alignment: .leading, spacing: 3) {
-                if !ChatPaymentText.isOnlyPayment(message.content) {
-                    Text(chatMessageText(message.content))
-                        .font(StealthTheme.Chat.message)
-                        .lineSpacing(2)
-                        .tracking(0)
-                        .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
-                        .tint(Asset.Colors.Nighthawk.peach.color)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .environment(\.openURL, OpenURLAction { url in
-                            let raw = url.absoluteString
-                            if ChatLinkGuard.isClearnetHttp(raw) {
-                                clearnetURL = raw
-                                return .handled
-                            }
-                            return .systemAction
-                        })
-                        .textSelection(.enabled)
-                        .contextMenu { copyMessageButton(message) }
-                }
-
-                if let offer = FudUri.find(in: message.content) {
-                    Button(L10n.Nighthawk.Chat.queueFile(offer.displayName)) {
-                        store.send(.fudOfferTapped(offer.raw, meshOn: mesh.enabled))
+                if isNoticeFrame {
+                    paymentNoticeCard(for: message)
+                } else {
+                    if !ChatPaymentText.isOnlyPayment(message.content) {
+                        Text(chatMessageText(message.content))
+                            .font(StealthTheme.Chat.message)
+                            .lineSpacing(2)
+                            .tracking(0)
+                            .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                            .tint(Asset.Colors.Nighthawk.peach.color)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .environment(\.openURL, OpenURLAction { url in
+                                let raw = url.absoluteString
+                                if ChatLinkGuard.isClearnetHttp(raw) {
+                                    clearnetURL = raw
+                                    return .handled
+                                }
+                                return .systemAction
+                            })
+                            .textSelection(.enabled)
+                            .contextMenu { copyMessageButton(message) }
                     }
-                    .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 12))
-                    .foregroundColor(Asset.Colors.Nighthawk.peach.color)
-                    .padding(.vertical, 2)
-                }
 
-                if let invoice = PaymentRequestUri.find(in: message.content) {
-                    invoiceCard(invoice, isOwn: message.isOutgoing)
-                        .contextMenu { copyMessageButton(message) }
-                }
-
-                if let receipt = ChatReceiptCodec.parse(message.content) {
-                    receiptCard(receipt)
-                        .contextMenu { copyMessageButton(message) }
-                }
-
-                if let link = ChatLinkGuard.firstClearnet(in: message.content) {
-                    Button(L10n.Nighthawk.Chat.link) { clearnetURL = link }
+                    if let offer = FudUri.find(in: message.content) {
+                        Button(L10n.Nighthawk.Chat.queueFile(offer.displayName)) {
+                            store.send(.fudOfferTapped(offer.raw, meshOn: mesh.enabled))
+                        }
                         .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 12))
                         .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                        .padding(.vertical, 2)
+                    }
+
+                    if let invoice = PaymentRequestUri.find(in: message.content) {
+                        invoiceCard(invoice, isOwn: message.isOutgoing)
+                            .contextMenu { copyMessageButton(message) }
+                    }
+
+                    if let receipt = ChatReceiptCodec.parse(message.content) {
+                        receiptCard(receipt)
+                            .contextMenu { copyMessageButton(message) }
+                    }
+
+                    if let link = ChatLinkGuard.firstClearnet(in: message.content) {
+                        Button(L10n.Nighthawk.Chat.link) { clearnetURL = link }
+                            .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 12))
+                            .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                    }
                 }
 
                 if let delivery = ChatDeliveryLabel.from(
@@ -347,6 +352,9 @@ extension ChatView {
             Text(title)
                 .font(.custom(FontFamily.DejaVuSansMono.bold.name, size: 12))
                 .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+            Text(L10n.Nighthawk.Chat.receiptUnverifiedBadge)
+                .font(StealthTheme.Chat.meta)
+                .foregroundColor(Asset.Colors.Nighthawk.textMuted.color)
             Text("\(live.amount) DRK → \(live.address)")
                 .font(StealthTheme.Chat.meta)
                 .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)

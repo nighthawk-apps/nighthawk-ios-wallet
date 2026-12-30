@@ -92,6 +92,10 @@ public enum NighthawkContactStore {
             || (existingByNhId?.ratchetCapable ?? false)
             || (existingByNick?.ratchetCapable ?? false)
             || (existingByAddr?.ratchetCapable ?? false)
+        let resolvedVerified = contact.signatureVerified
+            || (existingByNhId?.signatureVerified ?? false)
+            || (existingByNick?.signatureVerified ?? false)
+            || (existingByAddr?.signatureVerified ?? false)
         let id = !resolvedNick.isEmpty
             ? resolvedNick.lowercased()
             : (resolvedAddr ?? resolvedNhId ?? resolvedDm)
@@ -110,7 +114,8 @@ public enum NighthawkContactStore {
                 ratchetCapable: resolvedRatchet,
                 nhId: resolvedNhId,
                 dmEpoch: resolvedEpoch,
-                capabilities: resolvedCapabilities
+                capabilities: resolvedCapabilities,
+                signatureVerified: resolvedVerified
             ),
             at: 0
         )
@@ -146,6 +151,7 @@ public enum NighthawkContactStore {
         var nhId: String?
         var dmEpoch: UInt64?
         var capabilities: [String]
+        var signatureVerified: Bool
 
         var contact: NighthawkContact {
             NighthawkContact(
@@ -156,7 +162,8 @@ public enum NighthawkContactStore {
                 ratchetCapable: ratchetCapable,
                 nhId: nhId,
                 dmEpoch: dmEpoch,
-                capabilities: capabilities
+                capabilities: capabilities,
+                signatureVerified: signatureVerified
             )
         }
 
@@ -169,10 +176,11 @@ public enum NighthawkContactStore {
             nhId = contact.nhId
             dmEpoch = contact.dmEpoch
             capabilities = contact.capabilities
+            signatureVerified = contact.signatureVerified
         }
 
         enum CodingKeys: String, CodingKey {
-            case id, nickname, dmPublicKey, walletAddress, ratchetCapable, nhId, dmEpoch, capabilities
+            case id, nickname, dmPublicKey, walletAddress, ratchetCapable, nhId, dmEpoch, capabilities, signatureVerified
         }
 
         init(from decoder: Decoder) throws {
@@ -185,6 +193,7 @@ public enum NighthawkContactStore {
             nhId = try container.decodeIfPresent(String.self, forKey: .nhId)
             dmEpoch = try container.decodeIfPresent(UInt64.self, forKey: .dmEpoch)
             capabilities = try container.decodeIfPresent([String].self, forKey: .capabilities) ?? []
+            signatureVerified = try container.decodeIfPresent(Bool.self, forKey: .signatureVerified) ?? false
         }
     }
 

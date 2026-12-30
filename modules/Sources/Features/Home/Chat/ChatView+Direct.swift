@@ -150,7 +150,13 @@ extension ChatView {
                 }
 
                 if let lastMsg = convo?.lastMessageText {
-                    Text(lastMsg)
+                    let lastOutgoing = store.dmMessages[contact.id]?.last?.isOutgoing == true
+                    let displayLast = ChatWalletFrames.isPaymentNoticeFrame(lastMsg)
+                        ? (lastOutgoing
+                            ? L10n.Nighthawk.Chat.paymentNoticeOutgoing
+                            : L10n.Nighthawk.Chat.paymentNoticeIncoming)
+                        : lastMsg
+                    Text(displayLast)
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
                         .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                         .lineLimit(1)
@@ -289,6 +295,25 @@ extension ChatView {
                                     .foregroundColor(StealthTheme.Colors.primary)
                             }
                             .padding(.top, 4)
+                        }
+
+                        if contact.supportsWalletFrames {
+                            Button {
+                                confirmsShareClueKey = true
+                            } label: {
+                                Label(L10n.Nighthawk.Chat.shareClueKey, systemImage: "key.horizontal")
+                                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
+                                    .foregroundColor(StealthTheme.Colors.primary)
+                            }
+                            .padding(.top, 4)
+                            .alert(L10n.Nighthawk.Chat.shareClueKey, isPresented: $confirmsShareClueKey) {
+                                Button(L10n.Nighthawk.Chat.shareClueKey) {
+                                    store.send(.shareClueKeyConfirmed(contact))
+                                }
+                                Button(L10n.General.cancel, role: .cancel) {}
+                            } message: {
+                                Text(L10n.Nighthawk.Chat.shareClueKeyNote)
+                            }
                         }
 
                         Divider()

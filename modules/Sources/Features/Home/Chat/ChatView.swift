@@ -31,6 +31,7 @@ struct ChatView: View {
     @State var payMemo = ""
     @State var payAddress = ""
     @State var showContactInfo = false
+    @State var confirmsShareClueKey = false
     @State var confirmsDeleteThread = false
     @State var permissionAlertMessage: String?
     @State var isPageVisible = false
@@ -56,6 +57,15 @@ struct ChatView: View {
                     .padding(12)
                     .background(Asset.Colors.Nighthawk.navy.color)
                     .onTapGesture { store.send(.dismissFudNotice) }
+            }
+            if let feedback = store.walletFrameFeedback {
+                Text(feedback)
+                    .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
+                    .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(Asset.Colors.Nighthawk.navy.color)
+                    .onTapGesture { store.send(.dismissWalletFrameFeedback) }
             }
 
             if store.connectionState == .disconnected || store.connectionState == .error,

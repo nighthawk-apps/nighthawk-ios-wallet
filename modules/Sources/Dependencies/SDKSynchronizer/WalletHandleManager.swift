@@ -14,18 +14,34 @@ import Utils
 import WalletStorage
 
 public enum WalletSyncPrivacy {
-    public static let strictOmrKey = "nighthawk.strictOmrOnly"
+    public static let unifOmrV4Key = "nighthawk.unifOmrV4"
+    private static let legacyStrictOmrKey = "nighthawk.strictOmrOnly"
 
-    public static var strictOmrOnly: Bool {
-        if UserDefaults.standard.object(forKey: strictOmrKey) == nil {
-            return false
+    public static func purgeLegacyKey(defaults: UserDefaults = .standard) {
+        if defaults.object(forKey: legacyStrictOmrKey) != nil {
+            defaults.removeObject(forKey: legacyStrictOmrKey)
         }
-        return UserDefaults.standard.bool(forKey: strictOmrKey)
     }
 
-    public static func setStrictOmrOnly(_ strict: Bool) {
-        UserDefaults.standard.set(strict, forKey: strictOmrKey)
-        WalletHandleManager.shared.handle?.setStrictOmrOnly(strict: strict)
+    public static var unifOmrV4Enabled: Bool {
+        unifOmrV4Enabled(defaults: .standard)
+    }
+
+    public static func unifOmrV4Enabled(defaults: UserDefaults) -> Bool {
+        purgeLegacyKey(defaults: defaults)
+        guard defaults.object(forKey: unifOmrV4Key) != nil else {
+            return false
+        }
+        return defaults.bool(forKey: unifOmrV4Key)
+    }
+
+    public static func setUnifomrV4Enabled(_ enabled: Bool, defaults: UserDefaults = .standard) {
+        purgeLegacyKey(defaults: defaults)
+        defaults.set(enabled, forKey: unifOmrV4Key)
+        if defaults === UserDefaults.standard {
+            WalletHandleManager.shared.handle?.setUnifomrV4Enabled(enabled: enabled)
+            WalletHandleManager.shared.handle?.syncNow()
+        }
     }
 }
 
@@ -130,7 +146,9 @@ public final class WalletHandleManager: @unchecked Sendable {
             fallbackUserMessage: prev.fallbackUserMessage,
             lightwalletdConnected: false,
             lightStatusMessage: prev.lightStatusMessage,
-            scannedHeight: prev.scannedHeight
+            scannedHeight: prev.scannedHeight,
+            omrOverflowHeight: prev.omrOverflowHeight,
+            clueKeyStatus: prev.clueKeyStatus
         ))
         WalletNetworkWarmStart.startIfNeeded()
 
@@ -155,6 +173,7 @@ public final class WalletHandleManager: @unchecked Sendable {
         lastPreparedBirthday = birthday
 
         let (walletDbPath, cachePath) = try {
+            WalletSyncPrivacy.purgeLegacyKey()
             let words = try Self.parseMnemonicWords(from: seed)
             let conn = try Self.resolveConnectionConfig()
             let paths = Self.prepareStoragePaths(mode: mode, releasing: &_handle)
@@ -172,7 +191,7 @@ public final class WalletHandleManager: @unchecked Sendable {
                 useNym: conn.nymForWallet,
                 nymSocksPort: conn.nymSocksPort,
                 darkfidRpcUrl: nil,
-                strictOmrOnly: WalletSyncPrivacy.strictOmrOnly
+                unifomrV4Enabled: WalletSyncPrivacy.unifOmrV4Enabled
             )
 
             _handle = try Self.openHandleWithRecovery(
@@ -220,7 +239,9 @@ public final class WalletHandleManager: @unchecked Sendable {
                 fallbackUserMessage: prev.fallbackUserMessage,
                 lightwalletdConnected: false,
                 lightStatusMessage: prev.lightStatusMessage,
-                scannedHeight: prev.scannedHeight
+                scannedHeight: prev.scannedHeight,
+                omrOverflowHeight: prev.omrOverflowHeight,
+                clueKeyStatus: prev.clueKeyStatus
             ))
         } else {
             updateState(SynchronizerState(
@@ -299,7 +320,7 @@ extension WalletHandleManager {
                 ? Float(scanned) / Float(max(tip, 1))
                 : 0.05
             return .syncing(progress: progress)
-        case "disconnected", "degraded":
+        case "disconnected":
             return .unprepared
         case "stopped":
             return .stopped
@@ -351,7 +372,9 @@ extension WalletHandleManager {
             fallbackUserMessage: light.fallbackUserMessage,
             lightwalletdConnected: connected,
             lightStatusMessage: light.statusMessage,
-            scannedHeight: scanned
+            scannedHeight: scanned,
+            omrOverflowHeight: light.omrOverflowHeight,
+            clueKeyStatus: DarkfiClueKeyStatus(light.clueKeyStatus)
         )
         guard next.confirmedBalance != prev.confirmedBalance
             || next.latestBlockHeight != prev.latestBlockHeight
@@ -361,7 +384,9 @@ extension WalletHandleManager {
             || next.activeSyncMethod != prev.activeSyncMethod
             || next.lightStatusMessage != prev.lightStatusMessage
             || next.fallbackReason != prev.fallbackReason
-            || next.fallbackUserMessage != prev.fallbackUserMessage else {
+            || next.fallbackUserMessage != prev.fallbackUserMessage
+            || next.omrOverflowHeight != prev.omrOverflowHeight
+            || next.clueKeyStatus != prev.clueKeyStatus else {
             return
         }
         updateState(next)

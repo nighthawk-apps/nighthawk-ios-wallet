@@ -265,8 +265,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (ऑप्ट-इन)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "बंद (डिफ़ॉल्ट) padded compact-block ट्रायल डिक्रिप्शन का उपयोग करता है ताकि हर वॉलेट भुगतान मिले। चालू करने पर UnifOMR v3 + streaming Batch PIR में ऑप्ट-इन करें: दोनों वॉलेट को पहले इसी unifomr lightwalletd पर पंजीकरण करना होगा, और Nym/Tor से एक बार ~30 MiB pooled detection key अपलोड होती है।";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (ਚੋਣਵਾਂ)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ਬੰਦ (ਡਿਫੌਲਟ): ਪੈਡਡ ਟ੍ਰਾਇਲ ਡੀਕ੍ਰਿਪਸ਼ਨ drk ਜਾਂ ਕਿਸੇ ਹੋਰ ਸਰਵਰ ਤੋਂ ਭੇਜੇ ਭੁਗਤਾਨਾਂ ਸਮੇਤ ਹਰ ਭੁਗਤਾਨ ਲੱਭਦੀ ਹੈ। ਚਾਲੂ: UnifOMR v4, ਰੁਝੇਵਿਆਂ ਵਾਲੀਆਂ ਚੇਨਾਂ ਲਈ ਬਣਾਈ ਗਈ। Nym ਜਾਂ Tor ਰਾਹੀਂ ਰੋਜ਼ਾਨਾ ~31.1 MiB ਸੈਸ਼ਨ ਕੀ ਅੱਪਲੋਡ ਕਰਦੀ ਹੈ, ਇਸ ਲਈ ਸ਼ਾਂਤ ਚੇਨਾਂ 'ਤੇ ਆਮ ਸਿੰਕ ਨਾਲੋਂ ਵੱਧ ਕੁੱਲ ਟ੍ਰੈਫਿਕ ਲੱਗਦਾ ਹੈ। ਪ੍ਰਤੀ ਵਿੰਡੋ ਵੱਧ ਤੋਂ ਵੱਧ 20 ਮੇਲ ਵਾਪਸ ਕਰਦੀ ਹੈ ਅਤੇ ਵੱਧ ਆਉਣ 'ਤੇ ਸਪੱਸ਼ਟ ਤੌਰ 'ਤੇ ਰੁਕ ਜਾਂਦੀ ਹੈ। ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ 512 ਐਂਟਰੀਆਂ ਹੁੰਦੀਆਂ ਹਨ (ਅਸਥਾਈ ਸੀਮਾ); ਚੈਟ ਸੰਪਰਕ ਸਿੱਧੀਆਂ ਕੀ ਸਾਂਝੀਆਂ ਕਰ ਸਕਦੇ ਹਨ। DarkFi ਭੁਗਤਾਨ ਪੋਸਟ-ਕੁਆਂਟਮ ਨਹੀਂ ਹਨ।";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "ਤੁਸੀਂ %@ ਸਕਦੇ ਹੋ";
 "nighthawk.daoHub.youCanIssue" = "ਤੁਸੀਂ ਹੋਰ ਜਾਰੀ ਕਰ ਸਕਦੇ ਹੋ";
 "nighthawk.daoHub.youHave" = "ਤੁਹਾਡੇ ਕੋਲ %@ %@ ਹਨ।";
-"nighthawk.walletCompanion.shieldedNote" = "ਟ੍ਰਾਂਸਫ਼ਰ ਗੁਪਤ ਰਹਿੰਦੇ ਹਨ। ਟ੍ਰਾਇਲ ਡਿਕ੍ਰਿਪਸ਼ਨ ਮੂਲ ਰੂਪ ਵਿੱਚ ਚਾਲੂ ਹੈ। ਪ੍ਰਯੋਗਾਤਮਕ UnifOMR ਉੱਨਤ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਚੋਣਵਾਂ ਹੈ ਅਤੇ ਇਸ ਲਈ unifomr lightwalletd ਚਾਹੀਦਾ ਹੈ।";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 ਚਾਲੂ ਹੈ, ਇਸ ਲਈ ਇਸ ਟ੍ਰਾਂਸਫਰ ਦੇ ਹਰ ਦਿਸਦੇ ਆਉਟਪੁੱਟ ਵਿੱਚ ਇੱਕ ਅਨੁਕੂਲ ਸਰਵਰ ਉੱਤੇ UnifOMR v4 ਵਰਤਣ ਵਾਲੇ ਪ੍ਰਾਪਤਕਰਤਾਵਾਂ ਲਈ ਇੱਕ ਸੰਕੇਤ ਹੁੰਦਾ ਹੈ।";
 "nighthawk.walletCompanion.trialDecrypt" = "ਟ੍ਰਾਇਲ ਡਿਕ੍ਰਿਪਟ";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "ਬਲਾਕ %@";
 "nighthawk.walletCompanion.waitingForHeight" = "ਬਲਾਕ ਹਾਈਟ ਦੀ ਉਡੀਕ";
-"nighthawk.walletCompanion.trialActive" = "UnifOMR ਦੀ ਥਾਂ ਟ੍ਰਾਇਲ ਡਿਕ੍ਰਿਪਸ਼ਨ ਚਾਲੂ ਹੈ।";
-"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR ਨਾਲ ਸਿੰਕ ਹੋ ਗਿਆ।";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 ਰੁਕਿਆ ਹੋਇਆ — ਟ੍ਰਾਇਲ ਡੀਕ੍ਰਿਪਸ਼ਨ ਲੋੜੀਂਦੀ ਹੈ";
+"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR v4 ਨਾਲ ਸਿੰਕ ਹੋ ਗਿਆ।";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "ਅਗਲੇ ਕਦਮ";
 "nighthawk.walletCompanion.copyTxId" = "TxID ਕਾਪੀ ਕਰੋ";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "“%@” ਕਤਾਰਬੱਧ ਹੋ ਗਿਆ। ਇਹ ਫ਼ੋਨ ਕਲੀਅਰਨੈੱਟ ਰਾਹੀਂ ਫ਼ਾਈਲ ਬਾਈਟ ਨਹੀਂ ਲਵੇਗਾ।";
 "nighthawk.chat.errors.fudInvalid" = "ਉਹ fud:// ਲਿੰਕ ਵੈਧ infohash/ਫ਼ਾਈਲਨਾਮ ਨਹੀਂ ਹੈ।";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "ਇਸ ਸੰਪਰਕ ਕਾਰਡ ਦੇ ਦਸਤਖ਼ਤ ਵੈਧ ਨਹੀਂ ਹਨ। ਆਪਣੇ ਸੰਪਰਕ ਤੋਂ ਨਵਾਂ ਕਾਰਡ ਮੰਗੋ।";
+"nighthawk.walletCompanion.overflowTitle" = "ਬਲਾਕ %@ 'ਤੇ UnifOMR v4 ਰੁਕਿਆ";
+"nighthawk.walletCompanion.overflowBody" = "ਇੱਕ ਸਿੰਕ ਵਿੰਡੋ (ਬਲਾਕ %@ ਤੋਂ ਸ਼ੁਰੂ) ਵਿੱਚ 20 ਤੋਂ ਵੱਧ ਭੁਗਤਾਨ ਆਏ। ਕੋਈ ਫੰਡ ਨਾ ਛੁੱਟੇ ਇਸ ਲਈ UnifOMR v4 ਰੁਕ ਗਿਆ। ਪੈਡਡ ਟ੍ਰਾਇਲ ਡੀਕ੍ਰਿਪਸ਼ਨ 'ਤੇ ਜਾਣ ਨਾਲ ਉੱਥੋਂ ਅੱਗੇ ਪੜ੍ਹਿਆ ਜਾਵੇਗਾ; ਸਰਵਰ ਇਸ ਰੁਕਾਵਟ ਅਤੇ ਰਿਕਵਰੀ ਡਾਊਨਲੋਡ ਨੂੰ ਦੇਖ ਸਕਦਾ ਹੈ।";
+"nighthawk.walletCompanion.overflowAction" = "ਟ੍ਰਾਇਲ ਡੀਕ੍ਰਿਪਸ਼ਨ 'ਤੇ ਜਾਓ";
+"nighthawk.walletCompanion.directoryFull" = "ਕਲੂ-ਕੀ ਡਾਇਰੈਕਟਰੀ ਭਰ ਗਈ ਹੈ (512 ਐਂਟਰੀਆਂ, ਅਸਥਾਈ ਸੀਮਾ)। ਸਿੰਕ ਚੱਲਦਾ ਰਹੇਗਾ; Nighthawk ਸੰਪਰਕਾਂ ਨਾਲ ਚੈਟ ਵਿੱਚ ਆਪਣੀ ਨਿੱਜੀ ਪੇ ਕੀ ਸਾਂਝੀ ਕਰੋ।";
+"nighthawk.walletCompanion.clueKeyFailed" = "ਕਲੂ-ਕੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਅਸਫਲ — ਆਪਣੇ ਆਪ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਹੋ ਰਹੀ ਹੈ";
+"nighthawk.chat.shareClueKey" = "ਨਿੱਜੀ ਪੇ ਕੀ ਸਾਂਝੀ ਕਰੋ";
+"nighthawk.chat.shareClueKeyNote" = "ਇਹ ਕੀ ਸਾਂਝੀ ਕਰਨ ਨਾਲ ਇਹ ਸੰਪਰਕ ਬਿਨਾਂ ਖੋਜ ਕੀਤੇ ਇਸ ਪਤੇ 'ਤੇ UnifOMR v4 ਭੁਗਤਾਨ ਭੇਜ ਸਕਦਾ ਹੈ, ਅਤੇ ਤੁਹਾਡੀ ਚੈਟ ਪਛਾਣ ਉਸ ਭੁਗਤਾਨ ਪਤੇ ਨਾਲ ਜੁੜ ਜਾਂਦੀ ਹੈ।";
+"nighthawk.chat.shareClueKeyQueued" = "ਨਿੱਜੀ ਪੇ ਕੀ ਭੇਜਣ ਲਈ ਕਤਾਰ ਵਿੱਚ ਹੈ।";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "ਇਸ ਸੰਪਰਕ ਕੋਲ ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਨਿੱਜੀ ਪੇ ਕੀ ਪਹਿਲਾਂ ਹੀ ਹੈ।";
+"nighthawk.chat.paymentNoticeIncoming" = "ਭੁਗਤਾਨ ਸੂਚਨਾ";
+"nighthawk.chat.paymentNoticeOutgoing" = "ਭੁਗਤਾਨ ਭੇਜਿਆ ਗਿਆ";
+"nighthawk.chat.paymentNoticeSent" = "ਭੇਜਿਆ ਗਿਆ — ਪੁਸ਼ਟੀ ਦੀ ਉਡੀਕ";
+"nighthawk.chat.paymentNoticePending" = "ਔਨ-ਚੇਨ ਪੁਸ਼ਟੀ ਦੀ ਉਡੀਕ — ਬੈਲੇਂਸ ਵਿੱਚ ਨਹੀਂ";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "ਅਜੇ ਨਹੀਂ ਮਿਲਿਆ — ਰੀਸਕੈਨ ਦੀ ਲੋੜ ਹੋ ਸਕਦੀ ਹੈ";
+"nighthawk.chat.paymentNoticeVerified" = "ਔਨ-ਚੇਨ ਪ੍ਰਮਾਣਿਤ (ਬਲਾਕ %@)";
+"nighthawk.chat.paymentNoticeExpired" = "ਮਿਆਦ ਪੁੱਗੀ — ਔਨ-ਚੇਨ ਨਹੀਂ ਮਿਲਿਆ";
+"nighthawk.chat.paymentNoticeClaimedTx" = "ਭੇਜਣ ਵਾਲੇ ਵੱਲੋਂ ਦੱਸਿਆ ਲੈਣ-ਦੇਣ (ਅਪ੍ਰਮਾਣਿਤ)";
+"nighthawk.chat.paymentNoticeUnreadable" = "ਨਾ-ਪੜ੍ਹਨਯੋਗ ਭੁਗਤਾਨ ਸੂਚਨਾ";
+"nighthawk.chat.receiptUnverifiedBadge" = "ਅਪ੍ਰਮਾਣਿਤ ਚੈਟ ਸਥਿਤੀ";

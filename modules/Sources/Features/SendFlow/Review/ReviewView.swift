@@ -25,6 +25,14 @@ public struct ReviewView: View {
                 lineItems: store.transactionLineItems(with: store.tokenName)
             )
 
+            if store.syncMethod == .unifOmr {
+                Text(L10n.Nighthawk.WalletCompanion.shieldedNote)
+                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                    .multilineTextAlignment(.leading)
+                    .padding(.horizontal, 25)
+                    .padding(.bottom, 12)
+            }
+
             Button(
                 store.tokenName == "DRK" ? L10n.Nighthawk.TransferTab.Review.send : L10n.General.send,
                 action: { store.send(.sendDrkTapped) }

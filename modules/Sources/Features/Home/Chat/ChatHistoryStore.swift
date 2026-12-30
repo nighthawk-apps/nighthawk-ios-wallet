@@ -1,4 +1,5 @@
 import Foundation
+import Models
 
 /// Capped on-disk chat history (AES-GCM encrypted at rest) so a reconnect does not wipe the thread.
 public enum ChatHistoryStore {
@@ -66,11 +67,15 @@ public enum ChatHistoryStore {
         guard case let .readable(data?) = contents, let model = decode(data) else {
             return Snapshot(channels: [:], dms: [:], ids: [], readMarks: [:])
         }
-        let channels = model.channels.mapValues { $0.map(message).filter { !NhCallSignal.isCall($0.content) } }
-        let dms = model.dms.mapValues { $0.map(message).filter { !NhCallSignal.isCall($0.content) } }
+        let channels = model.channels.mapValues {
+            $0.map(message).filter { !NhCallSignal.isCall($0.content) && !ChatWalletFrames.isClueKeyFrame($0.content) }
+        }
+        let dms = model.dms.mapValues {
+            $0.map(message).filter { !NhCallSignal.isCall($0.content) && !ChatWalletFrames.isClueKeyFrame($0.content) }
+        }
         var ids = Set<String>()
-        for lines in channels.values { ids.formUnion(lines.map(\.id)) }
-        for lines in dms.values { ids.formUnion(lines.map(\.id)) }
+        for lines in channels.values { ids.formUnion(lines.map { ChatWalletFrames.canonicalDedupEventId($0.id) }) }
+        for lines in dms.values { ids.formUnion(lines.map { ChatWalletFrames.canonicalDedupEventId($0.id) }) }
         return Snapshot(channels: channels, dms: dms, ids: ids, readMarks: model.readMarks ?? [:])
     }
 
@@ -158,7 +163,11 @@ public enum ChatHistoryStore {
     }
 
     private static func trimmed(_ messages: [Chat.State.Message]) -> [Line] {
-        Array(messages.filter { !NhCallSignal.isCall($0.content) }.suffix(maxPerThread)).map(line)
+        Array(
+            messages.filter {
+                !NhCallSignal.isCall($0.content) && !ChatWalletFrames.isClueKeyFrame($0.content)
+            }.suffix(maxPerThread)
+        ).map(line)
     }
 
     public static func clearAll() {

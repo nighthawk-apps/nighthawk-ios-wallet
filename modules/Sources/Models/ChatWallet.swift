@@ -2,6 +2,7 @@ import CryptoKit
 import DarkfiCore
 import Foundation
 import Generated
+import Utils
 
 /// Delivery of an outgoing chat line.
 public enum ChatDeliveryState: String, Equatable {
@@ -30,6 +31,7 @@ public struct NighthawkContact: Equatable, Identifiable {
     public var nhId: String?
     public var dmEpoch: UInt64?
     public var capabilities: [String]
+    public var signatureVerified: Bool
 
     public init(
         id: String,
@@ -39,7 +41,8 @@ public struct NighthawkContact: Equatable, Identifiable {
         ratchetCapable: Bool = false,
         nhId: String? = nil,
         dmEpoch: UInt64? = nil,
-        capabilities: [String] = []
+        capabilities: [String] = [],
+        signatureVerified: Bool = false
     ) {
         self.id = id
         self.nickname = nickname
@@ -49,6 +52,7 @@ public struct NighthawkContact: Equatable, Identifiable {
         self.nhId = nhId
         self.dmEpoch = dmEpoch
         self.capabilities = capabilities
+        self.signatureVerified = signatureVerified
     }
 }
 
@@ -137,7 +141,8 @@ public enum NighthawkContacts {
             ratchetCapable: verified && card.ratchetCapable,
             nhId: nhId,
             dmEpoch: verified ? card.dmEpoch : nil,
-            capabilities: verified ? card.capabilities : ["dm"]
+            capabilities: verified ? card.capabilities : ["dm"],
+            signatureVerified: verified
         )
     }
 
@@ -196,9 +201,58 @@ public struct ChatReceipt: Equatable, Codable {
     }
 }
 
+public enum ChatWalletFrames {
+    public static let clueKeyPrefix = "NHCLUE1:"
+    public static let paymentNoticePrefix = "NHPAY1:"
+    private static let nativeDrkTokenId = "241vANigf1Cy3ytjM1KHXiVECxgxdK4yApddL8KcLssb"
+
+    public static func isClueKeyFrame(_ text: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix(clueKeyPrefix)
+    }
+
+    public static func isPaymentNoticeFrame(_ text: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix(paymentNoticePrefix)
+    }
+
+    public static func isReservedWalletFrame(_ text: String) -> Bool {
+        isClueKeyFrame(text) || isPaymentNoticeFrame(text)
+    }
+
+    /// Lowercases `nhmsg:` event IDs so immediate local echoes and replays deduplicate identically.
+    public static func canonicalDedupEventId(_ eventId: String) -> String {
+        let trimmed = eventId.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.lowercased().hasPrefix(ChatDeliveryLabel.ackedPrefix) {
+            return trimmed.lowercased()
+        }
+        return trimmed
+    }
+
+    public static func formatNoticeAmount(_ notice: DarkfiPaymentNotice) -> String {
+        let divisor = NSDecimalNumber(decimal: pow(10, drkDisplayDecimals))
+        let value = NSDecimalNumber(value: notice.valueAtomic).dividing(by: divisor)
+        let formatter = NumberFormatter()
+        formatter.maximumFractionDigits = drkDisplayDecimals
+        formatter.minimumFractionDigits = 0
+        formatter.numberStyle = .decimal
+        let amountText = formatter.string(from: value) ?? "0"
+        let trimmedLabel = notice.tokenLabel?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let rawToken = notice.tokenId.trimmingCharacters(in: .whitespacesAndNewlines)
+        let unit: String
+        if let trimmedLabel, !trimmedLabel.isEmpty {
+            unit = trimmedLabel
+        } else if rawToken.isEmpty || rawToken == nativeDrkTokenId || rawToken.caseInsensitiveCompare("DRK") == .orderedSame {
+            unit = "DRK"
+        } else {
+            unit = "\(rawToken.prefix(8))…"
+        }
+        return "\(amountText) \(unit)"
+    }
+}
+
 public enum ChatPaymentText {
-    /// True when a payment card says all of `text`, so the raw link or receipt line need not be shown.
+    /// True when a payment card says all of `text`, so the raw link, notice, or receipt line need not be shown.
     public static func isOnlyPayment(_ text: String) -> Bool {
+        if ChatWalletFrames.isPaymentNoticeFrame(text) { return true }
         if ChatReceiptCodec.parse(text) != nil { return true }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return !trimmed.contains(where: \.isWhitespace) && PaymentRequestUri.find(in: trimmed) != nil

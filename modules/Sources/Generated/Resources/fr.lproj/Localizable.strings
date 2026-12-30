@@ -385,13 +385,13 @@
 "nighthawk.daoHub.walletStopped" = "La synchro du portefeuille est arrêtée. Reprenez-la dans l'onglet Portefeuille, puis rouvrez DAO Hub.";
 "nighthawk.daoHub.walletSyncing" = "La synchro du portefeuille est encore en cours. Rouvrez DAO Hub une fois votre portefeuille à jour.";
 "nighthawk.daoHub.walletSyncFailed" = "Échec de la synchro du portefeuille : %@";
-"nighthawk.walletCompanion.shieldedNote" = "Les transferts restent protégés. Le déchiffrement d'essai est le mode par défaut. UnifOMR, encore expérimental, se choisit dans les réglages avancés et nécessite un lightwalletd unifomr.";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 est activé : chaque sortie visible de ce transfert contient un indice pour les destinataires utilisant UnifOMR v4 sur un serveur compatible.";
 "nighthawk.walletCompanion.trialDecrypt" = "Déchiffrement d'essai";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "Bloc %@";
 "nighthawk.walletCompanion.waitingForHeight" = "En attente d'une hauteur de bloc";
-"nighthawk.walletCompanion.trialActive" = "Le déchiffrement d'essai est actif à la place d'UnifOMR.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "Synchronisé avec UnifOMR.";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 en pause — déchiffrement d'essai requis";
+"nighthawk.walletCompanion.syncedUnifOmr" = "Synchronisé avec UnifOMR v4.";
 "nighthawk.walletCompanion.receive" = "Recevoir";
 "nighthawk.walletCompanion.nextSteps" = "Étapes suivantes";
 "nighthawk.walletCompanion.copyTxId" = "Copier le TxID";
@@ -463,8 +463,8 @@
 // Settings - Advanced (Mesh & UnifOMR)
 "nighthawk.settingsTab.advanced.mesh.title" = "Maillage à proximité";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "Permet de relayer DarkIRC avec les téléphones Nighthawk à proximité, par Bluetooth. Le partage d'Internet reste désactivé.";
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Désactivé (par défaut) utilise le déchiffrement d'essai des blocs compacts rembourrés pour que chaque paiement du portefeuille soit trouvé. Activez pour opter pour UnifOMR v3 + streaming Batch PIR : les deux portefeuilles doivent d'abord s'enregistrer sur ce même unifomr lightwalletd ; il téléverse une fois une clé de détection groupée d'environ ~30 MiB via Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (optionnel)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Désactivé (défaut) : le déchiffrement d'essai rembourré trouve chaque paiement, y compris ceux venant de drk ou d'un autre serveur. Activé : UnifOMR v4, conçu pour les chaînes chargées. Téléverse ~31.1 MiB de clés de session par jour via Nym ou Tor : sur une chaîne calme, le trafic total est donc supérieur à la synchronisation normale. Renvoie jusqu'à 20 correspondances par fenêtre et se met visiblement en pause s'il y en a davantage. L'annuaire contient jusqu'à 512 entrées (limite temporaire) ; les contacts du chat peuvent partager leurs clés directement. Les paiements DarkFi ne sont pas post-quantiques.";
 
 // Settings - Change Server (TLS, Presets, Port warning)
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 ou 127.0.0.1:9067";
@@ -968,3 +968,22 @@
 "nighthawk.chat.errors.fudQueued" = "« %@ » est en file. Ce téléphone ne récupérera pas les octets du fichier via le clearnet.";
 "nighthawk.chat.errors.fudInvalid" = "Ce lien fud:// n'est pas un infohash ou un nom de fichier valide.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "La signature de cette carte de contact n’est pas valide. Demandez une nouvelle carte à votre contact.";
+"nighthawk.walletCompanion.overflowTitle" = "UnifOMR v4 en pause au bloc %@";
+"nighthawk.walletCompanion.overflowBody" = "Plus de 20 paiements sont arrivés dans une même fenêtre de synchronisation (à partir du bloc %@). UnifOMR v4 s'est arrêté pour qu'aucun fonds ne soit manqué. Passer au déchiffrement d'essai rembourré permet de lire la suite depuis ce point ; le serveur peut observer la pause et le téléchargement de récupération.";
+"nighthawk.walletCompanion.overflowAction" = "Passer au déchiffrement d'essai";
+"nighthawk.walletCompanion.directoryFull" = "L'annuaire de clés d'indice est plein (512 entrées, limite temporaire). La synchronisation continue ; partagez votre clé de paiement privée dans le chat avec vos contacts Nighthawk.";
+"nighthawk.walletCompanion.clueKeyFailed" = "Échec de l'enregistrement de la clé d'indice — nouvelle tentative automatique";
+"nighthawk.chat.shareClueKey" = "Partager la clé de paiement privée";
+"nighthawk.chat.shareClueKeyNote" = "Partager cette clé permet à ce contact d'envoyer des paiements UnifOMR v4 à cette adresse sans la rechercher dans l'annuaire, et relie votre identité de chat à cette adresse de paiement.";
+"nighthawk.chat.shareClueKeyQueued" = "Clé de paiement privée mise en file d'envoi.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "Ce contact possède déjà votre clé de paiement privée actuelle.";
+"nighthawk.chat.paymentNoticeIncoming" = "Avis de paiement";
+"nighthawk.chat.paymentNoticeOutgoing" = "Paiement envoyé";
+"nighthawk.chat.paymentNoticeSent" = "Envoyé — en attente de confirmation";
+"nighthawk.chat.paymentNoticePending" = "En attente de confirmation sur la chaîne — hors solde";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "Pas encore trouvé — une réanalyse peut être nécessaire";
+"nighthawk.chat.paymentNoticeVerified" = "Vérifié sur la chaîne (bloc %@)";
+"nighthawk.chat.paymentNoticeExpired" = "Expiré — introuvable sur la chaîne";
+"nighthawk.chat.paymentNoticeClaimedTx" = "Transaction déclarée par l'expéditeur (non vérifiée)";
+"nighthawk.chat.paymentNoticeUnreadable" = "Avis de paiement illisible";
+"nighthawk.chat.receiptUnverifiedBadge" = "Statut de chat non vérifié";

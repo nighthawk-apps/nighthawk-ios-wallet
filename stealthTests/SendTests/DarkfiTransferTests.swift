@@ -37,7 +37,7 @@ final class DarkfiTransferTests: XCTestCase {
             useNym: false,
             nymSocksPort: 1080,
             darkfidRpcUrl: nil,
-            strictOmrOnly: false
+            unifomrV4Enabled: false
         )
 
         let handle: DarkfiWalletHandle

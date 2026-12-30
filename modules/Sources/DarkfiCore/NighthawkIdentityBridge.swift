@@ -77,7 +77,7 @@ public struct NhidParsedCard: Equatable, Sendable {
 }
 
 public enum NighthawkIdentityBridge {
-    public static let defaultCapabilities: [String] = ["dm", "dr", "pq", "rtc-audio", "rtc-video"]
+    public static let defaultCapabilities: [String] = ["dm", "dr", "pq", "rtc-audio", "rtc-video", "omr4"]
 
     private static let nhidHrp = "nhid"
     private static let nhidPayloadVersion: UInt8 = 0x01

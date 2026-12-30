@@ -189,6 +189,8 @@ final class FlowStreamTracker {
         if message.contains("digest")
             || message.contains("pir")
             || message.contains("clue")
+            || message.contains("compact")
+            || message.contains("session")
             || message.contains("2/2")
             || message.contains("det-key")
             || message.contains("unifomr") {

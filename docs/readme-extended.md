@@ -6,7 +6,7 @@ Detailed privacy architecture, workspace layout, build scripts, tooling, wallet/
 
 - **Shielded-only ZK base layer (DarkFi Halo2):** Every transfer, custom token mint/send, and DAO governance action is shielded inside Halo2 zero-knowledge proofs against the global Merkle tree. Unlike Zcash, there are no transparent `t-addr` pools, no multi-pool value splits, and no TEX-style forced deshielding; unlike Monero (pre-FCMP++), anonymity sets are not limited to finite decoy ring signatures; unlike Namada/Penumbra/Pirate Chain, full-stack privacy extends seamlessly from shielded assets and DAOs into native P2P chat.
 - **Network privacy on by default:** Routes wallet sync, broadcast, DarkIRC chat, and SPKI-pinned fiat quotes over the **Nym mixnet** by default, with atomic switching to embedded **Arti (Tor)** and a persistent **Settings → Advanced → Disable Direct Connections** lock. Release builds suppress unified logs; zero telemetry SDKs are included.
-- **Private light-client sync:** Padded trial decryption runs by default; opt-in **UnifOMR v3 (Param2, ePrint 2026/910)** uses power-of-2 padded windows, a recipient-signed clue-key directory looked up by bucket, and fixed-shape message PIR: one Round-2 request of the same size whether or not anything matched.
+- **Private light-client sync:** Padded trial decryption runs by default; opt-in **UnifOMR v4 (`unifomr-v4`, proto `4.0.0`, scheme byte `0x06`)** is built for busy chains. It uploads ~31.1 MiB of session keys daily over Nym or Tor (quiet chains cost more total traffic than normal sync), selects aligned `1,024` / `2,048` / `4,096`-block windows from public clue counts, uses a temporary 512-entry clue-key directory snapshot (cached by `epoch_id`), and executes fixed-shape compact BFV PIR (`FetchCompactPir`) with a 20-match cap per window. Exceeding the cap pauses visibly and never falls back silently to trial decryption or `GetCompactOutputBodies`. DarkFi payments are not post-quantum (Pasta ECDLP).
 - **Encrypted P2P chat & BLE mesh:** In-process DarkIRC over Nym or Tor `.onion` seeds with `ChaChaBox` DMs upgraded automatically for Nighthawk contacts via a wallet-level **Double Ratchet (`NHDR1:`)**, plus offline BLE EventGraph gossip with optional peer static-key pinning.
 
 ## Nighthawk ID and calls (privacy)
@@ -116,12 +116,12 @@ DarkFi uses a **22-word English recovery phrase** generated and validated in `bl
 In-process DarkIRC via UniFFI (`DarkircEventCallback` → Swift `AsyncStream`; see [`docs/darkirc-ios.md`](darkirc-ios.md)):
 - **Transport:** Follows app privacy network — **Nym** (default, clearnet seeds over mixnet with **Continue without Nym** session-only override), **Tor** (onion seeds via in-process Arti), or **Direct**.
 - **Public channels:** `#nighthawk` (default), `#dev`, `#media`, `#hackers`, `#memes`, `#philosophy`, `#markets`, `#math`, `#random`, `#lunardao`; per-room drafts persist across room switches.
-- **E2E DMs & wallet fusion:** `ChaChaBox` + Double Ratchet (`NHDR1:`), inline `drk:` invoice cards, composer Send/Request/Tip sheet with receipt cards, `NighthawkContactStore` + `DeviceAddressBook` (signed `nighthawk://card` QR & safety numbers), encrypted offline outbox, connection diagnostics sheet, and clearnet link guard.
+- **E2E DMs & wallet fusion:** `ChaChaBox` + Double Ratchet (`NHDR1:`), `"omr4"` capability on signed `nighthawk://card` cards (`<= 2,000 B`), direct `NHCLUE1:` clue-key exchange (only when requesting a payment in an `"omr4"` DM or tapping **Share Private Pay Key** after a privacy note), automatic local-only `NHPAY1:` payment notices (`Sent`, `Pending`, `MaybeMissed`, `Verified`, `Expired`; sender-claimed `tx_hash` stays collapsed and unverified; `notice:...` IDs are never shown as DarkFi transaction IDs or opened in an explorer), read-only legacy receipt cards labeled **Unverified chat status**, inline `drk:` invoice cards, composer Send/Request/Tip sheet, `NighthawkContactStore` + `DeviceAddressBook`, encrypted offline outbox, connection diagnostics sheet, and clearnet link guard.
 - **DAO Hub:** Interactive governance via UniFFI from the **DAO** tab — `list_daos`, `list_proposals`, `get_proposal`, `dao_treasury`, `dao_create`, `dao_import`, `dao_fund`, `dao_export_role`, `dao_propose_transfer`, `dao_vote`, `dao_exec`, plus custom tokens (`token_generate`, `token_mint`, `token_freeze`, `list_mint_authorities`).
 
 ## Architecture & UniFFI bridge
 
-- **UI:** SwiftUI + [TCA](https://github.com/pointfreeco/swift-composable-architecture). Tabs: **Chat → Wallet → DEX → DAO → Settings** (opens on Chat). Themes: System (default: Cyberpunk in dark mode, Paper in light mode), Cyberpunk (neon chalk on a blackboard), Stealth, Midnight, Light, Paper (colored pencil on paper); fonts Outfit, DejaVu Sans Mono / Source Sans 3, Source Serif 4 (Paper), IBM Plex Mono.
+- **UI:** SwiftUI + [TCA](https://github.com/pointfreeco/swift-composable-architecture). Tabs: **Chat → Wallet → DEX → DAO → Settings** (opens on Chat). Themes: System (default: Cyberpunk in dark mode, Paper in light mode), Cyberpunk (neon chalk on a blackboard), Dark, Midnight, Light, Paper (colored pencil on paper); fonts Outfit, DejaVu Sans Mono / Source Sans 3, Source Serif 4 (Paper), IBM Plex Mono.
 - **SDK:** `SDKSynchronizerLive` / `WalletHandleManager` wrapping `DarkfiWalletHandle` from `blackhawk.swift`, publishing Combine streams into TCA.
 
 | Piece | Role |
@@ -141,7 +141,7 @@ openssl x509 -in lightwalletd.crt -outform DER | openssl dgst -sha256 -hex
 ```
 
 - Xcode / xcconfig: `LIGHTWALLET_TLS_PIN_SHA256 = <64hex>` → `Info.plist` `LightwalletTlsPinSha256` (`LIGHTWALLET_TLS_PIN_PREVIOUS_SHA256` for rotation).
-- Runtime override: UserDefaults `lightwallet_tls_pin_sha256`.
+- Runtime override (Debug builds only; Release ignores it and uses the Info.plist pin): UserDefaults `lightwallet_tls_pin_sha256`.
 - Loopback may omit a pin; remote HTTPS fails closed without one.
 
 | Area | Status | Notes |
@@ -151,12 +151,14 @@ openssl x509 -in lightwalletd.crt -outform DER | openssl dgst -sha256 -hex
 | TLS pin & cleartext guard | ✅ | Leaf SHA-256; non-loopback `http://` refused |
 | Keychain secrets & redaction | ✅ | Keychain wallet pass, seed, PIN, and chat secrets; RAM-only memo keystream; log redaction |
 | Reorg & `chain_name` guard | ✅ | Reorg callback, scheme → network binding, `chain_name` verification |
-| Opt-in UnifOMR (`unifomr-v2`) | optional | Requires `darkfi-lightwalletd --features unifomr`; `~30 MiB` raw-NTT det-keys, `40 KiB` digests, `FetchPirMessages` |
+| Opt-in UnifOMR v4 (`unifomr-v4`) | optional | Requires `darkfi-lightwalletd --features unifomr` (proto `4.0.0`); `~31.1 MiB` daily session keys over Nym or Tor (built for busy chains), `40 KiB` digests, `FetchCompactPir` (20-match cap, observable pause on overflow), 512-entry temporary directory snapshot |
 
 | Sync mode | Server learns | Server does not learn |
 |---|---|---|
-| **Trial decrypt (default)** | Padded / gap ranges | Which notes decrypt, spend keys |
-| **UnifOMR v3 (opt-in)** | Encrypted digest + PIR window | Notes, spend keys |
+| **Trial decrypt (default)** | Padded ranges | Which notes decrypt, spend keys |
+| **UnifOMR v4 (opt-in)** | Session upload (~31.1 MiB/day), encrypted digest + compact PIR window, observable overflow pause and recovery download if triggered | Which outputs matched (up to 20 per window), notes, spend keys |
+
+**Cryptography note:** UnifOMR v4 clues/detection (RLWE) and Nighthawk DMs/TLS (ML-KEM-768 hybrid) protect message detection and transport with lattice-based schemes. **DarkFi payments are not post-quantum:** on-chain keys, note encryption, Schnorr signatures, and Halo2 proofs remain on Pasta elliptic curves.
 
 ## Verification
 

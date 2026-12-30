@@ -239,6 +239,12 @@ extension Chat {
                !nhid.isEmpty {
                 state.myNhid = nhid
             }
+            if let contact = state.selectedDmContact {
+                return .merge(
+                    loadDmContactsEffect(),
+                    resolvePaymentNoticesInThread(state.dmMessages[contact.id] ?? [], existing: state.paymentNotices)
+                )
+            }
             return loadDmContactsEffect()
         }
         return .none
@@ -248,11 +254,15 @@ extension Chat {
         let previous = state.composerKey
         state.selectedDmContact = contact
         state.moveComposer(from: previous)
-        state.messages = IdentifiedArrayOf(uniqueElements: state.dmMessages[contact.id] ?? [])
+        let thread = state.dmMessages[contact.id] ?? []
+        state.messages = IdentifiedArrayOf(uniqueElements: thread)
         if let index = state.dmConversations.firstIndex(where: { $0.id == contact.id }) {
             state.dmConversations[index].unreadCount = 0
         }
-        return .run { _ in await DarkircCryptoStore.shared.clearUnread(contactId: contact.id) }
+        return .merge(
+            .run { _ in await DarkircCryptoStore.shared.clearUnread(contactId: contact.id) },
+            resolvePaymentNoticesInThread(thread, existing: state.paymentNotices)
+        )
     }
 
     func loadDmContactsEffect() -> Effect<Action> {
@@ -360,6 +370,17 @@ extension Chat {
             amount: amountText.isEmpty ? nil : amountText,
             memo: memoText.isEmpty ? nil : memoText
         )
+        if state.selectedTab == .direct,
+           let contact = state.selectedDmContact,
+           contact.supportsWalletFrames {
+            let text = state.composedMessage.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else { return .none }
+            return sendDirectMessage(
+                state: &state,
+                text: text,
+                shareClueAfterSuccess: (label: contact.contactLabel, address: address)
+            )
+        }
         return handleSendMessage(state: &state)
     }
 

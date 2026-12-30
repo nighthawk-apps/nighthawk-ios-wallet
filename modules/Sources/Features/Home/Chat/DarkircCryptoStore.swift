@@ -97,6 +97,11 @@ public struct DmContact: Codable, Equatable, Identifiable, Sendable {
     /// Only a signed card's ML-KEM key puts a contact on the post-quantum Double Ratchet.
     public var ratchetCapable: Bool { signatureVerified && pqPublicB64 != nil }
 
+    /// Verified Double Ratchet contacts carrying `"omr4"` support `NHCLUE1:` and `NHPAY1:`.
+    public var supportsWalletFrames: Bool {
+        signatureVerified && ratchetCapable && capabilities.contains("omr4")
+    }
+
     /// The peer NHID, only when a verified signed card vouched for it.
     public var verifiedNhId: String? {
         guard signatureVerified,
@@ -299,7 +304,8 @@ public actor DarkircCryptoStore {
                 ratchetCapable: contact.ratchetCapable,
                 nhId: contact.verifiedNhId,
                 dmEpoch: contact.dmEpoch,
-                capabilities: contact.capabilities
+                capabilities: contact.capabilities,
+                signatureVerified: contact.signatureVerified
             )
         )
         if keyChanged {

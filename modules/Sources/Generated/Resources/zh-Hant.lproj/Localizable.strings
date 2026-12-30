@@ -385,13 +385,13 @@
 "nighthawk.daoHub.walletStopped" = "錢包同步已停止。請從錢包分頁繼續同步，然後再開啟 DAO Hub。";
 "nighthawk.daoHub.walletSyncing" = "錢包同步仍在進行。錢包更新後再開啟 DAO Hub。";
 "nighthawk.daoHub.walletSyncFailed" = "錢包同步失敗：%@";
-"nighthawk.walletCompanion.shieldedNote" = "轉帳維持屏蔽。預設為試解密。實驗性 UnifOMR 可在進階設定中選擇啟用，且需要 unifomr lightwalletd。";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 已開啟，因此本次轉帳的每個可見輸出都攜帶一個線索，供在相容伺服器上使用 UnifOMR v4 的收款方識別。";
 "nighthawk.walletCompanion.trialDecrypt" = "試解密";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "區塊 %@";
 "nighthawk.walletCompanion.waitingForHeight" = "正在等待區塊高度";
-"nighthawk.walletCompanion.trialActive" = "目前使用試解密，而非 UnifOMR。";
-"nighthawk.walletCompanion.syncedUnifOmr" = "已與 UnifOMR 同步。";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 已暫停 — 需要試探解密";
+"nighthawk.walletCompanion.syncedUnifOmr" = "已與 UnifOMR v4 同步。";
 "nighthawk.walletCompanion.receive" = "接收";
 "nighthawk.walletCompanion.nextSteps" = "後續步驟";
 "nighthawk.walletCompanion.copyTxId" = "複製 TxID";
@@ -463,8 +463,8 @@
 // Settings - Advanced (Mesh & UnifOMR)
 "nighthawk.settingsTab.advanced.mesh.title" = "附近 Mesh";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "透過藍牙，在附近的 Nighthawk 手機之間中繼 DarkIRC。網際網路共享維持關閉。";
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3（可選）";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "關閉（預設）使用 padded compact-block 試解密，以找到錢包的每一筆付款。開啟即選擇 UnifOMR v3 + streaming Batch PIR：兩個錢包須先在同一 unifomr lightwalletd 上註冊，並會透過 Nym/Tor 一次性上傳約 ~30 MiB 的 pooled detection key。";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4（選擇啟用）";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "關閉（預設）：填充試探解密可找到每筆付款，包括來自 drk 或其他伺服器的轉帳。開啟：適用於繁忙鏈的 UnifOMR v4。每天需透過 Nym 或 Tor 上傳 ~31.1 MiB 工作階段金鑰，因此安靜的鏈總流量高於一般同步。每個視窗最多傳回 20 個符合項目，超過時會明確暫停。目錄最多容納 512 筆記錄（臨時限制）；聊天聯絡人可直接分享金鑰。DarkFi 付款不具備抗量子性。";
 
 // Settings - Change Server (TLS, Presets, Port warning)
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 或 127.0.0.1:9067";
@@ -968,3 +968,22 @@
 "nighthawk.chat.errors.fudQueued" = "已將「%@」加入佇列。這支手機不會透過明網抓取檔案內容。";
 "nighthawk.chat.errors.fudInvalid" = "那個 fud:// 連結不是有效的 infohash／檔名。";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "此聯絡人名片的簽章無效。請向對方索取新的名片。";
+"nighthawk.walletCompanion.overflowTitle" = "UnifOMR v4 已在區塊 %@ 暫停";
+"nighthawk.walletCompanion.overflowBody" = "單個同步視窗（從區塊 %@ 開始）內收到了超過 20 筆付款。為避免遺漏資金，UnifOMR v4 已停止。切換到填充試探解密可從該處繼續讀取；伺服器可能會觀察到此次暫停與恢復下載。";
+"nighthawk.walletCompanion.overflowAction" = "切換到試探解密";
+"nighthawk.walletCompanion.directoryFull" = "線索金鑰目錄已滿（512 筆，臨時限制）。同步會繼續運作；請在聊天中與 Nighthawk 聯絡人直接分享您的私密收款金鑰。";
+"nighthawk.walletCompanion.clueKeyFailed" = "線索金鑰註冊失敗 — 正在自動重試";
+"nighthawk.chat.shareClueKey" = "分享私密收款金鑰";
+"nighthawk.chat.shareClueKeyNote" = "分享此金鑰後，該聯絡人無需查詢目錄即可向此地址傳送 UnifOMR v4 付款，並且會將您的聊天身分關聯到該收款地址。";
+"nighthawk.chat.shareClueKeyQueued" = "私密收款金鑰已加入傳送佇列。";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "該聯絡人已擁有您目前的私密收款金鑰。";
+"nighthawk.chat.paymentNoticeIncoming" = "付款通知";
+"nighthawk.chat.paymentNoticeOutgoing" = "已傳送付款";
+"nighthawk.chat.paymentNoticeSent" = "已傳送 — 等待確認";
+"nighthawk.chat.paymentNoticePending" = "等待鏈上確認 — 尚未計入餘額";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "尚未找到 — 可能需要重新掃描";
+"nighthawk.chat.paymentNoticeVerified" = "已在鏈上驗證（區塊 %@）";
+"nighthawk.chat.paymentNoticeExpired" = "已過期 — 鏈上未找到";
+"nighthawk.chat.paymentNoticeClaimedTx" = "傳送方聲稱的交易（未驗證）";
+"nighthawk.chat.paymentNoticeUnreadable" = "無法讀取的付款通知";
+"nighthawk.chat.receiptUnverifiedBadge" = "未驗證的聊天狀態";

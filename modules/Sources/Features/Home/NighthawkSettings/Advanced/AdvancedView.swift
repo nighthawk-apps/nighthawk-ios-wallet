@@ -7,9 +7,9 @@
 
 import AlertToast
 import ComposableArchitecture
+import DarkfiCore
 import Generated
 import Models
-import DarkfiCore
 import SDKSynchronizer
 import SubsonicClient
 import SwiftUI
@@ -19,7 +19,7 @@ public struct AdvancedView: View {
     @Bindable var store: StoreOf<Advanced>
     @ObservedObject private var mesh = NighthawkMeshController.shared
     @AppStorage(NighthawkSounds.enabledKey) private var soundsEnabled = true
-    @AppStorage(WalletSyncPrivacy.strictOmrKey) private var strictOmrOnly = false
+    @AppStorage(WalletSyncPrivacy.unifOmrV4Key) private var unifOmrV4Enabled = false
 
     public init(store: StoreOf<Advanced>) {
         self.store = store
@@ -166,8 +166,8 @@ private extension AdvancedView {
     var experimentalOmrSection: some View {
         Toggle(
             isOn: Binding(
-                get: { strictOmrOnly },
-                set: { WalletSyncPrivacy.setStrictOmrOnly($0) }
+                get: { unifOmrV4Enabled },
+                set: { WalletSyncPrivacy.setUnifomrV4Enabled($0) }
             )
         ) {
             Text(L10n.Nighthawk.SettingsTab.Advanced.UnifOmr.title)
@@ -177,8 +177,8 @@ private extension AdvancedView {
         .padding(.vertical, 8)
 
         Text(L10n.Nighthawk.SettingsTab.Advanced.UnifOmr.subtitle)
-        .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-        .padding(.bottom, 8)
+            .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+            .padding(.bottom, 8)
     }
 
     @ViewBuilder

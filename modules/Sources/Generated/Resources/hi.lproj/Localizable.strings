@@ -385,13 +385,13 @@
 "nighthawk.daoHub.walletStopped" = "वॉलेट सिंक रुका है। वॉलेट टैब से सिंक जारी रखें, फिर DAO Hub फिर खोलें।";
 "nighthawk.daoHub.walletSyncing" = "वॉलेट सिंक अभी चल रहा है। वॉलेट अद्यतन होने के बाद DAO Hub फिर खोलें।";
 "nighthawk.daoHub.walletSyncFailed" = "वॉलेट सिंक विफल: %@";
-"nighthawk.walletCompanion.shieldedNote" = "ट्रांसफ़र शील्डेड रहते हैं। ट्रायल डिक्रिप्शन डिफ़ॉल्ट है। प्रयोगात्मक UnifOMR उन्नत सेटिंग में ऑप्ट-इन है और इसके लिए unifomr lightwalletd चाहिए।";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 चालू है, इसलिए इस ट्रांसफ़र का हर दृश्यमान आउटपुट एक संगत सर्वर पर UnifOMR v4 का उपयोग करने वाले प्राप्तकर्ताओं के लिए एक संकेत रखता है।";
 "nighthawk.walletCompanion.trialDecrypt" = "ट्रायल डिक्रिप्शन";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "ब्लॉक %@";
 "nighthawk.walletCompanion.waitingForHeight" = "ब्लॉक ऊँचाई की प्रतीक्षा";
-"nighthawk.walletCompanion.trialActive" = "UnifOMR की जगह ट्रायल डिक्रिप्शन सक्रिय है।";
-"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR के साथ सिंक हो गया।";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 रुका हुआ — ट्रायल डिक्रिप्शन आवश्यक";
+"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR v4 के साथ सिंक हो गया।";
 "nighthawk.walletCompanion.receive" = "प्राप्त करें";
 "nighthawk.walletCompanion.nextSteps" = "अगले कदम";
 "nighthawk.walletCompanion.copyTxId" = "TxID कॉपी करें";
@@ -463,8 +463,8 @@
 // Settings - Advanced (Mesh & UnifOMR)
 "nighthawk.settingsTab.advanced.mesh.title" = "आस-पास का मेश";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "आस-पास के Nighthawk फ़ोन के साथ Bluetooth पर DarkIRC रिले करें। इंटरनेट साझा करना बंद रहता है।";
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (ऑप्ट-इन)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "बंद (डिफ़ॉल्ट) padded compact-block ट्रायल डिक्रिप्शन उपयोग करता है ताकि हर वॉलेट भुगतान मिले। चालू करने पर UnifOMR v3 + streaming Batch PIR चुनें: दोनों वॉलेट को पहले इसी unifomr lightwalletd पर पंजीकरण करना होगा, और Nym/Tor से एक बार ~30 MiB pooled detection key अपलोड होती है।";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (वैकल्पिक)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "बंद (डिफ़ॉल्ट): पैडेड ट्रायल डिक्रिप्शन हर भुगतान ढूँढ़ लेता है, जिसमें drk या अन्य सर्वर से भेजे गए भुगतान भी शामिल हैं। चालू: UnifOMR v4, व्यस्त चेन के लिए बनाया गया। Nym या Tor पर रोज़ ~31.1 MiB सेशन कुंजियाँ अपलोड करता है, इसलिए शांत चेन पर सामान्य सिंक से अधिक कुल ट्रैफ़िक लगता है। प्रति विंडो अधिकतम 20 मिलान लौटाता है और अधिक आने पर स्पष्ट रूप से रुक जाता है। निर्देशिका में अधिकतम 512 प्रविष्टियाँ रहती हैं (अस्थायी सीमा); चैट संपर्क सीधे कुंजियाँ साझा कर सकते हैं। DarkFi भुगतान पोस्ट-क्वांटम नहीं हैं।";
 
 // Settings - Change Server (TLS, Presets, Port warning)
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 या 127.0.0.1:9067";
@@ -968,3 +968,22 @@
 "nighthawk.chat.errors.fudQueued" = "“%@” कतार में है। यह फ़ोन क्लियरनेट पर फ़ाइल के बाइट नहीं लाएगा।";
 "nighthawk.chat.errors.fudInvalid" = "वह fud:// लिंक मान्य infohash/फ़ाइलनाम नहीं है।";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "इस संपर्क कार्ड का हस्ताक्षर मान्य नहीं है। अपने संपर्क से नया कार्ड माँगें।";
+"nighthawk.walletCompanion.overflowTitle" = "ब्लॉक %@ पर UnifOMR v4 रुका";
+"nighthawk.walletCompanion.overflowBody" = "एक सिंक विंडो (ब्लॉक %@ से शुरू) में 20 से अधिक भुगतान आए। कोई धन छूटे नहीं इसलिए UnifOMR v4 रुक गया। पैडेड ट्रायल डिक्रिप्शन पर स्विच करने से आगे वहाँ से पढ़ा जा सकेगा; सर्वर इस रुकावट और रिकवरी डाउनलोड को देख सकता है।";
+"nighthawk.walletCompanion.overflowAction" = "ट्रायल डिक्रिप्शन पर स्विच करें";
+"nighthawk.walletCompanion.directoryFull" = "क्लू-की निर्देशिका भर चुकी है (512 प्रविष्टियाँ, अस्थायी सीमा)। सिंक चलता रहेगा; Nighthawk संपर्कों के साथ चैट में अपनी निजी भुगतान कुंजी साझा करें।";
+"nighthawk.walletCompanion.clueKeyFailed" = "क्लू-की पंजीकरण विफल — स्वतः पुनः प्रयास जारी";
+"nighthawk.chat.shareClueKey" = "निजी भुगतान कुंजी साझा करें";
+"nighthawk.chat.shareClueKeyNote" = "यह कुंजी साझा करने से यह संपर्क बिना खोजे इस पते पर UnifOMR v4 भुगतान भेज सकेगा, और आपकी चैट पहचान इस भुगतान पते से जुड़ जाएगी।";
+"nighthawk.chat.shareClueKeyQueued" = "निजी भुगतान कुंजी वितरण के लिए कतार में है।";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "इस संपर्क के पास आपकी वर्तमान निजी भुगतान कुंजी पहले से है।";
+"nighthawk.chat.paymentNoticeIncoming" = "भुगतान सूचना";
+"nighthawk.chat.paymentNoticeOutgoing" = "भुगतान भेजा गया";
+"nighthawk.chat.paymentNoticeSent" = "भेजा गया — पुष्टि की प्रतीक्षा";
+"nighthawk.chat.paymentNoticePending" = "ऑन-चेन पुष्टि की प्रतीक्षा — बैलेंस में नहीं";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "अभी तक नहीं मिला — रीस्कैन की आवश्यकता हो सकती है";
+"nighthawk.chat.paymentNoticeVerified" = "ऑन-चेन सत्यापित (ब्लॉक %@)";
+"nighthawk.chat.paymentNoticeExpired" = "समाप्त — ऑन-चेन नहीं मिला";
+"nighthawk.chat.paymentNoticeClaimedTx" = "प्रेषक द्वारा दावा किया गया लेन-देन (असत्यापित)";
+"nighthawk.chat.paymentNoticeUnreadable" = "अपठनीय भुगतान सूचना";
+"nighthawk.chat.receiptUnverifiedBadge" = "असत्यापित चैट स्थिति";

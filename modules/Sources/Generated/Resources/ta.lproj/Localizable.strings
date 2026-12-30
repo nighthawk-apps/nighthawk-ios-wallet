@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (விருப்பத் தேர்வு)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "அணை (இயல்புநிலை) padded compact-block சோதனை மறைகுறியாக்கத்தைப் பயன்படுத்தி வாலட்டின் ஒவ்வொரு கட்டணத்தையும் கண்டறிகிறது. இயக்கில் UnifOMR v3 + streaming Batch PIR-க்கு opt-in செய்யுங்கள்: இரண்டு வாலட்டுகளும் முதலில் இதே unifomr lightwalletd-ில் பதிவு செய்ய வேண்டும்; Nym/Tor வழியாக ஒருமுறை ~30 MiB pooled detection key பதிவேற்றப்படுகிறது.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (விருப்பத் தேர்வு)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "நிறுத்து (இயல்புநிலை): நிரப்பப்பட்ட சோதனை மறைகுறியாக்கம் drk அல்லது பிற சேவையகத்திலிருந்து அனுப்பப்படும் பணம் உட்பட ஒவ்வொரு கட்டணத்தையும் கண்டறியும். இயக்கு: UnifOMR v4, பரபரப்பான சங்கிலிகளுக்காக உருவாக்கப்பட்டது. Nym அல்லது Tor வழியாக தினமும் ~31.1 MiB அமர்வு விசைகளைப் பதிவேற்றுவதால், அமைதியான சங்கிலிகளில் சாதாரண ஒத்திசைவை விட மொத்த தரவு அதிகமாகும். ஒரு சாளரத்திற்கு அதிகபட்சம் 20 பொருத்தங்களை வழங்கும்; அதிகம் வந்தால் தெளிவாக நிற்கும். அடைவு அதிகபட்சம் 512 பதிவுகளைக் கொண்டிருக்கும் (தற்காலிக வரம்பு); அரட்டைத் தொடர்புகள் விசைகளை நேரடியாகப் பகிரலாம். DarkFi கட்டணங்கள் குவாண்டம்-எதிர்ப்பு அல்ல.";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "நீங்கள் %@ முடியும்";
 "nighthawk.daoHub.youCanIssue" = "மேலும் வழங்கலாம்";
 "nighthawk.daoHub.youHave" = "உங்களிடம் %@ %@ உள்ளது.";
-"nighthawk.walletCompanion.shieldedNote" = "பரிமாற்றங்கள் கவசமிட்டே இருக்கும். சோதனை மறைகுறிநீக்கம் இயல்புநிலை. சோதனைநிலை UnifOMR மேம்பட்ட அமைப்புகளில் விருப்பத்தேர்வு; unifomr lightwalletd தேவை.";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 இயக்கத்தில் உள்ளது, எனவே இந்தப் பரிமாற்றத்தின் ஒவ்வொரு காணக்கூடிய வெளியீட்டிலும் இணக்கமான சேவையகத்தில் UnifOMR v4 ஐப் பயன்படுத்தும் பெறுநர்களுக்கான ஒரு குறிப்பு இருக்கும்.";
 "nighthawk.walletCompanion.trialDecrypt" = "சோதனை மறைகுறிநீக்கம்";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "தொகுதி %@";
 "nighthawk.walletCompanion.waitingForHeight" = "பிளாக் உயரத்திற்காகக் காத்திருக்கிறது";
-"nighthawk.walletCompanion.trialActive" = "UnifOMR-க்குப் பதிலாக சோதனை மறைகுறிநீக்கம் செயலில் உள்ளது.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR உடன் ஒத்திசைந்தது.";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 நிறுத்தப்பட்டுள்ளது — சோதனை மறைகுறியாக்கம் தேவை";
+"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR v4 உடன் ஒத்திசைந்தது.";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "அடுத்த படிகள்";
 "nighthawk.walletCompanion.copyTxId" = "TxID நகலெடு";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "“%@” வரிசையில் சேர்க்கப்பட்டது. இந்த தொலைபேசி clearnet வழியாக கோப்பு பைட்டுகளை எடுக்காது.";
 "nighthawk.chat.errors.fudInvalid" = "அந்த fud:// இணைப்பு செல்லுபடியான infohash/கோப்புப்பெயர் அல்ல.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "இந்தத் தொடர்பு அட்டையின் கையொப்பம் செல்லாது. உங்கள் தொடர்பிடம் புதிய அட்டையைக் கேளுங்கள்.";
+"nighthawk.walletCompanion.overflowTitle" = "தொகுதி %@ இல் UnifOMR v4 நிறுத்தப்பட்டது";
+"nighthawk.walletCompanion.overflowBody" = "ஒரே ஒத்திசைவு சாளரத்தில் (தொகுதி %@ முதல்) 20 க்கும் மேற்பட்ட பணப் பரிமாற்றங்கள் வந்தன. எந்த நிதியும் தவறவிடப்படாமல் இருக்க UnifOMR v4 நிறுத்தப்பட்டது. நிரப்பப்பட்ட சோதனை மறைகுறியாக்கத்திற்கு மாறுவதால் அங்கிருந்து தொடர்ந்து படிக்கலாம்; சேவையகம் இந்த நிறுத்தத்தையும் மீட்புப் பதிவிறக்கத்தையும் கவனிக்கக்கூடும்.";
+"nighthawk.walletCompanion.overflowAction" = "சோதனை மறைகுறியாக்கத்திற்கு மாறு";
+"nighthawk.walletCompanion.directoryFull" = "குறிப்பு-விசை அடைவு நிரம்பியுள்ளது (512 பதிவுகள், தற்காலிக வரம்பு). ஒத்திசைவு தொடர்ந்து இயங்கும்; Nighthawk தொடர்புகளுடன் அரட்டையில் உங்கள் தனிப்பட்ட கட்டண விசையைப் பகிரவும்.";
+"nighthawk.walletCompanion.clueKeyFailed" = "குறிப்பு-விசை பதிவு தோல்வியடைந்தது — தானாக மீண்டும் முயற்சிக்கப்படுகிறது";
+"nighthawk.chat.shareClueKey" = "தனிப்பட்ட கட்டண விசையைப் பகிர்";
+"nighthawk.chat.shareClueKeyNote" = "இந்த விசையைப் பகிர்வது, அடைவில் தேடாமலேயே இந்த முகவரிக்கு UnifOMR v4 கட்டணங்களை அனுப்ப இந்தத் தொடர்பை அனுமதிக்கும், மேலும் உங்கள் அரட்டை அடையாளத்தை அந்தக் கட்டண முகவரியுடன் இணைக்கும்.";
+"nighthawk.chat.shareClueKeyQueued" = "தனிப்பட்ட கட்டண விசை அனுப்புவதற்கு வரிசையில் வைக்கப்பட்டுள்ளது.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "இந்தத் தொடர்பிடம் ஏற்கனவே உங்கள் தற்போதைய தனிப்பட்ட கட்டண விசை உள்ளது.";
+"nighthawk.chat.paymentNoticeIncoming" = "கட்டண அறிவிப்பு";
+"nighthawk.chat.paymentNoticeOutgoing" = "கட்டணம் அனுப்பப்பட்டது";
+"nighthawk.chat.paymentNoticeSent" = "அனுப்பப்பட்டது — உறுதிப்படுத்தலுக்காக காத்திருக்கிறது";
+"nighthawk.chat.paymentNoticePending" = "சங்கிலி உறுதிப்படுத்தலுக்காக காத்திருக்கிறது — இருப்பில் சேர்க்கப்படவில்லை";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "இன்னும் கண்டறியப்படவில்லை — மீண்டும் ஸ்கேன் செய்ய வேண்டியிருக்கலாம்";
+"nighthawk.chat.paymentNoticeVerified" = "சங்கிலியில் சரிபார்க்கப்பட்டது (தொகுதி %@)";
+"nighthawk.chat.paymentNoticeExpired" = "காலாவதியானது — சங்கிலியில் கண்டறியப்படவில்லை";
+"nighthawk.chat.paymentNoticeClaimedTx" = "அனுப்புநர் குறிப்பிட்ட பரிவர்த்தனை (சரிபார்க்கப்படாதது)";
+"nighthawk.chat.paymentNoticeUnreadable" = "படிக்க முடியாத கட்டண அறிவிப்பு";
+"nighthawk.chat.receiptUnverifiedBadge" = "சரிபார்க்கப்படாத அரட்டை நிலை";

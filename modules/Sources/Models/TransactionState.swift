@@ -67,7 +67,12 @@ public struct TransactionState: Codable, Equatable, Identifiable {
             : "https://explorer.testnet.dark.fi"
     }
 
+    public var isNoticeOnly: Bool {
+        DarkfiNoticeTransaction.isNoticeId(id)
+    }
+
     public func viewOnlineURL(for networkType: String) -> URL? {
+        guard !isNoticeOnly else { return nil }
         return URL(string: "\(Self.explorerBase(for: networkType))/tx/\(id)")
     }
 

@@ -1,6 +1,6 @@
 # What the iOS app does
 
-Everything here is in the app that this branch builds. Newer than release 3.3.04: star signs, **Needs you**, the state of a vote, and block dates in the history. The testnet edition is on TestFlight. A separate mainnet edition exists for when DarkFi mainnet does.
+Everything here is in the app that this branch builds. Current release: **3.4.01** (`30400801`). Newer than 3.4.00: sending asks for the PIN when Face ID is not set up, a lost payment answer is not offered again, a restored wallet with an unknown birthday scans from the start, and a ringing call no longer holds the lock off. The GitHub tag is `v3.4.01`. TestFlight received that build on 2026-12-29. A separate mainnet edition exists for when DarkFi mainnet does.
 
 The app opens on **Chat**; Settings → Display can change that to Wallet. The tabs are **Chat · Wallet · DEX · DAO · Settings**. On an iPad or a wide window they become a side rail.
 
@@ -21,7 +21,7 @@ The app opens on **Chat**; Settings → Display can change that to Wallet. The t
 ## Sync
 
 - Trial decryption is the default. The app downloads compact blocks in padded ranges and checks every note on the phone.
-- **UnifOMR v3** is opt-in under Settings → Advanced. The server finds the payments without learning which are yours, but only for senders that also use UnifOMR on that server. Read the [limits](https://github.com/nighthawk-apps/darkfi-lightwalletd/blob/main/docs/unifomr_mvp_limits.md) first.
+- **UnifOMR v4** is opt-in under Settings → Advanced and built for busy chains. It uploads ~31.1 MiB of session keys daily over Nym or Tor, so quiet chains cost more total traffic than normal sync. It returns up to 20 matches per window and pauses visibly if more arrive (the server can observe the pause and any recovery download to padded trial decryption). The clue-key directory holds up to 512 entries (temporary limit); chat contacts with the `"omr4"` capability can exchange clue keys directly. Only payments from senders who also use UnifOMR v4 on that server arrive through windows. DarkFi payments are not post-quantum. Read the [specification](https://github.com/nighthawk-apps/darkfi-lightwalletd/blob/main/docs/unifomr-v4.md) first.
 - The sync view shows the current block and the state. It says so when the server itself has not reached its DarkFi node recently.
 - A chain reorganisation is detected and rolled back.
 - iOS may let the app refresh in the background, at most every 15 minutes and usually much less often. Sync stops when the app is closed.
@@ -34,7 +34,7 @@ The app opens on **Chat**; Settings → Display can change that to Wallet. The t
 | Direct messages | Encrypted with ChaChaBox, and with the Double Ratchet between Nighthawk contacts |
 | Nighthawk ID and contact cards | A signed `nighthawk://card` link or QR code carries the ID and keys. An unsigned `nighthawk://contact` link only carries a DM key |
 | Safety number | Compare it with a contact to rule out a swapped key |
-| Payments in chat | Request, pay and receipt cards |
+| Payments in chat | Request, pay, local-only `NHPAY1:` payment notices (with unverified sender-claimed `tx_hash` kept collapsed), explicit `NHCLUE1:` private pay key sharing for `"omr4"` Double Ratchet contacts, and read-only legacy receipt cards labeled unverified |
 | Offline queue | Messages written without a connection are stored encrypted and sent later |
 | Nearby mesh (beta) | DarkIRC over Bluetooth between nearby phones, also with Android |
 | `fud://` offers | Recognised, not downloaded |

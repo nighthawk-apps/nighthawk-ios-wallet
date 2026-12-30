@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (اختیاری)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "بند (ڈیفالٹ) padded compact-block ٹرائل ڈکرپشن استعمال کرتا ہے تاکہ ہر والیٹ ادائیگی مل جائے۔ آن کریں تاکہ UnifOMR v3 + streaming Batch PIR میں opt-in کریں: دونوں والیٹس کو پہلے اسی unifomr lightwalletd پر رجسٹر ہونا ہوگا، اور Nym/Tor کے ذریعے ایک بار ~30 MiB pooled detection key اپ لوڈ ہوتی ہے۔";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (اختیاری)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "بند (طے شدہ): پیڈڈ آزمائشی ڈکرپشن drk یا کسی دوسرے سرور سے بھیجی گئی ادائیگیوں سمیت ہر ادائیگی ڈھونڈ لیتی ہے۔ آن: UnifOMR v4، مصروف چینز کے لیے بنایا گیا۔ Nym یا Tor کے ذریعے روزانہ ~31.1 MiB سیشن کلیدیں اپ لوڈ کرتا ہے، اس لیے پرسکون چینز پر عام ہم آہنگی سے زیادہ مجموعی ٹریفک لگتا ہے۔ فی ونڈو 20 تک مماثلتیں واپس کرتا ہے اور زیادہ آنے پر واضح طور پر رک جاتا ہے۔ ڈائریکٹری میں 512 اندراجات کی گنجائش ہے (عارضی حد)؛ چیٹ رابطے براہِ راست کلیدیں شیئر کر سکتے ہیں۔ DarkFi ادائیگیاں پوسٹ کوانٹم نہیں ہیں۔";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "آپ %@ کر سکتے ہیں";
 "nighthawk.daoHub.youCanIssue" = "آپ مزید جاری کر سکتے ہیں";
 "nighthawk.daoHub.youHave" = "آپ کے پاس %@ %@ ہیں۔";
-"nighthawk.walletCompanion.shieldedNote" = "منتقلیاں شیلڈڈ رہتی ہیں۔ ٹرائل ڈکرپشن طے شدہ ہے۔ تجرباتی UnifOMR ایڈوانسڈ سیٹنگز میں اختیاری ہے اور اسے unifomr lightwalletd چاہیے۔";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 فعال ہے، اس لیے اس منتقلی کا ہر نظر آنے والا آؤٹ پٹ ہم آہنگ سرور پر UnifOMR v4 استعمال کرنے والے وصول کنندگان کے لیے ایک اشارہ رکھتا ہے۔";
 "nighthawk.walletCompanion.trialDecrypt" = "ٹرائل ڈکرپٹ";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "بلاک %@";
 "nighthawk.walletCompanion.waitingForHeight" = "بلاک ہائٹ کا انتظار";
-"nighthawk.walletCompanion.trialActive" = "UnifOMR کی بجائے ٹرائل ڈکرپشن فعال ہے۔";
-"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR کے ساتھ سنک ہو گیا۔";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 روک دیا گیا — آزمائشی ڈکرپشن درکار ہے";
+"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR v4 کے ساتھ سنک ہو گیا۔";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "اگلے اقدامات";
 "nighthawk.walletCompanion.copyTxId" = "TxID کاپی کریں";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "“%@” قطار میں لگ گئی۔ یہ فون کلئیر نیٹ پر فائل کے بائٹس نہیں لائے گا۔";
 "nighthawk.chat.errors.fudInvalid" = "یہ fud:// لنک درست infohash/فائل نام نہیں ہے۔";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "اس رابطہ کارڈ کے دستخط درست نہیں ہیں۔ اپنے رابطے سے نیا کارڈ مانگیں۔";
+"nighthawk.walletCompanion.overflowTitle" = "بلاک %@ پر UnifOMR v4 رک گیا";
+"nighthawk.walletCompanion.overflowBody" = "ایک ہی ہم آہنگی ونڈو میں (بلاک %@ سے شروع) 20 سے زیادہ ادائیگیاں آئیں۔ UnifOMR v4 رک گیا تاکہ کوئی رقم رہ نہ جائے۔ پیڈڈ آزمائشی ڈکرپشن پر جانے سے وہاں سے آگے پڑھا جائے گا؛ سرور اس توقف اور بحالی ڈاؤن لوڈ کو دیکھ سکتا ہے۔";
+"nighthawk.walletCompanion.overflowAction" = "آزمائشی ڈکرپشن پر جائیں";
+"nighthawk.walletCompanion.directoryFull" = "کلو-کی ڈائریکٹری بھر چکی ہے (512 اندراجات، عارضی حد)۔ ہم آہنگی جاری رہتی ہے؛ Nighthawk رابطوں کے ساتھ چیٹ میں اپنی نجی ادائیگی کی کلید شیئر کریں۔";
+"nighthawk.walletCompanion.clueKeyFailed" = "کلو-کی کی رجسٹریشن ناکام — خودکار دوبارہ کوشش جاری ہے";
+"nighthawk.chat.shareClueKey" = "نجی ادائیگی کی کلید شیئر کریں";
+"nighthawk.chat.shareClueKeyNote" = "یہ کلید شیئر کرنے سے یہ رابطہ ڈائریکٹری دیکھے بغیر اس پتے پر UnifOMR v4 ادائیگیاں بھیج سکتا ہے، اور آپ کی چیٹ شناخت اس ادائیگی کے پتے سے منسلک ہو جاتی ہے۔";
+"nighthawk.chat.shareClueKeyQueued" = "نجی ادائیگی کی کلید ترسیل کے لیے قطار میں ہے۔";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "اس رابطے کے پاس پہلے سے آپ کی موجودہ نجی ادائیگی کی کلید موجود ہے۔";
+"nighthawk.chat.paymentNoticeIncoming" = "ادائیگی کی اطلاع";
+"nighthawk.chat.paymentNoticeOutgoing" = "ادائیگی بھیج دی گئی";
+"nighthawk.chat.paymentNoticeSent" = "بھیجی گئی — تصدیق کا انتظار";
+"nighthawk.chat.paymentNoticePending" = "آن چین تصدیق کا انتظار — بیلنس میں شامل نہیں";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "ابھی نہیں ملی — دوبارہ اسکین درکار ہو سکتا ہے";
+"nighthawk.chat.paymentNoticeVerified" = "آن چین تصدیق شدہ (بلاک %@)";
+"nighthawk.chat.paymentNoticeExpired" = "میعاد ختم — آن چین نہیں ملی";
+"nighthawk.chat.paymentNoticeClaimedTx" = "بھیجنے والے کا بتایا گیا لین دین (غیر تصدیق شدہ)";
+"nighthawk.chat.paymentNoticeUnreadable" = "ناقابلِ مطالعہ ادائیگی کی اطلاع";
+"nighthawk.chat.receiptUnverifiedBadge" = "غیر تصدیق شدہ چیٹ اسٹیٹس";

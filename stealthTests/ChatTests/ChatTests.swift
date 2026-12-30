@@ -5,12 +5,15 @@
 //  Tests for Chat reducer — connection states, message sending, channel selection.
 //
 
-import XCTest
 import ComposableArchitecture
 import DarkfiCore
+import Generated
 import Models
+import SDKSynchronizer
 import Security
+import Utils
 import WalletStorage
+import XCTest
 @testable import Home
 @testable import stealth_testnet
 
@@ -1681,5 +1684,183 @@ final class ChatReadMarkTests: XCTestCase {
         let loaded = ChatHistoryStore.load()
         XCTAssertEqual(loaded.channels["#dev"]?.map(\.id), ["a"])
         XCTAssertTrue(loaded.readMarks.isEmpty)
+    }
+
+    // MARK: - UnifOMR v4 Chat Wallet Frames
+
+    func testDmContactSupportsWalletFramesGate() {
+        let verifiedOmr4 = DmContact(
+            id: "1",
+            contactLabel: "alice",
+            theirPublicB58: "peer",
+            mySecretB58: "sec",
+            myPublicB58: "pub",
+            pqPublicB64: "pq",
+            nhId: "nhid1alice",
+            dmEpoch: 1,
+            capabilities: ["dm", "dr", "pq", "omr4"],
+            signatureVerified: true
+        )
+        XCTAssertTrue(verifiedOmr4.supportsWalletFrames)
+
+        let unverified = DmContact(
+            id: "2",
+            contactLabel: "bob",
+            theirPublicB58: "peer",
+            mySecretB58: "sec",
+            myPublicB58: "pub",
+            pqPublicB64: "pq",
+            nhId: "nhid1bob",
+            dmEpoch: 1,
+            capabilities: ["dm", "dr", "pq", "omr4"],
+            signatureVerified: false
+        )
+        XCTAssertFalse(unverified.supportsWalletFrames)
+
+        let noPq = DmContact(
+            id: "3",
+            contactLabel: "carol",
+            theirPublicB58: "peer",
+            mySecretB58: "sec",
+            myPublicB58: "pub",
+            pqPublicB64: nil,
+            nhId: "nhid1carol",
+            dmEpoch: 1,
+            capabilities: ["dm", "dr", "omr4"],
+            signatureVerified: true
+        )
+        XCTAssertFalse(noPq.supportsWalletFrames)
+
+        let noOmr4 = DmContact(
+            id: "4",
+            contactLabel: "dave",
+            theirPublicB58: "peer",
+            mySecretB58: "sec",
+            myPublicB58: "pub",
+            pqPublicB64: "pq",
+            nhId: "nhid1dave",
+            dmEpoch: 1,
+            capabilities: ["dm", "dr", "pq"],
+            signatureVerified: true
+        )
+        XCTAssertFalse(noOmr4.supportsWalletFrames)
+    }
+
+    func testReservedWalletFramesAreRejectedOnManualSendAndFilteredOnReceive() async {
+        var state = Chat.State()
+        let channel = state.channels[0]
+        let bob = DmContact(
+            id: "bob-id",
+            contactLabel: "bob",
+            theirPublicB58: "peer",
+            mySecretB58: "sec",
+            myPublicB58: "pub",
+            pqPublicB64: "pq",
+            nhId: "nhid1bob",
+            dmEpoch: 1,
+            capabilities: ["dm", "dr", "pq", "omr4"],
+            signatureVerified: true
+        )
+        state.selectedChannel = channel
+        state.dmContacts = [bob]
+        state.connectionState = .connectedDirect
+        let store = TestStore(initialState: state, reducer: Chat.init)
+        store.exhaustivity = .off
+
+        await store.send(.binding(.set(\.composedMessage, "  NHCLUE1:spoof")))
+        await store.send(.sendMessage)
+        await store.receive(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageNotSent))
+        XCTAssertTrue(store.state.channelMessages[channel.name] == nil)
+
+        await store.send(.binding(.set(\.composedMessage, "/msg bob NHPAY1:spoof")))
+        await store.send(.sendMessage)
+        await store.receive(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageNotSent))
+        XCTAssertTrue(store.state.dmMessages[bob.id] == nil)
+
+        await store.send(.messageReceived(Chat.State.Message(
+            id: "nhmsg:0000000000000001",
+            sender: "bob",
+            content: "NHCLUE1:dropme",
+            channel: "bob"
+        )))
+        await store.send(.messageReceived(Chat.State.Message(
+            id: "nhmsg:0000000000000002",
+            sender: "bob",
+            content: "NHPAY1:publicdrop",
+            channel: channel.name
+        )))
+        XCTAssertTrue(store.state.channelMessages[channel.name] == nil)
+        XCTAssertFalse(store.state.seenEventIds.contains("nhmsg:0000000000000001"))
+
+        await store.send(.messageReceived(Chat.State.Message(
+            id: "NHMSG:ABCDEF0123456789",
+            sender: "alice",
+            content: "hi",
+            channel: channel.name
+        )))
+        await store.send(.messageReceived(Chat.State.Message(
+            id: "nhmsg:abcdef0123456789",
+            sender: "alice",
+            content: "hi",
+            channel: channel.name
+        )))
+        XCTAssertEqual(store.state.channelMessages[channel.name]?.count, 1)
+    }
+
+    func testShareClueKeyAndPaymentNoticeActions() async {
+        let bob = DmContact(
+            id: "bob-id",
+            contactLabel: "bob",
+            theirPublicB58: "peer",
+            mySecretB58: "sec",
+            myPublicB58: "pub",
+            pqPublicB64: "pq",
+            nhId: "nhid1bob",
+            dmEpoch: 1,
+            capabilities: ["dm", "dr", "pq", "omr4"],
+            signatureVerified: true
+        )
+        let pendingNotice = DarkfiPaymentNotice(
+            isOutgoing: false,
+            valueAtomic: 100_000_000,
+            tokenId: "241vANigf1Cy3ytjM1KHXiVECxgxdK4yApddL8KcLssb",
+            tokenLabel: nil,
+            recipientAddress: "drk1self",
+            claimedTxHash: "claimed",
+            status: .pending
+        )
+        let queued = LockIsolated(true)
+        var state = Chat.State()
+        state.receiveAddress = "drk1self"
+        state.dmContacts = [bob]
+        state.dmMessages[bob.id] = [
+            Chat.State.Message(
+                id: "nhmsg:1111111111111111",
+                sender: "bob",
+                content: "NHPAY1:sampleframe",
+                channel: "bob"
+            )
+        ]
+        let store = TestStore(initialState: state, reducer: Chat.init) {
+            $0.sdkSynchronizer.shareClueKey = { _, _ in queued.value }
+            $0.sdkSynchronizer.paymentNotice = { _ in pendingNotice }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.shareClueKeyConfirmed(bob))
+        await store.receive(.shareClueKeyFinished(L10n.Nighthawk.Chat.shareClueKeyQueued))
+        XCTAssertEqual(store.state.walletFrameFeedback, L10n.Nighthawk.Chat.shareClueKeyQueued)
+
+        queued.setValue(false)
+        await store.send(.shareClueKeyConfirmed(bob))
+        await store.receive(.shareClueKeyFinished(L10n.Nighthawk.Chat.shareClueKeyAlreadyShared))
+        XCTAssertEqual(store.state.walletFrameFeedback, L10n.Nighthawk.Chat.shareClueKeyAlreadyShared)
+
+        await store.send(.refreshPaymentNotices(includeTerminal: false))
+        await store.receive(.paymentNoticeResolved(messageId: "nhmsg:1111111111111111", .loaded(pendingNotice)))
+        XCTAssertEqual(store.state.paymentNotices["nhmsg:1111111111111111"], .loaded(pendingNotice))
+
+        await store.send(.rescanForMissedNoticeTapped)
+        await store.receive(.delegate(.rescanForMissedNotice))
     }
 }

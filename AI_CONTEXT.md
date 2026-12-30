@@ -9,4 +9,4 @@ These rules apply to code in this repository. [CONTRIBUTING_AI.md](CONTRIBUTING_
 - Native code lives in [Blackhawk](https://github.com/nighthawk-apps/blackhawk). A change to its interface affects Android, iOS and desktop.
 - Never log a recovery phrase, key, PIN, memo or message.
 - Do not raise a SwiftLint limit to make code pass. Split the function.
-- A new string goes into every `*.lproj/Localizable.strings` with the same format specifiers. `Nighthawk`, `DarkFi`, `UnifOMR v3` and `NHID` stay untranslated.
+- A new string goes into every `*.lproj/Localizable.strings` with the same format specifiers. `Nighthawk`, `DarkFi`, `UnifOMR v4` and `NHID` stay untranslated.

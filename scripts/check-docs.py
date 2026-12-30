@@ -8,6 +8,7 @@ Checks every tracked Markdown file:
 - the phrases in STALE, which describe things that are gone, do not come back.
 """
 
+import os
 import pathlib
 import re
 import subprocess
@@ -44,7 +45,7 @@ FACTS = [
     ("TLS pin", TLS, r"`([0-9a-f]{64})`"),
 ]
 # The native versions come from the sibling checkout that the build uses.
-NATIVE = ROOT.parent / "blackhawk"
+NATIVE = pathlib.Path(os.environ.get("BLACKHAWK_ROOT", ROOT.parent / "blackhawk"))
 if (NATIVE / "Cargo.lock").exists():
     CRATE = read(NATIVE / "crates/blackhawk/Cargo.toml", r'^version = "(.+)"')
     UNIFFI = read(NATIVE / "Cargo.lock", r'name = "uniffi"\nversion = "(.+)"')
@@ -59,7 +60,14 @@ if (NATIVE / "Cargo.lock").exists():
         ("proto version", PROTO, r"[Pp]roto(?:col)?(?: version)? `(\d+\.\d+\.\d+)`"),
     ]
 STALE = [
-    (r"UnifOMR v2", "the protocol is UnifOMR v3; only the wire name `unifomr-v2` keeps the 2"),
+    (r"UnifOMR v[123]\b", "the protocol is UnifOMR v4"),
+    (r"unifomr-v2", "the wire scheme is unifomr-v4"),
+    (r"unifomr_mvp_limits\.md", "the UnifOMR v4 spec is docs/unifomr-v4.md"),
+    (r"setStrictOmrOnly|strict_omr_only|strictOmrOnly", "the setting is unifomr_v4_enabled / nighthawk.unifOmrV4"),
+    (
+        r"FetchPirMessages|GetClueKeyBucket|GetUnifOmrDigestFromPool|RegisterOmrClue",
+        "removed v3 RPC; UnifOMR v4 uses FetchCompactPir, GetOmrDigest, RegisterOmrSession, and clue directory snapshot",
+    ),
     (r"darkfi-mobile-ffi(?!-ios\.sh)|darkfi_mobile_ffi", "the native library is Blackhawk"),
     (r"darkirc_exec|tor-android", "DarkIRC and Tor run inside the app"),
     (r"SQLCipher", "the wallet database is turso with AEGIS-256"),

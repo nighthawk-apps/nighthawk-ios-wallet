@@ -1,5 +1,6 @@
 import DarkfiCore
 @testable import Models
+import Utils
 import XCTest
 
 final class PaymentRequestUriFindTests: XCTestCase {
@@ -227,6 +228,8 @@ final class PaymentRequestUriFindTests: XCTestCase {
         XCTAssertTrue(parsed.ratchetCapable)
         XCTAssertEqual(try NighthawkIdentityBridge.pqKeyBytes(parsed.pqPublicB64)?.count, 1184)
         XCTAssertTrue(parsed.capabilities.contains("pq"))
+        XCTAssertTrue(parsed.capabilities.contains("omr4"))
+        XCTAssertLessThanOrEqual(card.utf8.count, 2_000)
         let embedded = try XCTUnwrap(NighthawkIdentityBridge.parseContactCard("Add me (\(card)) thanks"))
         XCTAssertTrue(embedded.signatureVerified)
 
@@ -243,7 +246,58 @@ final class PaymentRequestUriFindTests: XCTestCase {
         let link = "drk:fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm?amount=2"
         XCTAssertTrue(ChatPaymentText.isOnlyPayment(" \(link) "))
         XCTAssertTrue(ChatPaymentText.isOnlyPayment("\(ChatReceiptCodec.prefix)|broadcasted|r-1|2|fRGo|-|-"))
+        XCTAssertTrue(ChatPaymentText.isOnlyPayment("  NHPAY1:abc123"))
         XCTAssertFalse(ChatPaymentText.isOnlyPayment("for the coffee \(link)"))
         XCTAssertFalse(ChatPaymentText.isOnlyPayment("hello"))
+    }
+
+    func testChatWalletFrameHelpersAndNoticeOnlyTransaction() {
+        XCTAssertTrue(ChatWalletFrames.isClueKeyFrame("  NHCLUE1:chunk"))
+        XCTAssertTrue(ChatWalletFrames.isPaymentNoticeFrame("NHPAY1:frame"))
+        XCTAssertTrue(ChatWalletFrames.isReservedWalletFrame("  NHCLUE1:chunk"))
+        XCTAssertTrue(ChatWalletFrames.isReservedWalletFrame("NHPAY1:frame"))
+        XCTAssertFalse(ChatWalletFrames.isReservedWalletFrame("hello"))
+        XCTAssertEqual(ChatWalletFrames.canonicalDedupEventId("NHMSG:ABCDEF0123456789"), "nhmsg:abcdef0123456789")
+        XCTAssertEqual(ChatWalletFrames.canonicalDedupEventId("Local-ABC"), "Local-ABC")
+
+        let drkNotice = DarkfiPaymentNotice(
+            isOutgoing: false,
+            valueAtomic: 150_000_000,
+            tokenId: "241vANigf1Cy3ytjM1KHXiVECxgxdK4yApddL8KcLssb",
+            tokenLabel: nil,
+            recipientAddress: "drk1dest",
+            claimedTxHash: "claimed",
+            status: .pending
+        )
+        XCTAssertEqual(ChatWalletFrames.formatNoticeAmount(drkNotice), "1.5 DRK")
+
+        let customNotice = DarkfiPaymentNotice(
+            isOutgoing: true,
+            valueAtomic: 200_000_000,
+            tokenId: "abcdef0123456789",
+            tokenLabel: "DAO",
+            recipientAddress: "drk1dest",
+            claimedTxHash: "claimed",
+            status: .sent
+        )
+        XCTAssertEqual(ChatWalletFrames.formatNoticeAmount(customNotice), "2 DAO")
+
+        let noticeTx = TransactionState(
+            fee: 0,
+            id: "notice:\(String(repeating: "a", count: 64))",
+            status: .received,
+            drkAmount: 100_000_000
+        )
+        XCTAssertTrue(noticeTx.isNoticeOnly)
+        XCTAssertNil(noticeTx.viewOnlineURL(for: "testnet"))
+
+        let realTx = TransactionState(
+            fee: 0,
+            id: String(repeating: "b", count: 64),
+            status: .received,
+            drkAmount: 100_000_000
+        )
+        XCTAssertFalse(realTx.isNoticeOnly)
+        XCTAssertNotNil(realTx.viewOnlineURL(for: "testnet"))
     }
 }

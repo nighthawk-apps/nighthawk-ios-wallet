@@ -45,6 +45,9 @@ extension Chat {
         notifyOffline: Bool,
         state: inout State
     ) -> Effect<Action> {
+        guard !ChatWalletFrames.isReservedWalletFrame(text) else {
+            return .send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageNotSent))
+        }
         let offline = !state.connectionState.isConnected
         let message = State.Message(
             id: offline ? "queued-\(UUID().uuidString)" : "local-\(UUID().uuidString)",
@@ -250,10 +253,17 @@ extension Chat {
     }
 
     func handleMessageReceived(_ message: State.Message, state: inout State) -> Effect<Action> {
-        guard !state.seenEventIds.contains(message.id) else {
+        if ChatWalletFrames.isClueKeyFrame(message.content) {
             return .none
         }
-        state.seenEventIds.insert(message.id, maxCount: State.maxSeenEventIds)
+        if message.channel.hasPrefix("#") && ChatWalletFrames.isPaymentNoticeFrame(message.content) {
+            return .none
+        }
+        let dedupId = ChatWalletFrames.canonicalDedupEventId(message.id)
+        guard !state.seenEventIds.contains(dedupId) else {
+            return .none
+        }
+        state.seenEventIds.insert(dedupId, maxCount: State.maxSeenEventIds)
 
         let callHandled = absorbCallFrame(message, contactId: nil, state: &state)
         if callHandled.absorbed {
@@ -290,7 +300,7 @@ extension Chat {
         bucket.append(message)
         state.channelMessages[message.channel] = ChatHistoryStore.capped(bucket)
         if let removedId {
-            state.seenEventIds.remove(removedId)
+            state.seenEventIds.remove(ChatWalletFrames.canonicalDedupEventId(removedId))
         }
 
         if state.selectedTab == .channels && state.selectedChannel?.name == message.channel {
@@ -356,7 +366,26 @@ extension Chat {
             }
         let sendFx: Effect<Action>
         if let contact = targetContact {
-            sendFx = sendDirectMessage(state: &state, text: body, targetContact: contact)
+            let trimmedBody = body.trimmingCharacters(in: .whitespacesAndNewlines)
+            let uriAddr: String = {
+                guard trimmedBody.lowercased().hasPrefix("drk:") else { return "" }
+                let after = trimmedBody.dropFirst(4)
+                return String(after.prefix { $0 != "?" && $0 != "#" })
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+            }()
+            let trimmedAddr = uriAddr.isEmpty
+                ? state.receiveAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+                : uriAddr
+            let share: (label: String, address: String)? =
+                (trimmedBody.lowercased().hasPrefix("drk:") && contact.supportsWalletFrames && !trimmedAddr.isEmpty)
+                    ? (label: contact.contactLabel, address: trimmedAddr)
+                    : nil
+            sendFx = sendDirectMessage(
+                state: &state,
+                text: body,
+                targetContact: contact,
+                shareClueAfterSuccess: share
+            )
         } else if targetChannel.hasPrefix("#") {
             sendFx = sendPublicChannelMessage(
                 channelName: targetChannel,
@@ -397,11 +426,15 @@ extension Chat {
     }
 
     func handleDmMessageReceived(contactId: String, message: State.Message, state: inout State) -> Effect<Action> {
+        if ChatWalletFrames.isClueKeyFrame(message.content) {
+            return .none
+        }
         let callHandled = absorbCallFrame(message, contactId: contactId, state: &state)
         if callHandled.absorbed {
             return callHandled.effect
         }
-        if state.dmMessages[contactId]?.contains(where: { $0.id == message.id }) == true {
+        let dedupId = ChatWalletFrames.canonicalDedupEventId(message.id)
+        if state.dmMessages[contactId]?.contains(where: { ChatWalletFrames.canonicalDedupEventId($0.id) == dedupId }) == true {
             return .none
         }
         let isOptimisticLocal: (State.Message) -> Bool = { local in
@@ -422,7 +455,7 @@ extension Chat {
         dmBucket.append(message)
         state.dmMessages[contactId] = ChatHistoryStore.capped(dmBucket)
         if let removedId {
-            state.seenEventIds.remove(removedId)
+            state.seenEventIds.remove(ChatWalletFrames.canonicalDedupEventId(removedId))
         }
         let viewing = state.selectedTab == .direct && state.selectedDmContact?.id == contactId
         if viewing {
@@ -433,8 +466,12 @@ extension Chat {
             }
             state.messages.append(message)
         }
+        let isNotice = ChatWalletFrames.isPaymentNoticeFrame(message.content)
+        let previewText = isNotice
+            ? (message.isOutgoing ? L10n.Nighthawk.Chat.paymentNoticeOutgoing : L10n.Nighthawk.Chat.paymentNoticeIncoming)
+            : message.content
         if let idx = state.dmConversations.firstIndex(where: { $0.id == contactId }) {
-            state.dmConversations[idx].lastMessageText = message.content
+            state.dmConversations[idx].lastMessageText = previewText
             state.dmConversations[idx].lastMessageAt = message.timestamp
             if !viewing && !message.isOutgoing {
                 state.dmConversations[idx].unreadCount += 1
@@ -444,13 +481,13 @@ extension Chat {
         ChatNotificationRouter.maybeNotify(
             ChatNotificationRouter.NotificationEvent(
                 nick: message.sender,
-                body: message.content,
+                body: previewText,
                 thread: message.channel.isEmpty ? contactId : message.channel,
                 isOutgoing: message.isOutgoing,
                 timestamp: message.timestamp,
                 ownNick: state.nickname
             )
         )
-        return .none
+        return isNotice ? .send(.resolvePaymentNotice(messageId: message.id, rawFrame: message.content)) : .none
     }
 }

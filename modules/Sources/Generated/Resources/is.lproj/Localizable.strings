@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (valfrjálst)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Slökkt (sjálfgefið) notar padded compact-block trial decryption svo að hver greiðsla í veskinu finnist. Kveiktu til að velja UnifOMR v3 + streaming Batch PIR: báð veskin verða að skrá sig fyrst á þennan sama unifomr lightwalletd, og það hleður einu sinni upp ~30 MiB pooled detection key yfir Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (valfrjálst)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Slökkt (sjálfgefið): uppfyllt tilraunaafkóðun finnur allar greiðslur, þar með talið sendingar frá drk eða öðrum netþjóni. Kveikt: UnifOMR v4, hannað fyrir annasamar keðjur. Hleður upp ~31.1 MiB af lotulyklum daglega yfir Nym eða Tor, svo rólegar keðjur kosta meiri heildarumferð en venjuleg samstilling. Skilar allt að 20 samsvörunum á glugga og stöðvast sýnilega ef fleiri berast. Skráin tekur allt að 512 færslur (tímabundið hámark); spjalltengiliðir geta deilt lyklum beint. DarkFi-greiðslur eru ekki skammtatölvuþolnar.";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "Þú getur %@";
 "nighthawk.daoHub.youCanIssue" = "Þú getur gefið út meira";
 "nighthawk.daoHub.youHave" = "Þú átt %@ %@.";
-"nighthawk.walletCompanion.shieldedNote" = "Millifærslur haldast huldar. Prufuafkóðun er sjálfgefin. Tilrauna-UnifOMR er valfrjálst í ítarstillingum og þarf unifomr lightwalletd.";
+"nighthawk.walletCompanion.shieldedNote" = "Kveikt er á UnifOMR v4, þannig að sérhvert sýnilegt úttak í þessari millifærslu inniheldur vísbendingu fyrir viðtakendur sem nota UnifOMR v4 á samhæfum netþjóni.";
 "nighthawk.walletCompanion.trialDecrypt" = "Prufuafkóðun";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "Blokk %@";
 "nighthawk.walletCompanion.waitingForHeight" = "Bíður eftir blokkahæð";
-"nighthawk.walletCompanion.trialActive" = "Prufuafkóðun er virk í staðinn fyrir UnifOMR.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "Samstillt við UnifOMR.";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 í bið — tilraunaafkóðun krafist";
+"nighthawk.walletCompanion.syncedUnifOmr" = "Samstillt við UnifOMR v4.";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "Næstu skref";
 "nighthawk.walletCompanion.copyTxId" = "Afrita TxID";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "„%@“ sett í biðröð. Þessi sími sækir ekki skráarbæti um opið net.";
 "nighthawk.chat.errors.fudInvalid" = "Þessi fud:// tengill er ekki gilt infohash/skráarheiti.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "Undirskrift þessa tengiliðaspjalds er ekki gild. Biddu tengiliðinn um nýtt spjald.";
+"nighthawk.walletCompanion.overflowTitle" = "UnifOMR v4 stöðvað við blokk %@";
+"nighthawk.walletCompanion.overflowBody" = "Fleiri en 20 greiðslur bárust í einum samstillingarglugga (frá blokk %@). UnifOMR v4 stöðvaði svo engir fjármunir tapist. Að skipta í uppfyllta tilraunaafkóðun les áfram þaðan; netþjónninn getur séð hléið og endurheimtarniðurhalið.";
+"nighthawk.walletCompanion.overflowAction" = "Skipta í tilraunaafkóðun";
+"nighthawk.walletCompanion.directoryFull" = "Skrá vísbendingalykla er full (512 færslur, tímabundið hámark). Samstilling heldur áfram; deildu einkagreiðslulyklinum þínum í spjalli með Nighthawk-tengiliðum.";
+"nighthawk.walletCompanion.clueKeyFailed" = "Skráning vísbendingalykils mistókst — reyni aftur sjálfkrafa";
+"nighthawk.chat.shareClueKey" = "Deila einkagreiðslulykli";
+"nighthawk.chat.shareClueKeyNote" = "Að deila þessum lykli gerir þessum tengilið kleift að senda UnifOMR v4-greiðslur á þetta netfang án uppflettingar og tengir spjallauðkennið þitt við það greiðslunetfang.";
+"nighthawk.chat.shareClueKeyQueued" = "Einkagreiðslulykill settur í biðröð til afhendingar.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "Þessi tengiliður er nú þegar með núverandi einkagreiðslulykil þinn.";
+"nighthawk.chat.paymentNoticeIncoming" = "Greiðslutilkynning";
+"nighthawk.chat.paymentNoticeOutgoing" = "Greiðsla send";
+"nighthawk.chat.paymentNoticeSent" = "Sent — bíður staðfestingar";
+"nighthawk.chat.paymentNoticePending" = "Bíður staðfestingar á keðju — ekki í stöðu";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "Fannst ekki enn — gæti þurft endurskönnun";
+"nighthawk.chat.paymentNoticeVerified" = "Staðfest á keðju (blokk %@)";
+"nighthawk.chat.paymentNoticeExpired" = "Útrunnið — fannst ekki á keðju";
+"nighthawk.chat.paymentNoticeClaimedTx" = "Færsla tilgreind af sendanda (óstaðfest)";
+"nighthawk.chat.paymentNoticeUnreadable" = "Ólæsileg greiðslutilkynning";
+"nighthawk.chat.receiptUnverifiedBadge" = "Óstaðfest spjallstaða";

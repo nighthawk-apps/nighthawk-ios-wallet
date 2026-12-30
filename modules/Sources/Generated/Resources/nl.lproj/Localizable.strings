@@ -385,13 +385,13 @@
 "nighthawk.daoHub.walletStopped" = "De walletsynchronisatie is gestopt. Hervat hem via het tabblad Wallet en open DAO Hub daarna opnieuw.";
 "nighthawk.daoHub.walletSyncing" = "De walletsynchronisatie loopt nog. Open DAO Hub opnieuw zodra je wallet bij is.";
 "nighthawk.daoHub.walletSyncFailed" = "Walletsynchronisatie mislukt: %@";
-"nighthawk.walletCompanion.shieldedNote" = "Overboekingen blijven afgeschermd. Proefontsleuteling is de standaard. Experimentele UnifOMR zet je aan in Geavanceerd en heeft een unifomr lightwalletd nodig.";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 staat aan, dus elke zichtbare uitvoer in deze overdracht bevat een aanwijzing voor ontvangers die UnifOMR v4 op een compatibele server gebruiken.";
 "nighthawk.walletCompanion.trialDecrypt" = "Proefontsleuteling";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "Blok %@";
 "nighthawk.walletCompanion.waitingForHeight" = "Wachten op een blokhoogte";
-"nighthawk.walletCompanion.trialActive" = "Proefontsleuteling is actief in plaats van UnifOMR.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "Gesynchroniseerd met UnifOMR.";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 gepauzeerd — proefontsleuteling vereist";
+"nighthawk.walletCompanion.syncedUnifOmr" = "Gesynchroniseerd met UnifOMR v4.";
 "nighthawk.walletCompanion.receive" = "Ontvang";
 "nighthawk.walletCompanion.nextSteps" = "Volgende stappen";
 "nighthawk.walletCompanion.copyTxId" = "TxID kopiëren";
@@ -463,8 +463,8 @@
 // Settings - Advanced (Mesh & UnifOMR)
 "nighthawk.settingsTab.advanced.mesh.title" = "Mesh in de buurt";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "Geef DarkIRC door tussen Nighthawk-telefoons in de buurt via Bluetooth. Internet delen blijft uit.";
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Uit (standaard) gebruikt opgevulde compact-block trial decryption zodat elke wallet-betaling wordt gevonden. Zet aan om in te schrijven voor UnifOMR v3 + streaming Batch PIR: beide wallets moeten zich eerst op dezezelfde unifomr lightwalletd registreren; er wordt eenmaal een ~30 MiB pooled detection key geüpload via Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (optioneel)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Uit (standaard): opgevulde proefontsleuteling vindt elke betaling, inclusief verzendingen vanuit drk of een andere server. Aan: UnifOMR v4, gebouwd voor drukke ketens. Uploadt dagelijks ~31.1 MiB aan sessiesleutels via Nym of Tor, waardoor rustige ketens meer totaal verkeer kosten dan normale synchronisatie. Retourneert maximaal 20 treffers per venster en pauzeert zichtbaar als er meer binnenkomen. De directory bevat maximaal 512 vermeldingen (tijdelijke limiet); chatcontacten kunnen sleutels direct delen. DarkFi-betalingen zijn niet post-quantum.";
 
 // Settings - Change Server (TLS, Presets, Port warning)
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 of 127.0.0.1:9067";
@@ -968,3 +968,22 @@
 "nighthawk.chat.errors.fudQueued" = "“%@” staat in de wachtrij. Deze telefoon haalt geen bestandsbytes op via clearnet.";
 "nighthawk.chat.errors.fudInvalid" = "Die fud://-link is geen geldige infohash/bestandsnaam.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "De handtekening van deze contactkaart is niet geldig. Vraag je contact om een nieuwe kaart.";
+"nighthawk.walletCompanion.overflowTitle" = "UnifOMR v4 gepauzeerd bij blok %@";
+"nighthawk.walletCompanion.overflowBody" = "Er kwamen meer dan 20 betalingen binnen in één synchronisatievenster (vanaf blok %@). UnifOMR v4 is gestopt zodat er geen betalingen worden gemist. Overschakelen naar opgevulde proefontsleuteling leest vanaf daar verder; de server kan de pauze en hersteldownload zien.";
+"nighthawk.walletCompanion.overflowAction" = "Overschakelen naar proefontsleuteling";
+"nighthawk.walletCompanion.directoryFull" = "Aanwijzingssleutel-directory is vol (512 vermeldingen, tijdelijke limiet). Synchronisatie blijft werken; deel je privé betaalsleutel in chat met Nighthawk-contacten.";
+"nighthawk.walletCompanion.clueKeyFailed" = "Registratie van aanwijzingssleutel mislukt — automatisch opnieuw proberen";
+"nighthawk.chat.shareClueKey" = "Privé betaalsleutel delen";
+"nighthawk.chat.shareClueKeyNote" = "Door deze sleutel te delen kan dit contact UnifOMR v4-betalingen naar dit adres sturen zonder op te zoeken, en wordt je chatidentiteit gekoppeld aan dat betaaladres.";
+"nighthawk.chat.shareClueKeyQueued" = "Privé betaalsleutel in wachtrij gezet voor bezorging.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "Dit contact heeft je huidige privé betaalsleutel al.";
+"nighthawk.chat.paymentNoticeIncoming" = "Betalingsmelding";
+"nighthawk.chat.paymentNoticeOutgoing" = "Betaling verzonden";
+"nighthawk.chat.paymentNoticeSent" = "Verzonden — wachten op bevestiging";
+"nighthawk.chat.paymentNoticePending" = "Wachten op on-chain bevestiging — niet in saldo";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "Nog niet gevonden — mogelijk opnieuw scannen nodig";
+"nighthawk.chat.paymentNoticeVerified" = "On-chain geverifieerd (blok %@)";
+"nighthawk.chat.paymentNoticeExpired" = "Verlopen — niet on-chain gevonden";
+"nighthawk.chat.paymentNoticeClaimedTx" = "Door afzender opgegeven transactie (ongeverifieerd)";
+"nighthawk.chat.paymentNoticeUnreadable" = "Onleesbare betalingsmelding";
+"nighthawk.chat.receiptUnverifiedBadge" = "Ongeverifieerde chatstatus";

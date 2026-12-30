@@ -123,6 +123,7 @@ public struct Advanced {
             case .delegate:
                 return .none
             case .onAppear:
+                WalletSyncPrivacy.purgeLegacyKey()
                 state.selectedScreenMode = userStoredPreferences.screenMode()
                 state.selectedAppIcon = userStoredPreferences.appIcon()
                 state.disableDirectConnection = userStoredPreferences.disableDirectConnection()

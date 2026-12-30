@@ -38,14 +38,17 @@ struct WalletCompanionPane: View {
                 receiveCard(address)
             }
 
-            Text(L10n.Nighthawk.WalletCompanion.shieldedNote)
-                .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+            if store.walletInfo.synchronizerState.activeSyncMethod == .unifOmr {
+                Text(L10n.Nighthawk.WalletCompanion.shieldedNote)
+                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+            }
         }
         .padding(20)
     }
 
     private var syncCard: some View {
-        let method = store.walletInfo.synchronizerState.activeSyncMethod
+        let syncState = store.walletInfo.synchronizerState
+        let method = syncState.activeSyncMethod
         let title: String = {
             switch method {
             case .trialDecrypt:
@@ -56,21 +59,42 @@ struct WalletCompanionPane: View {
                 return L10n.General.unknown
             }
         }()
-        let height = store.walletInfo.synchronizerState.latestBlockHeight
+        let height = syncState.latestBlockHeight
         return VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
             Text(height > 0 ? L10n.Nighthawk.WalletCompanion.blockHeight(height) : L10n.Nighthawk.WalletCompanion.waitingForHeight)
                 .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-            if method == .trialDecrypt {
+            if syncState.isOmrWindowOverflow {
+                let overflowHeight = String(syncState.overflowDisplayHeight)
+                Text(L10n.Nighthawk.WalletCompanion.overflowTitle(overflowHeight))
+                    .captionBold(color: StealthTheme.Colors.statusWarning)
+                Text(L10n.Nighthawk.WalletCompanion.overflowBody(overflowHeight))
+                    .caption(color: Asset.Colors.Nighthawk.textHeader.color)
+                Button(L10n.Nighthawk.WalletCompanion.overflowAction) {
+                    store.send(.switchToTrialDecryptionTapped)
+                }
+                .buttonStyle(.nighthawkSecondary())
+            } else if syncState.isOmrHalted {
                 Text(L10n.Nighthawk.WalletCompanion.trialActive)
-                    .caption(color: Asset.Colors.Nighthawk.peach.color)
+                    .caption(color: StealthTheme.Colors.statusDanger)
+                Button(L10n.Nighthawk.WalletCompanion.overflowAction) {
+                    store.send(.switchToTrialDecryptionTapped)
+                }
+                .buttonStyle(.nighthawkSecondary())
             } else if method == .unifOmr {
                 Text(L10n.Nighthawk.WalletCompanion.syncedUnifOmr)
                     .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
             }
-            let fallback = store.walletInfo.synchronizerState.fallbackUserMessage
-            if !fallback.isEmpty {
+            if syncState.clueKeyStatus == .directoryFull {
+                Text(L10n.Nighthawk.WalletCompanion.directoryFull)
+                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+            } else if syncState.clueKeyStatus == .failed {
+                Text(L10n.Nighthawk.WalletCompanion.clueKeyFailed)
+                    .caption(color: Asset.Colors.Nighthawk.textMuted.color)
+            }
+            let fallback = syncState.fallbackUserMessage
+            if !fallback.isEmpty && !syncState.isOmrWindowOverflow {
                 Text(fallback)
                     .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
             }
@@ -123,9 +147,11 @@ struct WalletCompanionPane: View {
                     .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
                     .textSelection(.enabled)
             }
-            Text(tx.id)
-                .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
-                .textSelection(.enabled)
+            if !tx.isNoticeOnly {
+                Text(tx.id)
+                    .caption(color: Asset.Colors.Nighthawk.parmaviolet.color)
+                    .textSelection(.enabled)
+            }
 
             nextSteps(tx: tx, memo: memo)
         }
@@ -136,10 +162,12 @@ struct WalletCompanionPane: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L10n.Nighthawk.WalletCompanion.nextSteps)
                 .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
-            Button(L10n.Nighthawk.WalletCompanion.copyTxId) {
-                store.send(.copyTransactionId(tx.id))
+            if !tx.isNoticeOnly {
+                Button(L10n.Nighthawk.WalletCompanion.copyTxId) {
+                    store.send(.copyTransactionId(tx.id))
+                }
+                .buttonStyle(.nighthawkSecondary())
             }
-            .buttonStyle(.nighthawkSecondary())
             if tx.isSending, let address = tx.address, !address.isEmpty {
                 Button(L10n.Nighthawk.WalletCompanion.sendAgain) {
                     store.send(.sendAgainTapped)

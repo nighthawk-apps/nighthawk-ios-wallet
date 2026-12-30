@@ -4,7 +4,7 @@ Two stores hold chain data. Blackhawk writes both in the app's folder, and they 
 
 | Store | Encryption |
 |---|---|
-| Wallet database (`wallet.db`) | DarkFi's own `drk` storage: turso with AEGIS-256, keyed with `blake3(wallet_pass)` |
+| Wallet database (`darkfi_wallet.db`) | DarkFi's own `drk` storage: turso with AEGIS-256, keyed with `blake3(wallet_pass)` |
 | Compact-block cache | XChaCha20-Poly1305 per block: the magic `NHC1`, a 24-byte nonce, then the ciphertext. The key comes from the wallet password with a separate `blake3::derive_key` context |
 
 - The cache holds blocks only while a range is being scanned. Each block is deleted once its notes are in the wallet database.

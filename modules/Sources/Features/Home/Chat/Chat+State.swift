@@ -245,10 +245,18 @@ extension Chat {
         public var deliveredMessageIds: Set<String> = ChatDeliveryStore.load()
 
         public var selectedTab: ChatTab = .channels
+        public enum ResolvedPaymentNotice: Equatable, Sendable {
+            case loaded(DarkfiPaymentNotice)
+            case unreadable
+        }
+
         public var dmContacts: [DmContact] = []
         public var dmConversations: [DmConversation] = []
         public var selectedDmContact: DmContact?
         public var dmMessages: [String: [Message]] = [:]
+        /// Resolved `NHPAY1:` cards keyed by message ID.
+        public var paymentNotices: [String: ResolvedPaymentNotice] = [:]
+        public var walletFrameFeedback: String?
         /// By `threadKey`.
         public var readMarks: [String: ReadMark] = [:]
         var hasUnsavedReadMarks = false
@@ -319,6 +327,33 @@ extension Chat {
             public let isTerminal: Bool
         }
         public var pendingCallSignals: [PendingCallSignal] = []
+
+        public func paymentNoticeMessagesToRefresh(includeTerminal: Bool) -> [(id: String, content: String)] {
+            var result: [(id: String, content: String)] = []
+            for messages in dmMessages.values {
+                for message in messages where ChatWalletFrames.isPaymentNoticeFrame(message.content) {
+                    let needsRefresh: Bool
+                    if includeTerminal {
+                        needsRefresh = true
+                    } else {
+                        switch paymentNotices[message.id] {
+                        case .none:
+                            needsRefresh = true
+                        case let .loaded(notice):
+                            needsRefresh = notice.status == .sent
+                                || notice.status == .pending
+                                || notice.status == .maybeMissed
+                        case .unreadable:
+                            needsRefresh = true
+                        }
+                    }
+                    if needsRefresh {
+                        result.append((id: message.id, content: message.content))
+                    }
+                }
+            }
+            return result
+        }
 
         public init() {
             let defaults = DarkfiChatDefaults.defaultPublicChannels.map { name in

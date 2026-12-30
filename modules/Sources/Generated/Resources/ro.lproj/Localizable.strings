@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Oprit (implicit) folosește trial decryption pe compact-block cu padding, astfel încât fiecare plată din portofel să fie găsită. Activați pentru a opta la UnifOMR v3 + streaming Batch PIR: ambele portofele trebuie să se înregistreze mai întâi pe același unifomr lightwalletd; încarcă o dată o cheie pooled detection de ~30 MiB prin Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (opțional)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Oprit (implicit): decriptarea de probă cu completare găsește fiecare plată, inclusiv trimiterile din drk sau alt server. Pornit: UnifOMR v4, creat pentru rețele aglomerate. Încarcă ~31.1 MiB de chei de sesiune zilnic prin Nym sau Tor, astfel că rețelele liniștite consumă mai mult trafic total decât sincronizarea normală. Returnează până la 20 de potriviri pe fereastră și se oprește vizibil dacă sosesc mai multe. Directorul reține până la 512 intrări (limită temporară); contactele din chat pot partaja cheile direct. Plățile DarkFi nu sunt post-cuantice.";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "Poți %@";
 "nighthawk.daoHub.youCanIssue" = "Poți emite mai multe";
 "nighthawk.daoHub.youHave" = "Ai %@ %@.";
-"nighthawk.walletCompanion.shieldedNote" = "Transferurile rămân ecranate. Decriptarea de probă este implicită. UnifOMR experimental este opțional, din Setări avansate, și necesită un lightwalletd unifomr.";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 este activat, așa că fiecare ieșire vizibilă din acest transfer include un indiciu pentru destinatarii care folosesc UnifOMR v4 pe un server compatibil.";
 "nighthawk.walletCompanion.trialDecrypt" = "Decriptare de probă";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "Blocul %@";
 "nighthawk.walletCompanion.waitingForHeight" = "Se așteaptă înălțimea blocului";
-"nighthawk.walletCompanion.trialActive" = "Decriptarea de probă este activă în locul UnifOMR.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "Sincronizat cu UnifOMR.";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 oprit temporar — este necesară decriptarea de probă";
+"nighthawk.walletCompanion.syncedUnifOmr" = "Sincronizat cu UnifOMR v4.";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "Pașii următori";
 "nighthawk.walletCompanion.copyTxId" = "Copiază TxID";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "„%@” a fost pus în coadă. Acest telefon nu va prelua octeții fișierului prin clearnet.";
 "nighthawk.chat.errors.fudInvalid" = "Linkul fud:// nu are un infohash/nume de fișier valid.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "Semnătura acestui card de contact nu este validă. Cere contactului un card nou.";
+"nighthawk.walletCompanion.overflowTitle" = "UnifOMR v4 oprit la blocul %@";
+"nighthawk.walletCompanion.overflowBody" = "Au sosit peste 20 de plăți într-o singură fereastră de sincronizare (începând cu blocul %@). UnifOMR v4 s-a oprit pentru a nu pierde fonduri. Trecerea la decriptarea de probă cu completare continuă citirea de acolo; serverul poate observa pauza și descărcarea de recuperare.";
+"nighthawk.walletCompanion.overflowAction" = "Comută la decriptarea de probă";
+"nighthawk.walletCompanion.directoryFull" = "Directorul de chei indiciu este plin (512 intrări, limită temporară). Sincronizarea continuă să funcționeze; distribuie cheia privată de plată în chat contactelor Nighthawk.";
+"nighthawk.walletCompanion.clueKeyFailed" = "Înregistrarea cheii indiciu a eșuat — se reîncearcă automat";
+"nighthawk.chat.shareClueKey" = "Distribuie cheia privată de plată";
+"nighthawk.chat.shareClueKeyNote" = "Distribuirea acestei chei îi permite acestui contact să trimită plăți UnifOMR v4 la această adresă fără căutare în director și leagă identitatea ta din chat de acea adresă de plată.";
+"nighthawk.chat.shareClueKeyQueued" = "Cheia privată de plată a fost pusă în coadă pentru livrare.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "Acest contact are deja cheia ta privată de plată actuală.";
+"nighthawk.chat.paymentNoticeIncoming" = "Notificare de plată";
+"nighthawk.chat.paymentNoticeOutgoing" = "Plată trimisă";
+"nighthawk.chat.paymentNoticeSent" = "Trimisă — se așteaptă confirmarea";
+"nighthawk.chat.paymentNoticePending" = "Se așteaptă confirmarea pe lanț — nu este în sold";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "Negăsită încă — poate necesita rescanare";
+"nighthawk.chat.paymentNoticeVerified" = "Verificată pe lanț (blocul %@)";
+"nighthawk.chat.paymentNoticeExpired" = "Expirată — negăsită pe lanț";
+"nighthawk.chat.paymentNoticeClaimedTx" = "Tranzacție declarată de expeditor (neverificată)";
+"nighthawk.chat.paymentNoticeUnreadable" = "Notificare de plată ilizibilă";
+"nighthawk.chat.receiptUnverifiedBadge" = "Stare chat neverificată";

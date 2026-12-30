@@ -78,8 +78,20 @@ public struct SDKSynchronizerClient {
     // MARK: - Send (via Rust core `drk` plugin)
 
     /// Send a transaction. Accepts spending key, amount, recipient, memo, optional tokenId.
-    /// Rust always embeds PerfOMR/OMD clue + RegisterOmrClue after broadcast.
+    /// Passes the opaque `nhTxEnv1` bytes from `build_transfer` unmodified to `broadcast_transfer`.
     public var sendTransaction: (Any, DrkAmount, Recipient, Memo?, String?) async throws -> DarkfiTransactionOverview
+
+    /// Toggle UnifOMR v4 sync (turning it off reads on via padded trial decryption).
+    public var setUnifomrV4Enabled: (_ enabled: Bool) -> Void
+
+    /// Share this wallet's signed clue key over a verified `"omr4"` Double Ratchet DM.
+    public var shareClueKey: (_ contact: String, _ paymentAddress: String) async throws -> Bool
+
+    /// Send an `NHPAY1:` payment notice over a verified `"omr4"` Double Ratchet DM.
+    public var sendPaymentNotice: (_ contact: String, _ txHash: String) async throws -> Void
+
+    /// Describe an `NHPAY1:` chat frame strictly from local wallet state (zero RPCs).
+    public var paymentNotice: (_ message: String) async throws -> DarkfiPaymentNotice
 
     // MARK: - Transaction details
 
