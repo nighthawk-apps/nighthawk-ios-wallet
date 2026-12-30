@@ -108,11 +108,14 @@ private extension StoreOf<TransactionDetail> {
         }
 
         result.append(
-            contentsOf: [
-                TransactionLineItem(
-                    name: L10n.Nighthawk.TransactionDetails.confirmations,
-                    value: "\(self.confirmations)"
-                ),
+            TransactionLineItem(
+                name: L10n.Nighthawk.TransactionDetails.confirmations,
+                value: "\(self.confirmations)"
+            )
+        )
+
+        if !self.isNoticeOnly {
+            result.append(
                 TransactionLineItem(
                     name: L10n.Nighthawk.TransactionDetails.transactionId,
                     value: self.id,
@@ -123,8 +126,8 @@ private extension StoreOf<TransactionDetail> {
                         }
                     )
                 )
-            ]
-        )
+            )
+        }
 
         if let address = resolvedRecipient {
             result.append(

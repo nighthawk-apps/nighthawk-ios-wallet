@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (ئىختىيارى)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ئېتىك (كۆڭۈلدىكى) padded compact-block سىناق شىفىرىنى ئىشلىتىپ ھەممە ھەميان تۆلىمىنى تاپىدۇ. ئېچىپ UnifOMR v3 + streaming Batch PIR غا opt-in قىلىڭ: ئىككى ھەميان بۇ ئوخشاش unifomr lightwalletd دا ئاۋۋال تىزىملىتىلىشى كېرەك؛ Nym/Tor ئارقىلىق بىر قېتىم ~30 MiB pooled detection key يۈكلىنىدۇ.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (تاللاشچان)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ئېتىك (كۆڭۈلدىكى): تولدۇرۇلغان سىناق يېشىش drk ياكى باشقا مۇلازىمېتىردىن ئەۋەتىلگەنلەرنى ئۆز ئىچىگە ئالغان بارلىق پۇل تۆلەشلەرنى تاپىدۇ. ئوچۇق: UnifOMR v4، ئالدىراش زەنجىرلەر ئۈچۈن ياسالغان. Nym ياكى Tor ئارقىلىق كۈندە ~31.1 MiB ئولتۇرۇش ئاچقۇچى يۈكلەيدۇ، شۇڭا تىنچ زەنجىرلەردە ئومۇمىي ئېقىم نورمال ماسقەدەملەشتىن كۆپ بولىدۇ. ھەر كۆزنەكتە ئەڭ كۆپ 20 ماسلىشىشنى قايتۇرىدۇ، ئارتۇق كەلسە ئېنىق توختايدۇ. مۇندەرىجىگە ئەڭ كۆپ 512 تۈر سىغىدۇ (ۋاقىتلىق چەك)؛ پاراڭ ئالاقىداشلىرى ئاچقۇچنى بىۋاسىتە ھەمبەھىرلىيەلەيدۇ. DarkFi پۇل تۆلەشلىرى كۋانتقا قارشى ئەمەس.";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "%@ ھوقۇقىڭىز بار";
 "nighthawk.daoHub.youCanIssue" = "يەنە تارقىتالايسىز";
 "nighthawk.daoHub.youHave" = "سىزدە %@ %@ بار.";
-"nighthawk.walletCompanion.shieldedNote" = "يۆتكەشلەر يوشۇرۇن ھالەتتە قالىدۇ. سىناق يېشىش سۈكۈتتىكى تاللاش. تەجرىبە UnifOMR ئالىي تەڭشەكتە ئىختىيارىي، unifomr lightwalletd تەلەپ قىلىدۇ.";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 ئوچۇق، شۇڭا بۇ يۆتكەشتىكى ھەر بىر كۆرۈنىدىغان چىقىش ماس كېلىدىغان مۇلازىمېتىردا UnifOMR v4 ئىشلىتىدىغان تاپشۇرۇۋالغۇچىلار ئۈچۈن بىر يىپ ئۇچىنى ئۆز ئىچىگە ئالىدۇ.";
 "nighthawk.walletCompanion.trialDecrypt" = "سىناق يېشىش";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "بۆلەك %@";
 "nighthawk.walletCompanion.waitingForHeight" = "بۆلەك ئېگىزلىكى كۈتۈلۈۋاتىدۇ";
-"nighthawk.walletCompanion.trialActive" = "UnifOMR ئورنىدا سىناق يېشىش ئىشلىتىلىۋاتىدۇ.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR بىلەن ماسقەدەملەندى.";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 توختىتىلدى — سىناق يېشىش كېرەك";
+"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR v4 بىلەن ماسقەدەملەندى.";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "كېيىنكى قەدەملەر";
 "nighthawk.walletCompanion.copyTxId" = "TxID كۆچۈرۈش";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "«%@» نۆۋەتكە قويۇلدى. بۇ تېلېفون ھۆججەت بايتلىرىنى ئوچۇق تور ئارقىلىق ئالمايدۇ.";
 "nighthawk.chat.errors.fudInvalid" = "بۇ fud:// ئۇلانمىسى ئىناۋەتلىك infohash/ھۆججەت نامى ئەمەس.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "بۇ ئالاقىداش كارتىسىنىڭ ئىمزاسى ئىناۋەتسىز. ئالاقىداشىڭىزدىن يېڭى كارتا سوراڭ.";
+"nighthawk.walletCompanion.overflowTitle" = "UnifOMR v4 بۆلەك %@ دە توختىدى";
+"nighthawk.walletCompanion.overflowBody" = "بىر ماسقەدەملەش كۆزنىكىدە (بۆلەك %@ دىن باشلاپ) 20 دىن ئارتۇق پۇل تۆلەش كەلدى. ھېچقانداق مەبلەغ چۈشۈپ قالماسلىقى ئۈچۈن UnifOMR v4 توختىدى. تولدۇرۇلغان سىناق يېشىشكە ئالماشتۇرغاندا شۇ يەردىن داۋاملىق ئوقۇغىلى بولىدۇ؛ مۇلازىمېتىر توختاش ۋە ئەسلىگە كەلتۈرۈش چۈشۈرۈشىنى كۆرەلەيدۇ.";
+"nighthawk.walletCompanion.overflowAction" = "سىناق يېشىشكە ئالماشتۇرۇش";
+"nighthawk.walletCompanion.directoryFull" = "يىپ ئۇچى ئاچقۇچ مۇندەرىجىسى تولدى (512 تۈر، ۋاقىتلىق چەك). ماسقەدەملەش داۋاملىق ئىشلەيدۇ؛ Nighthawk ئالاقىداشلىرى بىلەن پاراڭدا شەخسىي پۇل تۆلەش ئاچقۇچىڭىزنى ھەمبەھىرلەڭ.";
+"nighthawk.walletCompanion.clueKeyFailed" = "يىپ ئۇچى ئاچقۇچىنى تىزىملاش مەغلۇپ بولدى — ئاپتوماتىك قايتا سىناۋاتىدۇ";
+"nighthawk.chat.shareClueKey" = "شەخسىي پۇل تۆلەش ئاچقۇچىنى ھەمبەھىرلەش";
+"nighthawk.chat.shareClueKeyNote" = "بۇ ئاچقۇچنى ھەمبەھىرلەش بۇ ئالاقىداشنىڭ مۇندەرىجىدىن ئىزدىمەيلا بۇ ئادرېسقا UnifOMR v4 پۇل تۆلەش ئەۋەتىشىگە يول قويىدۇ، شۇنداقلا پاراڭ كىملىكىڭىزنى شۇ پۇل تۆلەش ئادرېسىغا باغلايدۇ.";
+"nighthawk.chat.shareClueKeyQueued" = "شەخسىي پۇل تۆلەش ئاچقۇچى يەتكۈزۈش ئۆچىرىتىگە قويۇلدى.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "بۇ ئالاقىداشتا نۆۋەتتىكى شەخسىي پۇل تۆلەش ئاچقۇچىڭىز بار ئىكەن.";
+"nighthawk.chat.paymentNoticeIncoming" = "پۇل تۆلەش ئۇقتۇرۇشى";
+"nighthawk.chat.paymentNoticeOutgoing" = "پۇل تۆلەش ئەۋەتىلدى";
+"nighthawk.chat.paymentNoticeSent" = "ئەۋەتىلدى — جەزملەشنى كۈتۈۋاتىدۇ";
+"nighthawk.chat.paymentNoticePending" = "زەنجىردە جەزملەشنى كۈتۈۋاتىدۇ — قالدۇقتا يوق";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "تېخى تېپىلمىدى — قايتا سىكانىرلاش كېرەك بولۇشى مۇمكىن";
+"nighthawk.chat.paymentNoticeVerified" = "زەنجىردە دەلىللەندى (بۆلەك %@)";
+"nighthawk.chat.paymentNoticeExpired" = "ۋاقتى ئۆتتى — زەنجىردە تېپىلمىدى";
+"nighthawk.chat.paymentNoticeClaimedTx" = "ئەۋەتكۈچى دېگەن پۇل يۆتكەش (دەلىللەنمىگەن)";
+"nighthawk.chat.paymentNoticeUnreadable" = "ئوقۇغىلى بولمايدىغان پۇل تۆلەش ئۇقتۇرۇشى";
+"nighthawk.chat.receiptUnverifiedBadge" = "دەلىللەنمىگەن پاراڭ ھالىتى";

@@ -10,6 +10,7 @@ import DarkfiCore
 import Foundation
 import Generated
 import Models
+import SDKSynchronizer
 import SubsonicClient
 import SwiftUI
 import UIKit
@@ -80,6 +81,17 @@ public struct Chat {
         case walletRequest(amount: String, memo: String)
         case walletSend(address: String, amount: String, memo: String, tip: Bool)
         case postBroadcastedReceipt(ChatReceipt, contactLabel: String)
+        case shareClueKeyConfirmed(DmContact)
+        case paymentRequestDelivered(label: String, address: String)
+        case queuedPaymentRequestDelivered(channel: String, text: String)
+        case shareClueKeyFinished(String)
+        case dismissWalletFrameFeedback
+        case sendPaymentNotice(contactLabel: String, txHash: String)
+        case paymentNoticeSendFailed(String)
+        case resolvePaymentNotice(messageId: String, rawFrame: String)
+        case paymentNoticeResolved(messageId: String, State.ResolvedPaymentNotice)
+        case refreshPaymentNotices(includeTerminal: Bool)
+        case rescanForMissedNoticeTapped
         case openNotifiedThread(String)
         case retryOutgoing(channel: String, text: String)
         case markOutgoingSent(id: String, channel: String)
@@ -91,6 +103,7 @@ public struct Chat {
             case requestMoney
             /// `receiptFor` is the private contact who hears about the payment once it is out.
             case payInvoice(address: String, amount: String?, memo: String?, receiptFor: String?)
+            case rescanForMissedNotice
         }
     }
 
@@ -101,6 +114,7 @@ public struct Chat {
     @Dependency(\.date) var date
     @Dependency(\.darkircRuntime) var darkircRuntime
     @Dependency(\.callMedia) var callMedia
+    @Dependency(\.sdkSynchronizer) var sdkSynchronizer
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -108,6 +122,7 @@ public struct Chat {
         lifecycleReducer()
         channelMessagingReducer()
         walletAndDeliveryReducer()
+        walletFramesReducer()
         directMessageReducer()
             .ifLet(\.$newDmConversation, action: \.newDmConversation) {
                 NewDmConversation()

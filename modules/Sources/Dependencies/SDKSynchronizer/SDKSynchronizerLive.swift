@@ -74,7 +74,9 @@ extension SDKSynchronizerClient: DependencyKey {
                     fallbackUserMessage: lightState.fallbackUserMessage,
                     lightwalletdConnected: SynchronizerState.lightwalletdLive(lightState.status),
                     lightStatusMessage: lightState.statusMessage,
-                    scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight))
+                    scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight)),
+                    omrOverflowHeight: lightState.omrOverflowHeight,
+                    clueKeyStatus: DarkfiClueKeyStatus(lightState.clueKeyStatus)
                 ))
                 WalletHandleManager.shared.startPolling()
             } catch {
@@ -89,7 +91,9 @@ extension SDKSynchronizerClient: DependencyKey {
                     fallbackUserMessage: lightState.fallbackUserMessage,
                     lightwalletdConnected: false,
                     lightStatusMessage: lightState.statusMessage.isEmpty ? error.localizedDescription : lightState.statusMessage,
-                    scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight))
+                    scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight)),
+                    omrOverflowHeight: lightState.omrOverflowHeight,
+                    clueKeyStatus: DarkfiClueKeyStatus(lightState.clueKeyStatus)
                 ))
                 WalletHandleManager.shared.startPolling()
             }
@@ -130,7 +134,9 @@ extension SDKSynchronizerClient: DependencyKey {
                 fallbackUserMessage: lightState.fallbackUserMessage,
                 lightwalletdConnected: SynchronizerState.lightwalletdLive(lightState.status),
                 lightStatusMessage: lightState.statusMessage,
-                scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight))
+                scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight)),
+                omrOverflowHeight: lightState.omrOverflowHeight,
+                clueKeyStatus: DarkfiClueKeyStatus(lightState.clueKeyStatus)
             ))
         },
         getConfirmedBalance: {
@@ -161,9 +167,12 @@ extension SDKSynchronizerClient: DependencyKey {
             guard let handle = WalletHandleManager.shared.handle else { return [] }
             let records = try handle.listTransactions()
             return records.map { record in
-                DarkfiTransactionOverview(
+                let memo = DarkfiNoticeTransaction.isNoticeId(record.txHash)
+                    ? nil
+                    : (try? handle.transactionPaymentMemo(txHash: record.txHash))
+                return DarkfiTransactionOverview(
                     record,
-                    memo: try? handle.transactionPaymentMemo(txHash: record.txHash),
+                    memo: memo,
                     sentAt: SentTransactionTimes.time(of: record.txHash)
                 )
             }
@@ -232,7 +241,7 @@ extension SDKSynchronizerClient: DependencyKey {
                 throw DarkfiError(message: "Invalid recipient")
             }
 
-            // Build and broadcast — PerfOMR/OMD clue embedded in Rust by default.
+            // Pass the opaque `nhTxEnv1` bytes from `buildTransfer` unmodified to `broadcastTransfer`.
             // Pass whole-DRK decimal string (not atomic) to match Rust parsers.
             let memoText: String? = memo?.text
             let amountDecimal = amount.inputDecimalString()
@@ -267,7 +276,8 @@ extension SDKSynchronizerClient: DependencyKey {
             )
             let preservedFallbackReason: String = {
                 let current = String(describing: lightState.fallbackReason)
-                return current == "none" && previousState.fallbackReason != "None"
+                let isNone = current.caseInsensitiveCompare("none") == .orderedSame
+                return isNone && previousState.fallbackReason.caseInsensitiveCompare("none") != .orderedSame
                     ? previousState.fallbackReason
                     : current
             }()
@@ -284,7 +294,9 @@ extension SDKSynchronizerClient: DependencyKey {
                 fallbackUserMessage: preservedFallbackMsg,
                 lightwalletdConnected: SynchronizerState.lightwalletdLive(lightState.status),
                 lightStatusMessage: lightState.statusMessage.isEmpty ? previousState.lightStatusMessage : lightState.statusMessage,
-                scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight))
+                scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight)),
+                omrOverflowHeight: lightState.omrOverflowHeight,
+                clueKeyStatus: DarkfiClueKeyStatus(lightState.clueKeyStatus)
             ))
 
             let sentAt = Date().timeIntervalSince1970
@@ -299,18 +311,45 @@ extension SDKSynchronizerClient: DependencyKey {
                 contractSummary: "Money::TransferV1",
                 recipientAddress: recipientAddr,
                 memo: memo?.text,
-                // Trial decryption is the default. UnifOMR is only the path when
-                // Advanced settings turned strict UnifOMR on.
-                syncMethod: WalletSyncPrivacy.strictOmrOnly ? .unifOmr : .trialDecrypt
+                syncMethod: WalletSyncPrivacy.unifOmrV4Enabled ? .unifOmr : .trialDecrypt
             )
+        },
+        setUnifomrV4Enabled: { enabled in
+            WalletSyncPrivacy.setUnifomrV4Enabled(enabled)
+        },
+        shareClueKey: { contact, paymentAddress in
+            guard let handle = WalletHandleManager.shared.handle else {
+                throw SDKSynchronizerError.walletNotPrepared
+            }
+            return try await Task.detached(priority: .userInitiated) {
+                try handle.shareClueKey(contact: contact, paymentAddress: paymentAddress)
+            }.value
+        },
+        sendPaymentNotice: { contact, txHash in
+            guard let handle = WalletHandleManager.shared.handle else {
+                throw SDKSynchronizerError.walletNotPrepared
+            }
+            try await Task.detached(priority: .userInitiated) {
+                try handle.sendPaymentNotice(contact: contact, txHash: txHash)
+            }.value
+        },
+        paymentNotice: { message in
+            guard let handle = WalletHandleManager.shared.handle else {
+                throw SDKSynchronizerError.walletNotPrepared
+            }
+            return try await Task.detached(priority: .userInitiated) {
+                DarkfiPaymentNotice(try handle.paymentNotice(message: message))
+            }.value
         },
         // Wired to regenerated UniFFI bindings — thin conversion from FFI types to app models
         getTransactionMemo: { txHash in
-            guard let handle = WalletHandleManager.shared.handle else { return nil }
+            guard !DarkfiNoticeTransaction.isNoticeId(txHash),
+                  let handle = WalletHandleManager.shared.handle else { return nil }
             return try? handle.transactionPaymentMemo(txHash: txHash)
         },
         getTransactionRecipient: { txHash in
-            guard let handle = WalletHandleManager.shared.handle else { return nil }
+            guard !DarkfiNoticeTransaction.isNoticeId(txHash),
+                  let handle = WalletHandleManager.shared.handle else { return nil }
             return try? handle.transactionRecipient(txHash: txHash)
         },
         listDaos: {
@@ -515,7 +554,9 @@ extension SDKSynchronizerClient: DependencyKey {
                             fallbackUserMessage: lightState.fallbackUserMessage,
                             lightwalletdConnected: SynchronizerState.lightwalletdLive(lightState.status),
                             lightStatusMessage: lightState.statusMessage,
-                            scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight))
+                            scannedHeight: UInt32(truncatingIfNeeded: max(0, lightState.scannedHeight)),
+                            omrOverflowHeight: lightState.omrOverflowHeight,
+                            clueKeyStatus: DarkfiClueKeyStatus(lightState.clueKeyStatus)
                         ))
                         promise(.success(()))
                     } catch {

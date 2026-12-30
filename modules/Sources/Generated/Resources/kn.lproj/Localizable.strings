@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (ಆಪ್ಟ್-ಇನ್)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ಆಫ್ (ಡೀಫಾಲ್ಟ್) padded compact-block ಟ್ರಯಲ್ ಡಿಕ್ರಿಪ್ಶನ್ ಬಳಸಿ ಪ್ರತಿ ವಾಲೆಟ್ ಪಾವತಿಯನ್ನು ಕಂಡುಹಿಡಿಯುತ್ತದೆ. ಆನ್ ಮಾಡಿದರೆ UnifOMR v3 + streaming Batch PIR ಗೆ ಆಪ್ಟ್-ಇನ್ ಮಾಡಿ: ಎರಡೂ ವಾಲೆಟ್‌ಗಳು ಮೊದಲು ಈ ಅದೇ unifomr lightwalletd ನಲ್ಲಿ ನೋಂದಣಿ ಮಾಡಬೇಕು, ಮತ್ತು Nym/Tor ಮೂಲಕ ಒಮ್ಮೆ ~30 MiB pooled detection key ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತದೆ.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (ಆಯ್ಕೆಮಾಡಬಹುದಾದದ್ದು)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ಆಫ್ (ಡೀಫಾಲ್ಟ್): ಪ್ಯಾಡೆಡ್ ಪ್ರಾಯೋಗಿಕ ಡಿಕ್ರಿಪ್ಶನ್ drk ಅಥವಾ ಇನ್ನೊಂದು ಸರ್ವರ್‌ನಿಂದ ಕಳುಹಿಸಿದವುಗಳನ್ನು ಒಳಗೊಂಡಂತೆ ಪ್ರತಿಯೊಂದು ಪಾವತಿಯನ್ನು ಹುಡುಕುತ್ತದೆ. ಆನ್: UnifOMR v4, ಕಾರ್ಯನಿರತ ಚೈನ್‌ಗಳಿಗಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ. Nym ಅಥವಾ Tor ಮೂಲಕ ದಿನಕ್ಕೆ ~31.1 MiB ಸೆಷನ್ ಕೀಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡುತ್ತದೆ, ಆದ್ದರಿಂದ ಶಾಂತ ಚೈನ್‌ಗಳಲ್ಲಿ ಸಾಮಾನ್ಯ ಸಿಂಕ್‌ಗಿಂತ ಹೆಚ್ಚು ಒಟ್ಟು ಟ್ರಾಫಿಕ್ ವೆಚ್ಚವಾಗುತ್ತದೆ. ಪ್ರತಿ ವಿಂಡೋಗೆ ಗರಿಷ್ಠ 20 ಹೊಂದಾಣಿಕೆಗಳನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ ಮತ್ತು ಹೆಚ್ಚು ಬಂದರೆ ಗೋಚರವಾಗಿ ನಿಲ್ಲುತ್ತದೆ. ಡೈರೆಕ್ಟರಿಯು 512 ನಮೂದುಗಳನ್ನು ಹೊಂದಿರುತ್ತದೆ (ತಾತ್ಕಾಲಿಕ ಮಿತಿ); ಚಾಟ್ ಸಂಪರ್ಕಗಳು ನೇರವಾಗಿ ಕೀಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಬಹುದು. DarkFi ಪಾವತಿಗಳು ಪೋಸ್ಟ್-ಕ್ವಾಂಟಮ್ ಅಲ್ಲ.";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "ನೀವು %@ ಮಾಡಬಹುದು";
 "nighthawk.daoHub.youCanIssue" = "ನೀವು ಇನ್ನಷ್ಟು ನೀಡಬಹುದು";
 "nighthawk.daoHub.youHave" = "ನಿಮ್ಮ ಬಳಿ %@ %@ ಇದೆ.";
-"nighthawk.walletCompanion.shieldedNote" = "ವರ್ಗಾವಣೆಗಳು ಶೀಲ್ಡ್ ಆಗಿಯೇ ಇರುತ್ತವೆ. ಟ್ರಯಲ್ ಡಿಕ್ರಿಪ್ಶನ್ ಡೀಫಾಲ್ಟ್. ಪ್ರಾಯೋಗಿಕ UnifOMR ಅನ್ನು ಸುಧಾರಿತ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಆಯ್ಕೆ ಮಾಡಬಹುದು; ಇದಕ್ಕೆ unifomr lightwalletd ಬೇಕು.";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 ಆನ್ ಆಗಿದೆ, ಆದ್ದರಿಂದ ಈ ವರ್ಗಾವಣೆಯ ಪ್ರತಿಯೊಂದು ಗೋಚರ ಔಟ್‌ಪುಟ್ ಹೊಂದಾಣಿಕೆಯ ಸರ್ವರ್‌ನಲ್ಲಿ UnifOMR v4 ಬಳಸುವ ಸ್ವೀಕೃತದಾರರಿಗೆ ಒಂದು ಸುಳಿವನ್ನು ಹೊಂದಿರುತ್ತದೆ.";
 "nighthawk.walletCompanion.trialDecrypt" = "ಟ್ರಯಲ್ ಡಿಕ್ರಿಪ್ಟ್";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "ಬ್ಲಾಕ್ %@";
 "nighthawk.walletCompanion.waitingForHeight" = "ಬ್ಲಾಕ್ ಎತ್ತರಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ";
-"nighthawk.walletCompanion.trialActive" = "UnifOMR ಬದಲು ಟ್ರಯಲ್ ಡಿಕ್ರಿಪ್ಶನ್ ಸಕ್ರಿಯವಾಗಿದೆ.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR ನೊಂದಿಗೆ ಸಿಂಕ್ ಆಗಿದೆ.";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 ವಿರಾಮಗೊಂಡಿದೆ — ಪ್ರಾಯೋಗಿಕ ಡಿಕ್ರಿಪ್ಶನ್ ಅಗತ್ಯವಿದೆ";
+"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR v4 ನೊಂದಿಗೆ ಸಿಂಕ್ ಆಗಿದೆ.";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "ಮುಂದಿನ ಹೆಜ್ಜೆಗಳು";
 "nighthawk.walletCompanion.copyTxId" = "TxID ನಕಲಿಸಿ";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "“%@” ಸರದಿಗೆ ಸೇರಿದೆ. ಈ ಫೋನ್ clearnet ಮೂಲಕ ಫೈಲ್ ಬೈಟ್‌ಗಳನ್ನು ತರುವುದಿಲ್ಲ.";
 "nighthawk.chat.errors.fudInvalid" = "ಆ fud:// ಲಿಂಕ್ ಮಾನ್ಯವಾದ infohash/ಫೈಲ್‌ಹೆಸರು ಅಲ್ಲ.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "ಈ ಸಂಪರ್ಕ ಕಾರ್ಡ್‌ನ ಸಹಿ ಮಾನ್ಯವಾಗಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕದಿಂದ ಹೊಸ ಕಾರ್ಡ್ ಕೇಳಿ.";
+"nighthawk.walletCompanion.overflowTitle" = "ಬ್ಲಾಕ್ %@ ನಲ್ಲಿ UnifOMR v4 ನಿಂತಿದೆ";
+"nighthawk.walletCompanion.overflowBody" = "ಒಂದೇ ಸಿಂಕ್ ವಿಂಡೋದಲ್ಲಿ (ಬ್ಲಾಕ್ %@ ರಿಂದ ಪ್ರಾರಂಭವಾಗಿ) 20 ಕ್ಕಿಂತ ಹೆಚ್ಚು ಪಾವತಿಗಳು ಬಂದಿವೆ. ಯಾವುದೇ ಹಣ ತಪ್ಪಿಹೋಗದಂತೆ UnifOMR v4 ನಿಂತಿದೆ. ಪ್ಯಾಡೆಡ್ ಪ್ರಾಯೋಗಿಕ ಡಿಕ್ರಿಪ್ಶನ್‌ಗೆ ಬದಲಾಯಿಸುವುದರಿಂದ ಅಲ್ಲಿಂದ ಮುಂದಕ್ಕೆ ಓದಬಹುದು; ಸರ್ವರ್ ಈ ವಿರಾಮ ಮತ್ತು ಮರುಪಡೆಯುವಿಕೆ ಡೌನ್‌ಲೋಡ್ ಅನ್ನು ಗಮನಿಸಬಹುದು.";
+"nighthawk.walletCompanion.overflowAction" = "ಪ್ರಾಯೋಗಿಕ ಡಿಕ್ರಿಪ್ಶನ್‌ಗೆ ಬದಲಾಯಿಸಿ";
+"nighthawk.walletCompanion.directoryFull" = "ಕ್ಲೂ-ಕೀ ಡೈರೆಕ್ಟರಿ ತುಂಬಿದೆ (512 ನಮೂದುಗಳು, ತಾತ್ಕಾಲಿಕ ಮಿತಿ). ಸಿಂಕ್ ಮುಂದುವರಿಯುತ್ತದೆ; Nighthawk ಸಂಪರ್ಕಗಳೊಂದಿಗೆ ಚಾಟ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಖಾಸಗಿ ಪೇ ಕೀಯನ್ನು ಹಂಚಿಕೊಳ್ಳಿ.";
+"nighthawk.walletCompanion.clueKeyFailed" = "ಕ್ಲೂ-ಕೀ ನೋಂದಣಿ ವಿಫಲವಾಗಿದೆ — ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಪ್ರಯತ್ನಿಸಲಾಗುತ್ತಿದೆ";
+"nighthawk.chat.shareClueKey" = "ಖಾಸಗಿ ಪೇ ಕೀ ಹಂಚಿಕೊಳ್ಳಿ";
+"nighthawk.chat.shareClueKeyNote" = "ಈ ಕೀಯನ್ನು ಹಂಚಿಕೊಳ್ಳುವುದರಿಂದ ಈ ಸಂಪರ್ಕವು ಹುಡುಕಾಟವಿಲ್ಲದೆಯೇ ಈ ವಿಳಾಸಕ್ಕೆ UnifOMR v4 ಪಾವತಿಗಳನ್ನು ಕಳುಹಿಸಬಹುದು, ಮತ್ತು ನಿಮ್ಮ ಚಾಟ್ ಗುರುತನ್ನು ಆ ಪಾವತಿ ವಿಳಾಸಕ್ಕೆ ಸಂಪರ್ಕಿಸುತ್ತದೆ.";
+"nighthawk.chat.shareClueKeyQueued" = "ಖಾಸಗಿ ಪೇ ಕೀ ವಿತರಣೆಗಾಗಿ ಸರದಿಯಲ್ಲಿದೆ.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "ಈ ಸಂಪರ್ಕವು ಈಗಾಗಲೇ ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಖಾಸಗಿ ಪೇ ಕೀಯನ್ನು ಹೊಂದಿದೆ.";
+"nighthawk.chat.paymentNoticeIncoming" = "ಪಾವತಿ ಸೂಚನೆ";
+"nighthawk.chat.paymentNoticeOutgoing" = "ಪಾವತಿ ಕಳುಹಿಸಲಾಗಿದೆ";
+"nighthawk.chat.paymentNoticeSent" = "ಕಳುಹಿಸಲಾಗಿದೆ — ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ";
+"nighthawk.chat.paymentNoticePending" = "ಆನ್-ಚೈನ್ ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ — ಬ್ಯಾಲೆನ್ಸ್‌ನಲ್ಲಿ ಇಲ್ಲ";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "ಇನ್ನೂ ಕಂಡುಬಂದಿಲ್ಲ — ಮರುಸ್ಕ್ಯಾನ್ ಅಗತ್ಯವಿರಬಹುದು";
+"nighthawk.chat.paymentNoticeVerified" = "ಆನ್-ಚೈನ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ (ಬ್ಲಾಕ್ %@)";
+"nighthawk.chat.paymentNoticeExpired" = "ಅವಧಿ ಮುಗಿದಿದೆ — ಆನ್-ಚೈನ್‌ನಲ್ಲಿ ಕಂಡುಬಂದಿಲ್ಲ";
+"nighthawk.chat.paymentNoticeClaimedTx" = "ಕಳುಹಿಸುವವರು ಹೇಳಿದ ವಹಿವಾಟು (ಪರಿಶೀಲಿಸಿಲ್ಲ)";
+"nighthawk.chat.paymentNoticeUnreadable" = "ಓದಲಾಗದ ಪಾವತಿ ಸೂಚನೆ";
+"nighthawk.chat.receiptUnverifiedBadge" = "ಪರಿಶೀಲಿಸದ ಚಾಟ್ ಸ್ಥಿತಿ";

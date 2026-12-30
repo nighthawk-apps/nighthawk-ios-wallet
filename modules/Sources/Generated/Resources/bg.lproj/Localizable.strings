@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Изключено (по подразбиране) използва trial decryption на подплатени compact-block, за да се открие всяко плащане в портфейла. Включете, за да изберете UnifOMR v3 + streaming Batch PIR: и двата портфейла трябва първо да се регистрират на същия unifomr lightwalletd; веднъж се качва pooled detection key от ~30 MiB през Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (по избор)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Изкл. (по подразбиране): допълненото пробно декриптиране намира всяко плащане, включително от drk или друг сървър. Вкл.: UnifOMR v4, създаден за натоварени вериги. Качва ~31.1 MiB сесийни ключове дневно през Nym или Tor, така че спокойните вериги генерират повече общ трафик от нормалната синхронизация. Връща до 20 съвпадения на прозорец и спира видимо, ако пристигнат повече. Директорията побира до 512 записа (временно ограничение); контактите в чата могат да споделят ключове директно. Плащанията в DarkFi не са постквантови.";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "Можете да %@";
 "nighthawk.daoHub.youCanIssue" = "Можете да емитирате още";
 "nighthawk.daoHub.youHave" = "Имате %@ %@.";
-"nighthawk.walletCompanion.shieldedNote" = "Преводите остават защитени. Пробното декриптиране е по подразбиране. Експерименталният UnifOMR е по избор в Разширените настройки и изисква unifomr lightwalletd.";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 е включен, така че всеки видим изход в този превод носи следа за получатели, използващи UnifOMR v4 на съвместим сървър.";
 "nighthawk.walletCompanion.trialDecrypt" = "Пробно декриптиране";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "Блок %@";
 "nighthawk.walletCompanion.waitingForHeight" = "Изчакване на височина на блока";
-"nighthawk.walletCompanion.trialActive" = "Активно е пробното декриптиране вместо UnifOMR.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "Синхронизирано с UnifOMR.";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 е спрян на пауза — необходимо е пробно декриптиране";
+"nighthawk.walletCompanion.syncedUnifOmr" = "Синхронизирано с UnifOMR v4.";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "Следващи стъпки";
 "nighthawk.walletCompanion.copyTxId" = "Копирай TxID";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "„%@“ е на опашката. Този телефон няма да изтегля файлови байтове през откритата мрежа.";
 "nighthawk.chat.errors.fudInvalid" = "Тази fud:// връзка не е валиден infohash/име на файл.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "Подписът на тази карта за контакт е невалиден. Поискайте нова карта от контакта си.";
+"nighthawk.walletCompanion.overflowTitle" = "UnifOMR v4 спря при блок %@";
+"nighthawk.walletCompanion.overflowBody" = "Повече от 20 плащания пристигнаха в един прозорец за синхронизация (започвайки от блок %@). UnifOMR v4 спря, за да не бъдат пропуснати средства. Превключването към допълнено пробно декриптиране чете нататък оттам; сървърът може да забележи паузата и изтеглянето за възстановяване.";
+"nighthawk.walletCompanion.overflowAction" = "Превключи към пробно декриптиране";
+"nighthawk.walletCompanion.directoryFull" = "Директорията с ключове за улики е пълна (512 записа, временно ограничение). Синхронизацията продължава; споделете личния си ключ за плащане в чата с контакти на Nighthawk.";
+"nighthawk.walletCompanion.clueKeyFailed" = "Регистрацията на ключа за улики се провали — автоматичен повторен опит";
+"nighthawk.chat.shareClueKey" = "Сподели личния ключ за плащане";
+"nighthawk.chat.shareClueKeyNote" = "Споделянето на този ключ позволява на контакта да изпраща плащания с UnifOMR v4 към този адрес без търсене в директорията и свързва чат самоличността ви с този адрес за плащане.";
+"nighthawk.chat.shareClueKeyQueued" = "Личният ключ за плащане е поставен на опашка за изпращане.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "Този контакт вече разполага с текущия ви личен ключ за плащане.";
+"nighthawk.chat.paymentNoticeIncoming" = "Известие за плащане";
+"nighthawk.chat.paymentNoticeOutgoing" = "Изпратено плащане";
+"nighthawk.chat.paymentNoticeSent" = "Изпратено — очаква потвърждение";
+"nighthawk.chat.paymentNoticePending" = "Очаква потвърждение във веригата — не е в баланса";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "Все още не е намерено — може да е нужно повторно сканиране";
+"nighthawk.chat.paymentNoticeVerified" = "Потвърдено във веригата (блок %@)";
+"nighthawk.chat.paymentNoticeExpired" = "Изтекло — не е намерено във веригата";
+"nighthawk.chat.paymentNoticeClaimedTx" = "Транзакция, посочена от изпращача (непотвърдена)";
+"nighthawk.chat.paymentNoticeUnreadable" = "Нечетимо известие за плащане";
+"nighthawk.chat.receiptUnverifiedBadge" = "Непотвърден статус в чата";

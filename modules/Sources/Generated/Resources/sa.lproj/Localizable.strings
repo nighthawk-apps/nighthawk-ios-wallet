@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (वैकल्पिकम्)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "निष्क्रियम् (सर्वसाधारणम्) padded compact-block परीक्षात्मक-विगुप्तीकरणं प्रयुङ्क्ते येन प्रत्येकं वॉलेट्-दानं प्राप्यते। सक्रियं कृत्वा UnifOMR v3 + streaming Batch PIR इत्यत्र opt-in कुरुतः — उभयोः वॉलेट्-योः पूर्वम् अस्मिन् एव unifomr lightwalletd इत्यत्र पञ्जीकरणं करणीयम्; Nym/Tor मार्गेण एकवारं ~30 MiB pooled detection key उपारोप्यते।";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (ऐच्छिकम्)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "निष्क्रियम् (मूलतः): पूरितपरीक्षणविकूटनं drk अथवा अन्यसेवकात् प्रेषितानि अपि सर्वाणि भुगतानानि विन्दति। सक्रियम्: UnifOMR v4, व्यस्तशृङ्खलाभ्यः निर्मितम्। Nym वा Tor द्वारा प्रतिदिनं ~31.1 MiB सत्रकुञ्जिकाः आरोपयति, अतः शान्तशृङ्खलासु सामान्यसमकालनात् अधिकं कुलयातायातं व्ययते। प्रतिगवाक्षं 20 मेलनानि पर्यन्तं प्रत्यावर्तयति अधिकेषु आगतेषु च प्रत्यक्षं स्थगयति। निर्देशिकायां 512 प्रविष्टयः पर्यन्तं सन्ति (अस्थायी सीमा); संवादसम्पर्काः साक्षात् कुञ्जिकाः विभक्तुं शक्नुवन्ति। DarkFi भुगतानानि क्वान्टम-प्रतिरोधीनि न सन्ति।";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "%@ शक्यते";
 "nighthawk.daoHub.youCanIssue" = "अधिकनिर्गमनं शक्यम्";
 "nighthawk.daoHub.youHave" = "भवतः %@ %@ सन्ति।";
-"nighthawk.walletCompanion.shieldedNote" = "स्थानान्तराणि रक्षितानि तिष्ठन्ति। परीक्षणविगुप्तिः स्वाभाविकी। प्रयोगात्मकम् UnifOMR उन्नतविन्यासे ऐच्छिकम्, तस्मै unifomr lightwalletd अपेक्ष्यते।";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 सक्रियम् अस्ति, अतः अस्य हस्तान्तरणस्य प्रत्येकं दृश्यमानं निर्गमं सुसङ्गते सर्वरे UnifOMR v4 प्रयुञ्जतेभ्यः प्राप्तेभ्यः सङ्केतं वहति।";
 "nighthawk.walletCompanion.trialDecrypt" = "परीक्षणविगुप्तिः";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "खण्डः %@";
 "nighthawk.walletCompanion.waitingForHeight" = "खण्डोच्चतायाः प्रतीक्षा";
-"nighthawk.walletCompanion.trialActive" = "UnifOMR स्थाने परीक्षणविगुप्तिः सक्रिया।";
-"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR सह समन्वितम्।";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 स्थगितम् — परीक्षणविकूटनम् आवश्यकम्";
+"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR v4 सह समन्वितम्।";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "अग्रिमाः पदक्रमाः";
 "nighthawk.walletCompanion.copyTxId" = "TxID प्रतिलिपिं कुरु";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "“%@” पङ्क्तौ योजितम्। अयं दूरभाषः clearnet द्वारा सञ्चिकाबाइट् न आहरिष्यति।";
 "nighthawk.chat.errors.fudInvalid" = "तत् fud:// लिङ्कम् वैधम् infohash/सञ्चिकानाम न अस्ति।";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "अस्य सम्पर्कपत्रस्य हस्ताक्षरं वैधं नास्ति। सम्पर्कात् नूतनं पत्रं याचताम्।";
+"nighthawk.walletCompanion.overflowTitle" = "UnifOMR v4 खण्डे %@ स्थगितम्";
+"nighthawk.walletCompanion.overflowBody" = "एकस्मिन् समकालनगवाक्षे (खण्डात् %@ आरभ्य) 20 अधिकाः भुगतानाः आगताः। कोऽपि निधिः न लुप्प्येत इति UnifOMR v4 स्थगितम्। पूरितपरीक्षणविकूटने परिवर्तनं ततः परं पठति; सेवकः स्थगनं पुनर्प्राप्ति-अवतरणं च निरीक्षितुं शक्नोति।";
+"nighthawk.walletCompanion.overflowAction" = "परीक्षणविकूटने परिवर्तयतु";
+"nighthawk.walletCompanion.directoryFull" = "सङ्केतकुञ्जिका-निर्देशिका पूर्णा (512 प्रविष्टयः, अस्थायी सीमा)। समकालनं चलति; Nighthawk सम्पर्कैः सह संवादे स्वकीयां निजीभुगतानकुञ्जिकां विभजतु।";
+"nighthawk.walletCompanion.clueKeyFailed" = "सङ्केतकुञ्जिका-पञ्जीकरणं विफलम् — स्वतः पुनः प्रयासः";
+"nighthawk.chat.shareClueKey" = "निजीभुगतानकुञ्जिकां विभजतु";
+"nighthawk.chat.shareClueKeyNote" = "एतां कुञ्जिकां विभज्य अयं सम्पर्कः अन्वेषणं विना अस्मिन् सङ्केते UnifOMR v4 भुगतानानि प्रेषयितुं शक्नोति, तथा तव संवादपरिचयः तेन भुगतानसङ्केतेन सह योज्यते।";
+"nighthawk.chat.shareClueKeyQueued" = "निजीभुगतानकुञ्जिका वितरणार्थं पङ्क्तौ स्थापिता।";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "अस्य सम्पर्कस्य पार्श्वे तव वर्तमाना निजीभुगतानकुञ्जिका पूर्वमेव अस्ति।";
+"nighthawk.chat.paymentNoticeIncoming" = "भुगतानसूचना";
+"nighthawk.chat.paymentNoticeOutgoing" = "भुगतानं प्रेषितम्";
+"nighthawk.chat.paymentNoticeSent" = "प्रेषितम् — पुष्टीकरणापेक्षया";
+"nighthawk.chat.paymentNoticePending" = "शृङ्खलापुष्टीकरणापेक्षया — शेषे नास्ति";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "अद्यापि न लब्धम् — पुनः अन्वेषणम् आवश्यकं स्यात्";
+"nighthawk.chat.paymentNoticeVerified" = "शृङ्खलायां प्रमाणितम् (खण्डः %@)";
+"nighthawk.chat.paymentNoticeExpired" = "कालातीतम् — शृङ्खलायां न लब्धम्";
+"nighthawk.chat.paymentNoticeClaimedTx" = "प्रेषकेण कथितः व्यवहारः (अप्रमाणितः)";
+"nighthawk.chat.paymentNoticeUnreadable" = "अपठनीया भुगतानसूचना";
+"nighthawk.chat.receiptUnverifiedBadge" = "अप्रमाणितसंवादस्थितिः";

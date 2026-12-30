@@ -40,6 +40,8 @@ public struct WalletView: View {
                     .padding(.top, 8)
                     .padding(.bottom, 8)
 
+                omrStatusBanners
+
                 stalenessOrErrorBanner
 
                 reorgRecoveryBanner
@@ -147,11 +149,90 @@ private extension WalletView {
     }
 
     @ViewBuilder
+    var omrStatusBanners: some View {
+        if syncState.isOmrWindowOverflow {
+            let height = String(syncState.overflowDisplayHeight)
+            omrAlertCard(
+                title: L10n.Nighthawk.WalletCompanion.overflowTitle(height),
+                body: L10n.Nighthawk.WalletCompanion.overflowBody(height),
+                accent: StealthTheme.Colors.statusWarning,
+                identifier: "nighthawk.wallet.omrOverflowBanner"
+            )
+        } else if syncState.isOmrHalted {
+            let body = syncState.fallbackUserMessage.trimmingCharacters(in: .whitespacesAndNewlines)
+            omrAlertCard(
+                title: L10n.Nighthawk.WalletCompanion.trialActive,
+                body: body.isEmpty ? nil : body,
+                accent: StealthTheme.Colors.statusDanger,
+                identifier: "nighthawk.wallet.omrHaltedBanner"
+            )
+        }
+        if syncState.clueKeyStatus == .directoryFull {
+            omrInfoBanner(
+                text: L10n.Nighthawk.WalletCompanion.directoryFull,
+                icon: "info.circle.fill",
+                color: Asset.Colors.Nighthawk.parmaviolet.color,
+                identifier: "nighthawk.wallet.directoryFullBanner"
+            )
+        } else if syncState.clueKeyStatus == .failed {
+            omrInfoBanner(
+                text: L10n.Nighthawk.WalletCompanion.clueKeyFailed,
+                icon: "exclamationmark.circle",
+                color: Asset.Colors.Nighthawk.textMuted.color,
+                identifier: "nighthawk.wallet.clueKeyFailedHint"
+            )
+        }
+    }
+
+    func omrAlertCard(title: String, body: String?, accent: Color, identifier: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .captionBold(color: accent)
+            if let body, !body.isEmpty {
+                Text(body)
+                    .caption(color: Asset.Colors.Nighthawk.textHeader.color)
+                    .multilineTextAlignment(.leading)
+            }
+            Button(L10n.Nighthawk.WalletCompanion.overflowAction) {
+                store.send(.switchToTrialDecryptionTapped)
+            }
+            .buttonStyle(.nighthawkSecondary())
+            .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .nighthawkBox(8, fill: accent.opacity(0.14), line: accent.opacity(0.45))
+        .padding(.horizontal, 25)
+        .padding(.bottom, 6)
+        .accessibilityIdentifier(identifier)
+    }
+
+    func omrInfoBanner(text: String, icon: String, color: Color, identifier: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(.system(size: 13))
+                .foregroundColor(color)
+            Text(text)
+                .caption(color: color)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .nighthawkBox(8, fill: color.opacity(0.1), line: color.opacity(0.35))
+        .padding(.horizontal, 25)
+        .padding(.bottom, 6)
+        .accessibilityIdentifier(identifier)
+    }
+
+    @ViewBuilder
     var stalenessOrErrorBanner: some View {
         let statusMessage = syncState.lightStatusMessage?.trimmingCharacters(in: .whitespacesAndNewlines)
         let status = store.walletInfo.synchronizerStatusSnapshot.syncStatus
-        let shouldShow = isStaleSyncWarning
-            || (!syncState.lightwalletdConnected && (status == .upToDate || status == .unprepared))
+        let shouldShow = !syncState.isOmrHalted
+            && (isStaleSyncWarning
+                || (!syncState.lightwalletdConnected && (status == .upToDate || status == .unprepared)))
         if shouldShow {
             let text = (statusMessage?.isEmpty == false ? statusMessage : nil)
                 ?? L10n.Nighthawk.WalletTab.unreachableBanner

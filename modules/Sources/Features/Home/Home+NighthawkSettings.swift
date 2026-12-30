@@ -54,7 +54,7 @@ extension Home {
         }
     }
 
-    private func rescan() -> Effect<Action> {
+    func rescan() -> Effect<Action> {
         .publisher {
             sdkSynchronizer.rewind()
                 .replaceEmpty(with: Void())

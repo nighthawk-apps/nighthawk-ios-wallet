@@ -385,13 +385,13 @@
 "nighthawk.daoHub.walletStopped" = "Синхронізацію гаманця зупинено. Відновіть її на вкладці «Гаманець», потім знову відкрийте DAO Hub.";
 "nighthawk.daoHub.walletSyncing" = "Синхронізація гаманця ще триває. Відкрийте DAO Hub знову, коли гаманець буде актуальним.";
 "nighthawk.daoHub.walletSyncFailed" = "Збій синхронізації гаманця: %@";
-"nighthawk.walletCompanion.shieldedNote" = "Перекази залишаються захищеними. За замовчуванням використовується пробне розшифрування. Експериментальний UnifOMR вмикається в додаткових параметрах і потребує lightwalletd з unifomr.";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 увімкнено, тож кожен видимий вихід цього переказу містить підказку для одержувачів, які використовують UnifOMR v4 на сумісному сервері.";
 "nighthawk.walletCompanion.trialDecrypt" = "Пробне розшифрування";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "Блок %@";
 "nighthawk.walletCompanion.waitingForHeight" = "Очікування висоти блока";
-"nighthawk.walletCompanion.trialActive" = "Замість UnifOMR активне пробне розшифрування.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "Синхронізовано з UnifOMR.";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 призупинено — потрібне пробне розшифрування";
+"nighthawk.walletCompanion.syncedUnifOmr" = "Синхронізовано з UnifOMR v4.";
 "nighthawk.walletCompanion.receive" = "Отримати";
 "nighthawk.walletCompanion.nextSteps" = "Наступні кроки";
 "nighthawk.walletCompanion.copyTxId" = "Копіювати TxID";
@@ -463,8 +463,8 @@
 // Settings - Advanced (Mesh & UnifOMR)
 "nighthawk.settingsTab.advanced.mesh.title" = "Mesh поблизу";
 "nighthawk.settingsTab.advanced.mesh.subtitle" = "Ретранслює DarkIRC між сусідніми телефонами Nighthawk через Bluetooth. Роздавання інтернету лишається вимкненим.";
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Вимкнено (за замовчуванням) використовує trial decryption для padded compact-block, щоб знаходити кожен платіж гаманця. Увімкніть, щоб підключити UnifOMR v3 + streaming Batch PIR: обидва гаманці мають спочатку зареєструватися на цьому ж unifomr lightwalletd; один раз завантажується pooled detection key ~30 MiB через Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (за бажанням)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Вимк. (за замовчуванням): доповнене пробне розшифрування знаходить кожен платіж, включно з переказами з drk або іншого сервера. Увімк.: UnifOMR v4 для завантажених мереж. Завантажує ~31.1 MiB сеансових ключів щодня через Nym або Tor, тому у спокійних мережах загальний трафік вищий за звичайну синхронізацію. Повертає до 20 збігів на вікно та помітно зупиняється, якщо їх більше. Каталог вміщує до 512 записів (тимчасове обмеження); контакти в чаті можуть ділитися ключами напряму. Платежі DarkFi не є постквантовими.";
 
 // Settings - Change Server (TLS, Presets, Port warning)
 "nighthawk.settingsTab.changeServer.placeholder" = "https://host:443 або 127.0.0.1:9067";
@@ -968,3 +968,22 @@
 "nighthawk.chat.errors.fudQueued" = "«%@» у черзі. Цей телефон не завантажуватиме байти файлу через відкриту мережу.";
 "nighthawk.chat.errors.fudInvalid" = "Це посилання fud:// не містить дійсного infohash або імені файлу.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "Підпис цієї картки контакту недійсний. Попросіть у контакта нову картку.";
+"nighthawk.walletCompanion.overflowTitle" = "UnifOMR v4 зупинено на блоці %@";
+"nighthawk.walletCompanion.overflowBody" = "За одне вікно синхронізації (починаючи з блока %@) надійшло понад 20 платежів. UnifOMR v4 зупинився, щоб не пропустити кошти. Перехід на доповнене пробне розшифрування продовжить читання звідти; сервер може помітити паузу та завантаження відновлення.";
+"nighthawk.walletCompanion.overflowAction" = "Перейти до пробного розшифрування";
+"nighthawk.walletCompanion.directoryFull" = "Каталог ключів-підказок заповнено (512 записів, тимчасове обмеження). Синхронізація працює далі; поділіться приватним платіжним ключем у чаті з контактами Nighthawk.";
+"nighthawk.walletCompanion.clueKeyFailed" = "Не вдалося зареєструвати ключ-підказку — автоматична повторна спроба";
+"nighthawk.chat.shareClueKey" = "Поділитися приватним платіжним ключем";
+"nighthawk.chat.shareClueKeyNote" = "Передача цього ключа дозволяє контакту надсилати платежі UnifOMR v4 на цю адресу без пошуку в каталозі та пов'язує вашу ідентичність у чаті з цією платіжною адресою.";
+"nighthawk.chat.shareClueKeyQueued" = "Приватний платіжний ключ поставлено в чергу на доставлення.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "Цей контакт уже має ваш поточний приватний платіжний ключ.";
+"nighthawk.chat.paymentNoticeIncoming" = "Сповіщення про платіж";
+"nighthawk.chat.paymentNoticeOutgoing" = "Платіж надіслано";
+"nighthawk.chat.paymentNoticeSent" = "Надіслано — очікування підтвердження";
+"nighthawk.chat.paymentNoticePending" = "Очікування підтвердження в ланцюгу — не в балансі";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "Ще не знайдено — може знадобитися повторне сканування";
+"nighthawk.chat.paymentNoticeVerified" = "Підтверджено в ланцюгу (блок %@)";
+"nighthawk.chat.paymentNoticeExpired" = "Термін минув — не знайдено в ланцюгу";
+"nighthawk.chat.paymentNoticeClaimedTx" = "Транзакція, указана відправником (неперевірена)";
+"nighthawk.chat.paymentNoticeUnreadable" = "Нечитабельне сповіщення про платіж";
+"nighthawk.chat.receiptUnverifiedBadge" = "Неперевірений статус чату";

@@ -19,7 +19,7 @@ func restoreChatHistoryIfEmpty(_ state: inout Chat.State) {
     state.channelMessages = merged(loaded.channels, with: state.channelMessages)
     state.dmMessages = merged(loaded.dms, with: state.dmMessages)
     state.readMarks.merge(loaded.readMarks) { current, _ in current }
-    state.seenEventIds.formUnion(loaded.ids)
+    state.seenEventIds.formUnion(loaded.ids.map(ChatWalletFrames.canonicalDedupEventId))
     state.seenEventIds.evictOldest(to: Chat.State.maxSeenEventIds)
     if state.selectedTab == .channels, let name = state.selectedChannel?.name {
         state.messages = IdentifiedArrayOf(uniqueElements: state.channelMessages[name] ?? [])
@@ -92,8 +92,8 @@ func updateOutgoingDelivery(
         }
     }
     guard didChange else { return .none }
-    state.seenEventIds.remove(oldId)
-    state.seenEventIds.insert(newId, maxCount: Chat.State.maxSeenEventIds)
+    state.seenEventIds.remove(ChatWalletFrames.canonicalDedupEventId(oldId))
+    state.seenEventIds.insert(ChatWalletFrames.canonicalDedupEventId(newId), maxCount: Chat.State.maxSeenEventIds)
     ChatHistoryStore.save(channels: state.channelMessages, dms: state.dmMessages, readMarks: state.readMarks)
     return .none
 }
@@ -103,7 +103,8 @@ func updateOutgoingDelivery(
 func sendDirectMessage(
     state: inout Chat.State,
     text: String,
-    targetContact: DmContact? = nil
+    targetContact: DmContact? = nil,
+    shareClueAfterSuccess: (label: String, address: String)? = nil
 ) -> Effect<Chat.Action> {
     guard let contact = targetContact ?? state.selectedDmContact else { return .none }
     if targetContact == nil {
@@ -113,6 +114,10 @@ func sendDirectMessage(
 
     if targetContact == nil && text.hasPrefix("/") {
         return handleDirectSlash(state: &state, contact: contact, text: text)
+    }
+
+    guard !ChatWalletFrames.isReservedWalletFrame(text) else {
+        return .send(.ircBridgeError(L10n.Nighthawk.Chat.Errors.messageNotSent))
     }
 
     let offline = !state.connectionState.isConnected
@@ -150,11 +155,17 @@ func sendDirectMessage(
             if !deliveryId.isEmpty {
                 await Chat.trackAwaitingAck(id: optimisticId, channel: label, text: text, deliveryId: deliveryId)
             }
+            let preview = ChatWalletFrames.isPaymentNoticeFrame(text)
+                ? L10n.Nighthawk.Chat.paymentNoticeOutgoing
+                : text
             await DarkircCryptoStore.shared.updateConversation(
                 contactId: contactId,
-                lastMessage: text,
+                lastMessage: preview,
                 incrementUnread: false
             )
+            if let share = shareClueAfterSuccess {
+                await send(.paymentRequestDelivered(label: share.label, address: share.address))
+            }
         } catch {
             let msg = error.localizedDescription.lowercased()
             let needsRegister = msg.contains("not registered") || msg.contains("unregistered")
@@ -173,11 +184,17 @@ func sendDirectMessage(
                     if !deliveryId.isEmpty {
                         await Chat.trackAwaitingAck(id: optimisticId, channel: label, text: text, deliveryId: deliveryId)
                     }
+                    let preview = ChatWalletFrames.isPaymentNoticeFrame(text)
+                        ? L10n.Nighthawk.Chat.paymentNoticeOutgoing
+                        : text
                     await DarkircCryptoStore.shared.updateConversation(
                         contactId: contactId,
-                        lastMessage: text,
+                        lastMessage: preview,
                         incrementUnread: false
                     )
+                    if let share = shareClueAfterSuccess {
+                        await send(.paymentRequestDelivered(label: share.label, address: share.address))
+                    }
                     return
                 } catch {}
             }
@@ -260,11 +277,17 @@ func deliverDirectMessage(
             isOutgoing: message.isOutgoing,
             failedToDecrypt: false
         )
+        if ChatWalletFrames.isClueKeyFrame(decoded.content) {
+            return
+        }
         if !NhCallSignal.isCall(decoded.content) {
             let unread = !message.isOutgoing && viewingContactId != labeled.id
+            let preview = ChatWalletFrames.isPaymentNoticeFrame(decoded.content)
+                ? (message.isOutgoing ? L10n.Nighthawk.Chat.paymentNoticeOutgoing : L10n.Nighthawk.Chat.paymentNoticeIncoming)
+                : decoded.content
             await DarkircCryptoStore.shared.updateConversation(
                 contactId: labeled.id,
-                lastMessage: decoded.content,
+                lastMessage: preview,
                 at: message.timestamp,
                 incrementUnread: unread
             )
@@ -276,6 +299,9 @@ func deliverDirectMessage(
         ciphertextB58: message.content,
         contacts: contacts
     ) {
+        if ChatWalletFrames.isClueKeyFrame(any.plaintext) {
+            return
+        }
         let decoded = Chat.State.Message(
             id: message.id,
             sender: message.sender,
@@ -286,9 +312,12 @@ func deliverDirectMessage(
         )
         if !NhCallSignal.isCall(decoded.content) {
             let unread = !message.isOutgoing && viewingContactId != any.contact.id
+            let preview = ChatWalletFrames.isPaymentNoticeFrame(any.plaintext)
+                ? (message.isOutgoing ? L10n.Nighthawk.Chat.paymentNoticeOutgoing : L10n.Nighthawk.Chat.paymentNoticeIncoming)
+                : any.plaintext
             await DarkircCryptoStore.shared.updateConversation(
                 contactId: any.contact.id,
-                lastMessage: any.plaintext,
+                lastMessage: preview,
                 at: message.timestamp,
                 incrementUnread: unread
             )

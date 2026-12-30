@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (เลือกใช้)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ปิด (ค่าเริ่มต้น) ใช้การถอดรหัสทดลองแบบ padded compact-block เพื่อให้พบการชำระเงินทุกรายการในกระเป๋าเงิน เปิดเพื่อ opt-in เข้า UnifOMR v3 + streaming Batch PIR: กระเป๋าเงินทั้งสองต้องลงทะเบียนบน unifomr lightwalletd เดียวกันนี้ก่อน และจะอัปโหลด pooled detection key ~30 MiB หนึ่งครั้งผ่าน Nym/Tor";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (เลือกเปิดเอง)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "ปิด (ค่าเริ่มต้น): การถอดรหัสทดลองแบบเติมข้อมูลจะพบทุกการชำระเงิน รวมถึงการส่งจาก drk หรือเซิร์ฟเวอร์อื่น เปิด: UnifOMR v4 ออกแบบมาสำหรับเชนที่หนาแน่น อัปโหลดคีย์เซสชัน ~31.1 MiB ต่อวันผ่าน Nym หรือ Tor ดังนั้นเชนที่เงียบจึงใช้ทราฟฟิกรวมมากกว่าการซิงค์ปกติ คืนค่าได้สูงสุด 20 รายการต่อหน้าต่างและจะหยุดให้เห็นชัดหากมีมากกว่านั้น ไดเรกทอรีเก็บได้สูงสุด 512 รายการ (ขีดจำกัดชั่วคราว) ผู้ติดต่อในแชทสามารถแชร์คีย์กันได้โดยตรง การชำระเงิน DarkFi ไม่ใช่แบบต้านทานควอนตัม";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "คุณ%@ได้";
 "nighthawk.daoHub.youCanIssue" = "คุณออกเพิ่มได้";
 "nighthawk.daoHub.youHave" = "คุณมี %@ %@";
-"nighthawk.walletCompanion.shieldedNote" = "การโอนยังคงเป็นแบบชิลด์ การถอดรหัสทดลองเป็นค่าเริ่มต้น UnifOMR แบบทดลองต้องเปิดเองในการตั้งค่าขั้นสูง และต้องใช้ lightwalletd แบบ unifomr";
+"nighthawk.walletCompanion.shieldedNote" = "เปิดใช้ UnifOMR v4 อยู่ ดังนั้นเอาต์พุตที่มองเห็นได้แต่ละรายการในการโอนนี้จึงมีคำใบ้สำหรับผู้รับที่ใช้ UnifOMR v4 บนเซิร์ฟเวอร์ที่รองรับ";
 "nighthawk.walletCompanion.trialDecrypt" = "ถอดรหัสทดลอง";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "บล็อก %@";
 "nighthawk.walletCompanion.waitingForHeight" = "กำลังรอความสูงบล็อก";
-"nighthawk.walletCompanion.trialActive" = "ใช้การถอดรหัสทดลองอยู่ แทน UnifOMR";
-"nighthawk.walletCompanion.syncedUnifOmr" = "ซิงค์ด้วย UnifOMR แล้ว";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 หยุดชั่วคราว — ต้องใช้การถอดรหัสทดลอง";
+"nighthawk.walletCompanion.syncedUnifOmr" = "ซิงค์ด้วย UnifOMR v4 แล้ว";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "ขั้นตอนถัดไป";
 "nighthawk.walletCompanion.copyTxId" = "คัดลอก TxID";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "เข้าคิว “%@” แล้ว โทรศัพท์นี้จะไม่ดึงไบต์ไฟล์ผ่านเครือข่ายปกติ";
 "nighthawk.chat.errors.fudInvalid" = "ลิงก์ fud:// นั้นไม่ใช่ infohash/ชื่อไฟล์ที่ถูกต้อง";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "ลายเซ็นของบัตรผู้ติดต่อนี้ไม่ถูกต้อง ขอบัตรใหม่จากผู้ติดต่อของคุณ";
+"nighthawk.walletCompanion.overflowTitle" = "UnifOMR v4 หยุดที่บล็อก %@";
+"nighthawk.walletCompanion.overflowBody" = "มีการชำระเงินมากกว่า 20 รายการเข้ามาในหน้าต่างซิงค์เดียว (เริ่มที่บล็อก %@) UnifOMR v4 จึงหยุดเพื่อไม่ให้พลาดยอดเงิน การสลับไปใช้การถอดรหัสทดลองแบบเติมข้อมูลจะอ่านต่อจากตรงนั้นได้ โดยเซิร์ฟเวอร์อาจสังเกตเห็นการหยุดและการดาวน์โหลดกู้คืนนี้";
+"nighthawk.walletCompanion.overflowAction" = "สลับไปใช้การถอดรหัสทดลอง";
+"nighthawk.walletCompanion.directoryFull" = "ไดเรกทอรีคีย์คำใบ้เต็มแล้ว (512 รายการ ขีดจำกัดชั่วคราว) การซิงค์ยังทำงานต่อได้ โปรดแชร์คีย์การชำระเงินส่วนตัวในแชทกับผู้ติดต่อ Nighthawk";
+"nighthawk.walletCompanion.clueKeyFailed" = "ลงทะเบียนคีย์คำใบ้ไม่สำเร็จ — กำลังลองใหม่อัตโนมัติ";
+"nighthawk.chat.shareClueKey" = "แชร์คีย์การชำระเงินส่วนตัว";
+"nighthawk.chat.shareClueKeyNote" = "การแชร์คีย์นี้ช่วยให้ผู้ติดต่อรายนี้ส่งการชำระเงิน UnifOMR v4 มายังที่อยู่นี้ได้โดยไม่ต้องค้นหาในไดเรกทอรี และจะเชื่อมโยงตัวตนแชทของคุณเข้ากับที่อยู่การชำระเงินนั้น";
+"nighthawk.chat.shareClueKeyQueued" = "จัดคิวส่งคีย์การชำระเงินส่วนตัวแล้ว";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "ผู้ติดต่อรายนี้มีคีย์การชำระเงินส่วนตัวปัจจุบันของคุณอยู่แล้ว";
+"nighthawk.chat.paymentNoticeIncoming" = "แจ้งเตือนการชำระเงิน";
+"nighthawk.chat.paymentNoticeOutgoing" = "ส่งการชำระเงินแล้ว";
+"nighthawk.chat.paymentNoticeSent" = "ส่งแล้ว — รอการยืนยัน";
+"nighthawk.chat.paymentNoticePending" = "รอการยืนยันบนเชน — ยังไม่รวมในยอดคงเหลือ";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "ยังไม่พบ — อาจต้องสแกนใหม่";
+"nighthawk.chat.paymentNoticeVerified" = "ยืนยันบนเชนแล้ว (บล็อก %@)";
+"nighthawk.chat.paymentNoticeExpired" = "หมดอายุ — ไม่พบบนเชน";
+"nighthawk.chat.paymentNoticeClaimedTx" = "ธุรกรรมที่ผู้ส่งระบุ (ยังไม่ยืนยัน)";
+"nighthawk.chat.paymentNoticeUnreadable" = "แจ้งเตือนการชำระเงินอ่านไม่ได้";
+"nighthawk.chat.receiptUnverifiedBadge" = "สถานะแชทที่ยังไม่ยืนยัน";

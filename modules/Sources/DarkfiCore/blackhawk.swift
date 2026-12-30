@@ -710,12 +710,16 @@ public protocol DarkfiWalletHandleProtocol: AnyObject, Sendable {
     
     func listTransactions() throws  -> [DrkTransactionRecord]
     
+    func paymentNotice(message: String) throws  -> PaymentNotice
+    
     func primaryDepositAddress() throws  -> String
     
     /**
      * Read the chain again from the wallet birthday and rebuild balances and history.
      */
     func rescan() 
+    
+    func sendPaymentNotice(contact: String, txHash: String) throws 
     
     /**
      * Register a callback for chain reorganization events.
@@ -724,14 +728,12 @@ public protocol DarkfiWalletHandleProtocol: AnyObject, Sendable {
     func setReorgCallback(callback: ReorgEventCallback?) 
     
     /**
-     * Enable or disable strict UnifOMR-only sync (no trial-decrypt fallback).
+     * Choose how to sync: UnifOMR v4, or trial decryption. Turning UnifOMR off
+     * is also how the user reads on after it stopped.
      */
-    func setStrictOmrOnly(strict: Bool) 
+    func setUnifomrV4Enabled(enabled: Bool) 
     
-    /**
-     * Whether strict UnifOMR-only sync is currently enabled.
-     */
-    func strictOmrOnly()  -> Bool
+    func shareClueKey(contact: String, paymentAddress: String) throws  -> Bool
     
     /**
      * Sync now instead of at the end of the current pause.
@@ -749,6 +751,11 @@ public protocol DarkfiWalletHandleProtocol: AnyObject, Sendable {
     func transactionPaymentMemo(txHash: String) throws  -> String?
     
     func transactionRecipient(txHash: String) throws  -> String?
+    
+    /**
+     * Whether UnifOMR v4 is turned on.
+     */
+    func unifomrV4Enabled()  -> Bool
     
 }
 open class DarkfiWalletHandle: DarkfiWalletHandleProtocol, @unchecked Sendable {
@@ -1052,6 +1059,16 @@ open func listTransactions()throws  -> [DrkTransactionRecord]  {
 })
 }
     
+open func paymentNotice(message: String)throws  -> PaymentNotice  {
+    return try  FfiConverterTypePaymentNotice_lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_method_darkfiwallethandle_payment_notice(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(message),uniffiCallStatus
+    )
+})
+}
+    
 open func primaryDepositAddress()throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
         uniffiCallStatus in
@@ -1072,6 +1089,16 @@ open func rescan()  {try! rustCall() {
 }
 }
     
+open func sendPaymentNotice(contact: String, txHash: String)throws   {try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_method_darkfiwallethandle_send_payment_notice(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(contact),
+        FfiConverterString.lower(txHash),uniffiCallStatus
+    )
+}
+}
+    
     /**
      * Register a callback for chain reorganization events.
      * The callback fires when reorg is detected during sync.
@@ -1086,25 +1113,25 @@ open func setReorgCallback(callback: ReorgEventCallback?)  {try! rustCall() {
 }
     
     /**
-     * Enable or disable strict UnifOMR-only sync (no trial-decrypt fallback).
+     * Choose how to sync: UnifOMR v4, or trial decryption. Turning UnifOMR off
+     * is also how the user reads on after it stopped.
      */
-open func setStrictOmrOnly(strict: Bool)  {try! rustCall() {
+open func setUnifomrV4Enabled(enabled: Bool)  {try! rustCall() {
         uniffiCallStatus in
-    uniffi_blackhawk_fn_method_darkfiwallethandle_set_strict_omr_only(
+    uniffi_blackhawk_fn_method_darkfiwallethandle_set_unifomr_v4_enabled(
             self.uniffiCloneHandle(),
-        FfiConverterBool.lower(strict),uniffiCallStatus
+        FfiConverterBool.lower(enabled),uniffiCallStatus
     )
 }
 }
     
-    /**
-     * Whether strict UnifOMR-only sync is currently enabled.
-     */
-open func strictOmrOnly() -> Bool  {
-    return try!  FfiConverterBool.lift(try! rustCall() {
+open func shareClueKey(contact: String, paymentAddress: String)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDarkfiWalletNativeError_lift) {
         uniffiCallStatus in
-    uniffi_blackhawk_fn_method_darkfiwallethandle_strict_omr_only(
-            self.uniffiCloneHandle(),uniffiCallStatus
+    uniffi_blackhawk_fn_method_darkfiwallethandle_share_clue_key(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(contact),
+        FfiConverterString.lower(paymentAddress),uniffiCallStatus
     )
 })
 }
@@ -1177,6 +1204,18 @@ open func transactionRecipient(txHash: String)throws  -> String?  {
     uniffi_blackhawk_fn_method_darkfiwallethandle_transaction_recipient(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(txHash),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether UnifOMR v4 is turned on.
+     */
+open func unifomrV4Enabled() -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_blackhawk_fn_method_darkfiwallethandle_unifomr_v4_enabled(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -1391,10 +1430,10 @@ public struct DrkBootstrapConfig: Equatable, Hashable {
      */
     public var darkfidRpcUrl: String?
     /**
-     * Experimental UnifOMR. Not maintained until DarkFi mainnet contracts are live.
+     * Sync with UnifOMR v4 (experimental). It never falls back to trial decryption.
      * Default false: padded trial decryption, the same scan drk uses on full blocks.
      */
-    public var strictOmrOnly: Bool
+    public var unifomrV4Enabled: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -1411,9 +1450,9 @@ public struct DrkBootstrapConfig: Equatable, Hashable {
          * Leave unset/empty for lightwalletd-only (recommended). Never hardcode a testnet port.
          */darkfidRpcUrl: String?, 
         /**
-         * Experimental UnifOMR. Not maintained until DarkFi mainnet contracts are live.
+         * Sync with UnifOMR v4 (experimental). It never falls back to trial decryption.
          * Default false: padded trial decryption, the same scan drk uses on full blocks.
-         */strictOmrOnly: Bool = false) {
+         */unifomrV4Enabled: Bool = false) {
         self.network = network
         self.mnemonic = mnemonic
         self.walletDbPath = walletDbPath
@@ -1427,7 +1466,7 @@ public struct DrkBootstrapConfig: Equatable, Hashable {
         self.useNym = useNym
         self.nymSocksPort = nymSocksPort
         self.darkfidRpcUrl = darkfidRpcUrl
-        self.strictOmrOnly = strictOmrOnly
+        self.unifomrV4Enabled = unifomrV4Enabled
     }
 
     
@@ -1459,7 +1498,7 @@ public struct FfiConverterTypeDrkBootstrapConfig: FfiConverterRustBuffer {
                 useNym: FfiConverterBool.read(from: &buf), 
                 nymSocksPort: FfiConverterUInt16.read(from: &buf), 
                 darkfidRpcUrl: FfiConverterOptionString.read(from: &buf), 
-                strictOmrOnly: FfiConverterBool.read(from: &buf)
+                unifomrV4Enabled: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -1477,7 +1516,7 @@ public struct FfiConverterTypeDrkBootstrapConfig: FfiConverterRustBuffer {
         FfiConverterBool.write(value.useNym, into: &buf)
         FfiConverterUInt16.write(value.nymSocksPort, into: &buf)
         FfiConverterOptionString.write(value.darkfidRpcUrl, into: &buf)
-        FfiConverterBool.write(value.strictOmrOnly, into: &buf)
+        FfiConverterBool.write(value.unifomrV4Enabled, into: &buf)
     }
 }
 
@@ -1876,11 +1915,19 @@ public struct DrkLightSyncState: Equatable, Hashable {
     public var syncMethod: SyncMethod
     public var fallbackReason: SyncFallbackReason
     public var fallbackUserMessage: String
+    /**
+     * First block that UnifOMR could not read, with `OmrWindowOverflow`.
+     */
+    public var omrOverflowHeight: UInt32?
+    public var clueKeyStatus: ClueKeyStatus
     public var protoVersionMismatch: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(status: String, syncType: String, statusMessage: String, syncTypeMessage: String, scannedHeight: Int64, chainTip: Int64, omrAvailable: Bool, syncMethod: SyncMethod, fallbackReason: SyncFallbackReason, fallbackUserMessage: String, protoVersionMismatch: Bool) {
+    public init(status: String, syncType: String, statusMessage: String, syncTypeMessage: String, scannedHeight: Int64, chainTip: Int64, omrAvailable: Bool, syncMethod: SyncMethod, fallbackReason: SyncFallbackReason, fallbackUserMessage: String, 
+        /**
+         * First block that UnifOMR could not read, with `OmrWindowOverflow`.
+         */omrOverflowHeight: UInt32?, clueKeyStatus: ClueKeyStatus, protoVersionMismatch: Bool) {
         self.status = status
         self.syncType = syncType
         self.statusMessage = statusMessage
@@ -1891,6 +1938,8 @@ public struct DrkLightSyncState: Equatable, Hashable {
         self.syncMethod = syncMethod
         self.fallbackReason = fallbackReason
         self.fallbackUserMessage = fallbackUserMessage
+        self.omrOverflowHeight = omrOverflowHeight
+        self.clueKeyStatus = clueKeyStatus
         self.protoVersionMismatch = protoVersionMismatch
     }
 
@@ -1920,6 +1969,8 @@ public struct FfiConverterTypeDrkLightSyncState: FfiConverterRustBuffer {
                 syncMethod: FfiConverterTypeSyncMethod.read(from: &buf), 
                 fallbackReason: FfiConverterTypeSyncFallbackReason.read(from: &buf), 
                 fallbackUserMessage: FfiConverterString.read(from: &buf), 
+                omrOverflowHeight: FfiConverterOptionUInt32.read(from: &buf), 
+                clueKeyStatus: FfiConverterTypeClueKeyStatus.read(from: &buf), 
                 protoVersionMismatch: FfiConverterBool.read(from: &buf)
         )
     }
@@ -1935,6 +1986,8 @@ public struct FfiConverterTypeDrkLightSyncState: FfiConverterRustBuffer {
         FfiConverterTypeSyncMethod.write(value.syncMethod, into: &buf)
         FfiConverterTypeSyncFallbackReason.write(value.fallbackReason, into: &buf)
         FfiConverterString.write(value.fallbackUserMessage, into: &buf)
+        FfiConverterOptionUInt32.write(value.omrOverflowHeight, into: &buf)
+        FfiConverterTypeClueKeyStatus.write(value.clueKeyStatus, into: &buf)
         FfiConverterBool.write(value.protoVersionMismatch, into: &buf)
     }
 }
@@ -2371,6 +2424,84 @@ public func FfiConverterTypeParsedContactCard_lift(_ buf: RustBuffer) throws -> 
 }
 
 
+public struct PaymentNotice: Equatable, Hashable {
+    public var isOutgoing: Bool
+    public var valueAtomic: UInt64
+    public var tokenId: String
+    public var tokenLabel: String?
+    public var recipientAddress: String
+    public var claimedTxHash: String
+    public var status: PaymentNoticeStatus
+    public var verifiedHeight: UInt32?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(isOutgoing: Bool, valueAtomic: UInt64, tokenId: String, tokenLabel: String?, recipientAddress: String, claimedTxHash: String, status: PaymentNoticeStatus, verifiedHeight: UInt32?) {
+        self.isOutgoing = isOutgoing
+        self.valueAtomic = valueAtomic
+        self.tokenId = tokenId
+        self.tokenLabel = tokenLabel
+        self.recipientAddress = recipientAddress
+        self.claimedTxHash = claimedTxHash
+        self.status = status
+        self.verifiedHeight = verifiedHeight
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PaymentNotice: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePaymentNotice: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PaymentNotice {
+        return
+            try PaymentNotice(
+                isOutgoing: FfiConverterBool.read(from: &buf), 
+                valueAtomic: FfiConverterUInt64.read(from: &buf), 
+                tokenId: FfiConverterString.read(from: &buf), 
+                tokenLabel: FfiConverterOptionString.read(from: &buf), 
+                recipientAddress: FfiConverterString.read(from: &buf), 
+                claimedTxHash: FfiConverterString.read(from: &buf), 
+                status: FfiConverterTypePaymentNoticeStatus.read(from: &buf), 
+                verifiedHeight: FfiConverterOptionUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PaymentNotice, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.isOutgoing, into: &buf)
+        FfiConverterUInt64.write(value.valueAtomic, into: &buf)
+        FfiConverterString.write(value.tokenId, into: &buf)
+        FfiConverterOptionString.write(value.tokenLabel, into: &buf)
+        FfiConverterString.write(value.recipientAddress, into: &buf)
+        FfiConverterString.write(value.claimedTxHash, into: &buf)
+        FfiConverterTypePaymentNoticeStatus.write(value.status, into: &buf)
+        FfiConverterOptionUInt32.write(value.verifiedHeight, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePaymentNotice_lift(_ buf: RustBuffer) throws -> PaymentNotice {
+    return try FfiConverterTypePaymentNotice.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePaymentNotice_lower(_ value: PaymentNotice) -> RustBuffer {
+    return FfiConverterTypePaymentNotice.lower(value)
+}
+
+
 /**
  * Event emitted when a chain reorganization is detected.
  * Exposed to the mobile UI for user notification and transaction refresh.
@@ -2469,6 +2600,89 @@ public func FfiConverterTypeReorgEvent_lift(_ buf: RustBuffer) throws -> ReorgEv
 @Sendable public func FfiConverterTypeReorgEvent_lower(_ value: ReorgEvent) -> RustBuffer {
     return FfiConverterTypeReorgEvent.lower(value)
 }
+
+
+/**
+ * Whether senders can find this wallet's clue keys on the server.
+ */
+
+public enum ClueKeyStatus: Equatable, Hashable {
+    
+    case unknown
+    case registered
+    case directoryFull
+    case failed
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ClueKeyStatus: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeClueKeyStatus: FfiConverterRustBuffer {
+    typealias SwiftType = ClueKeyStatus
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ClueKeyStatus {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .unknown
+        
+        case 2: return .registered
+        
+        case 3: return .directoryFull
+        
+        case 4: return .failed
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ClueKeyStatus, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .unknown:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .registered:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .directoryFull:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .failed:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeClueKeyStatus_lift(_ buf: RustBuffer) throws -> ClueKeyStatus {
+    return try FfiConverterTypeClueKeyStatus.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeClueKeyStatus_lower(_ value: ClueKeyStatus) -> RustBuffer {
+    return FfiConverterTypeClueKeyStatus.lower(value)
+}
+
 
 
 public 
@@ -2724,15 +2938,99 @@ public func FfiConverterTypeDarkircTransport_lift(_ buf: RustBuffer) throws -> D
 
 
 
+public enum PaymentNoticeStatus: Equatable, Hashable {
+    
+    case sent
+    case pending
+    case maybeMissed
+    case verified
+    case expired
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension PaymentNoticeStatus: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePaymentNoticeStatus: FfiConverterRustBuffer {
+    typealias SwiftType = PaymentNoticeStatus
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PaymentNoticeStatus {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .sent
+        
+        case 2: return .pending
+        
+        case 3: return .maybeMissed
+        
+        case 4: return .verified
+        
+        case 5: return .expired
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: PaymentNoticeStatus, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .sent:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .pending:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .maybeMissed:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .verified:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .expired:
+            writeInt(&buf, Int32(5))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePaymentNoticeStatus_lift(_ buf: RustBuffer) throws -> PaymentNoticeStatus {
+    return try FfiConverterTypePaymentNoticeStatus.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePaymentNoticeStatus_lower(_ value: PaymentNoticeStatus) -> RustBuffer {
+    return FfiConverterTypePaymentNoticeStatus.lower(value)
+}
+
+
+
+
 public enum SyncFallbackReason: Equatable, Hashable {
     
     case none
     case serverOmrUnsupported
     case omrDetectionFailed
-    case missingOmrClues
-    case keyPoolExpired
-    case keyPoolNotRegistered
-    case unknown
+    case omrWindowOverflow
 
 
 
@@ -2760,13 +3058,7 @@ public struct FfiConverterTypeSyncFallbackReason: FfiConverterRustBuffer {
         
         case 3: return .omrDetectionFailed
         
-        case 4: return .missingOmrClues
-        
-        case 5: return .keyPoolExpired
-        
-        case 6: return .keyPoolNotRegistered
-        
-        case 7: return .unknown
+        case 4: return .omrWindowOverflow
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -2788,20 +3080,8 @@ public struct FfiConverterTypeSyncFallbackReason: FfiConverterRustBuffer {
             writeInt(&buf, Int32(3))
         
         
-        case .missingOmrClues:
+        case .omrWindowOverflow:
             writeInt(&buf, Int32(4))
-        
-        
-        case .keyPoolExpired:
-            writeInt(&buf, Int32(5))
-        
-        
-        case .keyPoolNotRegistered:
-            writeInt(&buf, Int32(6))
-        
-        
-        case .unknown:
-            writeInt(&buf, Int32(7))
         
         }
     }
@@ -3216,6 +3496,30 @@ public func FfiConverterCallbackInterfaceReorgEventCallback_lift(_ handle: UInt6
 #endif
 @Sendable public func FfiConverterCallbackInterfaceReorgEventCallback_lower(_ v: ReorgEventCallback) -> UInt64 {
     return FfiConverterCallbackInterfaceReorgEventCallback.lower(v)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionUInt32: FfiConverterRustBuffer {
+    typealias SwiftType = UInt32?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterUInt32.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterUInt32.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
 }
 
 #if swift(>=5.8)
@@ -4181,19 +4485,25 @@ private let initializationResult: InitializationResult = {
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_list_transactions() != 2487) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_payment_notice() != 33511) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_primary_deposit_address() != 16707) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_rescan() != 23954) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_send_payment_notice() != 56424) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback() != 3054) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_set_strict_omr_only() != 11321) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_set_unifomr_v4_enabled() != 51781) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_strict_omr_only() != 31802) {
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_share_clue_key() != 39000) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_sync_now() != 7849) {
@@ -4215,6 +4525,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_method_darkfiwallethandle_transaction_recipient() != 23097) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_blackhawk_checksum_method_darkfiwallethandle_unifomr_v4_enabled() != 44615) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_blackhawk_checksum_constructor_darkfiwallethandle_new() != 13693) {

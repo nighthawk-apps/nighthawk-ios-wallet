@@ -40,7 +40,12 @@ extension Home {
                     )
                     return .none
                 case let .payInvoice(address, amount, memo, receiptFor):
-                    state.chatPayment = receiptFor.map { .init(address: address, contactLabel: $0) }
+                    state.chatPayment = receiptFor.map { label in
+                        let supports = state.chat.dmContacts.first {
+                            $0.contactLabel.caseInsensitiveCompare(label) == .orderedSame
+                        }?.supportsWalletFrames ?? false
+                        return .init(address: address, contactLabel: label, supportsWalletFrames: supports)
+                    }
                     var sendState = SendFlow.State(
                         latestFiatPrice: state.walletInfo.latestFiatPrice,
                         showCloseButton: processInfo.isiOSAppOnMac()
@@ -56,6 +61,11 @@ extension Home {
                     }
                     state.transfer.destination = .send(sendState)
                     return .none
+                case .rescanForMissedNotice:
+                    return .concatenate(
+                        .run { _ in sdkSynchronizer.setUnifomrV4Enabled(false) },
+                        rescan()
+                    )
                 }
             case .alert,
                 .autoRetryCompleted,
@@ -91,6 +101,9 @@ extension Home {
         else { return .none }
         state.chatPayment = nil
         guard sendState.isNativeDrkSelected, sendState.recipient == payment.address else { return .none }
+        if payment.supportsWalletFrames {
+            return .send(.chat(.sendPaymentNotice(contactLabel: payment.contactLabel, txHash: transaction.id)))
+        }
         let receipt = ChatReceipt(
             id: UUID().uuidString,
             phase: .broadcasted,

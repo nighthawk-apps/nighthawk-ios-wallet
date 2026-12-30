@@ -15,6 +15,6 @@ Index for the Nighthawk iOS wallet. Versions and defaults are in the [README](..
 | [nighthawk_ui_tokens.md](nighthawk_ui_tokens.md) | Shared layout and colour rules with Android |
 | [APP_STORE.md](APP_STORE.md) | Text and answers for the App Store page |
 | [testing/local_coverage.md](testing/local_coverage.md) | Code coverage in Xcode |
-| [UnifOMR limits](https://github.com/nighthawk-apps/darkfi-lightwalletd/blob/main/docs/unifomr_mvp_limits.md) | Opt-in private detection (kept with the server) |
+| [UnifOMR v4 specification](https://github.com/nighthawk-apps/darkfi-lightwalletd/blob/main/docs/unifomr-v4.md) | Opt-in private detection (kept with the server) |
 
 Contributing: [CONTRIBUTING.md](../CONTRIBUTING.md) · [CODE_STRUCTURE.md](../CODE_STRUCTURE.md) · [CODING_GUIDELINES.md](../CODING_GUIDELINES.md) · [SWIFTLINT.md](../SWIFTLINT.md) · [CODE_REVIEW_GUIDELINES.md](../CODE_REVIEW_GUIDELINES.md) · [AI_CONTEXT.md](../AI_CONTEXT.md) · [CONTRIBUTING_AI.md](../CONTRIBUTING_AI.md) · [SECURITY.md](../SECURITY.md)

@@ -169,7 +169,7 @@ final class SendTests: XCTestCase {
             useNym: false,
             nymSocksPort: 1080,
             darkfidRpcUrl: "tcp://127.0.0.1:18345",
-            strictOmrOnly: false
+            unifomrV4Enabled: false
         )
 
         let handle: DarkfiWalletHandle

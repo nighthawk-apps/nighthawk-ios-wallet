@@ -254,6 +254,26 @@ public enum L10n {
       public static let paymentConfirmed = L10n.tr("Localizable", "nighthawk.chat.paymentConfirmed", fallback: "Payment confirmed")
       /// Payment failed
       public static let paymentFailed = L10n.tr("Localizable", "nighthawk.chat.paymentFailed", fallback: "Payment failed")
+      /// Sender-claimed transaction (unverified)
+      public static let paymentNoticeClaimedTx = L10n.tr("Localizable", "nighthawk.chat.paymentNoticeClaimedTx", fallback: "Sender-claimed transaction (unverified)")
+      /// Expired — not found on-chain
+      public static let paymentNoticeExpired = L10n.tr("Localizable", "nighthawk.chat.paymentNoticeExpired", fallback: "Expired — not found on-chain")
+      /// Payment notice
+      public static let paymentNoticeIncoming = L10n.tr("Localizable", "nighthawk.chat.paymentNoticeIncoming", fallback: "Payment notice")
+      /// Not found yet — may need a rescan
+      public static let paymentNoticeMaybeMissed = L10n.tr("Localizable", "nighthawk.chat.paymentNoticeMaybeMissed", fallback: "Not found yet — may need a rescan")
+      /// Payment sent
+      public static let paymentNoticeOutgoing = L10n.tr("Localizable", "nighthawk.chat.paymentNoticeOutgoing", fallback: "Payment sent")
+      /// Awaiting on-chain confirmation — not in balance
+      public static let paymentNoticePending = L10n.tr("Localizable", "nighthawk.chat.paymentNoticePending", fallback: "Awaiting on-chain confirmation — not in balance")
+      /// Sent — awaiting confirmation
+      public static let paymentNoticeSent = L10n.tr("Localizable", "nighthawk.chat.paymentNoticeSent", fallback: "Sent — awaiting confirmation")
+      /// Unreadable payment notice
+      public static let paymentNoticeUnreadable = L10n.tr("Localizable", "nighthawk.chat.paymentNoticeUnreadable", fallback: "Unreadable payment notice")
+      /// Verified on-chain (block %@)
+      public static func paymentNoticeVerified(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "nighthawk.chat.paymentNoticeVerified", String(describing: p1), fallback: "Verified on-chain (block %@)")
+      }
       /// Payment pending
       public static let paymentPending = L10n.tr("Localizable", "nighthawk.chat.paymentPending", fallback: "Payment pending")
       /// Payment request
@@ -272,6 +292,8 @@ public enum L10n {
       public static func queueFile(_ p1: Any) -> String {
         return L10n.tr("Localizable", "nighthawk.chat.queueFile", String(describing: p1), fallback: "Queue %@")
       }
+      /// Unverified chat status
+      public static let receiptUnverifiedBadge = L10n.tr("Localizable", "nighthawk.chat.receiptUnverifiedBadge", fallback: "Unverified chat status")
       /// Request
       public static let request = L10n.tr("Localizable", "nighthawk.chat.request", fallback: "Request")
       /// Retry
@@ -292,6 +314,14 @@ public enum L10n {
       public static let sendOrRequestDrk = L10n.tr("Localizable", "nighthawk.chat.sendOrRequestDrk", fallback: "Send or request DRK")
       /// Settings
       public static let settings = L10n.tr("Localizable", "nighthawk.chat.settings", fallback: "Settings")
+      /// Share Private Pay Key
+      public static let shareClueKey = L10n.tr("Localizable", "nighthawk.chat.shareClueKey", fallback: "Share Private Pay Key")
+      /// This contact already has your current private pay key.
+      public static let shareClueKeyAlreadyShared = L10n.tr("Localizable", "nighthawk.chat.shareClueKeyAlreadyShared", fallback: "This contact already has your current private pay key.")
+      /// Sharing this key lets this contact send UnifOMR v4 payments to this address without looking it up, and links your chat identity to that payment address.
+      public static let shareClueKeyNote = L10n.tr("Localizable", "nighthawk.chat.shareClueKeyNote", fallback: "Sharing this key lets this contact send UnifOMR v4 payments to this address without looking it up, and links your chat identity to that payment address.")
+      /// Private pay key queued for delivery.
+      public static let shareClueKeyQueued = L10n.tr("Localizable", "nighthawk.chat.shareClueKeyQueued", fallback: "Private pay key queued for delivery.")
       /// Copy public key
       public static let sharePubkeyCopy = L10n.tr("Localizable", "nighthawk.chat.sharePubkeyCopy", fallback: "Copy public key")
       /// Copies your DM public key. A keypair is created only the first time. Share it over a channel you trust. Anyone with this key can send you encrypted DMs.
@@ -1286,10 +1316,10 @@ public enum L10n {
           public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.sounds.title", fallback: "Sounds")
         }
         public enum UnifOmr {
-          /// Off (default): trial decryption finds every payment from the note itself, including sends from drk or another server. On: UnifOMR v3. The server finds your payments without learning which ones are yours, but only payments from senders who also use UnifOMR on this server arrive this way. Uploads a one-time ~30 MiB detection key over Nym or Tor.
-          public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.unifOmr.subtitle", fallback: "Off (default): trial decryption finds every payment from the note itself, including sends from drk or another server. On: UnifOMR v3. The server finds your payments without learning which ones are yours, but only payments from senders who also use UnifOMR on this server arrive this way. Uploads a one-time ~30 MiB detection key over Nym or Tor.")
-          /// UnifOMR v3 (opt-in)
-          public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.unifOmr.title", fallback: "UnifOMR v3 (opt-in)")
+          /// Off (default): padded trial decryption finds every payment, including sends from drk or another server. On: UnifOMR v4, built for busy chains. Uploads ~31.1 MiB of session keys daily over Nym or Tor, so quiet chains cost more total traffic than normal sync. Returns up to 20 matches per window and pauses visibly if more arrive. The directory holds up to 512 entries (temporary limit); chat contacts can share keys directly. DarkFi payments are not post-quantum.
+          public static let subtitle = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.unifOmr.subtitle", fallback: "Off (default): padded trial decryption finds every payment, including sends from drk or another server. On: UnifOMR v4, built for busy chains. Uploads ~31.1 MiB of session keys daily over Nym or Tor, so quiet chains cost more total traffic than normal sync. Returns up to 20 matches per window and pauses visibly if more arrive. The directory holds up to 512 entries (temporary limit); chat contacts can share keys directly. DarkFi payments are not post-quantum.")
+          /// UnifOMR v4 (opt-in)
+          public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.advanced.unifOmr.title", fallback: "UnifOMR v4 (opt-in)")
         }
       }
       public enum Alert {
@@ -1962,26 +1992,40 @@ public enum L10n {
       public static func blockHeight(_ p1: Any) -> String {
         return L10n.tr("Localizable", "nighthawk.walletCompanion.blockHeight", String(describing: p1), fallback: "Block %@")
       }
+      /// Clue-key registration failed — retrying automatically
+      public static let clueKeyFailed = L10n.tr("Localizable", "nighthawk.walletCompanion.clueKeyFailed", fallback: "Clue-key registration failed — retrying automatically")
       /// Copy memo
       public static let copyMemo = L10n.tr("Localizable", "nighthawk.walletCompanion.copyMemo", fallback: "Copy memo")
       /// Copy TxID
       public static let copyTxId = L10n.tr("Localizable", "nighthawk.walletCompanion.copyTxId", fallback: "Copy TxID")
+      /// Clue-key directory is full (512 entries, temporary limit). Sync keeps working; share your private pay key in chat with Nighthawk contacts.
+      public static let directoryFull = L10n.tr("Localizable", "nighthawk.walletCompanion.directoryFull", fallback: "Clue-key directory is full (512 entries, temporary limit). Sync keeps working; share your private pay key in chat with Nighthawk contacts.")
       /// Next steps
       public static let nextSteps = L10n.tr("Localizable", "nighthawk.walletCompanion.nextSteps", fallback: "Next steps")
+      /// Switch to trial decryption
+      public static let overflowAction = L10n.tr("Localizable", "nighthawk.walletCompanion.overflowAction", fallback: "Switch to trial decryption")
+      /// More than 20 payments arrived in one sync window (starting at block %@). UnifOMR v4 stopped so no funds are missed. Switching to padded trial decryption reads on from there; the server can observe the pause and recovery download.
+      public static func overflowBody(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "nighthawk.walletCompanion.overflowBody", String(describing: p1), fallback: "More than 20 payments arrived in one sync window (starting at block %@). UnifOMR v4 stopped so no funds are missed. Switching to padded trial decryption reads on from there; the server can observe the pause and recovery download.")
+      }
+      /// UnifOMR v4 paused at block %@
+      public static func overflowTitle(_ p1: Any) -> String {
+        return L10n.tr("Localizable", "nighthawk.walletCompanion.overflowTitle", String(describing: p1), fallback: "UnifOMR v4 paused at block %@")
+      }
       /// Receive
       public static let receive = L10n.tr("Localizable", "nighthawk.walletCompanion.receive", fallback: "Receive")
       /// Send Again
       public static let sendAgain = L10n.tr("Localizable", "nighthawk.walletCompanion.sendAgain", fallback: "Send Again")
-      /// Transfers stay shielded. Trial decryption is the default. Experimental UnifOMR is opt-in in Advanced settings and needs a unifomr lightwalletd.
-      public static let shieldedNote = L10n.tr("Localizable", "nighthawk.walletCompanion.shieldedNote", fallback: "Transfers stay shielded. Trial decryption is the default. Experimental UnifOMR is opt-in in Advanced settings and needs a unifomr lightwalletd.")
-      /// Synced with UnifOMR.
-      public static let syncedUnifOmr = L10n.tr("Localizable", "nighthawk.walletCompanion.syncedUnifOmr", fallback: "Synced with UnifOMR.")
-      /// Trial decryption is active instead of UnifOMR.
-      public static let trialActive = L10n.tr("Localizable", "nighthawk.walletCompanion.trialActive", fallback: "Trial decryption is active instead of UnifOMR.")
+      /// UnifOMR v4 is on, so every visible output in this transfer carries a clue for recipients using UnifOMR v4 on a compatible server.
+      public static let shieldedNote = L10n.tr("Localizable", "nighthawk.walletCompanion.shieldedNote", fallback: "UnifOMR v4 is on, so every visible output in this transfer carries a clue for recipients using UnifOMR v4 on a compatible server.")
+      /// Synced with UnifOMR v4.
+      public static let syncedUnifOmr = L10n.tr("Localizable", "nighthawk.walletCompanion.syncedUnifOmr", fallback: "Synced with UnifOMR v4.")
+      /// UnifOMR v4 paused — trial decryption required
+      public static let trialActive = L10n.tr("Localizable", "nighthawk.walletCompanion.trialActive", fallback: "UnifOMR v4 paused — trial decryption required")
       /// Trial decrypt
       public static let trialDecrypt = L10n.tr("Localizable", "nighthawk.walletCompanion.trialDecrypt", fallback: "Trial decrypt")
-      /// UnifOMR
-      public static let unifOmr = L10n.tr("Localizable", "nighthawk.walletCompanion.unifOmr", fallback: "UnifOMR")
+      /// UnifOMR v4
+      public static let unifOmr = L10n.tr("Localizable", "nighthawk.walletCompanion.unifOmr", fallback: "UnifOMR v4")
       /// Waiting for a block height
       public static let waitingForHeight = L10n.tr("Localizable", "nighthawk.walletCompanion.waitingForHeight", fallback: "Waiting for a block height")
     }

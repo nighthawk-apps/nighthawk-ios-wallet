@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Fra (standard) bruger padded compact-block trial decryption, så alle wallet-betalinger findes. Slå til for at vælge UnifOMR v3 + streaming Batch PIR: begge wallets skal først registreres på denne samme unifomr lightwalletd, og den uploader én gang en ~30 MiB pooled detection key via Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (tilvalg)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Fra (standard): udfyldt prøvedekryptering finder enhver betaling, inkl. afsendelser fra drk eller en anden server. Til: UnifOMR v4, bygget til travle kæder. Uploader ~31.1 MiB sessionsnøgler dagligt over Nym eller Tor, så stille kæder koster mere samlet trafik end normal synkronisering. Returnerer op til 20 træf pr. vindue og stopper synligt, hvis flere ankommer. Kataloget rummer op til 512 poster (midlertidig grænse); chatkontakter kan dele nøgler direkte. DarkFi-betalinger er ikke post-kvante.";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "Du kan %@";
 "nighthawk.daoHub.youCanIssue" = "Du kan udstede flere";
 "nighthawk.daoHub.youHave" = "Du har %@ %@.";
-"nighthawk.walletCompanion.shieldedNote" = "Overførsler forbliver afskærmede. Prøvedekryptering er standard. Eksperimentel UnifOMR er tilvalg under Avancerede indstillinger og kræver en unifomr lightwalletd.";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 er slået til, så hvert synligt output i denne overførsel indeholder et spor til modtagere, der bruger UnifOMR v4 på en kompatibel server.";
 "nighthawk.walletCompanion.trialDecrypt" = "Prøvedekrypter";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "Blok %@";
 "nighthawk.walletCompanion.waitingForHeight" = "Venter på en blokhøjde";
-"nighthawk.walletCompanion.trialActive" = "Prøvedekryptering er aktiv i stedet for UnifOMR.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "Synkroniseret med UnifOMR.";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 sat på pause — prøvedekryptering kræves";
+"nighthawk.walletCompanion.syncedUnifOmr" = "Synkroniseret med UnifOMR v4.";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "Næste trin";
 "nighthawk.walletCompanion.copyTxId" = "Kopiér TxID";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "“%@” er sat i kø. Denne telefon henter ikke filbytes via clearnet.";
 "nighthawk.chat.errors.fudInvalid" = "Det fud://-link er ikke et gyldigt infohash/filnavn.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "Signaturen på dette kontaktkort er ikke gyldig. Bed din kontakt om et nyt kort.";
+"nighthawk.walletCompanion.overflowTitle" = "UnifOMR v4 sat på pause ved blok %@";
+"nighthawk.walletCompanion.overflowBody" = "Mere end 20 betalinger ankom i ét synkroniseringsvindue (fra blok %@). UnifOMR v4 stoppede, så ingen midler bliver overset. Skifter du til udfyldt prøvedekryptering, læses der videre derfra; serveren kan observere pausen og gendannelsesdownloaden.";
+"nighthawk.walletCompanion.overflowAction" = "Skift til prøvedekryptering";
+"nighthawk.walletCompanion.directoryFull" = "Nøglekataloget til spor er fuldt (512 poster, midlertidig grænse). Synkronisering fortsætter; del din private betalingsnøgle i chat med Nighthawk-kontakter.";
+"nighthawk.walletCompanion.clueKeyFailed" = "Registrering af spornøgle mislykkedes — prøver automatisk igen";
+"nighthawk.chat.shareClueKey" = "Del privat betalingsnøgle";
+"nighthawk.chat.shareClueKeyNote" = "At dele denne nøgle lader denne kontakt sende UnifOMR v4-betalinger til denne adresse uden opslag i kataloget og kobler din chatidentitet til den betalingsadresse.";
+"nighthawk.chat.shareClueKeyQueued" = "Privat betalingsnøgle sat i kø til levering.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "Denne kontakt har allerede din nuværende private betalingsnøgle.";
+"nighthawk.chat.paymentNoticeIncoming" = "Betalingsnotifikation";
+"nighthawk.chat.paymentNoticeOutgoing" = "Betaling sendt";
+"nighthawk.chat.paymentNoticeSent" = "Sendt — afventer bekræftelse";
+"nighthawk.chat.paymentNoticePending" = "Afventer bekræftelse på kæden — ikke i saldoen";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "Ikke fundet endnu — kræver muligvis genskanning";
+"nighthawk.chat.paymentNoticeVerified" = "Bekræftet på kæden (blok %@)";
+"nighthawk.chat.paymentNoticeExpired" = "Udløbet — ikke fundet på kæden";
+"nighthawk.chat.paymentNoticeClaimedTx" = "Transaktion angivet af afsender (ubekræftet)";
+"nighthawk.chat.paymentNoticeUnreadable" = "Ulæselig betalingsnotifikation";
+"nighthawk.chat.receiptUnverifiedBadge" = "Ubekræftet chatstatus";

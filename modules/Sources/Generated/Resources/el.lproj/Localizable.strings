@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (opt-in)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Ανενεργό (προεπιλογή) χρησιμοποιεί trial decryption σε padded compact-block ώστε να εντοπίζεται κάθε πληρωμή του πορτοφολιού. Ενεργοποιήστε για opt-in στο UnifOMR v3 + streaming Batch PIR: και τα δύο πορτοφολιά πρέπει πρώτα να εγγραφούν στο ίδιο unifomr lightwalletd, και ανεβάζει μία φορά pooled detection key ~30 MiB μέσω Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (προαιρετικό)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "Ανενεργό (προεπιλογή): η συμπληρωμένη δοκιμαστική αποκρυπτογράφηση βρίσκει κάθε πληρωμή, συμπεριλαμβανομένων αποστολών από drk ή άλλον διακομιστή. Ενεργό: UnifOMR v4, σχεδιασμένο για πολυσύχναστες αλυσίδες. Ανεβάζει ~31.1 MiB κλειδιών συνεδρίας καθημερινά μέσω Nym ή Tor, οπότε οι ήσυχες αλυσίδες έχουν μεγαλύτερη συνολική κίνηση από τον κανονικό συγχρονισμό. Επιστρέφει έως 20 αντιστοιχίες ανά παράθυρο και σταματά εμφανώς αν φτάσουν περισσότερες. Ο κατάλογος χωρά έως 512 καταχωρήσεις (προσωρινό όριο)· οι επαφές συνομιλίας μπορούν να ανταλλάξουν κλειδιά απευθείας. Οι πληρωμές DarkFi δεν είναι μετα-κβαντικές.";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "Μπορείτε να %@";
 "nighthawk.daoHub.youCanIssue" = "Μπορείτε να εκδώσετε περισσότερα";
 "nighthawk.daoHub.youHave" = "Έχετε %@ %@.";
-"nighthawk.walletCompanion.shieldedNote" = "Οι μεταφορές μένουν θωρακισμένες. Η δοκιμαστική αποκρυπτογράφηση είναι η προεπιλογή. Το πειραματικό UnifOMR ενεργοποιείται προαιρετικά στις Σύνθετες ρυθμίσεις και χρειάζεται unifomr lightwalletd.";
+"nighthawk.walletCompanion.shieldedNote" = "Το UnifOMR v4 είναι ενεργό, οπότε κάθε ορατή έξοδος αυτής της μεταφοράς περιέχει ένα στοιχείο για παραλήπτες που χρησιμοποιούν UnifOMR v4 σε συμβατό διακομιστή.";
 "nighthawk.walletCompanion.trialDecrypt" = "Δοκιμαστική αποκρυπτογράφηση";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "Μπλοκ %@";
 "nighthawk.walletCompanion.waitingForHeight" = "Αναμονή για ύψος μπλοκ";
-"nighthawk.walletCompanion.trialActive" = "Η δοκιμαστική αποκρυπτογράφηση είναι ενεργή αντί για UnifOMR.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "Συγχρονίστηκε με UnifOMR.";
+"nighthawk.walletCompanion.trialActive" = "Το UnifOMR v4 τέθηκε σε παύση — απαιτείται δοκιμαστική αποκρυπτογράφηση";
+"nighthawk.walletCompanion.syncedUnifOmr" = "Συγχρονίστηκε με UnifOMR v4.";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "Επόμενα βήματα";
 "nighthawk.walletCompanion.copyTxId" = "Αντιγραφή TxID";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "Το «%@» μπήκε στην ουρά. Αυτό το τηλέφωνο δεν θα κατεβάσει τα bytes του αρχείου μέσω clearnet.";
 "nighthawk.chat.errors.fudInvalid" = "Αυτός ο σύνδεσμος fud:// δεν είναι έγκυρο infohash/filename.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "Η υπογραφή αυτής της κάρτας επαφής δεν είναι έγκυρη. Ζητήστε νέα κάρτα από την επαφή σας.";
+"nighthawk.walletCompanion.overflowTitle" = "Το UnifOMR v4 σταμάτησε στο μπλοκ %@";
+"nighthawk.walletCompanion.overflowBody" = "Έφτασαν περισσότερες από 20 πληρωμές σε ένα παράθυρο συγχρονισμού (ξεκινώντας από το μπλοκ %@). Το UnifOMR v4 σταμάτησε ώστε να μη χαθεί καμία πληρωμή. Η εναλλαγή σε δοκιμαστική αποκρυπτογράφηση συνεχίζει από εκεί· ο διακομιστής μπορεί να παρατηρήσει την παύση και τη λήψη ανάκτησης.";
+"nighthawk.walletCompanion.overflowAction" = "Εναλλαγή σε δοκιμαστική αποκρυπτογράφηση";
+"nighthawk.walletCompanion.directoryFull" = "Ο κατάλογος κλειδιών ένδειξης είναι πλήρης (512 καταχωρήσεις, προσωρινό όριο). Ο συγχρονισμός συνεχίζει κανονικά· κοινοποιήστε το ιδιωτικό σας κλειδί πληρωμής στη συνομιλία με επαφές Nighthawk.";
+"nighthawk.walletCompanion.clueKeyFailed" = "Η εγγραφή του κλειδιού ένδειξης απέτυχε — αυτόματη επανάληψη";
+"nighthawk.chat.shareClueKey" = "Κοινοποίηση ιδιωτικού κλειδιού πληρωμής";
+"nighthawk.chat.shareClueKeyNote" = "Η κοινοποίηση αυτού του κλειδιού επιτρέπει σε αυτήν την επαφή να στέλνει πληρωμές UnifOMR v4 σε αυτήν τη διεύθυνση χωρίς αναζήτηση στον κατάλογο και συνδέει την ταυτότητα συνομιλίας σας με αυτήν τη διεύθυνση πληρωμής.";
+"nighthawk.chat.shareClueKeyQueued" = "Το ιδιωτικό κλειδί πληρωμής μπήκε στην ουρά αποστολής.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "Αυτή η επαφή έχει ήδη το τρέχον ιδιωτικό σας κλειδί πληρωμής.";
+"nighthawk.chat.paymentNoticeIncoming" = "Ειδοποίηση πληρωμής";
+"nighthawk.chat.paymentNoticeOutgoing" = "Η πληρωμή στάλθηκε";
+"nighthawk.chat.paymentNoticeSent" = "Στάλθηκε — αναμονή επιβεβαίωσης";
+"nighthawk.chat.paymentNoticePending" = "Αναμονή επιβεβαίωσης στην αλυσίδα — δεν είναι στο υπόλοιπο";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "Δεν βρέθηκε ακόμα — ίσως χρειάζεται επανασάρωση";
+"nighthawk.chat.paymentNoticeVerified" = "Επιβεβαιώθηκε στην αλυσίδα (μπλοκ %@)";
+"nighthawk.chat.paymentNoticeExpired" = "Έληξε — δεν βρέθηκε στην αλυσίδα";
+"nighthawk.chat.paymentNoticeClaimedTx" = "Συναλλαγή που δήλωσε ο αποστολέας (μη επαληθευμένη)";
+"nighthawk.chat.paymentNoticeUnreadable" = "Μη αναγνώσιμη ειδοποίηση πληρωμής";
+"nighthawk.chat.receiptUnverifiedBadge" = "Μη επαληθευμένη κατάσταση συνομιλίας";

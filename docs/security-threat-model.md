@@ -39,5 +39,11 @@ The sync engine in Blackhawk adds its own checks: parent hashes of every block, 
 - A 6-digit PIN protects against a person holding the phone, not against someone who can read the Keychain of a compromised one.
 - A crash in the native library ends the whole app, because everything runs in one process.
 - The price service can change its certificate before an app update ships; prices then disappear.
-- With UnifOMR on, payments from senders that do not use it stay invisible until it is switched off. The wallet then checks those blocks again by itself.
+- With UnifOMR v4 on, payments from senders that do not use it stay invisible in compact windows until it is switched off. The wallet never falls back silently to trial decryption or `GetCompactOutputBodies`.
+- UnifOMR v4 is built for busy chains and uploads ~31.1 MiB of session keys daily over Nym or Tor; on a quiet chain it costs more total traffic than padded trial decryption.
+- Each UnifOMR v4 window returns up to 20 matches. Exceeding the cap (or a placement failure) pauses sync visibly at `omr_overflow_height`; the server can observe the pause and any user-initiated recovery download with padded trial decryption.
+- The server clue-key directory holds up to 512 entries (temporary limit). When full, registration fails non-blockingly and sync continues; chat contacts with the `"omr4"` capability can exchange clue keys directly.
+- Sharing a clue key in chat (`NHCLUE1:`) links your chat identity (`NHID` / DM key) to that DarkFi payment address. The app shares it only when you request a payment in an `"omr4"` Double Ratchet DM or explicitly tap **Share Private Pay Key** after the privacy disclosure.
+- Payment notices (`NHPAY1:`) are verified strictly locally against normal sync state with zero targeted RPCs. The sender-claimed `tx_hash` is never shown as verified, and synthetic `notice:...` transaction IDs are never displayed, copied, or opened in a block explorer. Legacy `nh-receipt:v1` messages are read-only and marked **Unverified chat status**.
+- **DarkFi payments are not post-quantum.** UnifOMR v4 detection and Nighthawk DM/TLS transport use lattice-based cryptography, but DarkFi payment keys, note encryption, signatures, and Halo2 proofs use Pasta elliptic curves.
 - A contact who has your Nighthawk ID can recognise you wherever you use it.

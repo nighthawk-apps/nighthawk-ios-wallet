@@ -184,9 +184,9 @@ public enum DarkfiSyncStatus: Equatable {
 /// layer maps `DarkfiCore.SyncMethod` into this type so the rest of the app
 /// never depends on stringly-typed sync labels.
 public enum DarkfiSyncMethod: String, Equatable, Codable, CaseIterable {
-    /// True UnifOMR (ePrint 2026/910)
+    /// UnifOMR v4 (opt-in)
     case unifOmr
-    /// Client-side trial decryption of compact blocks (fallback path).
+    /// Client-side trial decryption of compact blocks (default and recovery path).
     case trialDecrypt
     /// Idle or not yet determined.
     case unknown
@@ -194,7 +194,7 @@ public enum DarkfiSyncMethod: String, Equatable, Codable, CaseIterable {
     /// Full display name for transaction detail / settings.
     public var displayName: String {
         switch self {
-        case .unifOmr: return "UnifOMR"
+        case .unifOmr: return "UnifOMR v4"
         case .trialDecrypt: return "Trial decryption"
         case .unknown: return "Unknown"
         }
@@ -203,7 +203,7 @@ public enum DarkfiSyncMethod: String, Equatable, Codable, CaseIterable {
     /// Compact label for the live home-screen indicator.
     public var shortLabel: String {
         switch self {
-        case .unifOmr: return "UnifOMR"
+        case .unifOmr: return "UnifOMR v4"
         case .trialDecrypt: return "Trial"
         case .unknown: return "—"
         }
@@ -215,6 +215,98 @@ public enum DarkfiSyncMethod: String, Equatable, Codable, CaseIterable {
         case .unifOmr: return true
         case .trialDecrypt, .unknown: return false
         }
+    }
+}
+
+// MARK: - Clue-Key Directory Status & Payment Notices
+
+/// Whether senders can find this wallet's clue keys on the server.
+public enum DarkfiClueKeyStatus: String, Equatable, Codable, CaseIterable, Sendable {
+    case unknown
+    case registered
+    case directoryFull
+    case failed
+
+    public init(_ core: ClueKeyStatus) {
+        switch core {
+        case .unknown: self = .unknown
+        case .registered: self = .registered
+        case .directoryFull: self = .directoryFull
+        case .failed: self = .failed
+        }
+    }
+}
+
+/// What the wallet knows locally about an `NHPAY1:` chat payment notice.
+public enum DarkfiPaymentNoticeStatus: String, Equatable, Codable, CaseIterable, Sendable {
+    case sent
+    case pending
+    case maybeMissed
+    case verified
+    case expired
+
+    public init(_ core: PaymentNoticeStatus) {
+        switch core {
+        case .sent: self = .sent
+        case .pending: self = .pending
+        case .maybeMissed: self = .maybeMissed
+        case .verified: self = .verified
+        case .expired: self = .expired
+        }
+    }
+}
+
+public struct DarkfiPaymentNotice: Equatable, Sendable {
+    public let isOutgoing: Bool
+    public let valueAtomic: UInt64
+    public let tokenId: String
+    public let tokenLabel: String?
+    public let recipientAddress: String
+    /// Sender's unverified claim; never display as verified.
+    public let claimedTxHash: String
+    public let status: DarkfiPaymentNoticeStatus
+    public let verifiedHeight: UInt32?
+
+    public init(
+        isOutgoing: Bool,
+        valueAtomic: UInt64,
+        tokenId: String,
+        tokenLabel: String? = nil,
+        recipientAddress: String,
+        claimedTxHash: String,
+        status: DarkfiPaymentNoticeStatus,
+        verifiedHeight: UInt32? = nil
+    ) {
+        self.isOutgoing = isOutgoing
+        self.valueAtomic = valueAtomic
+        self.tokenId = tokenId
+        self.tokenLabel = tokenLabel
+        self.recipientAddress = recipientAddress
+        self.claimedTxHash = claimedTxHash
+        self.status = status
+        self.verifiedHeight = verifiedHeight
+    }
+
+    public init(_ core: PaymentNotice) {
+        self.init(
+            isOutgoing: core.isOutgoing,
+            valueAtomic: core.valueAtomic,
+            tokenId: core.tokenId,
+            tokenLabel: core.tokenLabel,
+            recipientAddress: core.recipientAddress,
+            claimedTxHash: core.claimedTxHash,
+            status: DarkfiPaymentNoticeStatus(core.status),
+            verifiedHeight: core.verifiedHeight
+        )
+    }
+}
+
+/// Synthetic `list_transactions()` IDs for payments known only via `NHPAY1:`.
+public enum DarkfiNoticeTransaction {
+    public static let prefix = "notice:"
+
+    public static func isNoticeId(_ txHash: String) -> Bool {
+        txHash.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix(prefix)
     }
 }
 
@@ -245,6 +337,26 @@ public struct SynchronizerState: Equatable {
     public var lightStatusMessage: String?
     /// Compact blocks applied so far. Drives the sync-stream download rate.
     public var scannedHeight: BlockHeight
+    /// First block UnifOMR v4 could not read on `OmrWindowOverflow` (may be 0).
+    public var omrOverflowHeight: BlockHeight?
+    /// Whether senders can find this wallet's clue keys on the server.
+    public var clueKeyStatus: DarkfiClueKeyStatus
+
+    public var isOmrWindowOverflow: Bool {
+        fallbackReason.caseInsensitiveCompare("omrWindowOverflow") == .orderedSame
+    }
+
+    public var isOmrHalted: Bool {
+        if isOmrWindowOverflow { return true }
+        guard case .error = syncStatus else { return false }
+        return fallbackReason.caseInsensitiveCompare("serverOmrUnsupported") == .orderedSame
+            || fallbackReason.caseInsensitiveCompare("omrDetectionFailed") == .orderedSame
+    }
+
+    /// Preserves block 0 when `omrOverflowHeight == 0`.
+    public var overflowDisplayHeight: BlockHeight {
+        omrOverflowHeight ?? scannedHeight
+    }
 
     public static var zero: SynchronizerState {
         SynchronizerState(syncStatus: .disconnected, confirmedBalance: 0, latestBlockHeight: 0)
@@ -259,7 +371,9 @@ public struct SynchronizerState: Equatable {
         fallbackUserMessage: String = "",
         lightwalletdConnected: Bool = false,
         lightStatusMessage: String? = nil,
-        scannedHeight: BlockHeight = 0
+        scannedHeight: BlockHeight = 0,
+        omrOverflowHeight: BlockHeight? = nil,
+        clueKeyStatus: DarkfiClueKeyStatus = .unknown
     ) {
         self.syncStatus = syncStatus
         self.confirmedBalance = confirmedBalance
@@ -270,6 +384,8 @@ public struct SynchronizerState: Equatable {
         self.lightwalletdConnected = lightwalletdConnected
         self.lightStatusMessage = lightStatusMessage
         self.scannedHeight = scannedHeight
+        self.omrOverflowHeight = omrOverflowHeight
+        self.clueKeyStatus = clueKeyStatus
     }
 
     /// Map the Rust `LightSyncStatus` display string to a live-session flag.

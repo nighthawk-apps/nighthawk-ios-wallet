@@ -48,9 +48,15 @@ extension Chat {
             timestamp: UInt64,
             isOutgoing: Bool
         ) {
+            if ChatWalletFrames.isClueKeyFrame(message) {
+                return
+            }
+            let resolvedNick = (isOutgoing && nick.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                ? myNickname
+                : nick
             let msg = State.Message(
                 id: eventId,
-                sender: nick,
+                sender: resolvedNick,
                 content: message,
                 channel: channel,
                 timestamp: Date(timeIntervalSince1970: TimeInterval(timestamp) / 1000),
@@ -489,6 +495,9 @@ extension Chat {
                 )
             }
             await send(.markOutgoingSent(id: record.id, channel: record.channel))
+            if !record.channel.hasPrefix("#") && record.text.hasPrefix("drk:") {
+                await send(.queuedPaymentRequestDelivered(channel: record.channel, text: record.text))
+            }
         } catch {
             if Task.isCancelled {
                 let restored = (record.deliveryId?.isEmpty == false) ? "awaiting_ack" : "queued"

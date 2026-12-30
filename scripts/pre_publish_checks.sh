@@ -46,7 +46,7 @@ fi
 
 # 5. Names of things that are gone
 echo "[5/5] Checking for retired labels..."
-if git grep -nE "UnifOMR v[12]|darkirc_exec" -- "modules/Sources/" "stealth/"; then
+if git grep -nE "UnifOMR v[123]|unifomr-v2|darkirc_exec" -- "modules/Sources/" "stealth/"; then
     echo "❌ Found a retired label!"
     FAILED=1
 else

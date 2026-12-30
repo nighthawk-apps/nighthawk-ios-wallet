@@ -9,6 +9,7 @@ import Combine
 import ComposableArchitecture
 import DarkfiCore
 import Models
+@testable import Pasteboard
 import Utils
 import XCTest
 @testable import Home
@@ -404,6 +405,14 @@ final class HomeTests: XCTestCase {
             FlowStreamTracker.omrWeight(unifomr: true, statusMessage: "UnifOMR 2/2 digest"),
             FlowStreamTracker.omrWeight(unifomr: true, statusMessage: "scanning")
         )
+        XCTAssertGreaterThan(
+            FlowStreamTracker.omrWeight(unifomr: true, statusMessage: "compact PIR query"),
+            FlowStreamTracker.omrWeight(unifomr: true, statusMessage: "scanning")
+        )
+        XCTAssertGreaterThan(
+            FlowStreamTracker.omrWeight(unifomr: true, statusMessage: "uploading session key"),
+            FlowStreamTracker.omrWeight(unifomr: true, statusMessage: "scanning")
+        )
     }
 
     func testFlowStreamFlowsDuringTheHoldThenPauses() {
@@ -441,7 +450,15 @@ final class HomeTests: XCTestCase {
     }
 
     func testDeriveSyncStatusMapsRustStatesCorrectly() {
-        func makeLight(status: String, tip: Int64 = 100, scanned: Int64 = 100, mismatch: Bool = false) -> DrkLightSyncState {
+        func makeLight(
+            status: String,
+            tip: Int64 = 100,
+            scanned: Int64 = 100,
+            mismatch: Bool = false,
+            fallbackReason: SyncFallbackReason = .none,
+            omrOverflowHeight: UInt32? = nil,
+            clueKeyStatus: ClueKeyStatus = .unknown
+        ) -> DrkLightSyncState {
             DrkLightSyncState(
                 status: status,
                 syncType: "Trial decryption",
@@ -451,8 +468,10 @@ final class HomeTests: XCTestCase {
                 chainTip: tip,
                 omrAvailable: false,
                 syncMethod: .trialDecrypt,
-                fallbackReason: .none,
+                fallbackReason: fallbackReason,
                 fallbackUserMessage: "",
+                omrOverflowHeight: omrOverflowHeight,
+                clueKeyStatus: clueKeyStatus,
                 protoVersionMismatch: mismatch
             )
         }
@@ -460,6 +479,20 @@ final class HomeTests: XCTestCase {
         XCTAssertEqual(
             WalletHandleManager.deriveSyncStatus(light: makeLight(status: "Connecting"), fallback: .unprepared),
             .syncing(progress: 0.05)
+        )
+        XCTAssertEqual(
+            WalletHandleManager.deriveSyncStatus(
+                light: makeLight(status: "Syncing", tip: 100, scanned: 50),
+                fallback: .unprepared
+            ),
+            .syncing(progress: 0.5)
+        )
+        XCTAssertEqual(
+            WalletHandleManager.deriveSyncStatus(
+                light: makeLight(status: "Scanning", tip: 100, scanned: 50),
+                fallback: .unprepared
+            ),
+            .syncing(progress: 0.5)
         )
         XCTAssertEqual(
             WalletHandleManager.deriveSyncStatus(light: makeLight(status: "Retrying"), fallback: .unprepared),
@@ -474,8 +507,18 @@ final class HomeTests: XCTestCase {
             .upToDate
         )
         XCTAssertEqual(
-            WalletHandleManager.deriveSyncStatus(light: makeLight(status: "Error"), fallback: .upToDate),
+            WalletHandleManager.deriveSyncStatus(
+                light: makeLight(status: "Error", fallbackReason: .omrWindowOverflow, omrOverflowHeight: 0),
+                fallback: .upToDate
+            ),
             .error("Error")
+        )
+        XCTAssertEqual(
+            WalletHandleManager.deriveSyncStatus(
+                light: makeLight(status: "Synced", mismatch: true),
+                fallback: .upToDate
+            ),
+            .error("Synced")
         )
     }
 
@@ -503,5 +546,87 @@ final class HomeTests: XCTestCase {
         storeConnected.exhaustivity = .off
         await storeConnected.send(.refreshPreferences)
         await storeConnected.finish()
+    }
+
+    func testWalletSyncPrivacyPurgesLegacyStrictOmrKeyWithoutMigration() throws {
+        let suiteName = "test.unifomr.v4.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        defaults.set(true, forKey: "nighthawk.strictOmrOnly")
+        XCTAssertFalse(WalletSyncPrivacy.unifOmrV4Enabled(defaults: defaults))
+        XCTAssertNil(defaults.object(forKey: "nighthawk.strictOmrOnly"))
+
+        WalletSyncPrivacy.setUnifomrV4Enabled(true, defaults: defaults)
+        XCTAssertTrue(WalletSyncPrivacy.unifOmrV4Enabled(defaults: defaults))
+        XCTAssertEqual(defaults.bool(forKey: WalletSyncPrivacy.unifOmrV4Key), true)
+    }
+
+    func testOverflowAtBlockZeroHaltsWithoutAutoRetryAndSwitchCallsCore() async {
+        let setEnabledCalls = LockIsolated<[Bool]>([])
+        var haltedState = Wallet.State()
+        haltedState.$walletInfo.withLock { info in
+            info.synchronizerState = SynchronizerState(
+                syncStatus: .error("Paused"),
+                activeSyncMethod: .unifOmr,
+                fallbackReason: "omrWindowOverflow",
+                scannedHeight: 42,
+                omrOverflowHeight: 0,
+                clueKeyStatus: .directoryFull
+            )
+            info.synchronizerStatusSnapshot = SyncStatusSnapshot.snapshotFor(state: info.synchronizerState)
+        }
+        XCTAssertTrue(haltedState.walletInfo.synchronizerState.isOmrWindowOverflow)
+        XCTAssertTrue(haltedState.walletInfo.synchronizerState.isOmrHalted)
+        XCTAssertEqual(haltedState.walletInfo.synchronizerState.overflowDisplayHeight, 0)
+        XCTAssertFalse(haltedState.isDisconnectedForAutoRetry)
+
+        let store = TestStore(initialState: haltedState, reducer: Wallet.init) {
+            HomeTestSupport.configureDependencies(&$0)
+            $0.sdkSynchronizer.setUnifomrV4Enabled = { enabled in
+                setEnabledCalls.withValue { $0.append(enabled) }
+            }
+            $0.pasteboard = PasteboardClient(
+                setString: { _ in
+                    XCTFail("notice transaction IDs must never be copied")
+                },
+                getString: { nil }
+            )
+        }
+        store.exhaustivity = .off
+        await store.send(.switchToTrialDecryptionTapped)
+        await store.send(.copyTransactionId("notice:\(String(repeating: "a", count: 64))"))
+        await store.finish()
+        XCTAssertEqual(setEnabledCalls.value, [false])
+    }
+
+    func testOmr4ContactPaymentSendsNoticeInsteadOfLegacyReceipt() async {
+        let bob = DmContact(
+            id: "bob-id",
+            contactLabel: "bob",
+            theirPublicB58: "peer",
+            mySecretB58: "secret",
+            myPublicB58: "mine",
+            pqPublicB64: "pq",
+            nhId: "nhid1bob",
+            dmEpoch: 1,
+            capabilities: ["dm", "dr", "pq", "omr4"],
+            signatureVerified: true
+        )
+        let paid = TransactionState(fee: 0, id: "txid_omr4", status: .sending, drkAmount: -300_000_000)
+        var state = Home.State(receiveAddress: nil)
+        state.chat.dmContacts = [bob]
+        let store = TestStore(initialState: state, reducer: Home.init) {
+            HomeTestSupport.configureDependencies(&$0)
+            $0.sdkSynchronizer.sendPaymentNotice = { _, _ in }
+        }
+        store.exhaustivity = .off
+        await store.send(.chat(.delegate(
+            .payInvoice(address: "drk1dest", amount: "2.5", memo: "coffee", receiptFor: "bob")
+        )))
+        await store.send(.transfer(.destination(.presented(.send(.binding(.set(\.amountToSendInput, "3")))))))
+        await store.send(.transfer(.destination(.presented(.send(.sendTransactionSuccess(paid))))))
+        await store.receive(.chat(.sendPaymentNotice(contactLabel: "bob", txHash: "txid_omr4")))
+        XCTAssertNil(store.state.chatPayment)
     }
 }

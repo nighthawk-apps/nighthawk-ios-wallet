@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (הצטרפות אופציונלית)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "כבוי (ברירת מחדל) משתמש בפענוח ניסיוני של compact-block מרופד כדי שימצא כל תשלום בארנק. הפעלה מאפשרת opt-in ל-UnifOMR v3 + streaming Batch PIR: שני הארנקים חייבים להירשם תחילה באותו unifomr lightwalletd, והוא מעלה פעם אחת מפתח זיהוי משולב בגודל ~30 MiB דרך Nym/Tor.";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (אופציונלי)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "כבוי (ברירת מחדל): פענוח ניסיון מרופד מוצא כל תשלום, כולל שליחות מ-drk או משרת אחר. פעיל: UnifOMR v4, בנוי לשרשראות עמוסות. מעלה ~31.1 MiB של מפתחות סשן מדי יום דרך Nym או Tor, כך ששרשראות שקטות צורכות יותר תעבורה כוללת מסנכרון רגיל. מחזיר עד 20 התאמות לחלון ונעצר באופן גלוי אם מגיעות יותר. המדריך מכיל עד 512 רשומות (מגבלה זמנית); אנשי קשר בצ'אט יכולים לשתף מפתחות ישירות. תשלומי DarkFi אינם עמידים בפני מחשוב קוונטי.";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "אפשר %@";
 "nighthawk.daoHub.youCanIssue" = "אפשר להנפיק עוד";
 "nighthawk.daoHub.youHave" = "יש לך %@ %@.";
-"nighthawk.walletCompanion.shieldedNote" = "ההעברות נשארות מסוככות. פענוח ניסיון הוא ברירת המחדל. UnifOMR ניסיוני הוא אופציונלי בהגדרות מתקדמות ודורש unifomr lightwalletd.";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 מופעל, כך שכל פלט גלוי בהעברה זו נושא רמז עבור נמענים המשתמשים ב-UnifOMR v4 בשרת תואם.";
 "nighthawk.walletCompanion.trialDecrypt" = "פענוח ניסיון";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "בלוק %@";
 "nighthawk.walletCompanion.waitingForHeight" = "ממתין לגובה בלוק";
-"nighthawk.walletCompanion.trialActive" = "פענוח ניסיון פעיל במקום UnifOMR.";
-"nighthawk.walletCompanion.syncedUnifOmr" = "סונכרן עם UnifOMR.";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 מושהה — נדרש פענוח ניסיון";
+"nighthawk.walletCompanion.syncedUnifOmr" = "סונכרן עם UnifOMR v4.";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "השלבים הבאים";
 "nighthawk.walletCompanion.copyTxId" = "העתק TxID";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "“%@” הוכנס לתור. הטלפון הזה לא ימשוך את נתוני הקובץ דרך הרשת הגלויה.";
 "nighthawk.chat.errors.fudInvalid" = "קישור ה-fud:// הזה אינו infohash/שם קובץ תקין.";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "החתימה של כרטיס איש הקשר הזה אינה תקפה. בקשו מאיש הקשר כרטיס חדש.";
+"nighthawk.walletCompanion.overflowTitle" = "UnifOMR v4 נעצר בבלוק %@";
+"nighthawk.walletCompanion.overflowBody" = "יותר מ-20 תשלומים הגיעו בחלון סנכרון אחד (החל מבלוק %@). UnifOMR v4 נעצר כדי שלא יוחמצו כספים. מעבר לפענוח ניסיון מרופד ממשיך לקרוא משם; השרת עשוי להבחין בהשהיה ובהורדת השחזור.";
+"nighthawk.walletCompanion.overflowAction" = "עבור לפענוח ניסיון";
+"nighthawk.walletCompanion.directoryFull" = "מדריך מפתחות הרמז מלא (512 רשומות, מגבלה זמנית). הסנכרון ממשיך לעבוד; שתף את מפתח התשלום הפרטי שלך בצ'אט עם אנשי קשר של Nighthawk.";
+"nighthawk.walletCompanion.clueKeyFailed" = "רישום מפתח הרמז נכשל — מנסה שוב אוטומטית";
+"nighthawk.chat.shareClueKey" = "שתף מפתח תשלום פרטי";
+"nighthawk.chat.shareClueKeyNote" = "שיתוף מפתח זה מאפשר לאיש קשר זה לשלוח תשלומי UnifOMR v4 לכתובת זו בלי לחפש אותה במדריך, ומקשר בין זהות הצ'אט שלך לכתובת תשלום זו.";
+"nighthawk.chat.shareClueKeyQueued" = "מפתח התשלום הפרטי נכנס לתור לשליחה.";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "לאיש קשר זה כבר יש את מפתח התשלום הפרטי הנוכחי שלך.";
+"nighthawk.chat.paymentNoticeIncoming" = "הודעת תשלום";
+"nighthawk.chat.paymentNoticeOutgoing" = "תשלום נשלח";
+"nighthawk.chat.paymentNoticeSent" = "נשלח — ממתין לאישור";
+"nighthawk.chat.paymentNoticePending" = "ממתין לאישור בשרשרת — לא ביתרה";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "לא נמצא עדיין — ייתכן שנדרשת סריקה מחדש";
+"nighthawk.chat.paymentNoticeVerified" = "אומת בשרשרת (בלוק %@)";
+"nighthawk.chat.paymentNoticeExpired" = "פג תוקף — לא נמצא בשרשרת";
+"nighthawk.chat.paymentNoticeClaimedTx" = "עסקה שנטענה על ידי השולח (לא מאומתת)";
+"nighthawk.chat.paymentNoticeUnreadable" = "הודעת תשלום לא קריאה";
+"nighthawk.chat.receiptUnverifiedBadge" = "סטטוס צ'אט לא מאומת";

@@ -278,8 +278,8 @@
 "nighthawk.settingsTab.advanced.deleteWallet.alert.relaunchRequired.confirm" = "I confirm, delete wallet";
 
 // Settings - Advanced (UnifOMR)
-"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v3 (অপ্ট-ইন)";
-"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "বন্ধ (ডিফল্ট) padded compact-block ট্রায়াল ডিক্রিপশন ব্যবহার করে যাতে ওয়ালেটের প্রতিটি পেমেন্ট খুঁজে পাওয়া যায়। চালু করলে UnifOMR v3 + streaming Batch PIR-এ অপ্ট-ইন করুন: দুটি ওয়ালেটকে আগে এই একই unifomr lightwalletd-এ নিবন্ধন করতে হবে, এবং Nym/Tor দিয়ে একবার ~30 MiB pooled detection key আপলোড হয়।";
+"nighthawk.settingsTab.advanced.unifOmr.title" = "UnifOMR v4 (ঐচ্ছিক)";
+"nighthawk.settingsTab.advanced.unifOmr.subtitle" = "বন্ধ (ডিফল্ট): প্যাডেড ট্রায়াল ডিক্রিপশন drk বা অন্য সার্ভার থেকে পাঠানোসহ প্রতিটি পেমেন্ট খুঁজে পায়। চালু: UnifOMR v4, ব্যস্ত চেইনের জন্য তৈরি। Nym বা Tor-এর মাধ্যমে প্রতিদিন ~31.1 MiB সেশন কী আপলোড করে, তাই শান্ত চেইনে সাধারণ সিঙ্কের চেয়ে বেশি মোট ট্রাফিক খরচ হয়। প্রতি উইন্ডোতে সর্বোচ্চ 20টি মিল ফেরত দেয় এবং আরও বেশি এলে স্পষ্টভাবে থেমে যায়। ডিরেক্টরিতে সর্বোচ্চ 512টি এন্ট্রি রাখা যায় (অস্থায়ী সীমা); চ্যাট পরিচিতরা সরাসরি কী শেয়ার করতে পারেন। DarkFi পেমেন্ট পোস্ট-কোয়ান্টাম নয়।";
 
 // MARK: - Home Screen - Settings tab - External services
 
@@ -572,13 +572,13 @@
 "nighthawk.daoHub.youCan" = "আপনি %@ করতে পারেন";
 "nighthawk.daoHub.youCanIssue" = "আপনি আরও ইস্যু করতে পারেন";
 "nighthawk.daoHub.youHave" = "আপনার কাছে %@ %@ আছে।";
-"nighthawk.walletCompanion.shieldedNote" = "ট্রান্সফার শিল্ডেড থাকে। ট্রায়াল ডিক্রিপশন ডিফল্ট। পরীক্ষামূলক UnifOMR উন্নত সেটিংসে ঐচ্ছিক, এবং unifomr lightwalletd লাগে।";
+"nighthawk.walletCompanion.shieldedNote" = "UnifOMR v4 চালু আছে, তাই এই ট্রান্সফারের প্রতিটি দৃশ্যমান আউটপুটে একটি সামঞ্জস্যপূর্ণ সার্ভারে UnifOMR v4 ব্যবহারকারী প্রাপকদের জন্য একটি সূত্র থাকে।";
 "nighthawk.walletCompanion.trialDecrypt" = "ট্রায়াল ডিক্রিপ্ট";
-"nighthawk.walletCompanion.unifOmr" = "UnifOMR";
+"nighthawk.walletCompanion.unifOmr" = "UnifOMR v4";
 "nighthawk.walletCompanion.blockHeight" = "ব্লক %@";
 "nighthawk.walletCompanion.waitingForHeight" = "ব্লক হাইটের জন্য অপেক্ষা";
-"nighthawk.walletCompanion.trialActive" = "UnifOMR-এর পরিবর্তে ট্রায়াল ডিক্রিপশন চালু আছে।";
-"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR-এর সাথে সিঙ্ক হয়েছে।";
+"nighthawk.walletCompanion.trialActive" = "UnifOMR v4 বিরতিতে — ট্রায়াল ডিক্রিপশন প্রয়োজন";
+"nighthawk.walletCompanion.syncedUnifOmr" = "UnifOMR v4-এর সাথে সিঙ্ক হয়েছে।";
 "nighthawk.walletCompanion.receive" = "Receive";
 "nighthawk.walletCompanion.nextSteps" = "পরবর্তী ধাপ";
 "nighthawk.walletCompanion.copyTxId" = "TxID কপি করুন";
@@ -940,3 +940,22 @@
 "nighthawk.chat.errors.fudQueued" = "“%@” সারিতে রাখা হয়েছে। এই ফোন ক্লিয়ারনেটে ফাইলের বাইট আনবে না।";
 "nighthawk.chat.errors.fudInvalid" = "এই fud:// লিঙ্কটি বৈধ infohash/ফাইলের নাম নয়।";
 "nighthawk.chat.newDm.errorSignatureInvalid" = "এই যোগাযোগ কার্ডের স্বাক্ষর বৈধ নয়। আপনার পরিচিতির কাছে নতুন কার্ড চান।";
+"nighthawk.walletCompanion.overflowTitle" = "ব্লক %@-এ UnifOMR v4 থেমে গেছে";
+"nighthawk.walletCompanion.overflowBody" = "একটি সিঙ্ক উইন্ডোতে (ব্লক %@ থেকে শুরু করে) 20টির বেশি পেমেন্ট এসেছে। কোনো তহবিল যেন বাদ না পড়ে সেজন্য UnifOMR v4 থেমে গেছে। প্যাডেড ট্রায়াল ডিক্রিপশনে স্যুইচ করলে সেখান থেকে বাকিটা পড়া যাবে; সার্ভার এই বিরতি ও পুনরুদ্ধার ডাউনলোড লক্ষ্য করতে পারে।";
+"nighthawk.walletCompanion.overflowAction" = "ট্রায়াল ডিক্রিপশনে যান";
+"nighthawk.walletCompanion.directoryFull" = "ক্লু-কী ডিরেক্টরি পূর্ণ (512টি এন্ট্রি, অস্থায়ী সীমা)। সিঙ্ক চালু থাকবে; Nighthawk পরিচিতদের সাথে চ্যাটে আপনার ব্যক্তিগত পে কী শেয়ার করুন।";
+"nighthawk.walletCompanion.clueKeyFailed" = "ক্লু-কী নিবন্ধন ব্যর্থ — স্বয়ংক্রিয়ভাবে পুনরায় চেষ্টা চলছে";
+"nighthawk.chat.shareClueKey" = "ব্যক্তিগত পে কী শেয়ার করুন";
+"nighthawk.chat.shareClueKeyNote" = "এই কী শেয়ার করলে এই পরিচিত ব্যক্তি ডিরেক্টরি ছাড়াই এই ঠিকানায় UnifOMR v4 পেমেন্ট পাঠাতে পারবেন, এবং আপনার চ্যাট পরিচয় ওই পেমেন্ট ঠিকানার সাথে যুক্ত হবে।";
+"nighthawk.chat.shareClueKeyQueued" = "ব্যক্তিগত পে কী পাঠানোর জন্য সারিবদ্ধ হয়েছে।";
+"nighthawk.chat.shareClueKeyAlreadyShared" = "এই পরিচিত ব্যক্তির কাছে আপনার বর্তমান ব্যক্তিগত পে কী ইতিমধ্যেই আছে।";
+"nighthawk.chat.paymentNoticeIncoming" = "পেমেন্ট বিজ্ঞপ্তি";
+"nighthawk.chat.paymentNoticeOutgoing" = "পেমেন্ট পাঠানো হয়েছে";
+"nighthawk.chat.paymentNoticeSent" = "পাঠানো হয়েছে — নিশ্চিতকরণের অপেক্ষায়";
+"nighthawk.chat.paymentNoticePending" = "অন-চেইন নিশ্চিতকরণের অপেক্ষায় — ব্যালেন্সে যোগ হয়নি";
+"nighthawk.chat.paymentNoticeMaybeMissed" = "এখনও পাওয়া যায়নি — রিস্ক্যান প্রয়োজন হতে পারে";
+"nighthawk.chat.paymentNoticeVerified" = "অন-চেইন যাচাইকৃত (ব্লক %@)";
+"nighthawk.chat.paymentNoticeExpired" = "মেয়াদ উত্তীর্ণ — অন-চেইনে পাওয়া যায়নি";
+"nighthawk.chat.paymentNoticeClaimedTx" = "প্রেরকের দাবি করা লেনদেন (অযাচাইকৃত)";
+"nighthawk.chat.paymentNoticeUnreadable" = "অপাঠ্য পেমেন্ট বিজ্ঞপ্তি";
+"nighthawk.chat.receiptUnverifiedBadge" = "অযাচাইকৃত চ্যাট অবস্থা";
