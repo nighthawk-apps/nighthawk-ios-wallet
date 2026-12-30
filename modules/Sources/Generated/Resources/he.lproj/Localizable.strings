@@ -797,6 +797,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "הלוח אינו מכיל מפתח ציבורי תקין ב-base58.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "לא ניתן לשמור את איש הקשר הזה בצרור המפתחות.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "זה לא תואם לאיש קשר מאומת שכבר קיים אצלך. יש לבקש מאיש הקשר כרטיס חדש.";
+"nighthawk.chat.newDm.errorNameTaken" = "השם הזה כבר בשימוש של איש קשר עם מפתח אחר. יש להסיר קודם את איש הקשר ההוא או לבחור שם אחר.";
 "nighthawk.calls.incomingVideo" = "שיחת וידאו נכנסת";
 "nighthawk.calls.incomingAudio" = "שיחת שמע נכנסת";
 "nighthawk.calls.ringing" = "מצלצל…";

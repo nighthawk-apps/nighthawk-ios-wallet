@@ -797,6 +797,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "క్లిప్‌బోర్డ్‌లో చెల్లుబాటు అయ్యే base58 పబ్లిక్ కీ లేదు.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "ఈ పరిచయాన్ని Keychainలో సేవ్ చేయలేకపోయాం.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "ఇది మీ వద్ద ఇప్పటికే ఉన్న ధృవీకరించిన పరిచయంతో సరిపోలడం లేదు. మీ పరిచయాన్ని కొత్త కార్డ్ అడగండి.";
+"nighthawk.chat.newDm.errorNameTaken" = "ఈ పేరు వేరే కీ ఉన్న పరిచయానికి ఇప్పటికే వాడుకలో ఉంది. ముందుగా ఆ పరిచయాన్ని తీసివేయండి లేదా వేరే పేరును ఎంచుకోండి.";
 "nighthawk.calls.incomingVideo" = "వస్తున్న వీడియో కాల్";
 "nighthawk.calls.incomingAudio" = "వస్తున్న ఆడియో కాల్";
 "nighthawk.calls.ringing" = "మోగుతోంది…";

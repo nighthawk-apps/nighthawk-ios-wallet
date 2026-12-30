@@ -797,6 +797,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "प्रतिलिपिफलके वैधा base58 सार्वजनिककुञ्चिका नास्ति।";
 "nighthawk.chat.newDm.errorSaveKeychain" = "अयं संपर्कः Keychain मध्ये रक्षितुं न शक्यः।";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "एतत् भवतः समीपे पूर्वमेव विद्यमानेन सत्यापितेन सम्पर्केण सह न मिलति। स्वसम्पर्कात् नूतनं पत्रं याचताम्।";
+"nighthawk.chat.newDm.errorNameTaken" = "एतत् नाम अन्यकुञ्चिकायुक्तेन सम्पर्केण पूर्वमेव प्रयुज्यते। प्रथमं तं सम्पर्कम् अपनयतु अथवा अन्यत् नाम चिनोतु।";
 "nighthawk.calls.incomingVideo" = "आगच्छन् दृश्याह्वानः";
 "nighthawk.calls.incomingAudio" = "आगच्छन् ध्वन्याह्वानः";
 "nighthawk.calls.ringing" = "ध्वनति…";

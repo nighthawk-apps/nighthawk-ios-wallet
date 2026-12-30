@@ -594,6 +594,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "В буфере обмена нет корректного открытого ключа base58.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Не удалось сохранить этот контакт в «Связке ключей».";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "Это не совпадает с проверенным контактом, который у вас уже есть. Попросите у контакта новую карточку.";
+"nighthawk.chat.newDm.errorNameTaken" = "Это имя уже используется контактом с другим ключом. Сначала удалите тот контакт или выберите другое имя.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "Адрес DarkFi для получения средств";
 "nighthawk.settingsTab.displayTitle" = "Оформление";

@@ -628,6 +628,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Gli appunti non contengono una chiave pubblica Base58 valida.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Impossibile salvare questo contatto nel Portachiavi.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "Non corrisponde a un contatto verificato che hai già. Chiedi al tuo contatto una nuova scheda.";
+"nighthawk.chat.newDm.errorNameTaken" = "Questo nome è già usato da un contatto con un’altra chiave. Rimuovi prima quel contatto o scegli un altro nome.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "Indirizzo DarkFi per ricevere fondi";
 "nighthawk.settingsTab.displayTitle" = "Aspetto";

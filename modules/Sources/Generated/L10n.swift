@@ -386,6 +386,8 @@ public enum L10n {
         public static let errorInvalidClipboard = L10n.tr("Localizable", "nighthawk.chat.newDm.errorInvalidClipboard", fallback: "Clipboard does not contain a valid base58 public key.")
         /// Failed to generate DM keypair
         public static let errorKeygen = L10n.tr("Localizable", "nighthawk.chat.newDm.errorKeygen", fallback: "Failed to generate DM keypair")
+        /// This name is already used by a contact with another key. Remove that contact first, or choose another name.
+        public static let errorNameTaken = L10n.tr("Localizable", "nighthawk.chat.newDm.errorNameTaken", fallback: "This name is already used by a contact with another key. Remove that contact first, or choose another name.")
         /// Could not save this contact to the Keychain.
         public static let errorSaveKeychain = L10n.tr("Localizable", "nighthawk.chat.newDm.errorSaveKeychain", fallback: "Could not save this contact to the Keychain.")
         /// The signature of this contact card is not valid. Ask your contact for a new card.

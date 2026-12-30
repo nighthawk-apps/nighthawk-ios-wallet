@@ -239,6 +239,8 @@ public extension ChatSettings {
             public var myPublicKey: String = ""
             public var theirPublicKey: String = ""
             public var walletAddress: String = ""
+            /// The address a parsed card put in `walletAddress`; nil once the user edits it.
+            var cardWalletAddress: String?
             /// ML-KEM-768 key from a signed card; nil keeps the contact on plain saltbox DMs.
             public var theirPqPublicB64: String?
             public var theirNhId: String?
@@ -260,6 +262,14 @@ public extension ChatSettings {
                 theirCapabilities = []
                 theirSignatureVerified = false
             }
+
+            /// Drops an address that came from a card, so payments cannot go to that card's owner
+            /// under another key. Not part of the function above, which Add also calls.
+            mutating func clearCardWalletAddress() {
+                guard cardWalletAddress != nil else { return }
+                walletAddress = ""
+                cardWalletAddress = nil
+            }
         }
 
         public enum Action: BindableAction, Equatable {
@@ -277,6 +287,14 @@ public extension ChatSettings {
                 switch action {
                 case .binding(\.theirPublicKey):
                     state.clearVerifiedCardMetadata()
+                    state.clearCardWalletAddress()
+                    state.errorMessage = nil
+                    return .none
+                case .binding(\.walletAddress):
+                    // A text field can write its value back unchanged. That is not an edit.
+                    if state.walletAddress != state.cardWalletAddress {
+                        state.cardWalletAddress = nil
+                    }
                     state.errorMessage = nil
                     return .none
                 case .binding:
@@ -289,6 +307,7 @@ public extension ChatSettings {
                         return .none
                     }
                     state.clearVerifiedCardMetadata()
+                    state.clearCardWalletAddress()
                     if let nick = card.nickname, !nick.isEmpty {
                         state.contactNick = nick
                     }
@@ -297,6 +316,7 @@ public extension ChatSettings {
                     }
                     if let addr = card.walletAddress, !addr.isEmpty {
                         state.walletAddress = addr
+                        state.cardWalletAddress = addr
                     }
                     if card.signatureVerified {
                         state.theirNhId = card.nhid
@@ -393,7 +413,8 @@ private extension ChatSettings {
                         signatureVerified: verified
                     )
                 } catch {
-                    await send(.contactSaveFailed(DarkircCryptoStore.saveErrorMessage(error)))
+                    let message = await DarkircCryptoStore.shared.saveErrorMessage(error, label: nick, key: theirPublic)
+                    await send(.contactSaveFailed(message))
                     return
                 }
                 // The store decides what identity the contact keeps (an unsigned re-save of a

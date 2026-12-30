@@ -797,6 +797,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "Udklipsholderen indeholder ikke en gyldig offentlig base58-nøgle.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Kunne ikke gemme denne kontakt i Nøgleringen.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "Dette passer ikke til en bekræftet kontakt, du allerede har. Bed din kontakt om et nyt kort.";
+"nighthawk.chat.newDm.errorNameTaken" = "Dette navn bruges allerede af en kontakt med en anden nøgle. Fjern først den kontakt, eller vælg et andet navn.";
 "nighthawk.calls.incomingVideo" = "Indgående videoopkald";
 "nighthawk.calls.incomingAudio" = "Indgående lydopkald";
 "nighthawk.calls.ringing" = "Ringer…";

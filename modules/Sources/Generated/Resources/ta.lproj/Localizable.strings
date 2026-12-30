@@ -797,6 +797,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "கிளிப்போர்டில் செல்லுபடியாகும் base58 பொது விசை இல்லை.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "இந்தத் தொடர்பை Keychain-இல் சேமிக்க முடியவில்லை.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "இது உங்களிடம் ஏற்கனவே உள்ள சரிபார்க்கப்பட்ட தொடர்புடன் பொருந்தவில்லை. உங்கள் தொடர்பிடம் புதிய அட்டையைக் கேளுங்கள்.";
+"nighthawk.chat.newDm.errorNameTaken" = "இந்தப் பெயர் வேறு விசை கொண்ட தொடர்புக்கு ஏற்கனவே பயன்படுத்தப்படுகிறது. முதலில் அந்தத் தொடர்பை அகற்றுங்கள் அல்லது வேறு பெயரைத் தேர்ந்தெடுங்கள்.";
 "nighthawk.calls.incomingVideo" = "உள்வரும் வீடியோ அழைப்பு";
 "nighthawk.calls.incomingAudio" = "உள்வரும் குரல் அழைப்பு";
 "nighthawk.calls.ringing" = "அழைக்கிறது…";

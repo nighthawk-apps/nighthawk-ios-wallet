@@ -620,6 +620,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "У буфері обміну немає коректного відкритого ключа Base58.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "Не вдалося зберегти цей контакт у «В’язці ключів».";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "Це не збігається з перевіреним контактом, який у вас уже є. Попросіть у контакту нову картку.";
+"nighthawk.chat.newDm.errorNameTaken" = "Це ім’я вже використовує контакт з іншим ключем. Спочатку вилучіть той контакт або виберіть інше ім’я.";
 
 "nighthawk.walletTab.addresses.receiveAddress" = "Адреса DarkFi для отримання коштів";
 "nighthawk.settingsTab.displayTitle" = "Вигляд";

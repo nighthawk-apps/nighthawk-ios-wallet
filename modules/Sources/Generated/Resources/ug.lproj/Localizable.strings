@@ -797,6 +797,7 @@
 "nighthawk.chat.newDm.errorInvalidClipboard" = "چاپلاش تاختىسىدا ئىناۋەتلىك base58 ئاممىۋى ئاچقۇچ يوق.";
 "nighthawk.chat.newDm.errorSaveKeychain" = "بۇ ئالاقىداشنى ئاچقۇچ ھالقىسىغا ساقلىغىلى بولمىدى.";
 "nighthawk.chat.newDm.errorVerifiedConflict" = "بۇ سىزدە بار بولغان دەلىللەنگەن ئالاقىداشقا ماس كەلمەيدۇ. ئالاقىدىشىڭىزدىن يېڭى كارتا سوراڭ.";
+"nighthawk.chat.newDm.errorNameTaken" = "بۇ ئىسىم باشقا ئاچقۇچلۇق ئالاقىداش ئۈچۈن ئاللىقاچان ئىشلىتىلگەن. ئاۋۋال ئۇ ئالاقىداشنى چىقىرىۋېتىڭ ياكى باشقا ئىسىم تاللاڭ.";
 "nighthawk.calls.incomingVideo" = "كېلىۋاتقان سىنلىق چاقىرىق";
 "nighthawk.calls.incomingAudio" = "كېلىۋاتقان ئاۋازلىق چاقىرىق";
 "nighthawk.calls.ringing" = "سايراۋاتىدۇ…";
