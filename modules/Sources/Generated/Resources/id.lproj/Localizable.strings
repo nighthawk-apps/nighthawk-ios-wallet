@@ -775,7 +775,7 @@
 "nighthawk.daoHub.votingTime" = "Waktu pemungutan suara";
 "nighthawk.daoHub.whoGetsPaid" = "Siapa yang dibayar?";
 "nighthawk.daoHub.working" = "Memproses…";
-"nighthawk.daoHub.yesShare" = "Porsi Ya yang diperlukan (%%)";
+"nighthawk.daoHub.yesShare" = "Porsi Ya yang diperlukan";
 "nighthawk.daoHub.yesShareHint" = "Porsi suara yang harus ya, dari 1 sampai 100.";
 "nighthawk.daoHub.youCan" = "Anda dapat %@";
 "nighthawk.daoHub.youCanIssue" = "Anda dapat menerbitkan lagi";
@@ -962,12 +962,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "Transaksi yang diklaim pengirim (belum diverifikasi)";
 "nighthawk.chat.paymentNoticeUnreadable" = "Pemberitahuan pembayaran tidak terbaca";
 "nighthawk.chat.receiptUnverifiedBadge" = "Status obrolan belum diverifikasi";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "Dekripsi percobaan";
-"nighthawk.sync.method.trialDecryptShort" = "Percobaan";
-"nighthawk.sync.method.scanning" = "memindai";
-"nighthawk.sync.method.fetching" = "mengambil";
-"nighthawk.calls.sasCompare" = "Kode %@ · bandingkan dengan kontak Anda";
-"nighthawk.chat.transportSessionDirect" = "sesi langsung";
-"nighthawk.chat.transportMesh" = "mesh";
-"nighthawk.transferTab.addMemo.replyTo" = "Balas ke: %@";

@@ -988,12 +988,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "Sender-claimed transaction (unverified)";
 "nighthawk.chat.paymentNoticeUnreadable" = "Unreadable payment notice";
 "nighthawk.chat.receiptUnverifiedBadge" = "Unverified chat status";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "Trial decryption";
-"nighthawk.sync.method.trialDecryptShort" = "Trial";
-"nighthawk.sync.method.scanning" = "scanning";
-"nighthawk.sync.method.fetching" = "fetching";
-"nighthawk.calls.sasCompare" = "Code %@ · compare with your contact";
-"nighthawk.chat.transportSessionDirect" = "session direct";
-"nighthawk.chat.transportMesh" = "mesh";
-"nighthawk.transferTab.addMemo.replyTo" = "Reply to: %@";

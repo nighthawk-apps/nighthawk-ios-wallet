@@ -527,7 +527,6 @@ let package = Package(
             name: "Utils",
             dependencies: [
                 "FileManager",
-                "Generated",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 "DarkfiCore",
                 .product(name: "Lottie", package: "lottie-spm")

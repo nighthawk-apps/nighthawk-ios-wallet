@@ -801,7 +801,7 @@
 "nighthawk.daoHub.votingTime" = "Час голосування";
 "nighthawk.daoHub.whoGetsPaid" = "Кому виплатити?";
 "nighthawk.daoHub.working" = "Обробка…";
-"nighthawk.daoHub.yesShare" = "Потрібна частка «за» (%%)";
+"nighthawk.daoHub.yesShare" = "Потрібна частка «за»";
 "nighthawk.daoHub.yesShareHint" = "Частка голосів «так» від 1 до 100.";
 "nighthawk.daoHub.youCan" = "Ви можете %@";
 "nighthawk.daoHub.youCanIssue" = "Можна випустити ще";
@@ -988,12 +988,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "Транзакція, указана відправником (неперевірена)";
 "nighthawk.chat.paymentNoticeUnreadable" = "Нечитабельне сповіщення про платіж";
 "nighthawk.chat.receiptUnverifiedBadge" = "Неперевірений статус чату";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "Пробне розшифрування";
-"nighthawk.sync.method.trialDecryptShort" = "Пробне";
-"nighthawk.sync.method.scanning" = "сканування";
-"nighthawk.sync.method.fetching" = "отримання";
-"nighthawk.calls.sasCompare" = "Код %@ · порівняйте з контактом";
-"nighthawk.chat.transportSessionDirect" = "пряма сесія";
-"nighthawk.chat.transportMesh" = "mesh";
-"nighthawk.transferTab.addMemo.replyTo" = "Відповісти: %@";

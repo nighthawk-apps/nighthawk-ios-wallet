@@ -6,7 +6,6 @@
 //
 
 import ComposableArchitecture
-import Generated
 import SDKSynchronizer
 import SwiftUI
 import Utils
@@ -27,14 +26,8 @@ public struct AddMemo {
         var fullMemo: String {
             isIncludeReplyToChecked ? memo + (replyTo ?? "") : memo
         }
-        /// Current-language reply-to line, plus every other shipped translation
-        /// so a memo saved under another locale still restores.
-        static func replyToSuffixes(for address: String) -> [String] {
-            ReplyToMemo.suffixes(for: address)
-        }
-
         private var replyTo: String? {
-            receiveAddress.map { ReplyToMemo.suffix(for: $0.stringEncoded) }
+            receiveAddress.map { "\nReply to: \($0.stringEncoded)" }
         }
 
         public init(receiveAddress: DarkfiAddress?) {
@@ -43,9 +36,8 @@ public struct AddMemo {
 
         /// Show `memo` for editing, with the reply address as the checkbox and not as text.
         mutating func restore(memo: String) {
-            if let address = receiveAddress?.stringEncoded,
-               let suffix = Self.replyToSuffixes(for: address).first(where: { memo.hasSuffix($0) }) {
-                self.memo = String(memo.dropLast(suffix.count))
+            if let replyTo, memo.hasSuffix(replyTo) {
+                self.memo = String(memo.dropLast(replyTo.count))
                 isIncludeReplyToChecked = true
             } else {
                 self.memo = Memo.fitting(memo)

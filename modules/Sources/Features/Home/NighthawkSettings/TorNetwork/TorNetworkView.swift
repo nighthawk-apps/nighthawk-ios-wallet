@@ -103,7 +103,7 @@ private extension TorNetworkView {
                 HStack(spacing: 8) {
                     StatusDot(color: statusColor(store.nymStatus), size: 10)
 
-                    Text(L10n.Nighthawk.SettingsTab.TorNetwork.nymStatus(store.nymStatus.localizedLabel))
+                    Text(L10n.Nighthawk.SettingsTab.TorNetwork.nymStatus(store.nymStatus.rawValue))
                         .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
                         .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
 

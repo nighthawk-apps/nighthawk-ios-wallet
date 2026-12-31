@@ -960,12 +960,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "పంపినవారు పేర్కొన్న లావాదేవీ (ధృవీకరించబడనిది)";
 "nighthawk.chat.paymentNoticeUnreadable" = "చదవలేని చెల్లింపు సూచన";
 "nighthawk.chat.receiptUnverifiedBadge" = "ధృవీకరించబడని చాట్ స్థితి";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "ట్రయల్ డిక్రిప్ట్";
-"nighthawk.sync.method.trialDecryptShort" = "ట్రయల్";
-"nighthawk.sync.method.scanning" = "స్కాన్ అవుతోంది";
-"nighthawk.sync.method.fetching" = "తీసుకువస్తోంది";
-"nighthawk.calls.sasCompare" = "కోడ్ %@ · మీ పరిచయంతో సరిపోల్చండి";
-"nighthawk.chat.transportSessionDirect" = "ప్రత్యక్ష సెషన్";
-"nighthawk.chat.transportMesh" = "మెష్";
-"nighthawk.transferTab.addMemo.replyTo" = "సమాధానం: %@";

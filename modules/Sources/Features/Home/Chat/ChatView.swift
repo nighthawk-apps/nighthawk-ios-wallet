@@ -446,26 +446,10 @@ extension ChatView {
               let snap = try? JSONDecoder().decode(TransportSnapshotPayload.self, from: data) else {
             return nil
         }
-        return Self.localizedTransportSnapshotSummary(
-            kind: snap.kind,
-            phase: snap.phase,
-            socksPort: snap.socksPort,
-            sessionDirect: snap.sessionDirect,
-            mesh: snap.mesh
-        )
-    }
-
-    static func localizedTransportSnapshotSummary(
-        kind: String,
-        phase: String,
-        socksPort: UInt16?,
-        sessionDirect: Bool,
-        mesh: Bool
-    ) -> String {
-        let port = socksPort.map { " · :\($0)" } ?? ""
-        let direct = sessionDirect ? " · \(L10n.Nighthawk.Chat.transportSessionDirect)" : ""
-        let meshLabel = mesh ? " · \(L10n.Nighthawk.Chat.transportMesh)" : ""
-        return "\(kind) (\(phase))\(port)\(direct)\(meshLabel)"
+        let port = snap.socksPort.map { " · :\($0)" } ?? ""
+        let direct = snap.sessionDirect ? " · sessionDirect" : ""
+        let mesh = snap.mesh ? " · mesh" : ""
+        return "\(snap.kind) (\(snap.phase))\(port)\(direct)\(mesh)"
     }
 
     struct PeerSlot {

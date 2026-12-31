@@ -960,12 +960,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "Συναλλαγή που δήλωσε ο αποστολέας (μη επαληθευμένη)";
 "nighthawk.chat.paymentNoticeUnreadable" = "Μη αναγνώσιμη ειδοποίηση πληρωμής";
 "nighthawk.chat.receiptUnverifiedBadge" = "Μη επαληθευμένη κατάσταση συνομιλίας";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "Δοκιμαστική αποκρυπτογράφηση";
-"nighthawk.sync.method.trialDecryptShort" = "Δοκιμή";
-"nighthawk.sync.method.scanning" = "σάρωση";
-"nighthawk.sync.method.fetching" = "λήψη";
-"nighthawk.calls.sasCompare" = "Κωδικός %@ · συγκρίνετε με την επαφή σας";
-"nighthawk.chat.transportSessionDirect" = "άμεση συνεδρία";
-"nighthawk.chat.transportMesh" = "mesh";
-"nighthawk.transferTab.addMemo.replyTo" = "Απάντηση σε: %@";

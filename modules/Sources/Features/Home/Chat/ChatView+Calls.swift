@@ -68,7 +68,7 @@ extension ChatView {
                             .foregroundColor(accentColor)
                             .lineLimit(2)
                         let metaParts: [String] = [
-                            store.callSasCode.map { L10n.Nighthawk.Calls.sasCompare($0) },
+                            store.callSasCode.map { "Code \($0) · compare with your contact" },
                             store.callPeerMuted ? L10n.Nighthawk.Calls.peerMuted : nil
                         ].compactMap { $0 }
                         if !metaParts.isEmpty {

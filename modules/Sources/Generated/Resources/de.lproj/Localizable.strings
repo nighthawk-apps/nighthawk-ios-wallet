@@ -801,7 +801,7 @@
 "nighthawk.daoHub.votingTime" = "Abstimmungszeit";
 "nighthawk.daoHub.whoGetsPaid" = "Wer wird bezahlt?";
 "nighthawk.daoHub.working" = "Wird bearbeitet…";
-"nighthawk.daoHub.yesShare" = "Erforderlicher Ja-Anteil (%%)";
+"nighthawk.daoHub.yesShare" = "Erforderlicher Ja-Anteil";
 "nighthawk.daoHub.yesShareHint" = "Anteil der Stimmen, der Ja sein muss, von 1 bis 100.";
 "nighthawk.daoHub.youCan" = "Du kannst %@";
 "nighthawk.daoHub.youCanIssue" = "Du kannst mehr ausgeben";
@@ -988,12 +988,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "Vom Absender genannte Transaktion (unbestätigt)";
 "nighthawk.chat.paymentNoticeUnreadable" = "Unlesbarer Zahlungshinweis";
 "nighthawk.chat.receiptUnverifiedBadge" = "Unbestätigter Chat-Status";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "Testentschlüsselung";
-"nighthawk.sync.method.trialDecryptShort" = "Test";
-"nighthawk.sync.method.scanning" = "Scannen";
-"nighthawk.sync.method.fetching" = "Abrufen";
-"nighthawk.calls.sasCompare" = "Code %@ · mit deinem Kontakt vergleichen";
-"nighthawk.chat.transportSessionDirect" = "Sitzung direkt";
-"nighthawk.chat.transportMesh" = "Mesh";
-"nighthawk.transferTab.addMemo.replyTo" = "Antwort an: %@";

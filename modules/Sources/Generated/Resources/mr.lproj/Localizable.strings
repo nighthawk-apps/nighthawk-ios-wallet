@@ -960,12 +960,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "पाठवणाऱ्याने दावा केलेला व्यवहार (असत्यापित)";
 "nighthawk.chat.paymentNoticeUnreadable" = "न वाचता येणारी देयक सूचना";
 "nighthawk.chat.receiptUnverifiedBadge" = "असत्यापित चॅट स्थिती";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "ट्रायल डिक्रिप्ट";
-"nighthawk.sync.method.trialDecryptShort" = "ट्रायल";
-"nighthawk.sync.method.scanning" = "स्कॅन होत आहे";
-"nighthawk.sync.method.fetching" = "आणले जात आहे";
-"nighthawk.calls.sasCompare" = "कोड %@ · आपल्या संपर्काशी जुळवा";
-"nighthawk.chat.transportSessionDirect" = "थेट सत्र";
-"nighthawk.chat.transportMesh" = "मेश";
-"nighthawk.transferTab.addMemo.replyTo" = "उत्तर द्या: %@";

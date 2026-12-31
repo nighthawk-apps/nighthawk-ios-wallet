@@ -801,7 +801,7 @@
 "nighthawk.daoHub.votingTime" = "वोटिंग समय";
 "nighthawk.daoHub.whoGetsPaid" = "किसे भुगतान मिलेगा?";
 "nighthawk.daoHub.working" = "काम हो रहा है…";
-"nighthawk.daoHub.yesShare" = "आवश्यक हाँ-हिस्सा (%%)";
+"nighthawk.daoHub.yesShare" = "आवश्यक हाँ-हिस्सा";
 "nighthawk.daoHub.yesShareHint" = "वोटों का वह हिस्सा जो हाँ होना चाहिए, 1 से 100 तक।";
 "nighthawk.daoHub.youCan" = "आप %@ सकते हैं";
 "nighthawk.daoHub.youCanIssue" = "आप और जारी कर सकते हैं";
@@ -988,12 +988,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "प्रेषक द्वारा दावा किया गया लेन-देन (असत्यापित)";
 "nighthawk.chat.paymentNoticeUnreadable" = "अपठनीय भुगतान सूचना";
 "nighthawk.chat.receiptUnverifiedBadge" = "असत्यापित चैट स्थिति";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "ट्रायल डिक्रिप्शन";
-"nighthawk.sync.method.trialDecryptShort" = "ट्रायल";
-"nighthawk.sync.method.scanning" = "स्कैन हो रहा है";
-"nighthawk.sync.method.fetching" = "लाया जा रहा है";
-"nighthawk.calls.sasCompare" = "कोड %@ · अपने संपर्क से मिलाएँ";
-"nighthawk.chat.transportSessionDirect" = "सीधा सत्र";
-"nighthawk.chat.transportMesh" = "मेश";
-"nighthawk.transferTab.addMemo.replyTo" = "उत्तर दें: %@";

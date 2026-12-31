@@ -960,12 +960,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "ಕಳುಹಿಸುವವರು ಹೇಳಿದ ವಹಿವಾಟು (ಪರಿಶೀಲಿಸಿಲ್ಲ)";
 "nighthawk.chat.paymentNoticeUnreadable" = "ಓದಲಾಗದ ಪಾವತಿ ಸೂಚನೆ";
 "nighthawk.chat.receiptUnverifiedBadge" = "ಪರಿಶೀಲಿಸದ ಚಾಟ್ ಸ್ಥಿತಿ";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "ಟ್ರಯಲ್ ಡಿಕ್ರಿಪ್ಟ್";
-"nighthawk.sync.method.trialDecryptShort" = "ಟ್ರಯಲ್";
-"nighthawk.sync.method.scanning" = "ಸ್ಕ್ಯಾನ್ ಆಗುತ್ತಿದೆ";
-"nighthawk.sync.method.fetching" = "ಪಡೆಯಲಾಗುತ್ತಿದೆ";
-"nighthawk.calls.sasCompare" = "ಕೋಡ್ %@ · ನಿಮ್ಮ ಸಂಪರ್ಕದೊಂದಿಗೆ ಹೋಲಿಸಿ";
-"nighthawk.chat.transportSessionDirect" = "ನೇರ ಅಧಿವೇಶನ";
-"nighthawk.chat.transportMesh" = "ಮೆಶ್";
-"nighthawk.transferTab.addMemo.replyTo" = "ಉತ್ತರಿಸಿ: %@";

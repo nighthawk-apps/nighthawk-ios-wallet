@@ -960,12 +960,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "ئەۋەتكۈچى دېگەن پۇل يۆتكەش (دەلىللەنمىگەن)";
 "nighthawk.chat.paymentNoticeUnreadable" = "ئوقۇغىلى بولمايدىغان پۇل تۆلەش ئۇقتۇرۇشى";
 "nighthawk.chat.receiptUnverifiedBadge" = "دەلىللەنمىگەن پاراڭ ھالىتى";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "سىناق يېشىش";
-"nighthawk.sync.method.trialDecryptShort" = "سىناق";
-"nighthawk.sync.method.scanning" = "سىكاننەرلىنىۋاتىدۇ";
-"nighthawk.sync.method.fetching" = "ئېلىنىۋاتىدۇ";
-"nighthawk.calls.sasCompare" = "كود %@ · ئالاقىداشىڭىز بىلەن سېلىشتۇرۇڭ";
-"nighthawk.chat.transportSessionDirect" = "بىۋاسىتە ئەڭگىمە";
-"nighthawk.chat.transportMesh" = "تور";
-"nighthawk.transferTab.addMemo.replyTo" = "جاۋاب: %@";

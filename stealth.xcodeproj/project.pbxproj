@@ -80,7 +80,6 @@
 		5D3A7E1C9B2F4860A1C7E4D2 /* DrawnThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3A7E1C9B2F4860A1C7E4D3 /* DrawnThemeTests.swift */; };
 		0BE99A3555AE40E8E04A0688 /* WalletPrivacyNetworkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B53B720D416F6D0C82C8B0C /* WalletPrivacyNetworkTests.swift */; };
 		5DE7AD590E4181DF7CB23FEA /* DarkfiFFIErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F176EB78D402E766EFC51E2 /* DarkfiFFIErrorTests.swift */; };
-		A1B2C3D4E5F61001 /* I18nFixesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61002 /* I18nFixesTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -120,7 +119,6 @@
 		9E2F1C8B280ED6A7004E65FE /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		9E391123283E4CAC0073DD9A /* ImportWalletTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportWalletTests.swift; sourceTree = "<group>"; };
 		9E39112D283F91600073DD9A /* DrkAmountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrkAmountTests.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F61002 /* I18nFixesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = I18nFixesTests.swift; sourceTree = "<group>"; };
 		9E391131284644580073DD9A /* AppInitializationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInitializationTests.swift; sourceTree = "<group>"; };
 		9E5BF643281FEC9900BA3F17 /* SendTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendTests.swift; sourceTree = "<group>"; };
 		9E612C7829913F3600D09B09 /* SensitiveDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveDataTests.swift; sourceTree = "<group>"; };
@@ -401,7 +399,6 @@
 				9EAFEB852805A23100199FC9 /* SecItemClientTests.swift */,
 				9EF8135A27ECC25E0075AF48 /* WalletStorageTests.swift */,
 				9E39112D283F91600073DD9A /* DrkAmountTests.swift */,
-				A1B2C3D4E5F61002 /* I18nFixesTests.swift */,
 				7C1D5E9A2B3F4A6D8E0F1A3C /* FontTests.swift */,
 			);
 			path = UtilTests;
@@ -665,7 +662,6 @@
 				D4854E0D05A1E1168419A8A5 /* SecItemClientTests.swift in Sources */,
 				E77C8D1EF705932F693B086E /* WalletStorageTests.swift in Sources */,
 				86F7B95096967CF756A37ED1 /* DrkAmountTests.swift in Sources */,
-				A1B2C3D4E5F61001 /* I18nFixesTests.swift in Sources */,
 				540F9D7F1DE2230EFB947A86 /* ChatTests.swift in Sources */,
 				C4A15EC0A11B4D6E8F902004 /* CallTests.swift in Sources */,
 				C4A15EC0A11B4D6E8F902002 /* SecurityGapTests.swift in Sources */,

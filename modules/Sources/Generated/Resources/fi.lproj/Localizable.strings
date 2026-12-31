@@ -960,12 +960,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "Lähettäjän ilmoittama tapahtuma (vahvistamaton)";
 "nighthawk.chat.paymentNoticeUnreadable" = "Lukukelvoton maksuilmoitus";
 "nighthawk.chat.receiptUnverifiedBadge" = "Vahvistamaton chat-tila";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "Kokeilupurku";
-"nighthawk.sync.method.trialDecryptShort" = "Kokeilu";
-"nighthawk.sync.method.scanning" = "skannataan";
-"nighthawk.sync.method.fetching" = "haetaan";
-"nighthawk.calls.sasCompare" = "Koodi %@ · vertaa yhteystietoosi";
-"nighthawk.chat.transportSessionDirect" = "suora istunto";
-"nighthawk.chat.transportMesh" = "mesh";
-"nighthawk.transferTab.addMemo.replyTo" = "Vastaa: %@";

@@ -776,7 +776,7 @@
 "nighthawk.daoHub.votingTime" = "投票时长";
 "nighthawk.daoHub.whoGetsPaid" = "付给谁？";
 "nighthawk.daoHub.working" = "处理中…";
-"nighthawk.daoHub.yesShare" = "所需赞成份额 (%%)";
+"nighthawk.daoHub.yesShare" = "所需赞成份额";
 "nighthawk.daoHub.yesShareHint" = "赞成票须达到的比例，范围为 1 到 100。";
 "nighthawk.daoHub.youCan" = "你可以%@";
 "nighthawk.daoHub.youCanIssue" = "可继续发行";
@@ -963,12 +963,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "发送方声称的交易（未验证）";
 "nighthawk.chat.paymentNoticeUnreadable" = "无法读取的付款通知";
 "nighthawk.chat.receiptUnverifiedBadge" = "未验证的聊天状态";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "试解密";
-"nighthawk.sync.method.trialDecryptShort" = "试解密";
-"nighthawk.sync.method.scanning" = "扫描中";
-"nighthawk.sync.method.fetching" = "获取中";
-"nighthawk.calls.sasCompare" = "代码 %@ · 请与联系人核对";
-"nighthawk.chat.transportSessionDirect" = "会话直连";
-"nighthawk.chat.transportMesh" = "网格";
-"nighthawk.transferTab.addMemo.replyTo" = "回复至：%@";

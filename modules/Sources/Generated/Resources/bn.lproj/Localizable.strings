@@ -960,12 +960,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "প্রেরকের দাবি করা লেনদেন (অযাচাইকৃত)";
 "nighthawk.chat.paymentNoticeUnreadable" = "অপাঠ্য পেমেন্ট বিজ্ঞপ্তি";
 "nighthawk.chat.receiptUnverifiedBadge" = "অযাচাইকৃত চ্যাট অবস্থা";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "ট্রায়াল ডিক্রিপ্ট";
-"nighthawk.sync.method.trialDecryptShort" = "ট্রায়াল";
-"nighthawk.sync.method.scanning" = "স্ক্যান হচ্ছে";
-"nighthawk.sync.method.fetching" = "আনা হচ্ছে";
-"nighthawk.calls.sasCompare" = "কোড %@ · আপনার পরিচিতির সাথে মিলিয়ে নিন";
-"nighthawk.chat.transportSessionDirect" = "সরাসরি সেশন";
-"nighthawk.chat.transportMesh" = "মেশ";
-"nighthawk.transferTab.addMemo.replyTo" = "উত্তর দিন: %@";

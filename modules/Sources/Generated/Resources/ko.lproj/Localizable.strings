@@ -795,7 +795,7 @@
 "nighthawk.daoHub.votingTime" = "투표 기간";
 "nighthawk.daoHub.whoGetsPaid" = "누구에게 지급할까요?";
 "nighthawk.daoHub.working" = "작업 중…";
-"nighthawk.daoHub.yesShare" = "필요한 찬성 지분 (%%)";
+"nighthawk.daoHub.yesShare" = "필요한 찬성 지분";
 "nighthawk.daoHub.yesShareHint" = "찬성이어야 하는 표의 비율입니다. 1에서 100까지.";
 "nighthawk.daoHub.youCan" = "%@할 수 있음";
 "nighthawk.daoHub.youCanIssue" = "추가 발행 가능";
@@ -982,12 +982,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "보낸 사람이 주장한 거래 (미검증)";
 "nighthawk.chat.paymentNoticeUnreadable" = "읽을 수 없는 결제 알림";
 "nighthawk.chat.receiptUnverifiedBadge" = "미검증 채팅 상태";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "시험 복호화";
-"nighthawk.sync.method.trialDecryptShort" = "시험";
-"nighthawk.sync.method.scanning" = "스캔 중";
-"nighthawk.sync.method.fetching" = "가져오는 중";
-"nighthawk.calls.sasCompare" = "코드 %@ · 연락처와 비교하세요";
-"nighthawk.chat.transportSessionDirect" = "직접 세션";
-"nighthawk.chat.transportMesh" = "메시";
-"nighthawk.transferTab.addMemo.replyTo" = "회신: %@";

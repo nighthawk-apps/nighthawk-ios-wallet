@@ -801,7 +801,7 @@
 "nighthawk.daoHub.votingTime" = "投票期間";
 "nighthawk.daoHub.whoGetsPaid" = "誰に支払いますか？";
 "nighthawk.daoHub.working" = "処理中…";
-"nighthawk.daoHub.yesShare" = "必要な賛成割合 (%%)";
+"nighthawk.daoHub.yesShare" = "必要な賛成割合";
 "nighthawk.daoHub.yesShareHint" = "可決に必要な賛成の割合です。1から100。";
 "nighthawk.daoHub.youCan" = "%@できます";
 "nighthawk.daoHub.youCanIssue" = "追加発行できます";
@@ -988,12 +988,3 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "送信者が申告したトランザクション（未検証）";
 "nighthawk.chat.paymentNoticeUnreadable" = "読み取れない支払い通知";
 "nighthawk.chat.receiptUnverifiedBadge" = "未検証のチャット状態";
-"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
-"nighthawk.sync.method.trialDecrypt" = "トライアル復号";
-"nighthawk.sync.method.trialDecryptShort" = "トライアル";
-"nighthawk.sync.method.scanning" = "スキャン中";
-"nighthawk.sync.method.fetching" = "取得中";
-"nighthawk.calls.sasCompare" = "コード %@ · 連絡先と照合してください";
-"nighthawk.chat.transportSessionDirect" = "直接セッション";
-"nighthawk.chat.transportMesh" = "メッシュ";
-"nighthawk.transferTab.addMemo.replyTo" = "返信先: %@";

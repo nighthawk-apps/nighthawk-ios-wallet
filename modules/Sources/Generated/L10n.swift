@@ -176,10 +176,6 @@ public enum L10n {
       public static let ringing = L10n.tr("Localizable", "nighthawk.calls.ringing", fallback: "Ringing…")
       /// Ringing · video…
       public static let ringingVideo = L10n.tr("Localizable", "nighthawk.calls.ringingVideo", fallback: "Ringing · video…")
-      /// Code %@ · compare with your contact
-      public static func sasCompare(_ p1: Any) -> String {
-        return L10n.tr("Localizable", "nighthawk.calls.sasCompare", String(describing: p1), fallback: "Code %@ · compare with your contact")
-      }
       /// Could not set up an encrypted call. The call was ended.
       public static let secureSetupFailed = L10n.tr("Localizable", "nighthawk.calls.secureSetupFailed", fallback: "Could not set up an encrypted call. The call was ended.")
       /// Call ended: somebody may have tampered with it
@@ -339,10 +335,6 @@ public enum L10n {
       public static let tip = L10n.tr("Localizable", "nighthawk.chat.tip", fallback: "Tip")
       /// DarkFi IRC
       public static let title = L10n.tr("Localizable", "nighthawk.chat.title", fallback: "DarkFi IRC")
-      /// mesh
-      public static let transportMesh = L10n.tr("Localizable", "nighthawk.chat.transportMesh", fallback: "mesh")
-      /// session direct
-      public static let transportSessionDirect = L10n.tr("Localizable", "nighthawk.chat.transportSessionDirect", fallback: "session direct")
       /// Transport: %@
       public static func transportSummary(_ p1: Any) -> String {
         return L10n.tr("Localizable", "nighthawk.chat.transportSummary", String(describing: p1), fallback: "Transport: %@")
@@ -1804,18 +1796,6 @@ public enum L10n {
       }
     }
     public enum Sync {
-      public enum Method {
-        /// fetching
-        public static let fetching = L10n.tr("Localizable", "nighthawk.sync.method.fetching", fallback: "fetching")
-        /// scanning
-        public static let scanning = L10n.tr("Localizable", "nighthawk.sync.method.scanning", fallback: "scanning")
-        /// Trial decryption
-        public static let trialDecrypt = L10n.tr("Localizable", "nighthawk.sync.method.trialDecrypt", fallback: "Trial decryption")
-        /// Trial
-        public static let trialDecryptShort = L10n.tr("Localizable", "nighthawk.sync.method.trialDecryptShort", fallback: "Trial")
-        /// UnifOMR v4
-        public static let unifOmr = L10n.tr("Localizable", "nighthawk.sync.method.unifOmr", fallback: "UnifOMR v4")
-      }
       public enum Message {
         /// Error: %@
         public static func error(_ p1: Any) -> String {
@@ -1919,10 +1899,6 @@ public enum L10n {
         public static let addMessageToPayment = L10n.tr("Localizable", "nighthawk.transferTab.addMemo.addMessageToPayment", fallback: "Add a message to your payment")
         /// Include reply-to
         public static let includeReplyTo = L10n.tr("Localizable", "nighthawk.transferTab.addMemo.includeReplyTo", fallback: "Include reply-to")
-        /// Reply to: %@
-        public static func replyTo(_ p1: Any) -> String {
-          return L10n.tr("Localizable", "nighthawk.transferTab.addMemo.replyTo", String(describing: p1), fallback: "Reply to: %@")
-        }
         /// Write something...
         public static let writeSomething = L10n.tr("Localizable", "nighthawk.transferTab.addMemo.writeSomething", fallback: "Write something...")
       }
