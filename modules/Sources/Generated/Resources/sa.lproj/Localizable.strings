@@ -960,3 +960,12 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "प्रेषकेण कथितः व्यवहारः (अप्रमाणितः)";
 "nighthawk.chat.paymentNoticeUnreadable" = "अपठनीया भुगतानसूचना";
 "nighthawk.chat.receiptUnverifiedBadge" = "अप्रमाणितसंवादस्थितिः";
+"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
+"nighthawk.sync.method.trialDecrypt" = "परीक्षणविगुप्तिः";
+"nighthawk.sync.method.trialDecryptShort" = "परीक्षणम्";
+"nighthawk.sync.method.scanning" = "अन्वेषणम्";
+"nighthawk.sync.method.fetching" = "आनयनम्";
+"nighthawk.calls.sasCompare" = "सङ्केतः %@ · सम्पर्केण सह तुलयतु";
+"nighthawk.chat.transportSessionDirect" = "प्रत्यक्षसत्रम्";
+"nighthawk.chat.transportMesh" = "जालम्";
+"nighthawk.transferTab.addMemo.replyTo" = "उत्तरं ददातु: %@";

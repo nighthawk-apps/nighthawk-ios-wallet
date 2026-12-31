@@ -134,10 +134,9 @@ public struct TransactionDetail {
             case .copyReplyTo:
                 let memo = state.decryptedMemo ?? state.memo?.toString()
                 if !state.isSending, let memo, !memo.isEmpty {
-                    let prefix = "Reply to:"
-                    let components = memo.split(separator: prefix)
-                    if components.count == 2 && derivationTool.isDarkFiAddress(String(components[1]), state.networkType) {
-                        pasteboard.setString(String(components[1]).redacted)
+                    if let address = Self.replyToAddress(in: memo),
+                       derivationTool.isDarkFiAddress(address, state.networkType) {
+                        pasteboard.setString(address.redacted)
                         state.toast = .replyToCopied
                     }
                 }
@@ -220,6 +219,11 @@ public struct TransactionDetail {
     }
 
     public init () {}
+
+    /// Address after a reply-to prefix in any shipped language, or English.
+    static func replyToAddress(in memo: String) -> String? {
+        ReplyToMemo.address(in: memo)
+    }
 }
 
 // MARK: Alerts

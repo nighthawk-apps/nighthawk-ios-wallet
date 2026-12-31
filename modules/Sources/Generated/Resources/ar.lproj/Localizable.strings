@@ -776,7 +776,7 @@
 "nighthawk.daoHub.votingTime" = "مدة التصويت";
 "nighthawk.daoHub.whoGetsPaid" = "من المستلم؟";
 "nighthawk.daoHub.working" = "جارٍ العمل…";
-"nighthawk.daoHub.yesShare" = "حصة «نعم» المطلوبة";
+"nighthawk.daoHub.yesShare" = "حصة «نعم» المطلوبة (%%)";
 "nighthawk.daoHub.yesShareHint" = "نسبة الأصوات التي يجب أن تكون نعم، من 1 إلى 100.";
 "nighthawk.daoHub.youCan" = "يمكنك %@";
 "nighthawk.daoHub.youCanIssue" = "يمكنك إصدار المزيد";
@@ -963,3 +963,12 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "المعاملة المذكورة من المرسل (غير محققة)";
 "nighthawk.chat.paymentNoticeUnreadable" = "إشعار دفعة غير قابل للقراءة";
 "nighthawk.chat.receiptUnverifiedBadge" = "حالة دردشة غير محققة";
+"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
+"nighthawk.sync.method.trialDecrypt" = "فك تجريبي";
+"nighthawk.sync.method.trialDecryptShort" = "تجريبي";
+"nighthawk.sync.method.scanning" = "جارٍ الفحص";
+"nighthawk.sync.method.fetching" = "جارٍ الجلب";
+"nighthawk.calls.sasCompare" = "الرمز %@ · قارنه مع جهة اتصالك";
+"nighthawk.chat.transportSessionDirect" = "جلسة مباشرة";
+"nighthawk.chat.transportMesh" = "شبكة متداخلة";
+"nighthawk.transferTab.addMemo.replyTo" = "الرد على: %@";

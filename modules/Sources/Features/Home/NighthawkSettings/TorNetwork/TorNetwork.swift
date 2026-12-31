@@ -34,6 +34,16 @@ public struct TorNetwork {
             case bootstrapping = "Bootstrapping…"
             case connected = "Connected"
             case failed = "Failed"
+
+            /// User-facing status. Raw values stay English for the FFI mapping.
+            var localizedLabel: String {
+                switch self {
+                case .stopped: return L10n.Nighthawk.Sync.Message.stopped
+                case .bootstrapping: return L10n.Nighthawk.Chat.routeBootstrapping
+                case .connected: return L10n.Nighthawk.Chat.Status.connected
+                case .failed: return L10n.Nighthawk.Chat.Status.failedShort
+                }
+            }
         }
         public var nymStatus: NymStatus = .stopped
 
