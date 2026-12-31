@@ -129,7 +129,8 @@ public struct ChatSettings {
             case let .toggleEmbeddedDarkirc(enabled):
                 state.useEmbeddedDarkirc = enabled
                 userStoredPreferences.setRunEmbeddedDarkirc(enabled)
-                return .run { _ in DarkircDaemonManager.shared.requestRestart() }
+                let generation = DarkircDaemonManager.shared.stopGeneration
+                return .run { _ in DarkircDaemonManager.shared.requestRestart(generation: generation) }
             case let .setDagHistoryHours(hours):
                 state.dagHistoryHours = min(max(hours, 1), 24)
                 userStoredPreferences.setDarkircDagsCount(state.dagHistoryHours)
@@ -140,7 +141,8 @@ public struct ChatSettings {
                 return .none
             case .applyAndReconnect:
                 savePreferences(from: state)
-                return .run { _ in DarkircDaemonManager.shared.requestRestart() }
+                let generation = DarkircDaemonManager.shared.stopGeneration
+                return .run { _ in DarkircDaemonManager.shared.requestRestart(generation: generation) }
             case .addContactTapped:
                 var dialog = AddContactDialog.State()
                 dialog.mySecretKey = userStoredPreferences.dmSecretKey() ?? ""

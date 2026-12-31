@@ -5,6 +5,7 @@
 //  Tests for Chat reducer — connection states, message sending, channel selection.
 //
 
+import Combine
 import ComposableArchitecture
 import DarkfiCore
 import Generated
@@ -1875,5 +1876,163 @@ final class ChatReadMarkTests: XCTestCase {
 
         await store.send(.rescanForMissedNoticeTapped)
         await store.receive(.delegate(.rescanForMissedNotice))
+    }
+}
+
+// MARK: - Restart requested before an explicit stop
+
+private final class HeldChatRestartScheduler: Scheduler {
+    typealias SchedulerTimeType = DispatchQueue.SchedulerTimeType
+
+    private let lock = NSLock()
+    private var pending: [() -> Void] = []
+
+    var now: SchedulerTimeType { DispatchQueue.main.now }
+    var minimumTolerance: SchedulerTimeType.Stride { DispatchQueue.main.minimumTolerance }
+
+    var pendingCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return pending.count
+    }
+
+    func schedule(options: Void?, _ action: @escaping () -> Void) {
+        lock.lock()
+        pending.append(action)
+        lock.unlock()
+    }
+
+    func schedule(
+        after date: SchedulerTimeType,
+        tolerance: SchedulerTimeType.Stride,
+        options: Void?,
+        _ action: @escaping () -> Void
+    ) {
+        schedule(options: options, action)
+    }
+
+    func schedule(
+        after date: SchedulerTimeType,
+        interval: SchedulerTimeType.Stride,
+        tolerance: SchedulerTimeType.Stride,
+        options: Void?,
+        _ action: @escaping () -> Void
+    ) -> Cancellable {
+        schedule(options: options, action)
+        return AnyCancellable {}
+    }
+
+    func deliverAll() {
+        lock.lock()
+        let actions = pending
+        pending.removeAll()
+        lock.unlock()
+        for action in actions {
+            action()
+        }
+    }
+}
+
+extension ChatTests {
+    @MainActor
+    private func makeRestartStore(
+        network: LockIsolated<NighthawkSetting.PrivacyNetwork> = LockIsolated(.direct)
+    ) -> TestStoreOf<Chat> {
+        var initialState = Chat.State()
+        initialState.connectionState = .waitingForDagSync
+        let store = TestStore(initialState: initialState, reducer: Chat.init) {
+            $0.userStoredPreferences.runEmbeddedDarkirc = { true }
+            $0.userStoredPreferences.walletPrivacyNetwork = { network.value }
+            $0.userStoredPreferences.torSocksPort = { nil }
+            $0.userStoredPreferences.useEmbeddedTor = { false }
+            $0.userStoredPreferences.darkircDagsCount = { 1 }
+            $0.userStoredPreferences.darkircFastMode = { true }
+            $0.userStoredPreferences.disableDirectConnection = { false }
+            $0.continuousClock = TestClock()
+            $0.darkircRuntime = DarkircRuntimeClient(
+                status: { "not_running" },
+                connectionPhase: { "stopped" },
+                nudgePeers: {}
+            )
+        }
+        store.exhaustivity = .off
+        return store
+    }
+
+    func testRestartDeliveredAfterDisconnectLeavesChatStopped() async {
+        let store = makeRestartStore()
+        let scheduler = HeldChatRestartScheduler()
+        var delivered: [Chat.Action] = []
+        let subscription = Chat.restartNotifications(on: scheduler).sink { delivered.append($0) }
+        defer { subscription.cancel() }
+
+        DarkircDaemonManager.shared.requestRestart()
+        XCTAssertEqual(scheduler.pendingCount, 1)
+        XCTAssertTrue(delivered.isEmpty)
+
+        await store.send(.disconnectTapped)
+        XCTAssertEqual(store.state.connectionState, .disconnected)
+
+        scheduler.deliverAll()
+        XCTAssertEqual(delivered.count, 1)
+        for action in delivered {
+            await store.send(action)
+        }
+        XCTAssertEqual(store.state.connectionState, .disconnected)
+
+        // A later explicit connect still works.
+        await store.send(.connectTapped)
+        XCTAssertEqual(store.state.connectionState, .startingDaemon)
+        await store.send(.disconnectTapped)
+    }
+
+    func testRestartDeliveredAfterReconnectDoesNotRestartTheNewerConnection() async {
+        let network = LockIsolated<NighthawkSetting.PrivacyNetwork>(.direct)
+        let store = makeRestartStore(network: network)
+        let scheduler = HeldChatRestartScheduler()
+        var delivered: [Chat.Action] = []
+        let subscription = Chat.restartNotifications(on: scheduler).sink { delivered.append($0) }
+        defer { subscription.cancel() }
+
+        DarkircDaemonManager.shared.requestRestart()
+        XCTAssertEqual(scheduler.pendingCount, 1)
+
+        await store.send(.disconnectTapped)
+        await store.send(.connectTapped)
+        XCTAssertEqual(store.state.connectionState, .startingDaemon)
+        XCTAssertEqual(store.state.privacyNetwork, .direct)
+
+        // Mark the newer connection. A stale restart would replace it with a new start
+        // and read the changed preference.
+        await store.send(.connectionStateChanged(.waitingForDagSync))
+        network.setValue(.nym)
+
+        scheduler.deliverAll()
+        XCTAssertEqual(delivered.count, 1)
+        for action in delivered {
+            await store.send(action)
+        }
+        XCTAssertEqual(store.state.connectionState, .waitingForDagSync)
+        XCTAssertEqual(store.state.privacyNetwork, .direct)
+
+        await store.send(.disconnectTapped)
+    }
+
+    func testRestartWithoutAnInterveningStopStillStartsChat() async {
+        let store = makeRestartStore()
+        let scheduler = HeldChatRestartScheduler()
+        var delivered: [Chat.Action] = []
+        let subscription = Chat.restartNotifications(on: scheduler).sink { delivered.append($0) }
+        defer { subscription.cancel() }
+
+        await store.send(.disconnectTapped)
+        DarkircDaemonManager.shared.requestRestart()
+        scheduler.deliverAll()
+        XCTAssertEqual(delivered.count, 1)
+        for action in delivered {
+            await store.send(action)
+        }
+        XCTAssertEqual(store.state.connectionState, .startingDaemon)
+        await store.send(.disconnectTapped)
     }
 }

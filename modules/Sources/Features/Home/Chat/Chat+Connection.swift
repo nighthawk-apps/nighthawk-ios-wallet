@@ -71,10 +71,11 @@ extension Chat {
         }
     }
 
-    func handleConnect(state: inout State) -> Effect<Action> {
+    func handleConnect(state: inout State, stopGeneration: UInt64? = nil) -> Effect<Action> {
+        let generation = stopGeneration ?? DarkircDaemonManager.shared.stopGeneration
         state.isNodeOff = !userStoredPreferences.runEmbeddedDarkirc()
         guard !state.isNodeOff else {
-            DarkircDaemonManager.shared.stop()
+            DarkircDaemonManager.shared.stopByUser()
             state.connectionState = .disconnected
             state.embeddedNodeStatus = .notUsed
             state.diagnosticDetail = nil
@@ -94,7 +95,8 @@ extension Chat {
             torPort: UInt16(userStoredPreferences.torSocksPort() ?? "") ?? 9050,
             useEmbeddedTor: userStoredPreferences.useEmbeddedTor(),
             dagsCount: UInt32(max(1, userStoredPreferences.darkircDagsCount())),
-            fastMode: userStoredPreferences.darkircFastMode()
+            fastMode: userStoredPreferences.darkircFastMode(),
+            stopGeneration: generation
         )
 
         return .run { send in
@@ -110,6 +112,7 @@ extension Chat {
         let useEmbeddedTor: Bool
         let dagsCount: UInt32
         let fastMode: Bool
+        let stopGeneration: UInt64
     }
 
     private func runDaemonConnection(
@@ -201,8 +204,14 @@ extension Chat {
             ? config.torPort
             : NighthawkSetting.PrivacyNetwork.nymSocksPort
         do {
+            try daemon.checkRestart(config.stopGeneration)
             configureDarkirc(dagsCount: config.dagsCount, fastMode: config.fastMode)
-            try await daemon.restartForChat(callback: relay, transport: transport, socksPort: socksPort)
+            try await daemon.restartForChat(
+                callback: relay,
+                transport: transport,
+                socksPort: socksPort,
+                stopGeneration: config.stopGeneration
+            )
         } catch {
             await reportDagFailure(send: send, relay: relay, message: error.localizedDescription)
             return false

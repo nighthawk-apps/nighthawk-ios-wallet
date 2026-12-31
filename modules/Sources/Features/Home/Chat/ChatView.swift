@@ -7,6 +7,7 @@
 //
 
 import AVFoundation
+import Combine
 import ComposableArchitecture
 import DarkfiCore
 import Generated
@@ -159,10 +160,7 @@ struct ChatView: View {
         .onChange(of: isPageVisible && isTabSelected) { reportThreadShown() }
         // Published on mesh link up/down; the current value arrives on subscribe.
         .onReceive(mesh.$peerCount) { store.send(.meshPeerCountChanged($0)) }
-        .onReceive(
-            NotificationCenter.default.publisher(for: DarkircDaemonManager.restartRequested)
-                .receive(on: DispatchQueue.main)
-        ) { _ in store.send(.restartRequested) }
+        .onReceive(Chat.restartNotifications(on: DispatchQueue.main)) { action in store.send(action) }
         .onChange(of: scenePhase) { _, newPhase in
             store.send(.scenePhaseChanged(newPhase))
             reportThreadShown()
@@ -623,5 +621,20 @@ extension ChatView {
         #else
         return 8
         #endif
+    }
+}
+
+extension Chat {
+    /// Restart requests from Settings and network changes, delivered on the given scheduler.
+    static func restartNotifications<S: Scheduler>(on scheduler: S) -> AnyPublisher<Action, Never> {
+        NotificationCenter.default.publisher(for: DarkircDaemonManager.restartRequested)
+            .receive(on: scheduler)
+            .compactMap { notification -> Action? in
+                guard let generation = notification.userInfo?[DarkircDaemonManager.stopGenerationKey] as? NSNumber else {
+                    return nil
+                }
+                return Action.restartNotification(generation.uint64Value)
+            }
+            .eraseToAnyPublisher()
     }
 }

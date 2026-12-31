@@ -50,6 +50,8 @@ public final class DarkircDaemonManager: @unchecked Sendable {
 
     /// Extends execution briefly when the scene enters background (iOS ~30s max).
     private let lifecycleLock = NSLock()
+    private let chatLock = NSLock()
+    private var userStopGeneration: UInt64 = 0
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     /// `TransportHooks.onBackground()` was skipped because a call was live or ringing.
     private var transportBackgroundDeferred = false
@@ -120,8 +122,76 @@ public final class DarkircDaemonManager: @unchecked Sendable {
     /// Stop the node at once, so nothing more goes over the old route, and let Chat start it
     /// again with the new settings, or leave it off when the user switched it off.
     public func requestRestart() {
+        requestRestart(generation: stopGeneration)
+    }
+
+    /// Captured when a restart is requested. A user stop after that point wins:
+    /// the stale request neither stops a newer connection nor asks Chat to start.
+    public func requestRestart(generation: UInt64) {
+        chatLock.lock()
+        guard generation == userStopGeneration else {
+            chatLock.unlock()
+            return
+        }
         stop()
-        NotificationCenter.default.post(name: Self.restartRequested, object: nil)
+        chatLock.unlock()
+        // Post outside the lock: NotificationCenter delivers to some observers synchronously.
+        NotificationCenter.default.post(
+            name: Self.restartRequested,
+            object: nil,
+            userInfo: [Self.stopGenerationKey: NSNumber(value: generation)]
+        )
+    }
+
+    static let stopGenerationKey = "stopGeneration"
+
+    public var stopGeneration: UInt64 {
+        chatLock.lock()
+        defer { chatLock.unlock() }
+        return userStopGeneration
+    }
+
+    /// An explicit stop by the user, or a wallet wipe. Invalidates every earlier restart.
+    public func stopByUser() {
+        chatLock.lock()
+        defer { chatLock.unlock() }
+        userStopGeneration += 1
+        stop()
+    }
+
+    private func checkRestartLocked(_ generation: UInt64?) throws {
+        try Task.checkCancellation()
+        if let generation, generation != userStopGeneration {
+            throw CancellationError()
+        }
+    }
+
+    func checkRestart(_ generation: UInt64?) throws {
+        chatLock.lock()
+        defer { chatLock.unlock() }
+        try checkRestartLocked(generation)
+    }
+
+    private func stopForRestart(_ generation: UInt64?) throws {
+        chatLock.lock()
+        defer { chatLock.unlock() }
+        try checkRestartLocked(generation)
+        stop()
+    }
+
+    private func startForRestart(
+        _ generation: UInt64?,
+        callback: DarkircEventCallback,
+        transport: DarkircTransport,
+        socksPort: UInt16
+    ) throws {
+        chatLock.lock()
+        defer { chatLock.unlock() }
+        // The user can switch chat off while the old node stops.
+        try checkRestartLocked(generation)
+        // Not start: it does nothing when a node runs, and the caller would then wait for a node
+        // that never got this callback.
+        try startDarkirc(datastorePath: datastorePath, transport: transport, socksPort: socksPort, callback: callback)
     }
 
     /// Stop any in-flight start so a fresh `start(callback:)` can attach the bridge.
@@ -133,25 +203,22 @@ public final class DarkircDaemonManager: @unchecked Sendable {
     public func restartForChat(
         callback: DarkircEventCallback,
         transport: DarkircTransport,
-        socksPort: UInt16
+        socksPort: UInt16,
+        stopGeneration generation: UInt64? = nil
     ) async throws {
-        stop()
+        try stopForRestart(generation)
         for _ in 0..<40 {
             let status = darkircStatus()
             if status == "not_running" || status == "failed" {
                 break
             }
             if status == "running" {
-                try? stopDarkirc()
+                try stopForRestart(generation)
             }
             try await Task.sleep(for: .milliseconds(250))
         }
         await DarkircCryptoStore.shared.registerAllWithRust()
-        // The user can switch chat off while the old node stops.
-        try Task.checkCancellation()
-        // Not `start`: it does nothing when a node runs, and the caller would then wait for a node
-        // that never got this callback.
-        try startDarkirc(datastorePath: datastorePath, transport: transport, socksPort: socksPort, callback: callback)
+        try startForRestart(generation, callback: callback, transport: transport, socksPort: socksPort)
     }
 
     // MARK: - App Lifecycle

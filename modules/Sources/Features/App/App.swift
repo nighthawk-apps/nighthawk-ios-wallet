@@ -177,7 +177,7 @@ public struct AppReducer {
             case .deleteWalletFailed:
                 return .none
             case .deleteWalletSuccess:
-                DarkircDaemonManager.shared.stop()
+                DarkircDaemonManager.shared.stopByUser()
                 SessionPrivacyOverride.clear()
                 TransportHooks.clearSessionOverride()
                 TransportHooks.setDirectDisabled(false)

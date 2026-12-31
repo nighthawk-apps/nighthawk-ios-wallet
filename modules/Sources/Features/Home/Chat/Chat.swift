@@ -28,6 +28,7 @@ public struct Chat {
         case disconnectTapped
         case connectionStateChanged(State.ConnectionState)
         case restartRequested
+        case restartNotification(UInt64)
         case fudOfferTapped(String, meshOn: Bool)
         case dismissFudNotice
         case embeddedNodeStatusChanged(State.EmbeddedNodeStatus)

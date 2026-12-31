@@ -44,6 +44,20 @@ final class NetworkRouteChange: Sendable {
         var applyTransport: @Sendable (NetworkRoute) -> Void
         var stopBuiltInTor: @Sendable () -> Void
         var restartChat: @Sendable () -> Void
+        /// Captures chat's stop generation before the route changes, so a stop during the change wins.
+        var prepareChatRestart: (@Sendable () -> (@Sendable () -> Void))?
+
+        init(
+            applyTransport: @escaping @Sendable (NetworkRoute) -> Void,
+            stopBuiltInTor: @escaping @Sendable () -> Void,
+            restartChat: @escaping @Sendable () -> Void,
+            prepareChatRestart: (@Sendable () -> (@Sendable () -> Void))? = nil
+        ) {
+            self.applyTransport = applyTransport
+            self.stopBuiltInTor = stopBuiltInTor
+            self.restartChat = restartChat
+            self.prepareChatRestart = prepareChatRestart
+        }
     }
 
     private let steps: Steps
@@ -60,13 +74,14 @@ final class NetworkRouteChange: Sendable {
 
     /// Returns when chat is off the old network. The wallet opens again after that.
     func move(to route: NetworkRoute, reopenWallet: @escaping @Sendable () async -> Void) async {
+        let restartChat = steps.prepareChatRestart?() ?? steps.restartChat
         let number = newest.withValue { newest in
             newest += 1
             return newest
         }
         await withCheckedContinuation { continuation in
             queue.async {
-                if self.newest.value == number { self.leaveOldNetwork(for: route) }
+                if self.newest.value == number { self.leaveOldNetwork(for: route, restartChat: restartChat) }
                 continuation.resume()
             }
         }
@@ -76,14 +91,14 @@ final class NetworkRouteChange: Sendable {
         }
     }
 
-    private func leaveOldNetwork(for route: NetworkRoute) {
+    private func leaveOldNetwork(for route: NetworkRoute, restartChat: @Sendable () -> Void) {
         // A Tor that runs already would stay on its old port.
         if route.network == .tor { steps.stopBuiltInTor() }
         steps.applyTransport(route)
         // Rust starts its own Tor every time. It would take the port of the user's Tor.
         if route.network == .tor, !route.usesBuiltInTor { steps.stopBuiltInTor() }
         // Last, because chat reads the password of the proxy only when it starts.
-        steps.restartChat()
+        restartChat()
     }
 }
 
@@ -98,7 +113,11 @@ extension NetworkRouteChange: DependencyKey {
             )
         },
         stopBuiltInTor: { DarkfiFfiSafe.stopArtiProxy() },
-        restartChat: { DarkircDaemonManager.shared.requestRestart() }
+        restartChat: { DarkircDaemonManager.shared.requestRestart() },
+        prepareChatRestart: {
+            let generation = DarkircDaemonManager.shared.stopGeneration
+            return { DarkircDaemonManager.shared.requestRestart(generation: generation) }
+        }
     ))
     static let testValue = NetworkRouteChange(steps: Steps(
         applyTransport: { _ in },

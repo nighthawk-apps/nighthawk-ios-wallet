@@ -35,10 +35,16 @@ extension Chat {
             return handleScenePhase(phase, state: &state)
         case .connectTapped, .retryTapped, .restartRequested:
             return handleConnect(state: &state)
+        case let .restartNotification(generation):
+            // The user stopped chat after this restart was requested.
+            guard generation == DarkircDaemonManager.shared.stopGeneration else {
+                return .none
+            }
+            return handleConnect(state: &state, stopGeneration: generation)
         case .disconnectTapped:
             NighthawkSounds.stopRing()
             ChatNotificationRouter.cancelCallAlert()
-            DarkircDaemonManager.shared.stop()
+            DarkircDaemonManager.shared.stopByUser()
             state.connectionState = .disconnected
             state.embeddedNodeStatus = .notUsed
             state.diagnosticDetail = nil
