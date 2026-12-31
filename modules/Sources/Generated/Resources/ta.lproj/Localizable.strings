@@ -960,3 +960,12 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "அனுப்புநர் குறிப்பிட்ட பரிவர்த்தனை (சரிபார்க்கப்படாதது)";
 "nighthawk.chat.paymentNoticeUnreadable" = "படிக்க முடியாத கட்டண அறிவிப்பு";
 "nighthawk.chat.receiptUnverifiedBadge" = "சரிபார்க்கப்படாத அரட்டை நிலை";
+"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
+"nighthawk.sync.method.trialDecrypt" = "சோதனை மறைகுறிநீக்கம்";
+"nighthawk.sync.method.trialDecryptShort" = "சோதனை";
+"nighthawk.sync.method.scanning" = "ஸ்கேன் செய்கிறது";
+"nighthawk.sync.method.fetching" = "பெறுகிறது";
+"nighthawk.calls.sasCompare" = "குறியீடு %@ · உங்கள் தொடர்புடன் ஒப்பிடுக";
+"nighthawk.chat.transportSessionDirect" = "நேரடி அமர்வு";
+"nighthawk.chat.transportMesh" = "மெஷ்";
+"nighthawk.transferTab.addMemo.replyTo" = "பதிலளி: %@";

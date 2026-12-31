@@ -960,3 +960,12 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "بھیجنے والے کا بتایا گیا لین دین (غیر تصدیق شدہ)";
 "nighthawk.chat.paymentNoticeUnreadable" = "ناقابلِ مطالعہ ادائیگی کی اطلاع";
 "nighthawk.chat.receiptUnverifiedBadge" = "غیر تصدیق شدہ چیٹ اسٹیٹس";
+"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
+"nighthawk.sync.method.trialDecrypt" = "ٹرائل ڈکرپٹ";
+"nighthawk.sync.method.trialDecryptShort" = "ٹرائل";
+"nighthawk.sync.method.scanning" = "اسکین ہو رہا ہے";
+"nighthawk.sync.method.fetching" = "لایا جا رہا ہے";
+"nighthawk.calls.sasCompare" = "کوڈ %@ · اپنے رابطے سے موازنہ کریں";
+"nighthawk.chat.transportSessionDirect" = "براہ راست سیشن";
+"nighthawk.chat.transportMesh" = "میش";
+"nighthawk.transferTab.addMemo.replyTo" = "جواب دیں: %@";

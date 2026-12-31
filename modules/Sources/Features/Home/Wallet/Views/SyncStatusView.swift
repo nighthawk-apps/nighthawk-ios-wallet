@@ -52,13 +52,10 @@ struct SyncStatusView: View {
     @ViewBuilder
     func syncMethodLabel(for method: DarkfiSyncMethod) -> some View {
         // Surface UnifOMR phase text from the Rust sync engine when present.
-        let phaseHint: String = {
-            if !status.lightwalletdConnected { return " · not connected" }
-            guard let msg = status.lightSyncStatusMessage else { return "" }
-            if msg.contains("1/2") { return " · scanning" }
-            if msg.contains("2/2") { return " · fetching" }
-            return ""
-        }()
+        let phaseHint = Self.syncMethodPhaseHint(
+            lightwalletdConnected: status.lightwalletdConnected,
+            lightSyncStatusMessage: status.lightSyncStatusMessage
+        )
         let displayText: String = {
             if method.isPrivateRetrieval { return "🔒 \(method.displayName)\(phaseHint)" }
             if method == .trialDecrypt { return "⚠️ \(method.displayName)" }
@@ -79,6 +76,20 @@ struct SyncStatusView: View {
 
 // MARK: - Subviews
 extension SyncStatusView {
+    /// Localized suffix for the live retrieval-method label.
+    static func syncMethodPhaseHint(
+        lightwalletdConnected: Bool,
+        lightSyncStatusMessage: String?
+    ) -> String {
+        if !lightwalletdConnected {
+            return " · \(L10n.Nighthawk.Chat.Status.notConnected)"
+        }
+        guard let msg = lightSyncStatusMessage else { return "" }
+        if msg.contains("1/2") { return " · \(L10n.Nighthawk.Sync.Method.scanning)" }
+        if msg.contains("2/2") { return " · \(L10n.Nighthawk.Sync.Method.fetching)" }
+        return ""
+    }
+
     /// Same rule as chat and Android: the wave runs from "Connecting…" (unprepared)
     /// through syncing; it hides when idle, up to date, stopped, or on a hard error.
     static func waveProgress(for status: SyncStatusSnapshot) -> (progress: Double, active: Bool)? {

@@ -960,3 +960,12 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "Færsla tilgreind af sendanda (óstaðfest)";
 "nighthawk.chat.paymentNoticeUnreadable" = "Ólæsileg greiðslutilkynning";
 "nighthawk.chat.receiptUnverifiedBadge" = "Óstaðfest spjallstaða";
+"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
+"nighthawk.sync.method.trialDecrypt" = "Prufuafkóðun";
+"nighthawk.sync.method.trialDecryptShort" = "Prufa";
+"nighthawk.sync.method.scanning" = "skannar";
+"nighthawk.sync.method.fetching" = "sækir";
+"nighthawk.calls.sasCompare" = "Kóði %@ · berðu saman við tengiliðinn";
+"nighthawk.chat.transportSessionDirect" = "bein lota";
+"nighthawk.chat.transportMesh" = "mesh";
+"nighthawk.transferTab.addMemo.replyTo" = "Svara til: %@";

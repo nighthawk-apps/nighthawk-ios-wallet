@@ -10,6 +10,7 @@
 import Combine
 import DarkfiCore
 import Foundation
+import Generated
 
 // MARK: - Amount
 
@@ -194,17 +195,17 @@ public enum DarkfiSyncMethod: String, Equatable, Codable, CaseIterable {
     /// Full display name for transaction detail / settings.
     public var displayName: String {
         switch self {
-        case .unifOmr: return "UnifOMR v4"
-        case .trialDecrypt: return "Trial decryption"
-        case .unknown: return "Unknown"
+        case .unifOmr: return L10n.Nighthawk.Sync.Method.unifOmr
+        case .trialDecrypt: return L10n.Nighthawk.Sync.Method.trialDecrypt
+        case .unknown: return L10n.General.unknown
         }
     }
 
     /// Compact label for the live home-screen indicator.
     public var shortLabel: String {
         switch self {
-        case .unifOmr: return "UnifOMR v4"
-        case .trialDecrypt: return "Trial"
+        case .unifOmr: return L10n.Nighthawk.Sync.Method.unifOmr
+        case .trialDecrypt: return L10n.Nighthawk.Sync.Method.trialDecryptShort
         case .unknown: return "—"
         }
     }

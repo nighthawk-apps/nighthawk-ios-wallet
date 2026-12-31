@@ -960,3 +960,12 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "ธุรกรรมที่ผู้ส่งระบุ (ยังไม่ยืนยัน)";
 "nighthawk.chat.paymentNoticeUnreadable" = "แจ้งเตือนการชำระเงินอ่านไม่ได้";
 "nighthawk.chat.receiptUnverifiedBadge" = "สถานะแชทที่ยังไม่ยืนยัน";
+"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
+"nighthawk.sync.method.trialDecrypt" = "ถอดรหัสทดลอง";
+"nighthawk.sync.method.trialDecryptShort" = "ทดลอง";
+"nighthawk.sync.method.scanning" = "กำลังสแกน";
+"nighthawk.sync.method.fetching" = "กำลังดึงข้อมูล";
+"nighthawk.calls.sasCompare" = "รหัส %@ · เปรียบเทียบกับผู้ติดต่อของคุณ";
+"nighthawk.chat.transportSessionDirect" = "เซสชันตรง";
+"nighthawk.chat.transportMesh" = "เมช";
+"nighthawk.transferTab.addMemo.replyTo" = "ตอบกลับถึง: %@";

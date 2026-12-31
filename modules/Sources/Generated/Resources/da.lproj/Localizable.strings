@@ -960,3 +960,12 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "Transaktion angivet af afsender (ubekræftet)";
 "nighthawk.chat.paymentNoticeUnreadable" = "Ulæselig betalingsnotifikation";
 "nighthawk.chat.receiptUnverifiedBadge" = "Ubekræftet chatstatus";
+"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
+"nighthawk.sync.method.trialDecrypt" = "Prøvedekryptering";
+"nighthawk.sync.method.trialDecryptShort" = "Prøve";
+"nighthawk.sync.method.scanning" = "scanner";
+"nighthawk.sync.method.fetching" = "henter";
+"nighthawk.calls.sasCompare" = "Kode %@ · sammenlign med din kontakt";
+"nighthawk.chat.transportSessionDirect" = "session direkte";
+"nighthawk.chat.transportMesh" = "mesh";
+"nighthawk.transferTab.addMemo.replyTo" = "Svar til: %@";

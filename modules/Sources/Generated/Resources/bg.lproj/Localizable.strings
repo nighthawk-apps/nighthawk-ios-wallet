@@ -960,3 +960,12 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "Транзакция, посочена от изпращача (непотвърдена)";
 "nighthawk.chat.paymentNoticeUnreadable" = "Нечетимо известие за плащане";
 "nighthawk.chat.receiptUnverifiedBadge" = "Непотвърден статус в чата";
+"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
+"nighthawk.sync.method.trialDecrypt" = "Пробно декриптиране";
+"nighthawk.sync.method.trialDecryptShort" = "Пробно";
+"nighthawk.sync.method.scanning" = "сканиране";
+"nighthawk.sync.method.fetching" = "извличане";
+"nighthawk.calls.sasCompare" = "Код %@ · сравнете с контакта си";
+"nighthawk.chat.transportSessionDirect" = "директна сесия";
+"nighthawk.chat.transportMesh" = "mesh";
+"nighthawk.transferTab.addMemo.replyTo" = "Отговор до: %@";
