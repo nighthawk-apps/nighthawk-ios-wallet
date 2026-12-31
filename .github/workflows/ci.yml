@@ -95,6 +95,28 @@ jobs:
         if: steps.ffi.outputs.cache-hit != 'true'
         run: brew install protobuf
 
+      - name: Restore the cached RandomX repository
+        id: randomx-cache
+        if: steps.ffi.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cargo/nighthawk-randomx.git
+          key: ios-randomx-v1-${{ env.BLACKHAWK_PIN }}
+          restore-keys: ios-randomx-v1-
+
+      # Cargo keeps resolving the original URL in Cargo.lock. This step checks
+      # the locked commit and gives subsequent steps a verified local copy.
+      - name: Prepare locked RandomX
+        if: steps.ffi.outputs.cache-hit != 'true'
+        run: python3 scripts/prefetch-randomx-ci.py blackhawk/third_party/darkfi/Cargo.lock ~/.cargo/nighthawk-randomx.git
+
+      - name: Save the verified RandomX repository
+        if: steps.ffi.outputs.cache-hit != 'true' && steps.randomx-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cargo/nighthawk-randomx.git
+          key: ${{ steps.randomx-cache.outputs.cache-primary-key }}
+
       - name: Compile DarkFi event_graph .zk.bin proofs
         if: steps.ffi.outputs.cache-hit != 'true'
         run: |
