@@ -4,11 +4,11 @@
 
 Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO toolkit for iOS by [Nighthawk Apps](https://nighthawkapps.com), built with **SwiftUI + TCA** on top of [`blackhawk`](https://github.com/nighthawk-apps/blackhawk) via UniFFI.
 
-**3.5.00** (`CURRENT_PROJECT_VERSION=30500800`) · `blackhawk` `0.4.14` (proto `4.0.0`) · DarkFi pin `5d4ee050f` · Arti `0.49` · Minimum iOS `17.0`.
+**3.5.01** (`CURRENT_PROJECT_VERSION=30500801`) · `blackhawk` `0.4.15` (proto `4.0.0`) · DarkFi pin `5d4ee050f` · Arti `0.49` · Minimum iOS `17.0`.
 
-**Current status (2026-12-29):** GitHub release [`v3.5.00`](https://github.com/nighthawk-apps/nighthawk-ios-wallet/releases/tag/v3.5.00) is tagged. TestFlight received `3.5.00` (`30500800`) the same day. This train belongs with Android `3.5.00` and lightwalletd `0.3.27`. The public TestFlight join link is on [nighthawkwallet.com](https://nighthawkwallet.com). DarkFi is still testnet. The DEX tab is a placeholder.
+**Current status (2026-12-31):** GitHub release [`v3.5.01`](https://github.com/nighthawk-apps/nighthawk-ios-wallet/releases/tag/v3.5.01) is tagged. TestFlight archive for `3.5.01` (`30500801`) is pending Mac GUI upload. This train belongs with Android `3.5.01` and lightwalletd `0.3.29`. The public TestFlight join link is on [nighthawkwallet.com](https://nighthawkwallet.com). DarkFi is still testnet. The DEX tab is a placeholder.
 
-**Security review (2026-12-29):** a local review checked [OWASP MASVS](https://mas.owasp.org/MASVS/) storage, cryptography, authentication, network, platform, code, and privacy controls, plus a git-history secret scan and the pre-publish privacy gates. This is not an OWASP certification.
+**Security review (2026-12-31):** a local review checked [OWASP MASVS](https://mas.owasp.org/MASVS/) storage, cryptography, authentication, network, platform, code, and privacy controls, plus a git-history secret scan and the pre-publish privacy gates. This is not an OWASP certification.
 
 ## Highlights
 
