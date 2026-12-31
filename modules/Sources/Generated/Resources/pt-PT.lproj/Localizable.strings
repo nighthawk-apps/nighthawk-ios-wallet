@@ -962,3 +962,12 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "Transação indicada pelo remetente (não verificada)";
 "nighthawk.chat.paymentNoticeUnreadable" = "Aviso de pagamento ilegível";
 "nighthawk.chat.receiptUnverifiedBadge" = "Estado de chat não verificado";
+"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
+"nighthawk.sync.method.trialDecrypt" = "Descriptografia por tentativa";
+"nighthawk.sync.method.trialDecryptShort" = "Tentativa";
+"nighthawk.sync.method.scanning" = "a analisar";
+"nighthawk.sync.method.fetching" = "a obter";
+"nighthawk.calls.sasCompare" = "Código %@ · compare com o seu contacto";
+"nighthawk.chat.transportSessionDirect" = "sessão directa";
+"nighthawk.chat.transportMesh" = "malha";
+"nighthawk.transferTab.addMemo.replyTo" = "Responder a: %@";

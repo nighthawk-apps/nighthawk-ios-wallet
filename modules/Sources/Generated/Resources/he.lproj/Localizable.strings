@@ -960,3 +960,12 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "עסקה שנטענה על ידי השולח (לא מאומתת)";
 "nighthawk.chat.paymentNoticeUnreadable" = "הודעת תשלום לא קריאה";
 "nighthawk.chat.receiptUnverifiedBadge" = "סטטוס צ'אט לא מאומת";
+"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
+"nighthawk.sync.method.trialDecrypt" = "פענוח ניסיון";
+"nighthawk.sync.method.trialDecryptShort" = "ניסיון";
+"nighthawk.sync.method.scanning" = "סורק";
+"nighthawk.sync.method.fetching" = "מוריד";
+"nighthawk.calls.sasCompare" = "קוד %@ · השוו עם איש הקשר";
+"nighthawk.chat.transportSessionDirect" = "הפעלה ישירה";
+"nighthawk.chat.transportMesh" = "רשת mesh";
+"nighthawk.transferTab.addMemo.replyTo" = "להשיב אל: %@";

@@ -988,3 +988,12 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "傳送方聲稱的交易（未驗證）";
 "nighthawk.chat.paymentNoticeUnreadable" = "無法讀取的付款通知";
 "nighthawk.chat.receiptUnverifiedBadge" = "未驗證的聊天狀態";
+"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
+"nighthawk.sync.method.trialDecrypt" = "試解密";
+"nighthawk.sync.method.trialDecryptShort" = "試解密";
+"nighthawk.sync.method.scanning" = "掃描中";
+"nighthawk.sync.method.fetching" = "取得中";
+"nighthawk.calls.sasCompare" = "代碼 %@ · 請與聯絡人核對";
+"nighthawk.chat.transportSessionDirect" = "工作階段直連";
+"nighthawk.chat.transportMesh" = "網格";
+"nighthawk.transferTab.addMemo.replyTo" = "回覆至：%@";

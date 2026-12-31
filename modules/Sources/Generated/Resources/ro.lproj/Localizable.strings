@@ -960,3 +960,12 @@
 "nighthawk.chat.paymentNoticeClaimedTx" = "Tranzacție declarată de expeditor (neverificată)";
 "nighthawk.chat.paymentNoticeUnreadable" = "Notificare de plată ilizibilă";
 "nighthawk.chat.receiptUnverifiedBadge" = "Stare chat neverificată";
+"nighthawk.sync.method.unifOmr" = "UnifOMR v4";
+"nighthawk.sync.method.trialDecrypt" = "Decriptare de probă";
+"nighthawk.sync.method.trialDecryptShort" = "Probă";
+"nighthawk.sync.method.scanning" = "scanare";
+"nighthawk.sync.method.fetching" = "preluare";
+"nighthawk.calls.sasCompare" = "Cod %@ · comparați cu contactul";
+"nighthawk.chat.transportSessionDirect" = "sesiune directă";
+"nighthawk.chat.transportMesh" = "mesh";
+"nighthawk.transferTab.addMemo.replyTo" = "Răspunde la: %@";
