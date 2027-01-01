@@ -320,7 +320,7 @@
 "nighthawk.receive.generateNewAddress" = "Nuovo indirizzo";
 "nighthawk.receive.generateNewAddressDetail" = "Deriva un nuovo indirizzo di ricezione per questo portafoglio.";
 "nighthawk.receive.lookaheadLimitReached" = "Il ripristino può recuperare 5 indirizzi di ricezione extra. Viene riutilizzato un indirizzo di quella finestra.";
-"nighthawk.settingsTab.display.theme.dark" = "Scuro";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "ATTENZIONE: Distrugge completamente questo portafoglio — parole seed, password SQLCipher e database sul dispositivo. Senza il seed non puoi recuperare i fondi. Chiudi e riavvia l'app prima di creare o ripristinare un portafoglio.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Distruggi portafoglio";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "SEI SICURO?";
@@ -1014,3 +1014,8 @@
 "nighthawk.chat.transportSessionDirect" = "sessione diretta";
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Rispondi a: %@";
+"nighthawk.settingsTab.display.appearance.title" = "Aspetto";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "Chiaro";
+"nighthawk.settingsTab.display.appearance.system" = "Sistema";
+"nighthawk.walletTab.testnetBadge" = "Testnet";

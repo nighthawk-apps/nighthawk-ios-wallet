@@ -1501,6 +1501,16 @@ public enum L10n {
         public static let yourPublicKey = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.yourPublicKey", fallback: "Your public key (share with contact):")
       }
       public enum Display {
+        public enum Appearance {
+          /// Dark
+          public static let dark = L10n.tr("Localizable", "nighthawk.settingsTab.display.appearance.dark", fallback: "Stealth")
+          /// Light
+          public static let light = L10n.tr("Localizable", "nighthawk.settingsTab.display.appearance.light", fallback: "Light")
+          /// System
+          public static let system = L10n.tr("Localizable", "nighthawk.settingsTab.display.appearance.system", fallback: "System")
+          /// Appearance
+          public static let title = L10n.tr("Localizable", "nighthawk.settingsTab.display.appearance.title", fallback: "Appearance")
+        }
         public enum DefaultHomeTab {
           /// Chat
           public static let chat = L10n.tr("Localizable", "nighthawk.settingsTab.display.defaultHomeTab.chat", fallback: "Chat")
@@ -1514,8 +1524,8 @@ public enum L10n {
           public static let cyberpunk = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.cyberpunk", fallback: "Cyberpunk")
           /// Neon chalk on a blackboard.
           public static let cyberpunkDetail = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.cyberpunkDetail", fallback: "Neon chalk on a blackboard.")
-          /// Dark
-          public static let dark = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.dark", fallback: "Dark")
+          /// Stealth
+          public static let dark = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.dark", fallback: "Stealth")
           /// System
           public static let `default` = L10n.tr("Localizable", "nighthawk.settingsTab.display.theme.default", fallback: "System")
           /// Cyberpunk in dark mode, Paper in light mode.
@@ -2116,6 +2126,8 @@ public enum L10n {
       public static let syncStopped = L10n.tr("Localizable", "nighthawk.walletTab.syncStopped", fallback: "Sync Stopped")
       /// Tap to send
       public static let tapToSend = L10n.tr("Localizable", "nighthawk.walletTab.tapToSend", fallback: "Tap to send")
+      /// Testnet
+      public static let testnetBadge = L10n.tr("Localizable", "nighthawk.walletTab.testnetBadge", fallback: "Testnet")
       /// Tokens
       public static let tokens = L10n.tr("Localizable", "nighthawk.walletTab.tokens", fallback: "Tokens")
       /// Total balance

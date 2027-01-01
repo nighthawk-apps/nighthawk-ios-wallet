@@ -272,7 +272,7 @@
 "nighthawk.settingsTab.display.defaultHomeTab.chat" = "پاراڭ";
 "nighthawk.settingsTab.display.defaultHomeTab.wallet" = "Wallet";
 "nighthawk.settingsTab.display.theme.default" = "Default";
-"nighthawk.settingsTab.display.theme.dark" = "Dark";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Delete wallet";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "CAUTION: This will completely wipe your wallet and you will be unable to recover funds without your seed words. Ensure you have you have them saved somewhere safe before proceeding. Wallet deletion is an extremely sensitive operation. So sensitive, in fact, that you must manually close the app and restart Nighthawk before creating a new wallet or restoring a wallet.";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "ARE YOU SURE?";
@@ -978,3 +978,8 @@
 "nighthawk.chat.transportSessionDirect" = "بىۋاسىتە ئەڭگىمە";
 "nighthawk.chat.transportMesh" = "تور";
 "nighthawk.transferTab.addMemo.replyTo" = "جاۋاب: %@";
+"nighthawk.settingsTab.display.appearance.title" = "كۆرۈنۈش";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "يورۇق";
+"nighthawk.settingsTab.display.appearance.system" = "سىستېما";
+"nighthawk.walletTab.testnetBadge" = "سىناق تورى";

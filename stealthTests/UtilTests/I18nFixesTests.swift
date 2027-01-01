@@ -50,7 +50,13 @@ final class I18nFixesTests: XCTestCase {
             "nighthawk.transactionHistory.empty",
             "nighthawk.walletTab.noTransactions",
             "nighthawk.settingsTab.chatSettings.revealDmSecret",
-            "nighthawk.settingsTab.chatSettings.hideDmSecret"
+            "nighthawk.settingsTab.chatSettings.hideDmSecret",
+            "nighthawk.settingsTab.display.appearance.title",
+            "nighthawk.settingsTab.display.appearance.dark",
+            "nighthawk.settingsTab.display.appearance.light",
+            "nighthawk.settingsTab.display.appearance.system",
+            "nighthawk.settingsTab.display.theme.dark",
+            "nighthawk.walletTab.testnetBadge"
         ]
         for key in keys {
             let english = try stringsValue(locale: "en", key: key)
@@ -66,6 +72,16 @@ final class I18nFixesTests: XCTestCase {
             }
             if key == "nighthawk.sync.method.unifOmr" {
                 XCTAssertEqual(english, "UnifOMR v4")
+            }
+            if key == "nighthawk.settingsTab.display.theme.dark" {
+                XCTAssertEqual(english, "Stealth")
+                for locale in try localeCodes() {
+                    XCTAssertEqual(
+                        try stringsValue(locale: locale, key: key),
+                        "Stealth",
+                        "\(locale) must use the canonical Stealth theme name"
+                    )
+                }
             }
         }
     }

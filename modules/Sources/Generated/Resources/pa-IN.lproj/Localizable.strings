@@ -364,7 +364,7 @@
 "nighthawk.receive.generateNewAddress" = "ਨਵਾਂ ਪਤਾ";
 "nighthawk.receive.generateNewAddressDetail" = "ਇਸ ਵਾਲਿਟ ਲਈ ਨਵਾਂ ਪ੍ਰਾਪਤੀ ਪਤਾ ਬਣਾਓ।";
 "nighthawk.receive.lookaheadLimitReached" = "ਰੀਸਟੋਰ 5 ਵਾਧੂ ਪ੍ਰਾਪਤੀ ਪਤੇ ਵਾਪਸ ਲੱਭ ਸਕਦਾ ਹੈ। ਉਸ ਹੱਦ ਦਾ ਪਤਾ ਮੁੜ ਵਰਤਿਆ ਜਾ ਰਿਹਾ ਹੈ।";
-"nighthawk.settingsTab.display.theme.dark" = "Dark";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.title" = "ਲੋਕਲ ਡਾਟਾਬੇਸ ਮਿਟਾਓ";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle" = "ਸਿਰਫ਼ ਇਸ ਡਿਵਾਈਸ ਦਾ ਵਾਲਿਟ DB ਅਤੇ ਸਿੰਕ ਕੈਸ਼ ਹਟਦਾ ਹੈ। ਸੀਡ ਸ਼ਬਦ Keychain ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ, ਤਾਂ ਜੋ ਤੁਸੀਂ ਮੁੜ ਖੋਲ੍ਹ ਕੇ ਦੁਬਾਰਾ ਸਕੈਨ ਕਰ ਸਕੋ। ਜਦੋਂ ਨੇਟਿਵ ਅੱਪਗ੍ਰੇਡ ਪੁਰਾਣਾ ਡਾਟਾਬੇਸ ਨਾ ਖੋਲ੍ਹ ਸਕੇ, ਤਾਂ ਇਹ ਵਰਤੋ।";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title" = "ਲੋਕਲ ਡਾਟਾਬੇਸ ਮਿਟਾਉਣੇ ਹਨ?";
@@ -978,3 +978,8 @@
 "nighthawk.chat.transportSessionDirect" = "ਸਿੱਧਾ ਸੈਸ਼ਨ";
 "nighthawk.chat.transportMesh" = "ਮੈਸ਼";
 "nighthawk.transferTab.addMemo.replyTo" = "ਜਵਾਬ ਦਿਓ: %@";
+"nighthawk.settingsTab.display.appearance.title" = "ਦਿੱਖ";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "ਹਲਕਾ";
+"nighthawk.settingsTab.display.appearance.system" = "ਸਿਸਟਮ";
+"nighthawk.walletTab.testnetBadge" = "ਟੈਸਟਨੈੱਟ";

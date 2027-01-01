@@ -326,7 +326,7 @@
 "nighthawk.receive.generateNewAddress" = "New Address";
 "nighthawk.receive.generateNewAddressDetail" = "Derive a fresh receive address for this wallet.";
 "nighthawk.receive.lookaheadLimitReached" = "Restore can recover 5 extra receive addresses. Reusing an address from that window.";
-"nighthawk.settingsTab.display.theme.dark" = "Dark";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "CAUTION: Completely nukes this wallet — seed words, SQLCipher pass, and on-device databases. You cannot recover funds without your seed. Close and relaunch the app before creating or restoring a wallet.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Nuke wallet";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "ARE YOU SURE?";
@@ -1006,3 +1006,8 @@
 "nighthawk.chat.transportSessionDirect" = "session direct";
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Reply to: %@";
+"nighthawk.settingsTab.display.appearance.title" = "Appearance";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "Light";
+"nighthawk.settingsTab.display.appearance.system" = "System";
+"nighthawk.walletTab.testnetBadge" = "Testnet";

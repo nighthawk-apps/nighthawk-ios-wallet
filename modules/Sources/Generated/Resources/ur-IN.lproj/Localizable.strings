@@ -364,7 +364,7 @@
 "nighthawk.receive.generateNewAddress" = "نیا پتہ";
 "nighthawk.receive.generateNewAddressDetail" = "اس والیٹ کے لیے نیا وصولی پتہ بنائیں۔";
 "nighthawk.receive.lookaheadLimitReached" = "بحالی 5 اضافی وصولی پتے واپس ڈھونڈ سکتی ہے۔ اس حد کا پتہ دوبارہ استعمال ہو رہا ہے۔";
-"nighthawk.settingsTab.display.theme.dark" = "Dark";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.title" = "مقامی ڈیٹابیسز حذف کریں";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle" = "صرف آلے پر والیٹ DB اور سنک کیش ہٹاتا ہے۔ سیڈ الفاظ Keychain میں رہتے ہیں تاکہ دوبارہ کھول کر ریسکین کر سکیں۔ اگر نیٹو اپ گریڈ پرانا ڈیٹابیس نہ کھول سکے تو یہ استعمال کریں۔";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title" = "مقامی ڈیٹابیسز حذف کریں؟";
@@ -978,3 +978,8 @@
 "nighthawk.chat.transportSessionDirect" = "براہ راست سیشن";
 "nighthawk.chat.transportMesh" = "میش";
 "nighthawk.transferTab.addMemo.replyTo" = "جواب دیں: %@";
+"nighthawk.settingsTab.display.appearance.title" = "ظاہری شکل";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "روشن";
+"nighthawk.settingsTab.display.appearance.system" = "سسٹم";
+"nighthawk.walletTab.testnetBadge" = "ٹیسٹ نیٹ";

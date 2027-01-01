@@ -13,7 +13,8 @@ import UserPreferencesStorage
 public struct Display {
     @ObservableState
     public struct State: Equatable {
-        public var theme: NighthawkSetting.Theme = .default
+        public var appearance: NighthawkSetting.Appearance = .dark
+        public var theme: NighthawkSetting.Theme = .dark
         public var defaultHomeTab: NighthawkSetting.DefaultHomeTab = .chat
         public var selectedFiatCurrency: NighthawkSetting.FiatCurrency = .off
         public var tokenName: String {
@@ -40,7 +41,12 @@ public struct Display {
 
         Reduce { state, action in
             switch action {
+            case .binding(\.appearance):
+                state.theme = state.appearance.theme
+                userStoredPreferences.setTheme(state.theme)
+                return .none
             case .binding(\.theme):
+                state.appearance = .from(theme: state.theme)
                 userStoredPreferences.setTheme(state.theme)
                 return .none
             case .binding(\.defaultHomeTab):
@@ -55,6 +61,7 @@ public struct Display {
                 return .none
             case .onAppear:
                 state.theme = userStoredPreferences.theme()
+                state.appearance = .from(theme: state.theme)
                 state.defaultHomeTab = userStoredPreferences.defaultHomeTab()
                 state.selectedFiatCurrency = userStoredPreferences.fiatCurrency()
                 return .none

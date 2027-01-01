@@ -246,7 +246,7 @@ extension ChatView {
         }
         .padding(.leading, sketch == nil ? 0 : 12)
         .padding(.trailing, 4)
-        .background(barColor(Asset.Colors.Nighthawk.navy.color.opacity(0.55)))
+        .background { barColor(Asset.Colors.Nighthawk.navy.color.opacity(0.55)).accessibilityHidden(true) }
         .sheet(isPresented: $showPeers) {
             connectionInfoSheet
                 .presentationDetents([.medium, .large])

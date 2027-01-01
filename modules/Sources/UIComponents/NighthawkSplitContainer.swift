@@ -65,7 +65,7 @@ public struct NighthawkSplitContainer<Primary: View, Secondary: View>: View {
                         primary
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                         Rectangle()
-                            .fill(Color(red: 0x3D / 255, green: 0x4C / 255, blue: 0x5C / 255))
+                            .fill(StealthTheme.Colors.border)
                             .frame(width: 1)
                         secondary
                             .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -320,7 +320,7 @@
 "nighthawk.receive.generateNewAddress" = "Alamat baru";
 "nighthawk.receive.generateNewAddressDetail" = "Turunkan alamat penerima baru untuk dompet ini.";
 "nighthawk.receive.lookaheadLimitReached" = "Pemulihan dapat menemukan 5 alamat penerima tambahan. Alamat dari jendela itu digunakan kembali.";
-"nighthawk.settingsTab.display.theme.dark" = "Gelap";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "PERHATIAN: Ini memusnahkan dompet ini sepenuhnya — kata seed, sandi SQLCipher, dan basis data di perangkat. Dana tidak dapat dipulihkan tanpa seed. Tutup lalu buka ulang aplikasi sebelum membuat atau memulihkan dompet.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Musnahkan dompet";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "APAKAH ANDA YAKIN?";
@@ -980,3 +980,8 @@
 "nighthawk.chat.transportSessionDirect" = "sesi langsung";
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Balas ke: %@";
+"nighthawk.settingsTab.display.appearance.title" = "Tampilan";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "Terang";
+"nighthawk.settingsTab.display.appearance.system" = "Sistem";
+"nighthawk.walletTab.testnetBadge" = "Testnet";

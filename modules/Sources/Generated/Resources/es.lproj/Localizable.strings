@@ -320,7 +320,7 @@
 "nighthawk.receive.generateNewAddress" = "Nueva dirección";
 "nighthawk.receive.generateNewAddressDetail" = "Deriva una nueva dirección de recepción para esta cartera.";
 "nighthawk.receive.lookaheadLimitReached" = "La restauración puede recuperar 5 direcciones de recepción extra. Se reutiliza una dirección de esa ventana.";
-"nighthawk.settingsTab.display.theme.dark" = "Oscuro";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "CUIDADO: destruye por completo esta cartera, incluidas las palabras semilla, la contraseña de SQLCipher y las bases de datos del dispositivo. No puedes recuperar los fondos sin tu semilla. Cierra y vuelve a abrir la aplicación antes de crear o restaurar una cartera.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Destruir cartera";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "¿SEGURO?";
@@ -1006,3 +1006,8 @@
 "nighthawk.chat.transportSessionDirect" = "sesión directa";
 "nighthawk.chat.transportMesh" = "malla";
 "nighthawk.transferTab.addMemo.replyTo" = "Responder a: %@";
+"nighthawk.settingsTab.display.appearance.title" = "Apariencia";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "Claro";
+"nighthawk.settingsTab.display.appearance.system" = "Sistema";
+"nighthawk.walletTab.testnetBadge" = "Testnet";

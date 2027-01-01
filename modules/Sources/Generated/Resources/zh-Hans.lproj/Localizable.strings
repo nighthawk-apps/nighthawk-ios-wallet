@@ -320,7 +320,7 @@
 "nighthawk.receive.generateNewAddress" = "新地址";
 "nighthawk.receive.generateNewAddressDetail" = "为此钱包派生一个新的收款地址。";
 "nighthawk.receive.lookaheadLimitReached" = "恢复最多能找回 5 个额外收款地址。将重用该范围内的地址。";
-"nighthawk.settingsTab.display.theme.dark" = "深色";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "注意：这将彻底清除此钱包 — 助记词、SQLCipher 密码以及本机数据库。没有助记词就无法找回资金。创建或恢复钱包之前，请关闭并重新启动应用。";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "彻底清除钱包";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "你确定吗？";
@@ -981,3 +981,8 @@
 "nighthawk.chat.transportSessionDirect" = "会话直连";
 "nighthawk.chat.transportMesh" = "网格";
 "nighthawk.transferTab.addMemo.replyTo" = "回复至：%@";
+"nighthawk.settingsTab.display.appearance.title" = "外观";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "浅色";
+"nighthawk.settingsTab.display.appearance.system" = "系统";
+"nighthawk.walletTab.testnetBadge" = "测试网";

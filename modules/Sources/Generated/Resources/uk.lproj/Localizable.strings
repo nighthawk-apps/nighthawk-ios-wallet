@@ -320,7 +320,7 @@
 "nighthawk.receive.generateNewAddress" = "Нова адреса";
 "nighthawk.receive.generateNewAddressDetail" = "Виведіть нову адресу отримання для цього гаманця.";
 "nighthawk.receive.lookaheadLimitReached" = "Відновлення знаходить 5 додаткових адрес отримання. Повторно використовується адреса з цього вікна.";
-"nighthawk.settingsTab.display.theme.dark" = "Темна";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "ОБЕРЕЖНО: Повністю знищує цей гаманець — сід-слова, пароль SQLCipher і бази даних на пристрої. Без сіда кошти не відновити. Закрийте програму й запустіть її знову, перш ніж створювати або відновлювати гаманець.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Знищити гаманець";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "ВИ ВПЕВНЕНІ?";
@@ -1006,3 +1006,8 @@
 "nighthawk.chat.transportSessionDirect" = "пряма сесія";
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Відповісти: %@";
+"nighthawk.settingsTab.display.appearance.title" = "Вигляд";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "Світла";
+"nighthawk.settingsTab.display.appearance.system" = "Система";
+"nighthawk.walletTab.testnetBadge" = "Тестова мережа";

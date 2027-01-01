@@ -94,7 +94,7 @@ public struct UserPreferencesStorage {
 
     public var theme: NighthawkSetting.Theme {
         let rawValue = getValue(forKey: Constants.darkfiTheme.rawValue, default: defaultTheme.rawValue)
-        return NighthawkSetting.Theme(rawValue: rawValue) ?? .default
+        return NighthawkSetting.Theme(rawValue: rawValue) ?? .storedDefault
     }
 
     public func setTheme(_ theme: NighthawkSetting.Theme) {
@@ -342,7 +342,7 @@ extension UserPreferencesStorage {
 extension UserPreferencesStorage {
     public static let live = UserPreferencesStorage(
         icon: .default,
-        defaultTheme: .default,
+        defaultTheme: .dark,
         currency: .off,
         selectedScreenMode: .keepOn,
         selectedSyncNotificationFrequency: .off,

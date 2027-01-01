@@ -320,7 +320,7 @@
 "nighthawk.receive.generateNewAddress" = "新地址";
 "nighthawk.receive.generateNewAddressDetail" = "為此錢包衍生一個新的收款地址。";
 "nighthawk.receive.lookaheadLimitReached" = "還原最多能找回 5 個額外收款地址。將重用該範圍內的地址。";
-"nighthawk.settingsTab.display.theme.dark" = "深色";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "注意：會徹底銷毀這個錢包 — 助記詞、SQLCipher 密碼，以及裝置上的資料庫。沒有助記詞就無法取回資金。建立或還原錢包之前，請先關閉並重新啟動 App。";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "銷毀錢包";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "你確定嗎？";
@@ -1006,3 +1006,8 @@
 "nighthawk.chat.transportSessionDirect" = "工作階段直連";
 "nighthawk.chat.transportMesh" = "網格";
 "nighthawk.transferTab.addMemo.replyTo" = "回覆至：%@";
+"nighthawk.settingsTab.display.appearance.title" = "外觀";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "淺色";
+"nighthawk.settingsTab.display.appearance.system" = "系統";
+"nighthawk.walletTab.testnetBadge" = "測試網";

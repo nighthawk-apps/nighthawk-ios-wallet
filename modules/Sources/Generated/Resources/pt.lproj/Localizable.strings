@@ -320,7 +320,7 @@
 "nighthawk.receive.generateNewAddress" = "Novo endereço";
 "nighthawk.receive.generateNewAddressDetail" = "Derive um novo endereço de recebimento para esta carteira.";
 "nighthawk.receive.lookaheadLimitReached" = "A restauração consegue recuperar 5 endereços extras de recebimento. Um endereço dessa janela é reutilizado.";
-"nighthawk.settingsTab.display.theme.dark" = "Escuro";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "CUIDADO: apaga esta carteira por completo — palavras-semente, senha do SQLCipher e bancos de dados no aparelho. Sem a semente, não dá para recuperar os fundos. Feche e abra o app de novo antes de criar ou restaurar uma carteira.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Destruir carteira";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "TEM CERTEZA?";
@@ -1008,3 +1008,8 @@
 "nighthawk.chat.transportSessionDirect" = "sessão direta";
 "nighthawk.chat.transportMesh" = "malha";
 "nighthawk.transferTab.addMemo.replyTo" = "Responder para: %@";
+"nighthawk.settingsTab.display.appearance.title" = "Aparência";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "Claro";
+"nighthawk.settingsTab.display.appearance.system" = "Sistema";
+"nighthawk.walletTab.testnetBadge" = "Testnet";

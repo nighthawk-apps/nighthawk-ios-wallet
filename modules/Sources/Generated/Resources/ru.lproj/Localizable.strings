@@ -320,7 +320,7 @@
 "nighthawk.receive.generateNewAddress" = "Новый адрес";
 "nighthawk.receive.generateNewAddressDetail" = "Выведите новый адрес получения для этого кошелька.";
 "nighthawk.receive.lookaheadLimitReached" = "Восстановление находит 5 дополнительных адресов получения. Повторно используется адрес из этого окна.";
-"nighthawk.settingsTab.display.theme.dark" = "Тёмная";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "ОСТОРОЖНО: Полностью уничтожает этот кошелёк — сид-слова, пароль SQLCipher и базы данных на устройстве. Без сида средства не восстановить. Закройте приложение и запустите его снова, прежде чем создавать или восстанавливать кошелёк.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Уничтожить кошелёк";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "ВЫ УВЕРЕНЫ?";
@@ -980,3 +980,8 @@
 "nighthawk.chat.transportSessionDirect" = "прямая сессия";
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Ответить: %@";
+"nighthawk.settingsTab.display.appearance.title" = "Оформление";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "Светлая";
+"nighthawk.settingsTab.display.appearance.system" = "Система";
+"nighthawk.walletTab.testnetBadge" = "Тестовая сеть";

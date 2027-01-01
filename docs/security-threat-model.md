@@ -21,6 +21,14 @@ What the iOS app protects, how, and what is left. Report problems privately as d
 - **Nearby radios.** Bluetooth carries only ciphertext after the handshake.
 - **Call relay.** Sees both IP addresses and the traffic pattern, not the sound or picture. See [calls](readme-extended.md#nighthawk-id-and-calls-privacy).
 
+## Privacy network defaults
+
+Mobile (iOS and Android) defaults to **Nym**. Desktop defaults to **Tor**. Both routes stay selectable in Settings → Network, and Direct remains an explicit choice.
+
+Nym is the phone default because a wallet sync, a chat session, and a price quote are short bursts that fit the mixnet and its free quota for small mobile transactions. The in-process Nym client hides the phone's IP from lightwalletd and from DarkIRC seeds without asking the user to run a separate app. Tor stays available for `.onion` servers and for anyone who prefers onion routing.
+
+Desktop defaults to Tor because a desktop session stays open longer and moves more traffic (sync, DarkIRC, and mining). Tor's onion routing is the established default for that always-on desktop workload, while Nym's free quota is sized for mobile transaction volumes. Desktop can still switch to Nym in Settings.
+
 ## Controls in the app
 
 - Five wrong PINs lock the app for 30 seconds. Every further lockout doubles the time, up to 15 minutes. The counter is in the Keychain.

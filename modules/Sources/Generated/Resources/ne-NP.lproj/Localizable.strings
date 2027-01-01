@@ -364,7 +364,7 @@
 "nighthawk.receive.generateNewAddress" = "नयाँ ठेगाना";
 "nighthawk.receive.generateNewAddressDetail" = "यो वालेटका लागि नयाँ प्राप्ति ठेगाना निकाल्नुहोस्।";
 "nighthawk.receive.lookaheadLimitReached" = "पुनर्स्थापनाले ५ अतिरिक्त प्राप्ति ठेगाना फिर्ता पाउन सक्छ। त्यो दायराको ठेगाना फेरि प्रयोग गरिँदैछ।";
-"nighthawk.settingsTab.display.theme.dark" = "Dark";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.title" = "स्थानीय डाटाबेस मेटाउनुहोस्";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle" = "उपकरणको वालेट DB र सिङ्क क्यास मात्र हटाउँछ। सिड शब्द Keychain मा रहन्छन्, त्यसैले फेरि खोलेर पुनः स्क्यान गर्न सकिन्छ। पुरानो डाटाबेस खोल्न नसक्ने नेटिभ अपग्रेडपछि यो प्रयोग गर्नुहोस्।";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title" = "स्थानीय डाटाबेस मेटाउने?";
@@ -978,3 +978,8 @@
 "nighthawk.chat.transportSessionDirect" = "प्रत्यक्ष सत्र";
 "nighthawk.chat.transportMesh" = "मेश";
 "nighthawk.transferTab.addMemo.replyTo" = "जवाफ दिनुहोस्: %@";
+"nighthawk.settingsTab.display.appearance.title" = "रूप";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
+"nighthawk.settingsTab.display.appearance.light" = "लाइट";
+"nighthawk.settingsTab.display.appearance.system" = "प्रणाली";
+"nighthawk.walletTab.testnetBadge" = "टेस्टनेट";

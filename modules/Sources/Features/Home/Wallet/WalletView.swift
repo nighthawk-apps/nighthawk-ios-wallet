@@ -51,6 +51,9 @@ public struct WalletView: View {
                 latestWalletEvents
             }
 
+            walletHeader
+                .zIndex(1)
+
             // QR actions stay in the top inset.
             qrCodeButtons
                 .zIndex(1)
@@ -290,6 +293,28 @@ private extension WalletView {
         }
     }
 
+    var walletHeader: some View {
+        HStack {
+            if WalletNetworkBadge.showsTestnetPill(network: DarkfiNetwork.active()) {
+                Text(L10n.Nighthawk.WalletTab.testnetBadge)
+                    .font(.custom(FontFamily.PulpDisplay.medium.name, size: 11, relativeTo: .caption2))
+                    .foregroundColor(Asset.Colors.Nighthawk.textMuted.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .nighthawkPill(line: Asset.Colors.Nighthawk.steelBorderMuted.color)
+                    .accessibilityLabel(L10n.Nighthawk.WalletTab.testnetBadge)
+                    .accessibilityAddTraits(.isStaticText)
+                    .accessibilityIdentifier("nighthawk.wallet.testnetBadge")
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.top, 25)
+        .padding(.leading, 25)
+        .padding(.trailing, 88)
+    }
+
     var qrCodeButtons: some View {
         // Receive QR stacked above Scan on the top-right (Scan stays in its prior slot).
         VStack(alignment: .trailing, spacing: 0) {
@@ -425,21 +450,17 @@ private extension WalletView {
         // Money chips: same selected-chip language as Chat Channels / Direct,
         // but teal/cyan primary (money) — never chat magenta.
         HStack(spacing: 8) {
-            walletMoneyChip(
-                title: L10n.Nighthawk.WalletTab.actionRequest,
-                enabled: true,
-                action: { store.send(.requestMoneyTapped) }
-            )
-            walletMoneyChip(
-                title: L10n.Nighthawk.WalletTab.actionReceive,
-                enabled: true,
-                action: { store.send(.receiveMoneyTapped) }
-            )
-            walletMoneyChip(
-                title: L10n.Nighthawk.WalletTab.actionSend,
-                enabled: !store.isSyncingFailed && !store.isSyncingStopped,
-                action: { store.send(.sendMoneyTapped) }
-            )
+            ForEach(WalletPrimaryAction.allCases, id: \.self) { action in
+                walletMoneyChip(
+                    title: action.title,
+                    enabled: action.isEnabled(
+                        syncFailed: store.isSyncingFailed,
+                        syncStopped: store.isSyncingStopped
+                    ),
+                    action: { store.send(action.walletAction) }
+                )
+                .accessibilityIdentifier("nighthawk.wallet.action.\(action.rawValue)")
+            }
         }
     }
 
