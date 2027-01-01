@@ -25,6 +25,8 @@ extension SDKSynchronizerClient: TestDependencyKey {
         getReceiveAddress: unimplemented("\(Self.self).getReceiveAddress"),
         getAddress: unimplemented("\(Self.self).getAddress"),
         generateNewAddress: unimplemented("\(Self.self).generateNewAddress"),
+        listAddresses: unimplemented("\(Self.self).listAddresses", placeholder: []),
+        pinReceiveAddress: unimplemented("\(Self.self).pinReceiveAddress"),
         getAllTransactions: unimplemented("\(Self.self).getAllTransactions"),
         proposeTransfer: unimplemented("\(Self.self).proposeTransfer"),
         estimateFee: unimplemented("\(Self.self).estimateFee", placeholder: DrkAmount(10_000)),
@@ -70,6 +72,8 @@ extension SDKSynchronizerClient: TestDependencyKey {
         getReceiveAddress: { _ in nil },
         getAddress: { nil },
         generateNewAddress: { "" },
+        listAddresses: { [] },
+        pinReceiveAddress: { _ in },
         getAllTransactions: { [] },
         proposeTransfer: { _, _, _, _, _ in Proposal(estimatedFee: 10_000) },
         estimateFee: { _, _, _ in 10_000 },
@@ -138,6 +142,10 @@ extension SDKSynchronizerClient: TestDependencyKey {
                 DarkfiAddress(stringEncoded: "darkfi1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqxpreview")
             },
             generateNewAddress: { "darkfi1new_preview_address" },
+            listAddresses: {
+                ["darkfi1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqxpreview"]
+            },
+            pinReceiveAddress: { _ in },
             getAllTransactions: { transactions },
             proposeTransfer: { _, _, _, _, _ in
                 Proposal(estimatedFee: 10_000)

@@ -121,6 +121,7 @@
 "nighthawk.walletTab.totalBalance" = "Gesamtguthaben";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Letzte Aktivität";
+"nighthawk.walletTab.noTransactions" = "Noch keine Transaktionen";
 "nighthawk.walletTab.viewTransactionHistory" = "Transaktionsverlauf anzeigen";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -130,6 +131,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transaktionsverlauf";
+"nighthawk.transactionHistory.empty" = "Noch keine Transaktionen";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Aktuell";
@@ -315,6 +317,9 @@
 "nighthawk.receive.showQr" = "QR-Code anzeigen";
 "nighthawk.receive.showQrDetail" = "Lass jemanden scannen, um dir Geld zu senden.";
 "nighthawk.receive.copyAddressDetail" = "Deine Wallet-Adresse wird in die Zwischenablage kopiert.";
+"nighthawk.receive.generateNewAddress" = "Neue Adresse";
+"nighthawk.receive.generateNewAddressDetail" = "Leite eine neue Empfangsadresse für diese Wallet ab.";
+"nighthawk.receive.lookaheadLimitReached" = "Die Wiederherstellung findet 5 zusätzliche Empfangsadressen. Eine Adresse aus diesem Fenster wird wiederverwendet.";
 "nighthawk.settingsTab.display.theme.dark" = "Dunkel";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "ACHTUNG: Vernichtet dieses Wallet vollständig — Seed-Wörter, SQLCipher-Passwort und die Datenbanken auf dem Gerät. Ohne deinen Seed kannst du kein Guthaben wiederherstellen. Schließe die App und starte sie neu, bevor du ein Wallet erstellst oder wiederherstellst.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Wallet vernichten";
@@ -560,6 +565,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "Spitzname";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "Öffentlicher DM-Schlüssel des Peers (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "Mein DM-Geheimschlüssel (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "DM-Geheimnis anzeigen";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "DM-Geheimnis verbergen";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "Mein DM-Schlüsselpaar erzeugen";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "Mein öffentlicher Schlüssel: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi-Wallet-Adresse (optional)";

@@ -63,6 +63,12 @@ public struct SDKSynchronizerClient {
     /// Generate a new derived address
     public var generateNewAddress: () async throws -> String
 
+    /// Money addresses currently held by the wallet (default first, then HD extras).
+    public var listAddresses: () async throws -> [String]
+
+    /// Advertise `address` as the current receive address without deriving a new HD index.
+    public var pinReceiveAddress: (String) -> Void
+
     // MARK: - Transactions (from Rust core)
 
     /// Get all transactions

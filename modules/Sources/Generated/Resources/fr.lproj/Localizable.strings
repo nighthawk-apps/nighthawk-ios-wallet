@@ -121,6 +121,7 @@
 "nighthawk.walletTab.totalBalance" = "Solde total";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Activité récente";
+"nighthawk.walletTab.noTransactions" = "Aucune transaction pour le moment";
 "nighthawk.walletTab.viewTransactionHistory" = "Voir l'historique des transactions";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -130,6 +131,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Historique des transactions";
+"nighthawk.transactionHistory.empty" = "Aucune transaction pour le moment";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "À jour";
@@ -315,6 +317,9 @@
 "nighthawk.receive.showQr" = "Afficher le code QR";
 "nighthawk.receive.showQrDetail" = "Laissez quelqu'un scanner pour vous envoyer de l'argent.";
 "nighthawk.receive.copyAddressDetail" = "L'adresse de votre portefeuille sera copiée dans le presse-papiers.";
+"nighthawk.receive.generateNewAddress" = "Nouvelle adresse";
+"nighthawk.receive.generateNewAddressDetail" = "Dérivez une nouvelle adresse de réception pour ce portefeuille.";
+"nighthawk.receive.lookaheadLimitReached" = "La restauration peut récupérer 5 adresses de réception supplémentaires. Une adresse de cette fenêtre est réutilisée.";
 "nighthawk.settingsTab.display.theme.dark" = "Sombre";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "ATTENTION : Anéantit complètement ce portefeuille — mots de récupération, mot de passe SQLCipher et bases de données sur l'appareil. Vous ne pouvez pas récupérer les fonds sans votre seed. Fermez et relancez l'app avant de créer ou de restaurer un portefeuille.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Anéantir le portefeuille";
@@ -560,6 +565,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "Pseudo";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "Clé publique MP du pair (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "Ma clé secrète MP (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "Afficher le secret MP";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "Masquer le secret MP";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "Générer ma paire de clés MP";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "Ma clé publique : %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "Adresse du portefeuille DarkFi (facultatif)";

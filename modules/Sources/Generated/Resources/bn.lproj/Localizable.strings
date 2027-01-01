@@ -111,6 +111,7 @@
 "nighthawk.walletTab.totalBalance" = "Total balance";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Recent activity";
+"nighthawk.walletTab.noTransactions" = "এখনও কোনো লেনদেন নেই";
 "nighthawk.walletTab.viewTransactionHistory" = "View transaction history";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -120,6 +121,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transaction History";
+"nighthawk.transactionHistory.empty" = "এখনও কোনো লেনদেন নেই";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Up-To-Date";
@@ -361,6 +363,9 @@
 "nighthawk.receive.showQrDetail" = "Let someone scan to send you money.";
 "nighthawk.receive.copyAddress" = "DarkFi ঠিকানা কপি করুন";
 "nighthawk.receive.copyAddressDetail" = "Your wallet address will be copied to the clipboard.";
+"nighthawk.receive.generateNewAddress" = "নতুন ঠিকানা";
+"nighthawk.receive.generateNewAddressDetail" = "এই ওয়ালেটের জন্য একটি নতুন গ্রহণ ঠিকানা তৈরি করুন।";
+"nighthawk.receive.lookaheadLimitReached" = "পুনরুদ্ধার ৫টি অতিরিক্ত গ্রহণ ঠিকানা ফিরে পেতে পারে। সেই সীমার একটি ঠিকানা আবার ব্যবহার করা হচ্ছে।";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.title" = "স্থানীয় ডেটাবেস মুছুন";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle" = "শুধু ডিভাইসের ওয়ালেট DB ও সিঙ্ক ক্যাশে মুছে যায়। সিড শব্দ Keychain-এ থাকে, তাই আবার খুলে পুনরায় স্ক্যান করতে পারবেন। যে নেটিভ আপগ্রেড পুরনো ডেটাবেস খুলতে পারে না, তার পরে এটি ব্যবহার করুন।";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title" = "স্থানীয় ডেটাবেস মুছবেন?";
@@ -739,6 +744,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "নিকনেম";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "পিয়ারের DM পাবলিক কী (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "আমার DM গোপন কী (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "DM গোপন মান দেখান";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "DM গোপন মান লুকান";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "আমার DM কীপেয়ার তৈরি করুন";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "আমার পাবলিক কী: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi ওয়ালেট ঠিকানা (ঐচ্ছিক)";

@@ -23,47 +23,45 @@ public struct RecoveryPhraseDisplayView: View {
 
     public var body: some View {
         ZStack {
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 0) {
-                    let groups = store.phrase.toGroups(groupSizeOverride: 3)
+            VStack(spacing: 0) {
+                ScrollView(showsIndicators: true) {
+                    VStack(spacing: 0) {
+                        let groups = store.phrase.toGroups(groupSizeOverride: 3)
 
-                    instructions
+                        instructions
 
-                    if isCaptured {
-                        // When screen is being captured/recorded, hide the seed
-                        Text(L10n.Nighthawk.RecoveryPhraseDisplay.screenCaptured)
-                            .caption(color: Asset.Colors.Nighthawk.peach.color)
-                            .multilineTextAlignment(.center)
-                            .padding(.top, 25)
-                            .padding(.horizontal, 16)
-                    } else if store.phraseIsMissing {
-                        Text(L10n.Nighthawk.RecoveryPhraseDisplay.notReadable)
-                            .caption(color: StealthTheme.Colors.statusDanger)
-                            .multilineTextAlignment(.center)
-                            .padding(.top, 25)
-                            .padding(.horizontal, 16)
-                    } else {
-                        SeedView(groups: groups, birthday: store.birthday)
-                            .padding(.top, 25)
-                    }
+                        if isCaptured {
+                            // When screen is being captured/recorded, hide the seed
+                            Text(L10n.Nighthawk.RecoveryPhraseDisplay.screenCaptured)
+                                .caption(color: Asset.Colors.Nighthawk.peach.color)
+                                .multilineTextAlignment(.center)
+                                .padding(.top, 25)
+                                .padding(.horizontal, 16)
+                        } else if store.phraseIsMissing {
+                            Text(L10n.Nighthawk.RecoveryPhraseDisplay.notReadable)
+                                .caption(color: StealthTheme.Colors.statusDanger)
+                                .multilineTextAlignment(.center)
+                                .padding(.top, 25)
+                                .padding(.horizontal, 16)
+                        } else {
+                            SeedView(groups: groups, birthday: store.birthday)
+                                .padding(.top, 25)
+                        }
 
-                    if store.flow == .onboarding {
-                        if !store.verificationWords.isEmpty {
+                        if store.flow == .onboarding, !store.verificationWords.isEmpty {
                             backupQuizSection
                                 .padding(.top, 20)
                         }
-
-                        confirmPhrase(isChecked: $store.isConfirmSeedPhraseWrittenChecked)
-                            .padding(.top, 20)
                     }
-
-                    actions(groups: groups)
-                        .padding(.top, 24)
                 }
+                .padding(.horizontal, 25)
+                .padding(.top, 22)
+
+                confirmationBar
+                    .padding(.horizontal, 25)
+                    .padding(.top, 12)
+                    .padding(.bottom, 16)
             }
-            .padding(.horizontal, 25)
-            .padding(.top, 22)
-            .padding(.bottom, 66)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .nighthawkReadableColumn()
@@ -210,16 +208,31 @@ private extension RecoveryPhraseDisplayView {
                 .caption()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("nighthawk.recoveryPhrase.confirmSaved")
+    }
+
+    @ViewBuilder
+    var confirmationBar: some View {
+        VStack(spacing: 12) {
+            if store.flow == .onboarding {
+                confirmPhrase(isChecked: $store.isConfirmSeedPhraseWrittenChecked)
+            }
+            actions
+        }
+        .frame(maxWidth: .infinity)
     }
 
     @MainActor
-    func actions(groups: [RecoveryPhrase.Group]) -> some View {
+    var actions: some View {
         Group {
             if store.flow == .settings {
                 Button(L10n.Nighthawk.RecoveryPhraseDisplay.exportAsPdf) {
                     store.send(.exportAsPdfPressed, animation: .easeInOut)
                 }
                 .buttonStyle(.nighthawkPrimary(width: 218))
+                .accessibilityIdentifier("nighthawk.recoveryPhrase.exportPdf")
             } else {
                 if !store.canContinueOnboarding && !store.isFinishingBackup {
                     backupContinueHint
@@ -230,6 +243,9 @@ private extension RecoveryPhraseDisplayView {
                 }
                 .buttonStyle(.nighthawkPrimary(width: 152))
                 .disabled(!store.canContinueOnboarding || store.isFinishingBackup)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("nighthawk.recoveryPhrase.continue")
             }
         }
         .frame(maxWidth: .infinity)

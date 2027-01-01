@@ -16,21 +16,31 @@ public struct TransactionHistoryView: View {
 
     public var body: some View {
         ScrollView([.vertical], showsIndicators: false) {
-            LazyVStack {
-                ForEach(store.walletEvents) { walletEvent in
-                    Button(action: { store.send(.viewTransactionDetailTapped(walletEvent)) }) {
-                        TransactionRowView(
-                            transaction: walletEvent.transaction,
-                            showAmount: true,
-                            tokenName: store.tokenName,
-                            fiatConversion: store.fiatConversion
-                        )
-                    }
+            if store.walletEvents.isEmpty {
+                Text(L10n.Nighthawk.TransactionHistory.empty)
+                    .caption(color: Asset.Colors.Nighthawk.textMuted.color)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 24)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(L10n.Nighthawk.TransactionHistory.empty)
+                    .accessibilityIdentifier("nighthawk.transactionHistory.empty")
+            } else {
+                LazyVStack {
+                    ForEach(store.walletEvents) { walletEvent in
+                        Button(action: { store.send(.viewTransactionDetailTapped(walletEvent)) }) {
+                            TransactionRowView(
+                                transaction: walletEvent.transaction,
+                                showAmount: true,
+                                tokenName: store.tokenName,
+                                fiatConversion: store.fiatConversion
+                            )
+                        }
 
-                    Divider()
-                        .frame(height: 2)
-                        .overlay(Asset.Colors.Nighthawk.navy.color)
-                        .drawnRule()
+                        Divider()
+                            .frame(height: 2)
+                            .overlay(Asset.Colors.Nighthawk.navy.color)
+                            .drawnRule()
+                    }
                 }
             }
         }

@@ -121,6 +121,7 @@
 "nighthawk.walletTab.totalBalance" = "Saldo total";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Atividade recente";
+"nighthawk.walletTab.noTransactions" = "Ainda não há transações";
 "nighthawk.walletTab.viewTransactionHistory" = "Ver o histórico de transações";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -130,6 +131,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Histórico de transações";
+"nighthawk.transactionHistory.empty" = "Ainda não há transações";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Atualizado";
@@ -315,6 +317,9 @@
 "nighthawk.receive.showQr" = "Mostrar QR code";
 "nighthawk.receive.showQrDetail" = "Alguém pode escanear para enviar dinheiro para você.";
 "nighthawk.receive.copyAddressDetail" = "O endereço da carteira vai para a área de transferência.";
+"nighthawk.receive.generateNewAddress" = "Novo endereço";
+"nighthawk.receive.generateNewAddressDetail" = "Derive um novo endereço de receção para esta carteira.";
+"nighthawk.receive.lookaheadLimitReached" = "O restauro consegue recuperar 5 endereços extra de receção. É reutilizado um endereço dessa janela.";
 "nighthawk.settingsTab.display.theme.dark" = "Escuro";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "CUIDADO: apaga esta carteira por completo — palavras-semente, senha do SQLCipher e bancos de dados no aparelho. Sem a semente, não dá para recuperar os fundos. Feche e abra o app de novo antes de criar ou restaurar uma carteira.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Destruir carteira";
@@ -536,6 +541,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "Alcunha";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "Chave pública de DM do par (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "A minha chave secreta de DM (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "Mostrar segredo de DM";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "Ocultar segredo de DM";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "Gerar o meu par de chaves de DM";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "A minha chave pública: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "Endereço da carteira DarkFi (opcional)";

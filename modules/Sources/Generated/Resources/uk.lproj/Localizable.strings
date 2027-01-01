@@ -121,6 +121,7 @@
 "nighthawk.walletTab.totalBalance" = "Загальний баланс";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Нещодавня активність";
+"nighthawk.walletTab.noTransactions" = "Поки немає транзакцій";
 "nighthawk.walletTab.viewTransactionHistory" = "Історія транзакцій";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -130,6 +131,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Історія транзакцій";
+"nighthawk.transactionHistory.empty" = "Поки немає транзакцій";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Актуально";
@@ -315,6 +317,9 @@
 "nighthawk.receive.showQr" = "Показати QR-код";
 "nighthawk.receive.showQrDetail" = "Нехай хтось відсканує код, щоб надіслати вам гроші.";
 "nighthawk.receive.copyAddressDetail" = "Адресу гаманця буде скопійовано в буфер обміну.";
+"nighthawk.receive.generateNewAddress" = "Нова адреса";
+"nighthawk.receive.generateNewAddressDetail" = "Виведіть нову адресу отримання для цього гаманця.";
+"nighthawk.receive.lookaheadLimitReached" = "Відновлення знаходить 5 додаткових адрес отримання. Повторно використовується адреса з цього вікна.";
 "nighthawk.settingsTab.display.theme.dark" = "Темна";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "ОБЕРЕЖНО: Повністю знищує цей гаманець — сід-слова, пароль SQLCipher і бази даних на пристрої. Без сіда кошти не відновити. Закрийте програму й запустіть її знову, перш ніж створювати або відновлювати гаманець.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Знищити гаманець";
@@ -560,6 +565,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "Псевдонім";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "Відкритий ключ особистого повідомлення піра (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "Мій секретний ключ особистого повідомлення (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "Показати секрет ОП";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "Сховати секрет ОП";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "Згенерувати мою пару ключів особистого повідомлення";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "Мій відкритий ключ: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "Адреса гаманця DarkFi (необов’язково)";

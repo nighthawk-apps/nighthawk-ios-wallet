@@ -121,6 +121,7 @@
 "nighthawk.walletTab.totalBalance" = "合計残高";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "最近の動き";
+"nighthawk.walletTab.noTransactions" = "まだ取引はありません";
 "nighthawk.walletTab.viewTransactionHistory" = "取引履歴を見る";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -130,6 +131,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "取引履歴";
+"nighthawk.transactionHistory.empty" = "まだ取引はありません";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "最新";
@@ -315,6 +317,9 @@
 "nighthawk.receive.showQr" = "QRコードを表示";
 "nighthawk.receive.showQrDetail" = "相手にスキャンしてもらうと、送金を受け取れます。";
 "nighthawk.receive.copyAddressDetail" = "ウォレットアドレスをクリップボードにコピーします。";
+"nighthawk.receive.generateNewAddress" = "新しいアドレス";
+"nighthawk.receive.generateNewAddressDetail" = "このウォレット用に新しい受取アドレスを導出します。";
+"nighthawk.receive.lookaheadLimitReached" = "復元で見つけられる追加の受取アドレスは5件までです。その範囲のアドレスを再利用します。";
 "nighthawk.settingsTab.display.theme.dark" = "ダーク";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "注意: このウォレットを完全に消します。シードワード、SQLCipher のパス、端末内のデータベースが含まれます。シードがなければ資金は戻せません。ウォレットを作る、または復元する前に、アプリを閉じて起動し直してください。";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "ウォレットを完全消去";
@@ -560,6 +565,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "ニックネーム";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "相手の DM 公開鍵（Base58）";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "自分の DM 秘密鍵（Base58）";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "DM秘密鍵を表示";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "DM秘密鍵を隠す";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "自分の DM 鍵ペアを生成";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "自分の公開鍵: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi のウォレットアドレス（任意）";

@@ -121,6 +121,7 @@
 "nighthawk.walletTab.totalBalance" = "Saldo total";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Aktivitas terkini";
+"nighthawk.walletTab.noTransactions" = "Belum ada transaksi";
 "nighthawk.walletTab.viewTransactionHistory" = "Lihat riwayat transaksi";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -130,6 +131,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Riwayat Transaksi";
+"nighthawk.transactionHistory.empty" = "Belum ada transaksi";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Terbaru";
@@ -315,6 +317,9 @@
 "nighthawk.receive.showQr" = "Tampilkan Kode QR";
 "nighthawk.receive.showQrDetail" = "Biarkan orang lain memindai untuk mengirim uang kepada Anda.";
 "nighthawk.receive.copyAddressDetail" = "Alamat dompet Anda akan disalin ke papan klip.";
+"nighthawk.receive.generateNewAddress" = "Alamat baru";
+"nighthawk.receive.generateNewAddressDetail" = "Turunkan alamat penerima baru untuk dompet ini.";
+"nighthawk.receive.lookaheadLimitReached" = "Pemulihan dapat menemukan 5 alamat penerima tambahan. Alamat dari jendela itu digunakan kembali.";
 "nighthawk.settingsTab.display.theme.dark" = "Gelap";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "PERHATIAN: Ini memusnahkan dompet ini sepenuhnya — kata seed, sandi SQLCipher, dan basis data di perangkat. Dana tidak dapat dipulihkan tanpa seed. Tutup lalu buka ulang aplikasi sebelum membuat atau memulihkan dompet.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Musnahkan dompet";
@@ -536,6 +541,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "Nama panggilan";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "Kunci publik DM peer (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "Kunci rahasia DM saya (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "Tampilkan rahasia DM";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "Sembunyikan rahasia DM";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "Buat pasangan kunci DM saya";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "Kunci publik saya: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "Alamat dompet DarkFi (opsional)";

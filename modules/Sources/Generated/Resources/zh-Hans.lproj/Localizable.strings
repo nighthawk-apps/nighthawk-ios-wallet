@@ -121,6 +121,7 @@
 "nighthawk.walletTab.totalBalance" = "总余额";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "最近活动";
+"nighthawk.walletTab.noTransactions" = "暂无交易";
 "nighthawk.walletTab.viewTransactionHistory" = "查看交易记录";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -130,6 +131,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "交易记录";
+"nighthawk.transactionHistory.empty" = "暂无交易";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "已是最新";
@@ -315,6 +317,9 @@
 "nighthawk.receive.showQr" = "显示二维码";
 "nighthawk.receive.showQrDetail" = "让对方扫一扫，把钱发给你。";
 "nighthawk.receive.copyAddressDetail" = "钱包地址将复制到剪贴板。";
+"nighthawk.receive.generateNewAddress" = "新地址";
+"nighthawk.receive.generateNewAddressDetail" = "为此钱包派生一个新的收款地址。";
+"nighthawk.receive.lookaheadLimitReached" = "恢复最多能找回 5 个额外收款地址。将重用该范围内的地址。";
 "nighthawk.settingsTab.display.theme.dark" = "深色";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "注意：这将彻底清除此钱包 — 助记词、SQLCipher 密码以及本机数据库。没有助记词就无法找回资金。创建或恢复钱包之前，请关闭并重新启动应用。";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "彻底清除钱包";
@@ -537,6 +542,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "昵称";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "对方私信公钥（Base58）";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "我的私信私钥（Base58）";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "显示私信私钥";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "隐藏私信私钥";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "生成我的私信密钥对";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "我的公钥：%@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi 钱包地址（可选）";

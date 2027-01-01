@@ -111,6 +111,7 @@
 "nighthawk.walletTab.totalBalance" = "Total balance";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Recent activity";
+"nighthawk.walletTab.noTransactions" = "ఇంకా లావాదేవీలు లేవు";
 "nighthawk.walletTab.viewTransactionHistory" = "View transaction history";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -120,6 +121,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transaction History";
+"nighthawk.transactionHistory.empty" = "ఇంకా లావాదేవీలు లేవు";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Up-To-Date";
@@ -361,6 +363,9 @@
 "nighthawk.receive.showQrDetail" = "Let someone scan to send you money.";
 "nighthawk.receive.copyAddress" = "DarkFi చిరునామాను కాపీ చేయండి";
 "nighthawk.receive.copyAddressDetail" = "Your wallet address will be copied to the clipboard.";
+"nighthawk.receive.generateNewAddress" = "కొత్త చిరునామా";
+"nighthawk.receive.generateNewAddressDetail" = "ఈ వాలెట్ కోసం కొత్త స్వీకరణ చిరునామాను ఉత్పత్తి చేయండి.";
+"nighthawk.receive.lookaheadLimitReached" = "పునరుద్ధరణ 5 అదనపు స్వీకరణ చిరునామాలను తిరిగి పొందగలదు. ఆ పరిధిలోని చిరునామా మళ్లీ ఉపయోగించబడుతుంది.";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.title" = "స్థానిక డేటాబేస్‌లను తొలగించండి";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle" = "పరికరంపైని వాలెట్ DB మరియు సింక్ కాష్ మాత్రమే తీసివేస్తుంది. సీడ్ పదాలు Keychainలో ఉంటాయి, కాబట్టి మళ్ళీ తెరిచి రీస్కాన్ చేయవచ్చు. పాత డేటాబేస్ తెరవలేని నేటివ్ అప్‌గ్రేడ్ తర్వాత దీన్ని వాడండి.";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title" = "స్థానిక డేటాబేస్‌లను తొలగించాలా?";
@@ -739,6 +744,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "మారుపేరు";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "పీర్ DM పబ్లిక్ కీ (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "నా DM రహస్య కీ (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "DM రహస్యాన్ని చూపించు";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "DM రహస్యాన్ని దాచు";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "నా DM కీ జతను సృష్టించు";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "నా పబ్లిక్ కీ: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi వాలెట్ చిరునామా (ఐచ్ఛికం)";

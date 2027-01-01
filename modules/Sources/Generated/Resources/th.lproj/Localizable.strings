@@ -111,6 +111,7 @@
 "nighthawk.walletTab.totalBalance" = "Total balance";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Recent activity";
+"nighthawk.walletTab.noTransactions" = "ยังไม่มีธุรกรรม";
 "nighthawk.walletTab.viewTransactionHistory" = "View transaction history";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -120,6 +121,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transaction History";
+"nighthawk.transactionHistory.empty" = "ยังไม่มีธุรกรรม";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Up-To-Date";
@@ -361,6 +363,9 @@
 "nighthawk.receive.showQrDetail" = "Let someone scan to send you money.";
 "nighthawk.receive.copyAddress" = "คัดลอกที่อยู่ DarkFi";
 "nighthawk.receive.copyAddressDetail" = "Your wallet address will be copied to the clipboard.";
+"nighthawk.receive.generateNewAddress" = "ที่อยู่ใหม่";
+"nighthawk.receive.generateNewAddressDetail" = "สร้างที่อยู่รับใหม่สำหรับกระเป๋านี้";
+"nighthawk.receive.lookaheadLimitReached" = "การกู้คืนหาที่อยู่รับเพิ่มได้อีก 5 รายการ ระบบจะใช้ที่อยู่ในช่วงนั้นซ้ำ";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.title" = "ลบฐานข้อมูลในเครื่อง";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle" = "ลบเฉพาะฐานข้อมูลกระเป๋าและแคชซิงค์บนอุปกรณ์ คำซีดยังอยู่ใน Keychain คุณจึงเปิดใหม่และสแกนซ้ำได้ ใช้หลังอัปเกรดเนทีฟที่เปิดฐานข้อมูลเก่าไม่ได้";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title" = "ลบฐานข้อมูลในเครื่อง?";
@@ -739,6 +744,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "ชื่อเล่น";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "กุญแจสาธารณะ DM ของอีกฝ่าย (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "กุญแจลับ DM ของฉัน (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "แสดงความลับ DM";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "ซ่อนความลับ DM";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "สร้างคู่กุญแจ DM ของฉัน";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "กุญแจสาธารณะของฉัน: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "ที่อยู่กระเป๋า DarkFi (ไม่บังคับ)";

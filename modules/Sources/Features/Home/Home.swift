@@ -22,7 +22,7 @@ import Utils
 
 @Reducer
 public struct Home {
-    enum CancelId { case timer, autoRetry, rescan }
+    enum CancelId { case timer, autoRetry, rescan, receiveAddressGeneration }
 
     @ObservableState
     public struct State: Equatable {
@@ -80,6 +80,9 @@ public struct Home {
 
         public var synchronizerFailedToStart = false
         public var isAutoRetryingConnection = false
+        /// Home-owned New Address work. Survives Receive sheet dismissal.
+        var isGeneratingReceiveAddress = false
+        var pendingReceiveAddressReload = false
         public var synchronizerFailed: Bool {
             synchronizerFailedToStart || walletInfo.synchronizerStatusSnapshot.isSyncFailed
         }
@@ -141,10 +144,13 @@ public struct Home {
         case updateWalletEvents([WalletEvent])
         case tokenBalancesLoaded([TokenBalanceInfo])
         case receiveAddressLoaded(DarkfiAddress?)
+        case receiveAddressGenerated(String)
+        case receiveAddressGenerationFailed
         case wallet(Wallet.Action)
 
         public enum Alert: Equatable {}
 
+        @CasePathable
         public enum Delegate: Equatable {
             case setLatestFiatPrice(Double?)
             case receiveAddressResponse(DarkfiAddress?)
@@ -206,11 +212,23 @@ public struct Home {
                 state.$walletInfo.withLock { $0.tokenBalances = tokens }
                 return .none
             case let .receiveAddressLoaded(receiveAddress):
-                if let receiveAddress {
-                    state.$walletInfo.withLock { $0.receiveAddress = receiveAddress }
-                    state.chat.receiveAddress = receiveAddress.stringEncoded
+                // `getAddress()` returns the pinned New Address when one exists.
+                // Apply that source of truth even if Home never observed
+                // `.newAddressGenerated` (Receive dismissed while generation ran).
+                if let loaded = Self.normalizedReceiveAddress(receiveAddress) {
+                    state.$walletInfo.withLock { $0.receiveAddress = loaded }
+                    state.chat.receiveAddress = loaded.stringEncoded
+                    return .send(.delegate(.receiveAddressResponse(loaded)))
+                }
+                if let current = Self.normalizedReceiveAddress(state.walletInfo.receiveAddress) {
+                    state.chat.receiveAddress = current.stringEncoded
+                    return .send(.delegate(.receiveAddressResponse(current)))
                 }
                 return .send(.delegate(.receiveAddressResponse(receiveAddress)))
+            case let .receiveAddressGenerated(address):
+                return handleReceiveAddressGenerated(address, state: &state)
+            case .receiveAddressGenerationFailed:
+                return handleReceiveAddressGenerationFailed(state: &state)
             case let .tabSelected(tab):
                 state.selectedTab = tab
                 return tab == .daoHub ? .send(.daoHub(.onAppear)) : .none
@@ -236,6 +254,52 @@ extension Home.Destination.Action: Equatable {}
 
 // MARK: - Core action handlers
 private extension Home {
+    static func normalizedReceiveAddress(_ address: DarkfiAddress?) -> DarkfiAddress? {
+        guard let address else { return nil }
+        let trimmed = address.stringEncoded.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return trimmed == address.stringEncoded ? address : DarkfiAddress(stringEncoded: trimmed)
+    }
+
+    func handleReceiveAddressGenerated(_ address: String, state: inout State) -> Effect<Action> {
+        state.isGeneratingReceiveAddress = false
+        let darkfiAddress = DarkfiAddress(stringEncoded: address)
+        state.$walletInfo.withLock { $0.receiveAddress = darkfiAddress }
+        state.chat.receiveAddress = address
+        var effects: [Effect<Action>] = [
+            .send(.delegate(.receiveAddressResponse(darkfiAddress)))
+        ]
+        if state.transfer.destination?.is(\.receive) == true {
+            effects.append(
+                .send(.transfer(.destination(.presented(.receive(.newAddressGenerated(address))))))
+            )
+        }
+        if state.pendingReceiveAddressReload {
+            state.pendingReceiveAddressReload = false
+            effects.append(.send(.receiveAddressLoaded(darkfiAddress)))
+        }
+        return .merge(effects)
+    }
+
+    func handleReceiveAddressGenerationFailed(state: inout State) -> Effect<Action> {
+        state.isGeneratingReceiveAddress = false
+        let shouldReload = state.pendingReceiveAddressReload
+        state.pendingReceiveAddressReload = false
+        var effects: [Effect<Action>] = []
+        if state.transfer.destination?.is(\.receive) == true {
+            effects.append(.send(.transfer(.destination(.presented(.receive(.generateAddressFailed))))))
+        }
+        if shouldReload {
+            effects.append(
+                .run { send in
+                    let address = try? await sdkSynchronizer.getAddress()
+                    await send(.receiveAddressLoaded(address))
+                }
+            )
+        }
+        return effects.isEmpty ? .none : .merge(effects)
+    }
+
     func handleFetchLatestFiatPrice(state: inout State) -> Effect<Action> {
         state.preferredCurrency = userStoredPreferences.fiatCurrency()
         guard state.preferredCurrency != .off else { return .none }

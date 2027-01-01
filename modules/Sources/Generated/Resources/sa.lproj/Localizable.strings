@@ -111,6 +111,7 @@
 "nighthawk.walletTab.totalBalance" = "Total balance";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Recent activity";
+"nighthawk.walletTab.noTransactions" = "अद्यापि कोऽपि व्यवहारः नास्ति";
 "nighthawk.walletTab.viewTransactionHistory" = "View transaction history";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -120,6 +121,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transaction History";
+"nighthawk.transactionHistory.empty" = "अद्यापि कोऽपि व्यवहारः नास्ति";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Up-To-Date";
@@ -361,6 +363,9 @@
 "nighthawk.receive.showQrDetail" = "Let someone scan to send you money.";
 "nighthawk.receive.copyAddress" = "DarkFi सङ्केतं प्रतिलिप्यताम्";
 "nighthawk.receive.copyAddressDetail" = "Your wallet address will be copied to the clipboard.";
+"nighthawk.receive.generateNewAddress" = "नूतनं सङ्केतस्थलम्";
+"nighthawk.receive.generateNewAddressDetail" = "अस्य कोशस्य कृते नूतनं प्राप्तिसङ्केतस्थलं निष्पादयतु।";
+"nighthawk.receive.lookaheadLimitReached" = "पुनःस्थापनं पञ्च अतिरिक्तप्राप्तिसङ्केतस्थलानि पुनः प्राप्तुं शक्नोति। तस्मात् परिधेः सङ्केतस्थलं पुनः उपयुज्यते।";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.title" = "स्थानिकान् दत्तांशकोशान् विलोपयतु";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle" = "केवलं यन्त्रस्थं कोष-DB तथा समन्वय-सञ्चयम् अपाकरोति। बीजपदानि Keychain मध्ये तिष्ठन्ति; अतः पुनः उद्घाट्य पुनः क्रमवीक्षितुं शक्यम्। प्राचीनं दत्तांशकोशम् उद्घाटयितुम् असमर्थस्य मूलोन्नयनस्यानन्तरम् एतत् प्रयोजयतु।";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title" = "स्थानिकान् दत्तांशकोशान् विलोपयतु?";
@@ -739,6 +744,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "उपनाम";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "सहचरस्य DM सार्वजनिककुञ्जिका (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "मम DM गुप्तकुञ्जिका (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "DM रहस्यं दर्शयतु";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "DM रहस्यं गोपयतु";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "मम DM कुञ्जिकायुग्मं जनय";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "मम सार्वजनिककुञ्जिका: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi कोशसङ्केतः (ऐच्छिकम्)";

@@ -35,27 +35,19 @@ public struct WalletView: View {
             VStack(spacing: 0) {
                 // Clears the overlaid QR / Scan stack (top inset matches trailing = 25).
                 Color.clear.frame(height: 25 + 88)
-
                 syncStatusDot
                     .padding(.top, 8)
                     .padding(.bottom, 8)
-
                 omrStatusBanners
-
                 stalenessOrErrorBanner
-
                 reorgRecoveryBanner
-
                 // Balance sits in the space under the status dot.
                 balanceTabsView
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-
                 walletActionRow
                     .padding(.horizontal, 25)
                     .padding(.bottom, 8)
-
                 customTokensSection
-
                 latestWalletEvents
             }
 
@@ -536,7 +528,7 @@ private extension WalletView {
 
     var latestWalletEvents: some View {
         Group {
-            if !store.isSyncingForFirstTime && !store.walletInfo.walletEvents.isEmpty {
+            if !store.isSyncingForFirstTime {
                 VStack(spacing: 0) {
                     HStack {
                         Text(L10n.Nighthawk.WalletTab.recentActivity)
@@ -544,31 +536,41 @@ private extension WalletView {
                         Spacer()
                     }
 
-                    ForEach(store.walletInfo.walletEvents.prefix(2)) { walletEvent in
-                        Button {
-                            if usesCompanionPane {
-                                store.send(.transactionSelected(walletEvent))
-                            } else {
-                                store.send(.viewTransactionDetailTapped(walletEvent))
+                    if store.walletInfo.walletEvents.isEmpty {
+                        Text(L10n.Nighthawk.WalletTab.noTransactions)
+                            .caption(color: Asset.Colors.Nighthawk.textMuted.color)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 12)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(L10n.Nighthawk.WalletTab.noTransactions)
+                            .accessibilityIdentifier("nighthawk.wallet.historyEmpty")
+                    } else {
+                        ForEach(store.walletInfo.walletEvents.prefix(2)) { walletEvent in
+                            Button {
+                                if usesCompanionPane {
+                                    store.send(.transactionSelected(walletEvent))
+                                } else {
+                                    store.send(.viewTransactionDetailTapped(walletEvent))
+                                }
+                            } label: {
+                                TransactionRowView(
+                                    transaction: walletEvent.transaction,
+                                    showAmount: store.balanceViewType != .hidden,
+                                    tokenName: store.tokenName,
+                                    fiatConversion: store.fiatConversion
+                                )
                             }
-                        } label: {
-                            TransactionRowView(
-                                transaction: walletEvent.transaction,
-                                showAmount: store.balanceViewType != .hidden,
-                                tokenName: store.tokenName,
-                                fiatConversion: store.fiatConversion
+                            .background(
+                                store.selectedTransactionID == walletEvent.id
+                                    ? Asset.Colors.Nighthawk.peach.color.opacity(0.12)
+                                    : Color.clear
                             )
-                        }
-                        .background(
-                            store.selectedTransactionID == walletEvent.id
-                                ? Asset.Colors.Nighthawk.peach.color.opacity(0.12)
-                                : Color.clear
-                        )
 
-                        Divider()
-                            .frame(height: 2)
-                            .overlay(Asset.Colors.Nighthawk.navy.color)
-                            .drawnRule()
+                            Divider()
+                                .frame(height: 2)
+                                .overlay(Asset.Colors.Nighthawk.navy.color)
+                                .drawnRule()
+                        }
                     }
 
                     Button(action: { store.send(.viewTransactionHistoryTapped) }) {
@@ -587,6 +589,9 @@ private extension WalletView {
                         }
                         .padding(.vertical)
                     }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityIdentifier("nighthawk.wallet.viewTransactionHistory")
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, 25)

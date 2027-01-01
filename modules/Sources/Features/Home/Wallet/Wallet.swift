@@ -126,6 +126,7 @@ public struct Wallet {
         case sendAgainTapped
         case switchToTrialDecryptionTapped
 
+        @CasePathable
         public enum Delegate: Equatable {
             case scanPaymentRequest
             case receiveMoney

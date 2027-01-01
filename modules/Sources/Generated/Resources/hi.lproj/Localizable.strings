@@ -121,6 +121,7 @@
 "nighthawk.walletTab.totalBalance" = "कुल शेष";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "हाल की गतिविधि";
+"nighthawk.walletTab.noTransactions" = "अभी कोई लेनदेन नहीं";
 "nighthawk.walletTab.viewTransactionHistory" = "लेनदेन इतिहास देखें";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -130,6 +131,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "लेनदेन इतिहास";
+"nighthawk.transactionHistory.empty" = "अभी कोई लेनदेन नहीं";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "अद्यतन";
@@ -315,6 +317,9 @@
 "nighthawk.receive.showQr" = "QR कोड दिखाएँ";
 "nighthawk.receive.showQrDetail" = "किसी को स्कैन करने दें, ताकि वे आपको पैसे भेज सकें।";
 "nighthawk.receive.copyAddressDetail" = "आपका वॉलेट पता क्लिपबोर्ड पर कॉपी होगा।";
+"nighthawk.receive.generateNewAddress" = "नया पता";
+"nighthawk.receive.generateNewAddressDetail" = "इस वॉलेट के लिए नया प्राप्ति पता बनाएँ।";
+"nighthawk.receive.lookaheadLimitReached" = "पुनर्स्थापना 5 अतिरिक्त प्राप्ति पते वापस पा सकती है। उस सीमा का एक पता फिर से उपयोग किया जा रहा है।";
 "nighthawk.settingsTab.display.theme.dark" = "डार्क";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "सावधानी: यह वॉलेट पूरी तरह मिटा देता है — सीड शब्द, SQLCipher पास और डिवाइस पर डेटाबेस। सीड के बिना धन वापस नहीं मिल सकता। नया वॉलेट बनाने या बहाल करने से पहले ऐप बंद करके Nighthawk फिर खोलें।";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "वॉलेट मिटाएँ";
@@ -560,6 +565,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "निकनेम";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "पीयर की DM सार्वजनिक कुंजी (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "मेरी DM गुप्त कुंजी (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "DM गुप्त मान दिखाएँ";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "DM गुप्त मान छिपाएँ";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "मेरी DM कुंजी-जोड़ी बनाएँ";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "मेरी सार्वजनिक कुंजी: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi वॉलेट पता (वैकल्पिक)";
