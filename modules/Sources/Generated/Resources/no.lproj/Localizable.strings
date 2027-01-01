@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "About";
 "nighthawk.about.message" = "Nighthawk er en lommebok med vekt på personvern for private overføringer, kryptert chat og DAO-er.\n\nDu har nøklene. Ta sikkerhetskopi av gjenopprettingsfrasen når du oppretter en lommebok.\n\nPrivate overføringer og tokener, krypterte kanaler og direktemeldinger, og DAO-verktøy. Synkronisering og chat går gjennom Nym som standard, og Tor finnes i Innstillinger. Appen samler ikke inn telemetri.";
 "nighthawk.about.viewSource" = "View Source";
+"nighthawk.about.legalHeader" = "Juridisk";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet er fri programvare. Bruk på eget ansvar. MIT-lisensen og vilkårene på nighthawkwallet.com gjelder.";
 
 // MARK: - Licenses Screen
 

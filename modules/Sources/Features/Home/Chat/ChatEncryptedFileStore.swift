@@ -67,7 +67,7 @@ enum ChatEncryptedFileStore {
                 .appendingPathComponent("\(encryptedURL.lastPathComponent).quarantine-\(UUID().uuidString)")
             do {
                 try fileManager.moveItem(at: encryptedURL, to: quarantineURL)
-                excludeFromBackup(quarantineURL)
+                excludeFromBackupIfNeeded(quarantineURL)
                 return quarantineURL
             } catch {
                 return nil
@@ -157,10 +157,10 @@ enum ChatEncryptedFileStore {
         }
         let dir = encryptedURL.deletingLastPathComponent()
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        excludeFromBackup(dir)
+        excludeFromBackupIfNeeded(dir)
         do {
             try sealed.write(to: encryptedURL, options: [.atomic, .completeFileProtection])
-            excludeFromBackup(encryptedURL)
+            excludeFromBackupIfNeeded(encryptedURL)
             return true
         } catch {
             return false
@@ -261,8 +261,14 @@ enum ChatEncryptedFileStore {
         try? fileManager.removeItem(at: url)
     }
 
-    private static func excludeFromBackup(_ url: URL) {
+    /// Sets `isExcludedFromBackup` only when the item is not already excluded.
+    /// Atomic writes can replace `chat_history_v1.enc`, so the flag is re-checked after each save.
+    static func excludeFromBackupIfNeeded(_ url: URL) {
         var mutable = url
+        mutable.removeAllCachedResourceValues()
+        if (try? mutable.resourceValues(forKeys: [.isExcludedFromBackupKey]))?.isExcludedFromBackup == true {
+            return
+        }
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try? mutable.setResourceValues(values)

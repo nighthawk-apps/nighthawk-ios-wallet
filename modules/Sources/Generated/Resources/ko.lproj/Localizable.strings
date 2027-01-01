@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "정보";
 "nighthawk.about.message" = "Nighthawk는 비공개 전송, 암호화된 채팅, DAO를 위한 프라이버시 중심 지갑입니다.\n\n열쇠는 당신이 갖습니다. 지갑을 만들 때 복구 문구를 백업하세요.\n\n비공개 전송과 토큰, 암호화된 채널과 쪽지, 그리고 DAO 도구. 동기화와 채팅은 기본적으로 Nym을 지나며, Tor는 설정에서 켤 수 있습니다. 앱은 텔레메트리를 수집하지 않습니다.";
 "nighthawk.about.viewSource" = "소스 보기";
+"nighthawk.about.legalHeader" = "법적 고지";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet은 자유 소프트웨어입니다. 이용에 따른 책임은 사용자 본인에게 있습니다. MIT 라이선스와 nighthawkwallet.com의 약관이 적용됩니다.";
 
 // MARK: - Licenses Screen
 

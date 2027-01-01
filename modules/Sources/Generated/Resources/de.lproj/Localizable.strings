@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "Über";
 "nighthawk.about.message" = "Nighthawk ist eine datenschutzorientierte Wallet für private Überweisungen, verschlüsselten Chat und DAOs.\n\nDie Schlüssel bleiben bei dir. Sichere deine Wiederherstellungsphrase, wenn du eine Wallet erstellst.\n\nPrivate Überweisungen und Token, verschlüsselte Kanäle und Direktnachrichten, und DAO-Werkzeuge. Synchronisierung und Chat laufen standardmäßig über Nym, Tor ist in den Einstellungen verfügbar. Die App erhebt keine Telemetrie.";
 "nighthawk.about.viewSource" = "Quelltext anzeigen";
+"nighthawk.about.legalHeader" = "Rechtliches";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet ist freie Software. Nutzung auf eigenes Risiko. Es gelten die MIT-Lizenz und die Bedingungen auf nighthawkwallet.com.";
 
 // MARK: - Licenses Screen
 

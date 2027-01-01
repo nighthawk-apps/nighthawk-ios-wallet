@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "Acerca de";
 "nighthawk.about.message" = "Nighthawk es una cartera centrada en la privacidad, para transferencias privadas, chat cifrado y DAOs.\n\nLas claves las tienes tú. Guarda tu frase de recuperación al crear la cartera.\n\nTransferencias y tokens privados, canales cifrados y mensajes directos, y herramientas DAO. La sincronización y el chat van por Nym de forma predeterminada, y Tor está disponible en Ajustes. La aplicación no recoge telemetría.";
 "nighthawk.about.viewSource" = "Ver el código fuente";
+"nighthawk.about.legalHeader" = "Legal";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet es software libre. Úsalo bajo tu propia responsabilidad. Se aplican la licencia MIT y los términos de nighthawkwallet.com.";
 
 // MARK: - Licenses Screen
 

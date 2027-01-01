@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "Over";
 "nighthawk.about.message" = "Nighthawk is een op privacy gerichte wallet voor privéoverboekingen, versleutelde chat en DAO's.\n\nJij houdt de sleutels. Maak een back-up van je herstelzin wanneer je een wallet aanmaakt.\n\nPrivéoverboekingen en tokens, versleutelde kanalen en directe berichten, en DAO-hulpmiddelen. Synchronisatie en chat gaan standaard via Nym, met Tor beschikbaar in Instellingen. De app verzamelt geen telemetrie.";
 "nighthawk.about.viewSource" = "Broncode bekijken";
+"nighthawk.about.legalHeader" = "Juridisch";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet is vrije software. Gebruik op eigen risico. De MIT-licentie en de voorwaarden op nighthawkwallet.com zijn van toepassing.";
 
 // MARK: - Licenses Screen
 

@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "關於";
 "nighthawk.about.message" = "Nighthawk 是注重隱私的錢包，用於私下轉帳、加密聊天與 DAO。\n\n金鑰由你持有。建立錢包時請備份恢復短語。\n\n私下轉帳與代幣、加密頻道與私訊，以及 DAO 工具。同步與聊天預設經由 Nym，也可在設定中改用 Tor。應用程式不收集遙測資料。";
 "nighthawk.about.viewSource" = "檢視原始碼";
+"nighthawk.about.legalHeader" = "法律資訊";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet 是自由軟體。使用風險自負。適用 MIT 授權條款與 nighthawkwallet.com 上的條款。";
 
 // MARK: - Licenses Screen
 
@@ -282,7 +284,7 @@
 "nighthawk.settingsTab.advanced.appIcon.default" = "預設";
 "nighthawk.settingsTab.advanced.appIcon.retro" = "復古";
 "nighthawk.settingsTab.display.theme.title" = "主題";
-"nighthawk.settingsTab.display.defaultHomeTab.title" = "启动标签页";
+"nighthawk.settingsTab.display.defaultHomeTab.title" = "啟動標籤頁";
 "nighthawk.settingsTab.display.defaultHomeTab.chat" = "聊天";
 "nighthawk.settingsTab.display.defaultHomeTab.wallet" = "錢包";
 "nighthawk.settingsTab.display.theme.default" = "系統";
@@ -291,7 +293,7 @@
 "nighthawk.settingsTab.display.theme.midnight" = "午夜";
 "nighthawk.settingsTab.display.theme.midnightDetail" = "更深的底色，紫羅蘭點綴。";
 "nighthawk.settingsTab.display.theme.paper" = "紙張";
-"nighthawk.settingsTab.display.theme.cyberpunk" = "Cyberpunk";
+"nighthawk.settingsTab.display.theme.cyberpunk" = "賽博龐克";
 "nighthawk.settingsTab.display.theme.cyberpunkDetail" = "黑板上的霓虹粉筆。";
 "nighthawk.settingsTab.display.theme.paperDetail" = "紙上的彩色鉛筆。";
 "nighthawk.chat.peers" = "對等節點";
@@ -625,7 +627,7 @@
 "nighthawk.walletTab.addresses.receiveAddress" = "用於接收資金的 DarkFi 地址";
 "nighthawk.settingsTab.displayTitle" = "顯示";
 "nighthawk.settingsTab.displaySubtitle" = "主題與法幣";
-"nighthawk.settingsTab.display.theme.defaultDetail" = "深色模式為 Cyberpunk，淺色模式為 Paper。";
+"nighthawk.settingsTab.display.theme.defaultDetail" = "深色模式為賽博龐克，淺色模式為紙張。";
 "nighthawk.chat.menuPublicKey" = "公鑰";
 "nighthawk.receive.copyAddress" = "複製 DarkFi 地址";
 "nighthawk.daoHub.aboutDao" = "關於此 DAO";

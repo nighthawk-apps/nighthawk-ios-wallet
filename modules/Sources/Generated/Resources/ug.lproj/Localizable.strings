@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "About";
 "nighthawk.about.message" = "Nighthawk شەخسىي يۆتكەش، مەخپىيلەشتۈرۈلگەن پاراڭ ۋە DAO ئۈچۈن مەخپىيەتكە ئەھمىيەت بېرىدىغان ھەميان.\n\nئاچقۇچلار سىزدە. ھەميان قۇرغاندا ئەسلىگە كەلتۈرۈش جۈملىسىنى زاپاسلاڭ.\n\nشەخسىي يۆتكەش ۋە توكن، مەخپىي قانال ۋە بىۋاسىتە ئۇچۇر، ھەمدە DAO قوراللىرى. ماسقەدەملەش ۋە پاراڭ كۆڭۈلدىكى ھالەتتە Nym ئارقىلىق ئۆتىدۇ، Tor تەڭشەكتە بار. ئەپ تېلېمېتىرىيە يىغمايدۇ.";
 "nighthawk.about.viewSource" = "View Source";
+"nighthawk.about.legalHeader" = "قانۇن";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet ئەركىن يۇمشاق دېتال. ئۆز خەۋپىڭىز بىلەن ئىشلىتىڭ. MIT ئىجازەتنامىسى ۋە nighthawkwallet.com دىكى شەرتلەر قوللىنىلىدۇ.";
 
 // MARK: - Licenses Screen
 

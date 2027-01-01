@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "About";
 "nighthawk.about.message" = "Nighthawk คือกระเป๋าที่เน้นความเป็นส่วนตัว สำหรับการโอนส่วนตัว แชตที่เข้ารหัส และ DAO\n\nคุณถือกุญแจไว้ สำรองวลีกู้คืนเมื่อสร้างกระเป๋า\n\nการโอนและโทเคนส่วนตัว ช่องที่เข้ารหัสและข้อความตรง และเครื่องมือ DAO การซิงค์และแชตไปผ่าน Nym โดยค่าเริ่มต้น และ Tor อยู่ในตั้งค่า แอปไม่เก็บข้อมูลเทเลเมทรี";
 "nighthawk.about.viewSource" = "View Source";
+"nighthawk.about.legalHeader" = "กฎหมาย";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet เป็นซอฟต์แวร์เสรี ใช้งานโดยยอมรับความเสี่ยงเอง ใบอนุญาต MIT และข้อกำหนดบน nighthawkwallet.com มีผลบังคับใช้";
 
 // MARK: - Licenses Screen
 

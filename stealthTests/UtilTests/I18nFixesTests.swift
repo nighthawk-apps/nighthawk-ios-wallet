@@ -181,6 +181,73 @@ final class I18nFixesTests: XCTestCase {
         }
     }
 
+    func testAboutLegalCopyExistsInEveryLocale() throws {
+        let englishHeader = try stringsValue(locale: "en", key: "nighthawk.about.legalHeader")
+        let englishInfo = try stringsValue(locale: "en", key: "nighthawk.about.legalInfo")
+        XCTAssertEqual(englishHeader, "Legal")
+        XCTAssertEqual(
+            englishInfo,
+            "Nighthawk Wallet is free software. Use at your own risk. The MIT license and the terms on nighthawkwallet.com apply."
+        )
+        XCTAssertEqual(L10n.Nighthawk.About.legalHeader, englishHeader)
+        XCTAssertEqual(L10n.Nighthawk.About.legalInfo, englishInfo)
+
+        for locale in try localeCodes() {
+            let header = try stringsValue(locale: locale, key: "nighthawk.about.legalHeader")
+            let info = try stringsValue(locale: locale, key: "nighthawk.about.legalInfo")
+            XCTAssertFalse(header.isEmpty, "\(locale) missing legal header")
+            XCTAssertFalse(info.isEmpty, "\(locale) missing legal info")
+            XCTAssertTrue(info.contains("Nighthawk Wallet"), "\(locale) dropped the product name: \(info)")
+            XCTAssertTrue(info.contains("MIT"), "\(locale) dropped the MIT license: \(info)")
+            XCTAssertTrue(info.contains("nighthawkwallet.com"), "\(locale) dropped the terms host: \(info)")
+            XCTAssertEqual(formatSpecifiers(in: header), [], "\(locale) legal header gained a format specifier")
+            XCTAssertEqual(formatSpecifiers(in: info), [], "\(locale) legal info gained a format specifier")
+        }
+
+        let aboutView = try String(
+            contentsOf: repoRoot().appendingPathComponent(
+                "modules/Sources/Features/Home/NighthawkSettings/About/AboutView.swift"
+            ),
+            encoding: .utf8
+        )
+        XCTAssertTrue(aboutView.contains("L10n.Nighthawk.About.legalHeader"), aboutView)
+        XCTAssertTrue(aboutView.contains("L10n.Nighthawk.About.legalInfo"), aboutView)
+    }
+
+    func testZhHantHasNoSimplifiedChineseLeftovers() throws {
+        let url = repoRoot()
+            .appendingPathComponent("modules/Sources/Generated/Resources/zh-Hant.lproj/Localizable.strings")
+        let text = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertEqual(
+            try stringsValue(locale: "zh-Hant", key: "nighthawk.settingsTab.display.defaultHomeTab.title"),
+            "啟動標籤頁"
+        )
+        XCTAssertEqual(
+            try stringsValue(locale: "zh-Hant", key: "nighthawk.settingsTab.display.theme.cyberpunk"),
+            "賽博龐克"
+        )
+        XCTAssertFalse(text.contains("启动标签页"), "zh-Hant still has the Simplified start-tab title")
+        XCTAssertFalse(text.contains("Cyberpunk"), "zh-Hant still has the untranslated Cyberpunk theme name")
+
+        let simplified = Set(
+            [
+                "国开关门问间闻东车长马鸟鱼龙风飞云电气头买卖书见说话请谁语认让议记许设访证评识诉词译试诗诚话该详误说诸读课调谈谊谋谎谓谜谢谣谦谨谱与无为从个们来时会对发经现动启标签页钥软预网络讯视频质据户录档忆体复杂单双条务实际应当将并么",
+                "这过还进选连运达边远适迟遗邮邻郑释针钟钢钱铁银错键镜闪闭闲闹队阳阴阵阶陆陈险随隐难静顶项顺须顾顿领题颜额飘饭饮饱馆驱验骑骗鲜鸡鸣鸭鹅鹤黄齐齿龄龟"
+            ].joined()
+        )
+        var leftovers: [String] = []
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            let raw = String(line)
+            guard raw.contains("\" = \"") else { continue }
+            let value = raw.split(separator: "\" = \"", maxSplits: 1).last.map(String.init) ?? ""
+            let hits = value.filter { simplified.contains($0) }
+            if !hits.isEmpty {
+                leftovers.append("\(raw) [\(hits)]")
+            }
+        }
+        XCTAssertTrue(leftovers.isEmpty, "zh-Hant Simplified leftovers:\n\(leftovers.joined(separator: "\n"))")
+    }
+
     /// These assertions fail on the unfixed sources, which still embed English.
     func testFlaggedSourcesNoLongerHardcodeEnglish() throws {
         let root = repoRoot()

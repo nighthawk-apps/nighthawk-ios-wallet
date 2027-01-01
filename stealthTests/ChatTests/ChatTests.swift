@@ -1700,6 +1700,77 @@ final class ChatReadMarkTests: XCTestCase {
         XCTAssertTrue(loaded.readMarks.isEmpty)
     }
 
+    func testChatHistoryFileIsExcludedFromBackupWithoutRewritingTheFlag() throws {
+        ChatHistoryStore.save(
+            channels: ["#dev": [message("a", at: 10)]],
+            dms: [:],
+            readMarks: [:]
+        )
+        ChatEncryptedFileStore.diskQueue.sync {}
+
+        let file = try historyFileURL()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+        XCTAssertEqual(try isExcludedFromBackup(file), true)
+
+        ChatHistoryStore.save(
+            channels: ["#dev": [message("a", at: 10), message("b", at: 20)]],
+            dms: [:],
+            readMarks: [:]
+        )
+        ChatEncryptedFileStore.diskQueue.sync {}
+        XCTAssertEqual(try isExcludedFromBackup(file), true)
+
+        var cleared = file
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = false
+        try cleared.setResourceValues(values)
+        XCTAssertEqual(try isExcludedFromBackup(file), false)
+
+        ChatEncryptedFileStore.excludeFromBackupIfNeeded(file)
+        XCTAssertEqual(try isExcludedFromBackup(file), true)
+        ChatEncryptedFileStore.excludeFromBackupIfNeeded(file)
+        XCTAssertEqual(try isExcludedFromBackup(file), true)
+    }
+
+    func testBackupExclusionSkipsTheWriteWhenTheFlagIsAlreadySet() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let store = try String(
+            contentsOf: root.appendingPathComponent(
+                "modules/Sources/Features/Home/Chat/ChatEncryptedFileStore.swift"
+            ),
+            encoding: .utf8
+        )
+        XCTAssertTrue(store.contains("excludeFromBackupIfNeeded"), store)
+        XCTAssertTrue(store.contains("isExcludedFromBackupKey"), store)
+        XCTAssertTrue(store.contains("removeAllCachedResourceValues"), store)
+        XCTAssertFalse(store.contains("private static func excludeFromBackup(_ url: URL)"), store)
+
+        let history = try String(
+            contentsOf: root.appendingPathComponent(
+                "modules/Sources/Features/Home/Chat/ChatHistoryStore.swift"
+            ),
+            encoding: .utf8
+        )
+        XCTAssertTrue(history.contains("excludeFromBackupIfNeeded"), history)
+        XCTAssertFalse(history.contains("values.isExcludedFromBackup = true"), history)
+    }
+
+    private func historyFileURL() throws -> URL {
+        let base = try XCTUnwrap(
+            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        )
+        return base.appendingPathComponent("nighthawk-chat/chat_history_v1.enc")
+    }
+
+    private func isExcludedFromBackup(_ url: URL) throws -> Bool {
+        var fresh = url
+        fresh.removeAllCachedResourceValues()
+        return try fresh.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup ?? false
+    }
+
     // MARK: - UnifOMR v4 Chat Wallet Frames
 
     func testDmContactSupportsWalletFramesGate() {

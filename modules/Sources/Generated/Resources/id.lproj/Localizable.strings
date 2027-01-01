@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "Tentang";
 "nighthawk.about.message" = "Nighthawk adalah dompet yang mengutamakan privasi, untuk transfer privat, obrolan terenkripsi, dan DAO.\n\nKunci ada pada Anda. Cadangkan frasa pemulihan saat membuat dompet.\n\nTransfer dan token privat, kanal terenkripsi dan pesan langsung, serta alat DAO. Sinkronisasi dan obrolan lewat Nym secara bawaan, dengan Tor di Pengaturan. Aplikasi tidak mengumpulkan telemetri.";
 "nighthawk.about.viewSource" = "Lihat Sumber";
+"nighthawk.about.legalHeader" = "Legal";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet adalah perangkat lunak bebas. Penggunaan atas risiko Anda sendiri. Lisensi MIT dan ketentuan di nighthawkwallet.com berlaku.";
 
 // MARK: - Licenses Screen
 

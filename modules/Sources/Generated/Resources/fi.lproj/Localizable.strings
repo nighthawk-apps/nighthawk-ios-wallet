@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "About";
 "nighthawk.about.message" = "Nighthawk on yksityisyyteen keskittyvä lompakko yksityisiin siirtoihin, salattuun chattiin ja DAO:ihin.\n\nAvaimet ovat sinulla. Varmuuskopioi palautuslause, kun luot lompakon.\n\nYksityiset siirrot ja tokenit, salatut kanavat ja suorat viestit sekä DAO-työkalut. Synkronointi ja chatti kulkevat oletuksena Nymin kautta, ja Tor on asetuksissa. Sovellus ei kerää telemetriaa.";
 "nighthawk.about.viewSource" = "View Source";
+"nighthawk.about.legalHeader" = "Oikeudelliset tiedot";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet on vapaa ohjelmisto. Käyttö omalla vastuulla. MIT-lisenssi ja nighthawkwallet.com-sivuston ehdot ovat voimassa.";
 
 // MARK: - Licenses Screen
 

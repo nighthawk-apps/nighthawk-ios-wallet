@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "About";
 "nighthawk.about.message" = "Nighthawk نجی منتقلی، مرموز گفتگو اور DAO کے لیے رازداری پر مرکوز والیٹ ہے۔\n\nچابیاں آپ کے پاس رہتی ہیں۔ والیٹ بناتے وقت بازیافت کے فقرے کا بیک اپ لیں۔\n\nنجی منتقلی اور ٹوکن، مرموز چینل اور براہ راست پیغامات، اور DAO کے اوزار۔ ہم آہنگی اور گفتگو پہلے سے Nym سے گزرتی ہے، Tor ترتیبات میں موجود ہے۔ ایپ ٹیلی میٹری جمع نہیں کرتی۔";
 "nighthawk.about.viewSource" = "View Source";
+"nighthawk.about.legalHeader" = "قانونی";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet آزاد سافٹ ویئر ہے۔ اپنے خطرے پر استعمال کریں۔ MIT لائسنس اور nighthawkwallet.com کی شرائط لاگو ہوتی ہیں۔";
 
 // MARK: - Licenses Screen
 

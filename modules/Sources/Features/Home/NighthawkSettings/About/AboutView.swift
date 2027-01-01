@@ -55,6 +55,17 @@ public struct AboutView: View {
                     licenseRow(name: "libsecp256k1", license: "MIT")
                 }
                 .padding(.top, 8)
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(L10n.Nighthawk.About.legalHeader)
+                        .subtitleMedium(color: Asset.Colors.Nighthawk.textHeader.color)
+
+                    Text(L10n.Nighthawk.About.legalInfo)
+                        .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
+                        .multilineTextAlignment(.leading)
+                        .lineSpacing(6)
+                }
+                .padding(.top, 8)
             }
             .padding(.top, 8)
             .padding(.bottom, 25)

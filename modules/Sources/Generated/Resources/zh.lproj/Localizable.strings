@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "关于";
 "nighthawk.about.message" = "Nighthawk 是注重隐私的钱包，用于私下转账、加密聊天和 DAO。\n\n密钥由你持有。创建钱包时请备份恢复短语。\n\n私下转账与代币、加密频道与私信，以及 DAO 工具。同步和聊天默认经由 Nym，也可在设置中改用 Tor。应用不收集遥测数据。";
 "nighthawk.about.viewSource" = "查看源代码";
+"nighthawk.about.legalHeader" = "法律信息";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet 是自由软件。使用风险自负。适用 MIT 许可证和 nighthawkwallet.com 上的条款。";
 
 // MARK: - Licenses Screen
 

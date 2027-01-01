@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "About";
 "nighthawk.about.message" = "Nighthawk er en privatlivsfokuseret tegnebog til private overførsler, krypteret chat og DAO'er.\n\nDu har nøglerne. Tag backup af din gendannelsessætning, når du opretter en tegnebog.\n\nPrivate overførsler og tokens, krypterede kanaler og direkte beskeder og DAO-værktøjer. Synkronisering og chat går gennem Nym som standard, og Tor findes under Indstillinger. Appen indsamler ikke telemetri.";
 "nighthawk.about.viewSource" = "View Source";
+"nighthawk.about.legalHeader" = "Juridisk";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet er fri software. Brug på eget ansvar. MIT-licensen og vilkårene på nighthawkwallet.com gælder.";
 
 // MARK: - Licenses Screen
 

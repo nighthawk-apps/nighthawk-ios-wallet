@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "About";
 "nighthawk.about.message" = "Nighthawk er veski með áherslu á friðhelgi fyrir einkafærslur, dulritað spjall og DAO.\n\nÞú heldur lyklunum. Taktu afrit af endurheimtarsetningunni þegar þú stofnar veski.\n\nEinkafærslur og tókar, dulritaðar rásir og bein skilaboð, og DAO-verkfæri. Samstilling og spjall fara sjálfgefið um Nym, og Tor er í stillingum. Forritið safnar ekki fjarmælingum.";
 "nighthawk.about.viewSource" = "View Source";
+"nighthawk.about.legalHeader" = "Lagalegt";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet er frjáls hugbúnaður. Notkun á eigin ábyrgð. MIT-leyfið og skilmálarnir á nighthawkwallet.com gilda.";
 
 // MARK: - Licenses Screen
 

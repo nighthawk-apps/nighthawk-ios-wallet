@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "概要";
 "nighthawk.about.message" = "Nighthawk は、プライベートな送金、暗号化チャット、DAO のための、プライバシーを軸にしたウォレットです。\n\n鍵はあなたが持ちます。ウォレットを作るときに、リカバリーフレーズをバックアップしてください。\n\nプライベートな送金とトークン、暗号化されたチャンネルとダイレクトメッセージ、そして DAO の道具。同期とチャットは既定で Nym を通り、Tor は設定から使えます。アプリはテレメトリを集めません。";
 "nighthawk.about.viewSource" = "ソースを見る";
+"nighthawk.about.legalHeader" = "法的情報";
+"nighthawk.about.legalInfo" = "Nighthawk Walletはフリーソフトウェアです。ご利用は自己責任です。MITライセンスとnighthawkwallet.comの規約が適用されます。";
 
 // MARK: - Licenses Screen
 

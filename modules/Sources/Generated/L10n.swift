@@ -44,6 +44,10 @@ public enum L10n {
   }
   public enum Nighthawk {
     public enum About {
+      /// Legal
+      public static let legalHeader = L10n.tr("Localizable", "nighthawk.about.legalHeader", fallback: "Legal")
+      /// Nighthawk Wallet is free software. Use at your own risk. The MIT license and the terms on nighthawkwallet.com apply.
+      public static let legalInfo = L10n.tr("Localizable", "nighthawk.about.legalInfo", fallback: "Nighthawk Wallet is free software. Use at your own risk. The MIT license and the terms on nighthawkwallet.com apply.")
       /// Nighthawk is a privacy-focused wallet for private transfers, encrypted chat, and DAOs.
       /// 
       /// You hold the keys. Back up your recovery phrase when you create a wallet.

@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "परिचय";
 "nighthawk.about.message" = "Nighthawk निजी ट्रांसफ़र, एन्क्रिप्टेड चैट और DAO के लिए गोपनीयता-केंद्रित वॉलेट है।\n\nकुंजियाँ आपके पास रहती हैं। वॉलेट बनाते समय अपनी रिकवरी वाक्यांश का बैकअप लें।\n\nनिजी ट्रांसफ़र और टोकन, एन्क्रिप्टेड चैनल और सीधे संदेश, और DAO उपकरण। सिंक और चैट डिफ़ॉल्ट रूप से Nym से जाते हैं, Tor सेटिंग में उपलब्ध है। ऐप टेलीमेट्री नहीं जुटाता।";
 "nighthawk.about.viewSource" = "स्रोत कोड देखें";
+"nighthawk.about.legalHeader" = "कानूनी";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet मुक्त सॉफ़्टवेयर है। इस्तेमाल अपने जोखिम पर करें। MIT लाइसेंस और nighthawkwallet.com की शर्तें लागू होती हैं।";
 
 // MARK: - Licenses Screen
 

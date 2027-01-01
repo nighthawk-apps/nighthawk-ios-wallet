@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "About";
 "nighthawk.about.message" = "Nighthawk ಖಾಸಗಿ ವರ್ಗಾವಣೆ, ಎನ್‌ಕ್ರಿಪ್ಟ್ ಚಾಟ್ ಮತ್ತು DAO ಗಳಿಗೆ ಗೌಪ್ಯತೆ ಕೇಂದ್ರಿತ ವಾಲೆಟ್.\n\nಕೀಲಿಗಳು ನಿಮ್ಮ ಬಳಿ ಇರುತ್ತವೆ. ವಾಲೆಟ್ ರಚಿಸುವಾಗ ಮರುಪಡೆಯುವ ವಾಕ್ಯವನ್ನು ಬ್ಯಾಕಪ್ ಮಾಡಿ.\n\nಖಾಸಗಿ ವರ್ಗಾವಣೆಗಳು ಮತ್ತು ಟೋಕನ್‌ಗಳು, ಎನ್‌ಕ್ರಿಪ್ಟ್ ಚಾನೆಲ್‌ಗಳು ಮತ್ತು ನೇರ ಸಂದೇಶಗಳು, ಹಾಗೂ DAO ಸಾಧನಗಳು. ಸಿಂಕ್ ಮತ್ತು ಚಾಟ್ ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ Nym ಮೂಲಕ ಹೋಗುತ್ತವೆ, Tor ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ಟೆಲಿಮೆಟ್ರಿ ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ.";
 "nighthawk.about.viewSource" = "View Source";
+"nighthawk.about.legalHeader" = "ಕಾನೂನು";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet ಉಚಿತ ತಂತ್ರಾಂಶ. ನಿಮ್ಮ ಸ್ವಂತ ಅಪಾಯದಲ್ಲಿ ಬಳಸಿ. MIT ಪರವಾನಗಿ ಮತ್ತು nighthawkwallet.com ನಿಯಮಗಳು ಅನ್ವಯಿಸುತ್ತವೆ.";
 
 // MARK: - Licenses Screen
 

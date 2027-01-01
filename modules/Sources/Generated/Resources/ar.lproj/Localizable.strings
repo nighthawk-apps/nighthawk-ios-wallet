@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "حول";
 "nighthawk.about.message" = "Nighthawk محفظة تركز على الخصوصية، للتحويلات الخاصة والدردشة المشفّرة والمنظمات المستقلة.\n\nالمفاتيح بيدك. انسخ عبارة الاسترداد احتياطيًا عند إنشاء المحفظة.\n\nتحويلات ورموز خاصة، وقنوات مشفّرة ورسائل مباشرة، وأدوات المنظمات المستقلة. تمر المزامنة والدردشة عبر Nym افتراضيًا، وTor متاح في الإعدادات. التطبيق لا يجمع بيانات تتبّع.";
 "nighthawk.about.viewSource" = "عرض المصدر";
+"nighthawk.about.legalHeader" = "قانوني";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet برنامج حر. استخدمه على مسؤوليتك. تسري رخصة MIT والشروط المنشورة على nighthawkwallet.com.";
 
 // MARK: - Licenses Screen
 

@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "About";
 "nighthawk.about.message" = "Nighthawk הוא ארנק ששם את הפרטיות במרכז, להעברות פרטיות, לצ׳אט מוצפן ולארגוני DAO.\n\nהמפתחות אצלך. גבה את משפט השחזור כשאתה יוצר ארנק.\n\nהעברות ואסימונים פרטיים, ערוצים מוצפנים והודעות ישירות, וכלי DAO. הסנכרון והצ׳אט עוברים דרך Nym כברירת מחדל, ו-Tor זמין בהגדרות. היישום אינו אוסף טלמטריה.";
 "nighthawk.about.viewSource" = "View Source";
+"nighthawk.about.legalHeader" = "משפטי";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet היא תוכנה חופשית. השימוש באחריותך. חלים רישיון MIT והתנאים באתר nighthawkwallet.com.";
 
 // MARK: - Licenses Screen
 

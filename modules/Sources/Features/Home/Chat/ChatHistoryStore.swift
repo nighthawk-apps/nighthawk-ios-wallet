@@ -32,9 +32,7 @@ public enum ChatHistoryStore {
             ?? FileManager.default.temporaryDirectory
         var dir = base.appendingPathComponent("nighthawk-chat", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try? dir.setResourceValues(values)
+        ChatEncryptedFileStore.excludeFromBackupIfNeeded(dir)
         return dir
     }
 

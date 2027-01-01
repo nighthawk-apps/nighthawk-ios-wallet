@@ -27,6 +27,8 @@
 "nighthawk.about.title" = "About";
 "nighthawk.about.message" = "Nighthawk е портфейл с акцент върху поверителността за частни преводи, шифрован чат и DAO.\n\nКлючовете са при вас. Запазете фразата за възстановяване, когато създавате портфейл.\n\nЧастни преводи и токени, шифровани канали и директни съобщения, и инструменти за DAO. Синхронизацията и чатът минават през Nym по подразбиране, а Tor е в Настройки. Приложението не събира телеметрия.";
 "nighthawk.about.viewSource" = "View Source";
+"nighthawk.about.legalHeader" = "Правна информация";
+"nighthawk.about.legalInfo" = "Nighthawk Wallet е свободен софтуер. Използвайте на собствен риск. Прилагат се лицензът MIT и условията на nighthawkwallet.com.";
 
 // MARK: - Licenses Screen
 
