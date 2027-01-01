@@ -969,8 +969,8 @@
 "nighthawk.chat.transportSessionDirect" = "ప్రత్యక్ష సెషన్";
 "nighthawk.chat.transportMesh" = "మెష్";
 "nighthawk.transferTab.addMemo.replyTo" = "సమాధానం: %@";
-"nighthawk.settingsTab.display.appearance.title" = "Appearance";
+"nighthawk.settingsTab.display.appearance.title" = "రూపం";
 "nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "లైట్";
-"nighthawk.settingsTab.display.appearance.system" = "Default";
+"nighthawk.settingsTab.display.appearance.system" = "సిస్టమ్";
 "nighthawk.walletTab.testnetBadge" = "టెస్ట్‌నెట్";

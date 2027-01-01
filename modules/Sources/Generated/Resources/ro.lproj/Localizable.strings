@@ -969,8 +969,8 @@
 "nighthawk.chat.transportSessionDirect" = "sesiune directă";
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Răspunde la: %@";
-"nighthawk.settingsTab.display.appearance.title" = "Appearance";
+"nighthawk.settingsTab.display.appearance.title" = "Aspect";
 "nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "Luminos";
-"nighthawk.settingsTab.display.appearance.system" = "Default";
+"nighthawk.settingsTab.display.appearance.system" = "Sistem";
 "nighthawk.walletTab.testnetBadge" = "Rețea de test";

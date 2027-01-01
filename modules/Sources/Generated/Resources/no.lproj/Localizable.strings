@@ -969,8 +969,8 @@
 "nighthawk.chat.transportSessionDirect" = "økt direkte";
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Svar til: %@";
-"nighthawk.settingsTab.display.appearance.title" = "Appearance";
+"nighthawk.settingsTab.display.appearance.title" = "Utseende";
 "nighthawk.settingsTab.display.appearance.dark" = "Stealth";
-"nighthawk.settingsTab.display.appearance.light" = "Light";
-"nighthawk.settingsTab.display.appearance.system" = "Default";
+"nighthawk.settingsTab.display.appearance.light" = "Lys";
+"nighthawk.settingsTab.display.appearance.system" = "System";
 "nighthawk.walletTab.testnetBadge" = "Testnett";

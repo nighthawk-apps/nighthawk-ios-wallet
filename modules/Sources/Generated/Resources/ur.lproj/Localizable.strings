@@ -969,8 +969,8 @@
 "nighthawk.chat.transportSessionDirect" = "براہ راست سیشن";
 "nighthawk.chat.transportMesh" = "میش";
 "nighthawk.transferTab.addMemo.replyTo" = "جواب دیں: %@";
-"nighthawk.settingsTab.display.appearance.title" = "Appearance";
+"nighthawk.settingsTab.display.appearance.title" = "ظاہری شکل";
 "nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "روشن";
-"nighthawk.settingsTab.display.appearance.system" = "Default";
+"nighthawk.settingsTab.display.appearance.system" = "سسٹم";
 "nighthawk.walletTab.testnetBadge" = "ٹیسٹ نیٹ";

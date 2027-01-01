@@ -969,8 +969,8 @@
 "nighthawk.chat.transportSessionDirect" = "সরাসরি সেশন";
 "nighthawk.chat.transportMesh" = "মেশ";
 "nighthawk.transferTab.addMemo.replyTo" = "উত্তর দিন: %@";
-"nighthawk.settingsTab.display.appearance.title" = "Appearance";
+"nighthawk.settingsTab.display.appearance.title" = "রূপ";
 "nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "লাইট";
-"nighthawk.settingsTab.display.appearance.system" = "Default";
+"nighthawk.settingsTab.display.appearance.system" = "সিস্টেম";
 "nighthawk.walletTab.testnetBadge" = "টেস্টনেট";

@@ -969,8 +969,8 @@
 "nighthawk.chat.transportSessionDirect" = "הפעלה ישירה";
 "nighthawk.chat.transportMesh" = "רשת mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "להשיב אל: %@";
-"nighthawk.settingsTab.display.appearance.title" = "Appearance";
+"nighthawk.settingsTab.display.appearance.title" = "מראה";
 "nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "בהיר";
-"nighthawk.settingsTab.display.appearance.system" = "Default";
+"nighthawk.settingsTab.display.appearance.system" = "מערכת";
 "nighthawk.walletTab.testnetBadge" = "רשת בדיקות";

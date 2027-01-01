@@ -969,8 +969,8 @@
 "nighthawk.chat.transportSessionDirect" = "เซสชันตรง";
 "nighthawk.chat.transportMesh" = "เมช";
 "nighthawk.transferTab.addMemo.replyTo" = "ตอบกลับถึง: %@";
-"nighthawk.settingsTab.display.appearance.title" = "Appearance";
+"nighthawk.settingsTab.display.appearance.title" = "รูปลักษณ์";
 "nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "สว่าง";
-"nighthawk.settingsTab.display.appearance.system" = "Default";
+"nighthawk.settingsTab.display.appearance.system" = "ระบบ";
 "nighthawk.walletTab.testnetBadge" = "เทสเน็ต";

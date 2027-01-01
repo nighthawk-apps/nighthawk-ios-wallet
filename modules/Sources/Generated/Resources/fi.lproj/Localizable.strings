@@ -969,8 +969,8 @@
 "nighthawk.chat.transportSessionDirect" = "suora istunto";
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Vastaa: %@";
-"nighthawk.settingsTab.display.appearance.title" = "Appearance";
+"nighthawk.settingsTab.display.appearance.title" = "Ulkoasu";
 "nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "Vaalea";
-"nighthawk.settingsTab.display.appearance.system" = "Default";
+"nighthawk.settingsTab.display.appearance.system" = "Järjestelmä";
 "nighthawk.walletTab.testnetBadge" = "Testiverkko";

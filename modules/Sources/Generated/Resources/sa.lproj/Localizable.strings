@@ -969,8 +969,8 @@
 "nighthawk.chat.transportSessionDirect" = "प्रत्यक्षसत्रम्";
 "nighthawk.chat.transportMesh" = "जालम्";
 "nighthawk.transferTab.addMemo.replyTo" = "उत्तरं ददातु: %@";
-"nighthawk.settingsTab.display.appearance.title" = "Appearance";
+"nighthawk.settingsTab.display.appearance.title" = "रूपम्";
 "nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "प्रकाशः";
-"nighthawk.settingsTab.display.appearance.system" = "Default";
+"nighthawk.settingsTab.display.appearance.system" = "तन्त्रम्";
 "nighthawk.walletTab.testnetBadge" = "परीक्षणजालम्";

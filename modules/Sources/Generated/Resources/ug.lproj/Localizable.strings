@@ -969,8 +969,8 @@
 "nighthawk.chat.transportSessionDirect" = "بىۋاسىتە ئەڭگىمە";
 "nighthawk.chat.transportMesh" = "تور";
 "nighthawk.transferTab.addMemo.replyTo" = "جاۋاب: %@";
-"nighthawk.settingsTab.display.appearance.title" = "Appearance";
+"nighthawk.settingsTab.display.appearance.title" = "كۆرۈنۈش";
 "nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "يورۇق";
-"nighthawk.settingsTab.display.appearance.system" = "Default";
+"nighthawk.settingsTab.display.appearance.system" = "سىستېما";
 "nighthawk.walletTab.testnetBadge" = "سىناق تورى";
