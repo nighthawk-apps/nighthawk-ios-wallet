@@ -1733,29 +1733,53 @@ final class ChatReadMarkTests: XCTestCase {
     }
 
     func testBackupExclusionSkipsTheWriteWhenTheFlagIsAlreadySet() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let store = try String(
-            contentsOf: root.appendingPathComponent(
-                "modules/Sources/Features/Home/Chat/ChatEncryptedFileStore.swift"
-            ),
-            encoding: .utf8
-        )
-        XCTAssertTrue(store.contains("excludeFromBackupIfNeeded"), store)
-        XCTAssertTrue(store.contains("isExcludedFromBackupKey"), store)
-        XCTAssertTrue(store.contains("removeAllCachedResourceValues"), store)
-        XCTAssertFalse(store.contains("private static func excludeFromBackup(_ url: URL)"), store)
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("BackupExclusion-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
 
-        let history = try String(
-            contentsOf: root.appendingPathComponent(
-                "modules/Sources/Features/Home/Chat/ChatHistoryStore.swift"
-            ),
-            encoding: .utf8
+        let file = directory.appendingPathComponent("chat_history_v1.enc")
+        try Data("probe".utf8).write(to: file)
+        XCTAssertEqual(try isExcludedFromBackup(file), false)
+
+        ChatEncryptedFileStore.excludeFromBackupIfNeeded(file)
+        XCTAssertEqual(try isExcludedFromBackup(file), true)
+        ChatEncryptedFileStore.excludeFromBackupIfNeeded(file)
+        XCTAssertEqual(try isExcludedFromBackup(file), true)
+
+        var writes = 0
+        func readExcluded(_ url: URL) -> Bool {
+            (try? isExcludedFromBackup(url)) ?? false
+        }
+        func countAndApplyExclusion(_ url: URL) {
+            writes += 1
+            var mutable = url
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? mutable.setResourceValues(values)
+        }
+
+        ChatEncryptedFileStore.excludeFromBackupIfNeeded(
+            file,
+            isAlreadyExcluded: readExcluded,
+            applyExclusion: countAndApplyExclusion
         )
-        XCTAssertTrue(history.contains("excludeFromBackupIfNeeded"), history)
-        XCTAssertFalse(history.contains("values.isExcludedFromBackup = true"), history)
+        XCTAssertEqual(writes, 0)
+        XCTAssertEqual(try isExcludedFromBackup(file), true)
+
+        var cleared = file
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = false
+        try cleared.setResourceValues(values)
+        XCTAssertEqual(try isExcludedFromBackup(file), false)
+
+        ChatEncryptedFileStore.excludeFromBackupIfNeeded(
+            file,
+            isAlreadyExcluded: readExcluded,
+            applyExclusion: countAndApplyExclusion
+        )
+        XCTAssertEqual(writes, 1)
+        XCTAssertEqual(try isExcludedFromBackup(file), true)
     }
 
     private func historyFileURL() throws -> URL {

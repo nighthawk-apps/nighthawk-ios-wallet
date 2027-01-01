@@ -263,12 +263,26 @@ enum ChatEncryptedFileStore {
 
     /// Sets `isExcludedFromBackup` only when the item is not already excluded.
     /// Atomic writes can replace `chat_history_v1.enc`, so the flag is re-checked after each save.
-    static func excludeFromBackupIfNeeded(_ url: URL) {
-        var mutable = url
-        mutable.removeAllCachedResourceValues()
-        if (try? mutable.resourceValues(forKeys: [.isExcludedFromBackupKey]))?.isExcludedFromBackup == true {
+    static func excludeFromBackupIfNeeded(
+        _ url: URL,
+        isAlreadyExcluded: (URL) -> Bool = isExcludedFromBackup(_:),
+        applyExclusion: (URL) -> Void = markExcludedFromBackup(_:)
+    ) {
+        guard !isAlreadyExcluded(url) else {
             return
         }
+        applyExclusion(url)
+    }
+
+    private static func isExcludedFromBackup(_ url: URL) -> Bool {
+        var mutable = url
+        mutable.removeAllCachedResourceValues()
+        return (try? mutable.resourceValues(forKeys: [.isExcludedFromBackupKey]))?
+            .isExcludedFromBackup == true
+    }
+
+    private static func markExcludedFromBackup(_ url: URL) {
+        var mutable = url
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try? mutable.setResourceValues(values)
