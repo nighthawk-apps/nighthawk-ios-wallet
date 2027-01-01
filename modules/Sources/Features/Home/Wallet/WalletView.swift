@@ -269,9 +269,13 @@ private extension WalletView {
                     Image(systemName: "xmark")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                        .frame(width: 28, height: 28)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(L10n.General.close)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("nighthawk.wallet.reorgDismiss")
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
@@ -446,12 +450,14 @@ private extension WalletView {
     ) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
+                .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14, relativeTo: .subheadline))
                 .foregroundColor(
                     enabled
                         ? Asset.Colors.Nighthawk.textHeader.color
                         : Asset.Colors.Nighthawk.textHeader.color.opacity(0.45)
                 )
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
                 .padding(.horizontal, 10)
@@ -501,11 +507,11 @@ private extension WalletView {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(label)
-                        .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13))
+                        .font(.custom(FontFamily.PulpDisplay.medium.name, size: 13, relativeTo: .subheadline))
                         .foregroundColor(Asset.Colors.Nighthawk.textHeader.color)
                         .lineLimit(1)
                     Text(balanceText)
-                        .font(.custom(FontFamily.IbmPlexMono.regular.name, size: 12))
+                        .font(.custom(FontFamily.IbmPlexMono.regular.name, size: 12, relativeTo: .caption))
                         .foregroundColor(Asset.Colors.Nighthawk.peach.color)
                         .lineLimit(1)
                 }

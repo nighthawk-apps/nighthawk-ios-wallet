@@ -18,6 +18,13 @@ import UIKit
 import Utils
 import WalletStorage
 
+/// Empty-channel copy under the message list. The DAG wave already prints sync progress.
+enum ChatSyncIndicator {
+    static func showsEmptyListStatus(messagesAreEmpty: Bool, dagSyncing: Bool) -> Bool {
+        messagesAreEmpty && !dagSyncing
+    }
+}
+
 // MARK: - Messages, Compose Bar & Pay Sheet
 extension ChatView {
     /// Channel or DM catch-up since this connect, including the live DAG poll.
@@ -48,24 +55,27 @@ extension ChatView {
                             .lineLimit(2)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("nighthawk.chat.syncCaption")
                     }
-                    if store.messages.isEmpty {
+                    if ChatSyncIndicator.showsEmptyListStatus(
+                        messagesAreEmpty: store.messages.isEmpty,
+                        dagSyncing: chatDagSyncing
+                    ) {
                         VStack(spacing: 12) {
                             Spacer().frame(height: 60)
                             if store.connectionState.isConnected {
                                 Text(L10n.Nighthawk.Chat.noMessages)
                                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
                                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                            } else if chatDagSyncing {
-                                Text(store.connectionState.label)
-                                    .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
-                                    .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                                    .lineLimit(1)
                             } else {
                                 Text(store.connectionState.label)
                                     .font(.custom(FontFamily.PulpDisplay.regular.name, size: 14))
                                     .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
-                                    .lineLimit(1)
+                                    .lineLimit(2)
+                                    .padding(.vertical, 4)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     } else {
@@ -82,7 +92,8 @@ extension ChatView {
                     }
                 }
                 .padding(.horizontal, 4)
-                .padding(.vertical, 8)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
             }
             .coordinateSpace(.named(ChatListScroll.space))
             .background {

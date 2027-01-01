@@ -137,8 +137,12 @@ public struct ChatSettingsView: View {
                                 Image(systemName: "doc.on.doc")
                                     .font(.system(size: 14))
                                     .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .contentShape(Rectangle())
                             }
                             .accessibilityLabel(L10n.Nighthawk.ContactCard.copyNighthawkId)
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityIdentifier("nighthawk.chatSettings.copyNhid")
                         }
                     }
                 }
