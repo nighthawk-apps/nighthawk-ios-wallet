@@ -2,20 +2,20 @@ import Foundation
 
 /// Reply-to line appended to a payment memo.
 ///
-/// The sender writes the line in the current language. Copy and restore
-/// match every shipped translation, plus the English wire form used by
-/// older builds, so a memo still parses after a language switch or when
-/// the sender used another locale.
+/// The sender always writes the English wire form `Reply to:` so v3.5.01
+/// clients and other locales can parse it. Copy and restore still match
+/// every shipped translation, plus the current locale, so a memo written
+/// by a localized build still yields the reply address.
 public enum ReplyToMemo {
     public static let localizationKey = "nighthawk.transferTab.addMemo.replyTo"
     public static let englishFormat = "Reply to: %@"
 
-    /// Line written into the memo for `address` in the current language.
+    /// Line written into the memo for `address`. Always the English wire form.
     public static func line(for address: String) -> String {
-        L10n.Nighthawk.TransferTab.AddMemo.replyTo(address)
+        fill(englishFormat, address: address)
     }
 
-    /// Suffix written into the memo for `address` in the current language.
+    /// Suffix written into the memo for `address`. Always the English wire form.
     public static func suffix(for address: String) -> String {
         "\n\(line(for: address))"
     }

@@ -84,6 +84,7 @@
 		5DE7AD590E4181DF7CB23FEA /* DarkfiFFIErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F176EB78D402E766EFC51E2 /* DarkfiFFIErrorTests.swift */; };
 		A1B2C3D4E5F61001 /* I18nFixesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61002 /* I18nFixesTests.swift */; };
 		A7C1E904D21B4F6A8E3C9012 /* ReceiveAndSecretUxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C1E904D21B4F6A8E3C9011 /* ReceiveAndSecretUxTests.swift */; };
+		A1B2C3D4E5F61003 /* ReplyToMemoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61004 /* ReplyToMemoTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -125,6 +126,7 @@
 		9E391123283E4CAC0073DD9A /* ImportWalletTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportWalletTests.swift; sourceTree = "<group>"; };
 		9E39112D283F91600073DD9A /* DrkAmountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrkAmountTests.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F61002 /* I18nFixesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = I18nFixesTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F61004 /* ReplyToMemoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyToMemoTests.swift; sourceTree = "<group>"; };
 		9E391131284644580073DD9A /* AppInitializationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInitializationTests.swift; sourceTree = "<group>"; };
 		9E5BF643281FEC9900BA3F17 /* SendTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendTests.swift; sourceTree = "<group>"; };
 		9E612C7829913F3600D09B09 /* SensitiveDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveDataTests.swift; sourceTree = "<group>"; };
@@ -417,6 +419,7 @@
 				9EF8135A27ECC25E0075AF48 /* WalletStorageTests.swift */,
 				9E39112D283F91600073DD9A /* DrkAmountTests.swift */,
 				A1B2C3D4E5F61002 /* I18nFixesTests.swift */,
+				A1B2C3D4E5F61004 /* ReplyToMemoTests.swift */,
 				7C1D5E9A2B3F4A6D8E0F1A3C /* FontTests.swift */,
 			);
 			path = UtilTests;
@@ -685,6 +688,7 @@
 				E77C8D1EF705932F693B086E /* WalletStorageTests.swift in Sources */,
 				86F7B95096967CF756A37ED1 /* DrkAmountTests.swift in Sources */,
 				A1B2C3D4E5F61001 /* I18nFixesTests.swift in Sources */,
+				A1B2C3D4E5F61003 /* ReplyToMemoTests.swift in Sources */,
 				540F9D7F1DE2230EFB947A86 /* ChatTests.swift in Sources */,
 				C4A15EC0A11B4D6E8F902004 /* CallTests.swift in Sources */,
 				C4A15EC0A11B4D6E8F902002 /* SecurityGapTests.swift in Sources */,

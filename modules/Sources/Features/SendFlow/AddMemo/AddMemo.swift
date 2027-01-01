@@ -27,8 +27,8 @@ public struct AddMemo {
         var fullMemo: String {
             isIncludeReplyToChecked ? memo + (replyTo ?? "") : memo
         }
-        /// Current-language reply-to line, plus every other shipped translation
-        /// so a memo saved under another locale still restores.
+        /// English reply-to line, plus every shipped translation so a memo
+        /// saved under another locale still restores.
         static func replyToSuffixes(for address: String) -> [String] {
             ReplyToMemo.suffixes(for: address)
         }

@@ -220,7 +220,7 @@ public struct TransactionDetail {
 
     public init () {}
 
-    /// Address after a reply-to prefix in any shipped language, or English.
+    /// Address after `Reply to:` or any shipped localized reply-to prefix.
     static func replyToAddress(in memo: String) -> String? {
         ReplyToMemo.address(in: memo)
     }
