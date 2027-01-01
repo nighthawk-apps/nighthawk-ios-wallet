@@ -265,7 +265,7 @@ public struct ChatSettingsView: View {
                 action: \.addContactDialog
             )
         ) { dialogStore in
-            addContactSheet(dialogStore)
+            ChatSettingsAddContactSheet(store: dialogStore)
                 .presentationDetents([.large])
         }
         .alert(
@@ -353,60 +353,90 @@ private extension ChatSettingsView {
         }
         .padding(.vertical, 8)
     }
+}
 
-    func addContactSheet(_ dialogStore: StoreOf<ChatSettings.AddContactDialog>) -> some View {
-        @Bindable var dialog = dialogStore
-        return NavigationStack {
+/// Add-contact form. The DM secret stays masked unless the user reveals it.
+struct ChatSettingsAddContactSheet: View {
+    @Bindable var store: StoreOf<ChatSettings.AddContactDialog>
+    @State private var isSecretRevealed = false
+
+    var body: some View {
+        NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 8) {
-                        TextField(L10n.Nighthawk.SettingsTab.ChatSettings.pasteInvitePlaceholder, text: $dialog.inviteUriInput)
+                        TextField(L10n.Nighthawk.SettingsTab.ChatSettings.pasteInvitePlaceholder, text: $store.inviteUriInput)
                             .textFieldStyle(.roundedBorder)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                         Button(L10n.Nighthawk.SettingsTab.ChatSettings.fill) {
-                            dialogStore.send(.parseInviteUriTapped)
+                            store.send(.parseInviteUriTapped)
                         }
                         .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
                         .foregroundColor(Asset.Colors.Nighthawk.peach.color)
                     }
 
-                    TextField(L10n.Nighthawk.SettingsTab.ChatSettings.nickname, text: $dialog.contactNick)
+                    TextField(L10n.Nighthawk.SettingsTab.ChatSettings.nickname, text: $store.contactNick)
                         .textFieldStyle(.roundedBorder)
 
-                    TextField(L10n.Nighthawk.SettingsTab.ChatSettings.peerDmPubkeyPlaceholder, text: $dialog.theirPublicKey)
+                    TextField(L10n.Nighthawk.SettingsTab.ChatSettings.peerDmPubkeyPlaceholder, text: $store.theirPublicKey)
                         .textFieldStyle(.roundedBorder)
 
-                    TextField(L10n.Nighthawk.SettingsTab.ChatSettings.myDmSecretPlaceholder, text: $dialog.mySecretKey)
+                    HStack(spacing: 8) {
+                        Group {
+                            if isSecretRevealed {
+                                TextField(
+                                    L10n.Nighthawk.SettingsTab.ChatSettings.myDmSecretPlaceholder,
+                                    text: $store.mySecretKey
+                                )
+                            } else {
+                                SecureField(
+                                    L10n.Nighthawk.SettingsTab.ChatSettings.myDmSecretPlaceholder,
+                                    text: $store.mySecretKey
+                                )
+                            }
+                        }
                         .textFieldStyle(.roundedBorder)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .accessibilityIdentifier("nighthawk.chatSettings.myDmSecret")
+
+                        Button {
+                            isSecretRevealed.toggle()
+                        } label: {
+                            Image(systemName: isSecretRevealed ? "eye.slash" : "eye")
+                                .foregroundColor(Asset.Colors.Nighthawk.peach.color)
+                        }
+                        .accessibilityIdentifier("nighthawk.chatSettings.revealDmSecret")
+                    }
 
                     Button(L10n.Nighthawk.SettingsTab.ChatSettings.generateKeypair) {
-                        dialogStore.send(.generateKeysTapped)
+                        store.send(.generateKeysTapped)
                     }
                     .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
                     .foregroundColor(Asset.Colors.Nighthawk.peach.color)
 
-                    if !dialog.myPublicKey.isEmpty {
-                        Text(L10n.Nighthawk.SettingsTab.ChatSettings.myPublicKeyValue(dialog.myPublicKey))
+                    if !store.myPublicKey.isEmpty {
+                        Text(L10n.Nighthawk.SettingsTab.ChatSettings.myPublicKeyValue(store.myPublicKey))
                             .font(.custom(FontFamily.DejaVuSansMono.regular.name, size: 11))
                             .foregroundColor(Asset.Colors.Nighthawk.parmaviolet.color)
                             .lineLimit(2)
                     }
 
-                    TextField(L10n.Nighthawk.SettingsTab.ChatSettings.walletAddressOptional, text: $dialog.walletAddress)
+                    TextField(L10n.Nighthawk.SettingsTab.ChatSettings.walletAddressOptional, text: $store.walletAddress)
                         .textFieldStyle(.roundedBorder)
 
-                    if let error = dialog.errorMessage {
+                    if let error = store.errorMessage {
                         Text(error)
                             .font(.custom(FontFamily.PulpDisplay.regular.name, size: 13))
                             .foregroundColor(StealthTheme.Colors.statusDanger)
                     }
 
                     Button(L10n.Nighthawk.SettingsTab.ChatSettings.addContactButton) {
-                        dialogStore.send(.addTapped)
+                        store.send(.addTapped)
                     }
                     .buttonStyle(.nighthawkPrimary())
-                    .disabled(dialog.isSaving)
+                    .disabled(store.isSaving)
                 }
                 .padding(20)
             }
@@ -414,7 +444,7 @@ private extension ChatSettingsView {
             .navigationTitle(L10n.Nighthawk.SettingsTab.ChatSettings.addContactSheetTitle)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.General.cancel) { dialogStore.send(.cancelTapped) }
+                    Button(L10n.General.cancel) { store.send(.cancelTapped) }
                 }
             }
         }

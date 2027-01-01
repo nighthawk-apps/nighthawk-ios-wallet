@@ -51,6 +51,8 @@ public struct ReceiveView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .disabled(store.isGenerating)
+                .accessibilityIdentifier("nighthawk.receive.showQr")
 
                 Button(action: { store.send(.copyAddressTapped) }) {
                     optionRow(
@@ -60,8 +62,33 @@ public struct ReceiveView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .disabled(store.isGenerating)
+                .accessibilityIdentifier("nighthawk.receive.copyAddress")
+
+                Button(action: { store.send(.generateNewAddressTapped) }) {
+                    optionRow(
+                        title: L10n.Nighthawk.Receive.generateNewAddress,
+                        description: L10n.Nighthawk.Receive.generateNewAddressDetail,
+                        icon: Asset.Assets.Icons.Nighthawk.receive.image
+                    )
+                }
+                .buttonStyle(.plain)
+                .disabled(store.isGenerating)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("nighthawk.receive.generateNewAddress")
             }
             .padding(.horizontal, 25)
+
+            if let generatedAddress = store.generatedAddress, !generatedAddress.isEmpty {
+                Text(generatedAddress)
+                    .caption()
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 25)
+                    .padding(.top, 16)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityIdentifier("nighthawk.receive.generatedAddress")
+            }
 
             Spacer()
         }
@@ -104,6 +131,7 @@ public struct ReceiveView: View {
                 $0
             }
         }
+        .interactiveDismissDisabled(store.isGenerating)
         .applyNighthawkBackground()
     }
 }

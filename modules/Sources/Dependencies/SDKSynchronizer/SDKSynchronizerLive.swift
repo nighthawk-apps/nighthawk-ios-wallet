@@ -154,14 +154,32 @@ extension SDKSynchronizerClient: DependencyKey {
         },
         getAddress: {
             guard let handle = WalletHandleManager.shared.handle else { return nil }
-            guard let addr = try? handle.primaryDepositAddress() else { return nil }
+            let primary = try? handle.primaryDepositAddress()
+            if let pinned = WalletHandleManager.shared.pinnedReceiveAddress() {
+                if let listed = try? handle.listAddresses() {
+                    let known = listed.contains {
+                        ReceiveAddressResolution.normalized($0) == pinned
+                    }
+                    if known {
+                        return DarkfiAddress(stringEncoded: pinned)
+                    }
+                    WalletHandleManager.shared.clearPinnedReceiveAddress()
+                } else {
+                    return DarkfiAddress(stringEncoded: pinned)
+                }
+            }
+            guard let addr = WalletHandleManager.shared.currentReceiveAddress(primary: primary) else {
+                return nil
+            }
             return DarkfiAddress(stringEncoded: addr)
         },
         generateNewAddress: {
             guard let handle = WalletHandleManager.shared.handle else {
                 throw DarkfiError(message: "Wallet not initialized")
             }
-            return try handle.generateNewAddress()
+            let address = try handle.generateNewAddress()
+            WalletHandleManager.shared.pinReceiveAddress(address)
+            return address
         },
         getAllTransactions: {
             guard let handle = WalletHandleManager.shared.handle else { return [] }

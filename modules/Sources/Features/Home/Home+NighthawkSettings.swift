@@ -48,6 +48,8 @@ extension Home {
                 .updateWalletEvents,
                 .tokenBalancesLoaded,
                 .receiveAddressLoaded,
+                .receiveAddressGenerated,
+                .receiveAddressGenerationFailed,
                 .wallet:
                 return .none
             }

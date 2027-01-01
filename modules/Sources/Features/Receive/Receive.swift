@@ -10,7 +10,6 @@
 import ComposableArchitecture
 import Generated
 import Pasteboard
-import SDKSynchronizer
 import Utils
 
 @Reducer
@@ -43,6 +42,7 @@ public struct Receive {
         }
     }
 
+    @CasePathable
     public enum Action: BindableAction, Equatable {
         case binding(BindingAction<State>)
         case closeButtonTapped
@@ -53,14 +53,15 @@ public struct Receive {
         case generateAddressFailed
         case showQrCodeTapped
 
+        @CasePathable
         public enum Delegate: Equatable {
+            case generateNewAddress
             case showAddresses
         }
     }
 
     @Dependency(\.dismiss) var dismiss
     @Dependency(\.pasteboard) var pasteboard
-    @Dependency(\.sdkSynchronizer) var sdkSynchronizer
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -72,25 +73,24 @@ public struct Receive {
             case .delegate:
                 return .none
             case .closeButtonTapped:
+                guard !state.isGenerating else { return .none }
                 return .run { _ in await self.dismiss() }
             case .copyAddressTapped:
+                guard !state.isGenerating else { return .none }
                 let address = state.generatedAddress ?? state.privacyAddress
                 pasteboard.setString(address.redacted)
                 state.toast = .copiedToClipboard
                 return .none
             case .generateNewAddressTapped:
+                guard !state.isGenerating else { return .none }
                 state.isGenerating = true
-                return .run { send in
-                    do {
-                        let newAddr = try await sdkSynchronizer.generateNewAddress()
-                        await send(.newAddressGenerated(newAddr))
-                    } catch {
-                        await send(.generateAddressFailed)
-                    }
-                }
+                // Home owns the derive so dismissing this sheet cannot cancel
+                // the pin or drop `.newAddressGenerated` before walletInfo updates.
+                return .send(.delegate(.generateNewAddress))
             case let .newAddressGenerated(address):
                 state.isGenerating = false
                 state.generatedAddress = address
+                state.receiveAddress = DarkfiAddress(stringEncoded: address)
                 state.toast = .newAddressGenerated
                 return .none
             case .generateAddressFailed:
@@ -98,6 +98,7 @@ public struct Receive {
                 state.toast = .generateFailed
                 return .none
             case .showQrCodeTapped:
+                guard !state.isGenerating else { return .none }
                 return .send(.delegate(.showAddresses))
             }
         }

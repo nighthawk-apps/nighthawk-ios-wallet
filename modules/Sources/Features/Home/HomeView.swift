@@ -132,6 +132,7 @@ public struct HomeView: View {
             )
         ) { store in
             ReceiveView(store: store)
+                .interactiveDismissDisabled(store.isGenerating)
                 .nighthawkFormSheet()
         }
         .sheet(

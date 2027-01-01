@@ -1109,6 +1109,10 @@ public enum L10n {
       public static let copyAddressDetail = L10n.tr("Localizable", "nighthawk.receive.copyAddressDetail", fallback: "Your wallet address will be copied to the clipboard.")
       /// Failed to generate address
       public static let generateFailed = L10n.tr("Localizable", "nighthawk.receive.generateFailed", fallback: "Failed to generate address")
+      /// New Address
+      public static let generateNewAddress = L10n.tr("Localizable", "nighthawk.receive.generateNewAddress", fallback: "New Address")
+      /// Derive a fresh receive address for this wallet.
+      public static let generateNewAddressDetail = L10n.tr("Localizable", "nighthawk.receive.generateNewAddressDetail", fallback: "Derive a fresh receive address for this wallet.")
       /// New address generated
       public static let newAddressGenerated = L10n.tr("Localizable", "nighthawk.receive.newAddressGenerated", fallback: "New address generated")
       /// Receive money privately
@@ -1900,6 +1904,8 @@ public enum L10n {
       }
     }
     public enum TransactionHistory {
+      /// No transactions yet
+      public static let empty = L10n.tr("Localizable", "nighthawk.transactionHistory.empty", fallback: "No transactions yet")
       /// Transaction History
       public static let title = L10n.tr("Localizable", "nighthawk.transactionHistory.title", fallback: "Transaction History")
     }
@@ -2072,6 +2078,8 @@ public enum L10n {
       public static let actionSend = L10n.tr("Localizable", "nighthawk.walletTab.actionSend", fallback: "Send")
       /// DRK
       public static let drk = L10n.tr("Localizable", "nighthawk.walletTab.drk", fallback: "DRK")
+      /// No transactions yet
+      public static let noTransactions = L10n.tr("Localizable", "nighthawk.walletTab.noTransactions", fallback: "No transactions yet")
       /// Recent activity
       public static let recentActivity = L10n.tr("Localizable", "nighthawk.walletTab.recentActivity", fallback: "Recent activity")
       /// Chain Reorg Recovery

@@ -81,6 +81,7 @@
 		0BE99A3555AE40E8E04A0688 /* WalletPrivacyNetworkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B53B720D416F6D0C82C8B0C /* WalletPrivacyNetworkTests.swift */; };
 		5DE7AD590E4181DF7CB23FEA /* DarkfiFFIErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F176EB78D402E766EFC51E2 /* DarkfiFFIErrorTests.swift */; };
 		A1B2C3D4E5F61001 /* I18nFixesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F61002 /* I18nFixesTests.swift */; };
+		A7C1E904D21B4F6A8E3C9012 /* ReceiveAndSecretUxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C1E904D21B4F6A8E3C9011 /* ReceiveAndSecretUxTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -95,6 +96,7 @@
 
 /* Begin PBXFileReference section */
 		0D1C1AA227611EFD0004AF6A /* RecoveryPhraseDisplayReducerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryPhraseDisplayReducerTests.swift; sourceTree = "<group>"; };
+		A7C1E904D21B4F6A8E3C9011 /* ReceiveAndSecretUxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiveAndSecretUxTests.swift; sourceTree = "<group>"; };
 		0D26AF94299E8196005260EE /* stealth-mainnet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "stealth-mainnet.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		0D3B01EB298DAF89007EBCDA /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		0D4E7A0526B364170058B01E /* stealth-testnet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "stealth-testnet.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -250,6 +252,7 @@
 				9E66129C2889388C00C75B70 /* SettingsTests */,
 				9E391162284E3ECF0073DD9A /* SnapshotTests */,
 				9EF8135927ECC25E0075AF48 /* UtilTests */,
+				A7C1E904D21B4F6A8E3C9013 /* ReceiveUxTests */,
 			);
 			path = stealthTests;
 			sourceTree = "<group>";
@@ -261,6 +264,14 @@
 				0DFE93DE272C6D4B000FCCA5 /* RecoveryPhraseBackupTests.swift */,
 			);
 			path = BackupFlowTests;
+			sourceTree = "<group>";
+		};
+		A7C1E904D21B4F6A8E3C9013 /* ReceiveUxTests */ = {
+			isa = PBXGroup;
+			children = (
+				A7C1E904D21B4F6A8E3C9011 /* ReceiveAndSecretUxTests.swift */,
+			);
+			path = ReceiveUxTests;
 			sourceTree = "<group>";
 		};
 		343CF3F429BB5A14009E44DF /* Frameworks */ = {
@@ -680,6 +691,7 @@
 				5D3A7E1C9B2F4860A1C7E4D2 /* DrawnThemeTests.swift in Sources */,
 				0BE99A3555AE40E8E04A0688 /* WalletPrivacyNetworkTests.swift in Sources */,
 				5DE7AD590E4181DF7CB23FEA /* DarkfiFFIErrorTests.swift in Sources */,
+				A7C1E904D21B4F6A8E3C9012 /* ReceiveAndSecretUxTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

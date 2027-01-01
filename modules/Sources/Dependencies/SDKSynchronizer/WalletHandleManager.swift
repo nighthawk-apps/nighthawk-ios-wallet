@@ -58,6 +58,14 @@ public final class WalletHandleManager: @unchecked Sendable {
     private var _handle: DarkfiWalletHandle?
     private var lastPreparedSeed: [UInt8]?
     private var lastPreparedBirthday: BlockHeight = 0
+    /// Last address derived with New Address. Survives primary-address reloads.
+    private var _pinnedReceiveAddress: String?
+    private var pinDefaults = UserDefaults.standard
+
+    private init() {
+        _pinnedReceiveAddress = PinnedReceiveAddressStore.load(defaults: pinDefaults)
+    }
+
     private let stateSubject = CurrentValueSubject<SynchronizerState, Never>(.zero)
     /// Polls Rust background-sync snapshots so UI balance/height update while synced.
     private var pollTimer: DispatchSourceTimer?
@@ -67,6 +75,51 @@ public final class WalletHandleManager: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return _handle
+    }
+
+    func pinReceiveAddress(_ address: String) {
+        guard let trimmed = ReceiveAddressResolution.normalized(address) else { return }
+        lock.lock()
+        _pinnedReceiveAddress = trimmed
+        PinnedReceiveAddressStore.save(trimmed, defaults: pinDefaults)
+        lock.unlock()
+    }
+
+    func pinnedReceiveAddress() -> String? {
+        lock.lock()
+        defer { lock.unlock() }
+        if let current = ReceiveAddressResolution.normalized(_pinnedReceiveAddress) {
+            return current
+        }
+        let stored = PinnedReceiveAddressStore.load(defaults: pinDefaults)
+        _pinnedReceiveAddress = stored
+        return stored
+    }
+
+    func clearPinnedReceiveAddress() {
+        lock.lock()
+        _pinnedReceiveAddress = nil
+        PinnedReceiveAddressStore.clear(defaults: pinDefaults)
+        lock.unlock()
+    }
+
+    /// Test seam: isolate pin persistence from `UserDefaults.standard`.
+    func replacePinnedReceiveAddressStorageForTesting(_ defaults: UserDefaults) {
+        lock.lock()
+        pinDefaults = defaults
+        _pinnedReceiveAddress = PinnedReceiveAddressStore.load(defaults: defaults)
+        lock.unlock()
+    }
+
+    /// Drop process memory the way a kill does. Storage is left intact.
+    func discardInMemoryPinnedReceiveAddressForTesting() {
+        lock.lock()
+        _pinnedReceiveAddress = nil
+        lock.unlock()
+    }
+
+    func currentReceiveAddress(primary: String?) -> String? {
+        ReceiveAddressResolution.current(pinned: pinnedReceiveAddress(), primary: primary)
     }
 
     var stateStream: AnyPublisher<SynchronizerState, Never> {
@@ -169,6 +222,12 @@ public final class WalletHandleManager: @unchecked Sendable {
         mode: WalletInitMode,
         preserving previous: SynchronizerState?
     ) throws {
+        if mode == .newWallet || mode == .restoreWallet {
+            _pinnedReceiveAddress = nil
+            PinnedReceiveAddressStore.clear(defaults: pinDefaults)
+        } else if _pinnedReceiveAddress == nil {
+            _pinnedReceiveAddress = PinnedReceiveAddressStore.load(defaults: pinDefaults)
+        }
         lastPreparedSeed = seed
         lastPreparedBirthday = birthday
 
@@ -266,6 +325,8 @@ public final class WalletHandleManager: @unchecked Sendable {
         defer { lock.unlock() }
         SentTransactionTimes.reset()
         _handle = nil
+        _pinnedReceiveAddress = nil
+        PinnedReceiveAddressStore.clear(defaults: pinDefaults)
         zeroizeSeedLocked()
         updateState(.zero)
     }
@@ -278,6 +339,8 @@ public final class WalletHandleManager: @unchecked Sendable {
         defer { lock.unlock() }
         SentTransactionTimes.reset()
         _handle = nil
+        _pinnedReceiveAddress = nil
+        PinnedReceiveAddressStore.clear(defaults: pinDefaults)
         zeroizeSeedLocked()
         updateState(.zero)
 
