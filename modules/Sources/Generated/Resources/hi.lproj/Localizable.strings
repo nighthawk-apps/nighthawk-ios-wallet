@@ -998,7 +998,7 @@
 "nighthawk.chat.transportMesh" = "मेश";
 "nighthawk.transferTab.addMemo.replyTo" = "उत्तर दें: %@";
 "nighthawk.settingsTab.display.appearance.title" = "दिखावट";
-"nighthawk.settingsTab.display.appearance.dark" = "डार्क";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "लाइट";
 "nighthawk.settingsTab.display.appearance.system" = "सिस्टम";
 "nighthawk.walletTab.testnetBadge" = "टेस्टनेट";

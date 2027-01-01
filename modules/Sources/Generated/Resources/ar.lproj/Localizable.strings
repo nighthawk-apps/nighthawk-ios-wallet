@@ -973,7 +973,7 @@
 "nighthawk.chat.transportMesh" = "شبكة متداخلة";
 "nighthawk.transferTab.addMemo.replyTo" = "الرد على: %@";
 "nighthawk.settingsTab.display.appearance.title" = "المظهر";
-"nighthawk.settingsTab.display.appearance.dark" = "داكن";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "فاتح";
 "nighthawk.settingsTab.display.appearance.system" = "النظام";
 "nighthawk.walletTab.testnetBadge" = "Testnet";

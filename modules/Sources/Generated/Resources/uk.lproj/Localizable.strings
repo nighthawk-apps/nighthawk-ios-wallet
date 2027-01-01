@@ -998,7 +998,7 @@
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Відповісти: %@";
 "nighthawk.settingsTab.display.appearance.title" = "Вигляд";
-"nighthawk.settingsTab.display.appearance.dark" = "Темна";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "Світла";
 "nighthawk.settingsTab.display.appearance.system" = "Система";
 "nighthawk.walletTab.testnetBadge" = "Тестова мережа";

@@ -998,7 +998,7 @@
 "nighthawk.chat.transportMesh" = "メッシュ";
 "nighthawk.transferTab.addMemo.replyTo" = "返信先: %@";
 "nighthawk.settingsTab.display.appearance.title" = "外観";
-"nighthawk.settingsTab.display.appearance.dark" = "ダーク";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "ライト";
 "nighthawk.settingsTab.display.appearance.system" = "システム";
 "nighthawk.walletTab.testnetBadge" = "Testnet";

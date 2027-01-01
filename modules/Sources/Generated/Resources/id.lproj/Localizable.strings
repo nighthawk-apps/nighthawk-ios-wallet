@@ -972,7 +972,7 @@
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Balas ke: %@";
 "nighthawk.settingsTab.display.appearance.title" = "Tampilan";
-"nighthawk.settingsTab.display.appearance.dark" = "Gelap";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "Terang";
 "nighthawk.settingsTab.display.appearance.system" = "Sistem";
 "nighthawk.walletTab.testnetBadge" = "Testnet";

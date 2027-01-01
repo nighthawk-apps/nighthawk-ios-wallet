@@ -970,7 +970,7 @@
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Vastaa: %@";
 "nighthawk.settingsTab.display.appearance.title" = "Appearance";
-"nighthawk.settingsTab.display.appearance.dark" = "Dark";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "Vaalea";
 "nighthawk.settingsTab.display.appearance.system" = "Default";
 "nighthawk.walletTab.testnetBadge" = "Testiverkko";

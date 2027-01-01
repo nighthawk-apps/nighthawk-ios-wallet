@@ -998,7 +998,7 @@
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Reply to: %@";
 "nighthawk.settingsTab.display.appearance.title" = "Appearance";
-"nighthawk.settingsTab.display.appearance.dark" = "Dark";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "Light";
 "nighthawk.settingsTab.display.appearance.system" = "System";
 "nighthawk.walletTab.testnetBadge" = "Testnet";

@@ -1489,7 +1489,7 @@ public enum L10n {
       public enum Display {
         public enum Appearance {
           /// Dark
-          public static let dark = L10n.tr("Localizable", "nighthawk.settingsTab.display.appearance.dark", fallback: "Dark")
+          public static let dark = L10n.tr("Localizable", "nighthawk.settingsTab.display.appearance.dark", fallback: "Stealth")
           /// Light
           public static let light = L10n.tr("Localizable", "nighthawk.settingsTab.display.appearance.light", fallback: "Light")
           /// System

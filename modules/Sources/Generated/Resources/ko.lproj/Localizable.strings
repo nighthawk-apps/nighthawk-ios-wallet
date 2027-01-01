@@ -992,7 +992,7 @@
 "nighthawk.chat.transportMesh" = "메시";
 "nighthawk.transferTab.addMemo.replyTo" = "회신: %@";
 "nighthawk.settingsTab.display.appearance.title" = "모양";
-"nighthawk.settingsTab.display.appearance.dark" = "다크";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "라이트";
 "nighthawk.settingsTab.display.appearance.system" = "시스템";
 "nighthawk.walletTab.testnetBadge" = "Testnet";

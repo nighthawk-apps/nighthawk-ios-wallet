@@ -972,7 +972,7 @@
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Ответить: %@";
 "nighthawk.settingsTab.display.appearance.title" = "Оформление";
-"nighthawk.settingsTab.display.appearance.dark" = "Тёмная";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "Светлая";
 "nighthawk.settingsTab.display.appearance.system" = "Система";
 "nighthawk.walletTab.testnetBadge" = "Тестовая сеть";

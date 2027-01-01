@@ -998,7 +998,7 @@
 "nighthawk.chat.transportMesh" = "網格";
 "nighthawk.transferTab.addMemo.replyTo" = "回覆至：%@";
 "nighthawk.settingsTab.display.appearance.title" = "外觀";
-"nighthawk.settingsTab.display.appearance.dark" = "深色";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "淺色";
 "nighthawk.settingsTab.display.appearance.system" = "系統";
 "nighthawk.walletTab.testnetBadge" = "測試網";

@@ -973,7 +973,7 @@
 "nighthawk.chat.transportMesh" = "网格";
 "nighthawk.transferTab.addMemo.replyTo" = "回复至：%@";
 "nighthawk.settingsTab.display.appearance.title" = "外观";
-"nighthawk.settingsTab.display.appearance.dark" = "深色";
+"nighthawk.settingsTab.display.appearance.dark" = "Stealth";
 "nighthawk.settingsTab.display.appearance.light" = "浅色";
 "nighthawk.settingsTab.display.appearance.system" = "系统";
 "nighthawk.walletTab.testnetBadge" = "测试网";
