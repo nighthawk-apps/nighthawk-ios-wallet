@@ -2,7 +2,7 @@
 //  AccessibilityLayoutTests.swift
 //  stealthTests
 //
-//  Dynamic Type, duplicate sync copy, tab-bar RTL, and wallet hit targets.
+//  Dynamic Type, duplicate sync copy, tab-bar RTL, channel-bar RTL, and wallet hit targets.
 //
 
 import ComposableArchitecture
@@ -176,6 +176,92 @@ final class AccessibilityLayoutTests: XCTestCase {
         )
         XCTAssertGreaterThanOrEqual(frame.minX, 0)
         XCTAssertEqual(node.label, longName)
+    }
+
+    func testChannelBar_StartsAtLeadingEdgeInRightToLeft() {
+        assertChannelBarStartingOffset(layoutDirection: .rightToLeft)
+    }
+
+    func testChannelBar_StartsAtLeadingEdgeInLeftToRight() {
+        assertChannelBarStartingOffset(layoutDirection: .leftToRight)
+    }
+
+    func testHomeView_TabBarBackgroundFillsBottomSafeArea() {
+        let state = HomeTestSupport.makeState(selectedTab: .wallet)
+        let store = Store(initialState: state) {
+            Home()
+        } withDependencies: {
+            HomeTestSupport.configureDependencies(&$0)
+        }
+        let bottomInset: CGFloat = 34
+        let host = HomeViewTestHarness.host(
+            HomeView(store: store),
+            size: CGSize(width: 393, height: 852),
+            safeAreaInsets: UIEdgeInsets(top: 59, left: 0, bottom: bottomInset, right: 0)
+        )
+
+        let safeBottom = host.view.safeAreaInsets.bottom
+        XCTAssertGreaterThan(
+            safeBottom,
+            0,
+            "Home host needs a bottom safe area to cover the home indicator"
+        )
+
+        guard let tabBar = tabNode(
+            in: host.view,
+            title: L10n.Nighthawk.HomeScreen.chat,
+            tab: "chat"
+        ) ?? HomeViewTestHarness.firstNode(in: host.view, identifier: "nighthawk.home.tabbar")
+        else {
+            XCTFail("Home is missing the tab bar")
+            return
+        }
+
+        let tabFrame: CGRect
+        if let bar = HomeViewTestHarness.firstNode(in: host.view, identifier: "nighthawk.home.tabbar") {
+            tabFrame = bar.frame(in: host.view)
+        } else {
+            tabFrame = tabBar.frame(in: host.view)
+        }
+        XCTAssertGreaterThan(tabFrame.height, 40, "Tab bar collapsed, frame: \(tabFrame)")
+        XCTAssertLessThanOrEqual(
+            tabFrame.maxY,
+            host.view.bounds.maxY - safeBottom + 2,
+            "Tab buttons should sit above the home indicator, frame: \(tabFrame)"
+        )
+
+        if let tabBarView = host.view.findSubview(accessibilityIdentifier: "nighthawk.home.tabbar")
+            ?? (tabBar.object as? UIView) {
+            XCTAssertFalse(
+                clippingAncestorCutsBottom(of: tabBarView, in: host.view),
+                "A clipping ancestor cuts the tab bar chrome off above the home indicator"
+            )
+        }
+
+        let chromePoint = CGPoint(x: 6, y: min(tabFrame.maxY - 2, host.view.bounds.maxY - safeBottom - 2))
+        let indicatorPoint = CGPoint(x: 6, y: host.view.bounds.maxY - max(safeBottom / 2, 8))
+        guard let chrome = pixelColor(in: host.view, at: chromePoint),
+              let indicator = pixelColor(in: host.view, at: indicatorPoint)
+        else {
+            XCTFail("Could not sample the tab bar chrome or the home-indicator strip")
+            return
+        }
+
+        XCTAssertGreaterThan(
+            indicator.alpha,
+            0.2,
+            "Home-indicator strip is empty, so the tab bar background did not extend"
+        )
+        XCTAssertLessThan(
+            colorDistance(chrome, indicator),
+            0.18,
+            "Tab bar background stopped above the home indicator, chrome: \(chrome), indicator: \(indicator)"
+        )
+        XCTAssertGreaterThan(
+            colorDistance(indicator, (0, 0, 0, 1)),
+            0.08,
+            "Home-indicator strip is the host fill, so the tab bar background was clipped"
+        )
     }
 
     func testTabBar_FollowsRightToLeftLayout() {
@@ -362,6 +448,167 @@ final class AccessibilityLayoutTests: XCTestCase {
         let frame = copy.frame(in: host.view)
         XCTAssertGreaterThanOrEqual(frame.width, 44)
         XCTAssertGreaterThanOrEqual(frame.height, 44)
+    }
+
+    private func assertChannelBarStartingOffset(layoutDirection: LayoutDirection) {
+        var chat = Chat.State()
+        chat.connectionState = .connectedDirect
+        for index in 1...8 {
+            chat.channels.append(Chat.State.Channel(name: "#overflow-channel-\(index)"))
+        }
+        let store = Store(initialState: chat) { Chat() }
+        let host = HomeViewTestHarness.host(
+            ChatView(store: store, isTabSelected: true, isCovered: false)
+                .environment(\.nighthawkWindowWidth, 393)
+                .environment(\.layoutDirection, layoutDirection),
+            size: CGSize(width: 393, height: 852)
+        )
+
+        guard let scrollView = channelBarScrollView(in: host.view) else {
+            XCTFail("Missing the channel bar UIScrollView")
+            return
+        }
+        host.view.layoutIfNeeded()
+        scrollView.layoutIfNeeded()
+
+        let overflow = scrollView.contentSize.width - scrollView.bounds.width
+        XCTAssertGreaterThan(
+            overflow,
+            8,
+            "Channel bar needs overflow to test the starting offset, content: \(scrollView.contentSize), bounds: \(scrollView.bounds)"
+        )
+
+        let expectedOffset = layoutDirection == .rightToLeft ? overflow : 0
+        XCTAssertEqual(
+            scrollView.contentOffset.x,
+            expectedOffset,
+            accuracy: 1.5,
+            "Channel bar started at \(scrollView.contentOffset.x), expected \(expectedOffset) for \(layoutDirection)"
+        )
+
+        let expectedAttribute: UISemanticContentAttribute =
+            layoutDirection == .rightToLeft ? .forceRightToLeft : .forceLeftToRight
+        XCTAssertEqual(
+            scrollView.semanticContentAttribute,
+            expectedAttribute,
+            "Channel bar semantic direction should follow the layout direction"
+        )
+
+        guard let firstChannel = HomeViewTestHarness.firstNode(
+            in: host.view,
+            identifier: "nighthawk.chat.channel.#nighthawk"
+        ) ?? HomeViewTestHarness.firstNode(in: host.view, label: "#nighthawk")
+        else {
+            XCTFail("Channel bar is missing #nighthawk")
+            return
+        }
+        let firstFrame = firstChannel.frame(in: host.view)
+        let barMidX = scrollView.convert(scrollView.bounds, to: host.view).midX
+        if layoutDirection == .rightToLeft {
+            XCTAssertGreaterThan(
+                firstFrame.midX,
+                barMidX,
+                "RTL channel bar should open with #nighthawk on the leading (right) edge, frame: \(firstFrame)"
+            )
+        } else {
+            XCTAssertLessThan(
+                firstFrame.midX,
+                barMidX,
+                "LTR channel bar should open with #nighthawk on the leading (left) edge, frame: \(firstFrame)"
+            )
+        }
+        XCTAssertTrue(
+            isFullyVisible(firstFrame, in: host.view),
+            "#nighthawk is clipped at the channel-bar start, frame: \(firstFrame)"
+        )
+    }
+
+    private func channelBarScrollView(in root: UIView) -> UIScrollView? {
+        var scrolls: [UIScrollView] = []
+        collectScrollViews(from: root, into: &scrolls)
+        return scrolls
+            .filter { scroll in
+                let frame = scroll.convert(scroll.bounds, to: root)
+                return frame.height >= 50 && frame.height <= 110 && frame.width > 100
+            }
+            .max { lhs, rhs in
+                lhs.bounds.width < rhs.bounds.width
+            }
+    }
+
+    private func collectScrollViews(from view: UIView, into collected: inout [UIScrollView]) {
+        if let scroll = view as? UIScrollView {
+            collected.append(scroll)
+        }
+        for subview in view.subviews {
+            collectScrollViews(from: subview, into: &collected)
+        }
+    }
+
+    private func clippingAncestorCutsBottom(of view: UIView, in root: UIView) -> Bool {
+        var current: UIView? = view
+        while let node = current {
+            if node.clipsToBounds {
+                let frame = node.convert(node.bounds, to: root)
+                if frame.maxY < root.bounds.maxY - 1.5 {
+                    return true
+                }
+            }
+            if node === root { break }
+            current = node.superview
+        }
+        return false
+    }
+
+    private func pixelColor(
+        in root: UIView,
+        at point: CGPoint
+    ) -> (red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat)? {
+        root.layoutIfNeeded()
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(bounds: root.bounds, format: format)
+        let image = renderer.image { _ in
+            root.drawHierarchy(in: root.bounds, afterScreenUpdates: true)
+        }
+        guard let cgImage = image.cgImage else { return nil }
+        let x = min(max(Int(point.x.rounded()), 0), cgImage.width - 1)
+        let y = min(max(Int(point.y.rounded()), 0), cgImage.height - 1)
+        guard let cropped = cgImage.cropping(to: CGRect(x: x, y: y, width: 1, height: 1)) else {
+            return nil
+        }
+
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        guard let context = CGContext(
+            data: &pixel,
+            width: 1,
+            height: 1,
+            bitsPerComponent: 8,
+            bytesPerRow: 4,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            return nil
+        }
+        context.draw(cropped, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return (
+            CGFloat(pixel[0]) / 255,
+            CGFloat(pixel[1]) / 255,
+            CGFloat(pixel[2]) / 255,
+            CGFloat(pixel[3]) / 255
+        )
+    }
+
+    private func colorDistance(
+        _ lhs: (red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat),
+        _ rhs: (red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat)
+    ) -> CGFloat {
+        let red = lhs.red - rhs.red
+        let green = lhs.green - rhs.green
+        let blue = lhs.blue - rhs.blue
+        return sqrt(red * red + green * green + blue * blue)
     }
 
     private func assertHeaderPillsStaySingleLine(width: CGFloat, height: CGFloat) {

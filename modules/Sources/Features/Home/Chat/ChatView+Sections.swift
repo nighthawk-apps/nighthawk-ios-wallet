@@ -185,6 +185,7 @@ extension ChatView {
 /// safe column, which parks channel pills under the Duo status chrome.
 private struct ClippedHorizontalScrollView<Content: View>: UIViewRepresentable {
     var content: Content
+    @Environment(\.layoutDirection) private var layoutDirection
 
     init(@ViewBuilder content: () -> Content) {
         self.content = content()
@@ -195,7 +196,7 @@ private struct ClippedHorizontalScrollView<Content: View>: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> UIScrollView {
-        let scrollView = UIScrollView()
+        let scrollView = ChannelBarScrollView()
         scrollView.showsHorizontalScrollIndicator = false
         scrollView.showsVerticalScrollIndicator = false
         scrollView.alwaysBounceHorizontal = true
@@ -204,12 +205,14 @@ private struct ClippedHorizontalScrollView<Content: View>: UIViewRepresentable {
         scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.setContentHuggingPriority(.defaultLow, for: .horizontal)
         scrollView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        applyLayoutDirection(to: scrollView, host: nil)
 
-        let host = UIHostingController(rootView: content)
+        let host = UIHostingController(rootView: AnyView(hostedContent))
         host.view.backgroundColor = .clear
         host.view.translatesAutoresizingMaskIntoConstraints = false
         host.safeAreaRegions = []
         host.sizingOptions = .intrinsicContentSize
+        applyLayoutDirection(to: scrollView, host: host)
         scrollView.addSubview(host.view)
         NSLayoutConstraint.activate([
             host.view.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
@@ -223,8 +226,9 @@ private struct ClippedHorizontalScrollView<Content: View>: UIViewRepresentable {
     }
 
     func updateUIView(_ scrollView: UIScrollView, context: Context) {
-        context.coordinator.host?.rootView = content
+        context.coordinator.host?.rootView = AnyView(hostedContent)
         scrollView.clipsToBounds = true
+        applyLayoutDirection(to: scrollView, host: context.coordinator.host)
     }
 
     func sizeThatFits(
@@ -238,7 +242,73 @@ private struct ClippedHorizontalScrollView<Content: View>: UIViewRepresentable {
         return CGSize(width: width, height: height)
     }
 
+    /// Nested hosting controllers do not inherit the parent SwiftUI direction.
+    private var hostedContent: some View {
+        content.environment(\.layoutDirection, layoutDirection)
+    }
+
+    /// UIKit scroll views start at the physical left edge. In RTL that is the
+    /// trailing end, so pin semantic direction and rest at the leading edge.
+    private func applyLayoutDirection(
+        to scrollView: UIScrollView,
+        host: UIHostingController<AnyView>?
+    ) {
+        let isRTL = layoutDirection == .rightToLeft
+        let attribute: UISemanticContentAttribute = isRTL ? .forceRightToLeft : .forceLeftToRight
+        scrollView.semanticContentAttribute = attribute
+        host?.view.semanticContentAttribute = attribute
+        (scrollView as? ChannelBarScrollView)?.applyLayoutDirection(isRTL: isRTL)
+    }
+
     final class Coordinator {
-        var host: UIHostingController<Content>?
+        var host: UIHostingController<AnyView>?
+    }
+}
+
+/// Hosts the channel pills and, in RTL, opens on the leading (rightmost) edge.
+private final class ChannelBarScrollView: UIScrollView {
+    private var startsAtLeadingRTLEdge = false
+    private var lastAppliedMaxOffset: CGFloat = 0
+    private var didApplyLTRStartingOffset = false
+
+    func applyLayoutDirection(isRTL: Bool) {
+        if startsAtLeadingRTLEdge != isRTL {
+            startsAtLeadingRTLEdge = isRTL
+            lastAppliedMaxOffset = 0
+            didApplyLTRStartingOffset = false
+            if !isRTL {
+                contentOffset = CGPoint(x: 0, y: contentOffset.y)
+            }
+        }
+        applyStartingOffsetIfNeeded()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        applyStartingOffsetIfNeeded()
+    }
+
+    private func applyStartingOffsetIfNeeded() {
+        guard bounds.width > 1, contentSize.width > 1 else { return }
+        let maxOffsetX = max(0, contentSize.width - bounds.width)
+        if startsAtLeadingRTLEdge {
+            // Wait until the pills overflow so a later RTL layout can still
+            // open on the leading edge after channels arrive. Keep the start
+            // pinned while content size settles, unless the user has scrolled.
+            guard maxOffsetX > 0.5 else { return }
+            let stillAtPhysicalLeft = contentOffset.x < 0.5
+            let stillAtLeadingStart = lastAppliedMaxOffset > 0
+                && abs(contentOffset.x - lastAppliedMaxOffset) < 1.5
+            guard stillAtPhysicalLeft || stillAtLeadingStart else { return }
+            if abs(contentOffset.x - maxOffsetX) > 0.5 {
+                contentOffset = CGPoint(x: maxOffsetX, y: contentOffset.y)
+            }
+            lastAppliedMaxOffset = maxOffsetX
+        } else if !didApplyLTRStartingOffset {
+            if abs(contentOffset.x) > 0.5 {
+                contentOffset = CGPoint(x: 0, y: contentOffset.y)
+            }
+            didApplyLTRStartingOffset = true
+        }
     }
 }

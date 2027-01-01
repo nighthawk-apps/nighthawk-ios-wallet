@@ -40,10 +40,12 @@ public struct HomeView: View {
 
                         tabContent
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                            .clipped()
                     }
                 } else {
                     tabContent
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .clipped()
                         .safeAreaInset(edge: .bottom, spacing: 0) {
                             // The keyboard covers the tabs; their space would stay empty above it.
                             if !isKeyboardShown {
@@ -59,12 +61,13 @@ public struct HomeView: View {
                 }
             }
             // GeometryReader can propose the full window, including iPhone Duo's
-            // trailing status chrome. Pad from the resolved insets, then clip so a
-            // horizontal channel ScrollView cannot draw under 09:41 or the status icons.
+            // trailing status chrome. Pad from the resolved insets. Clip the tab
+            // content so a horizontal channel ScrollView cannot draw under 09:41
+            // or the status icons. Leave the bottom tab bar outside that clip so
+            // its chrome can fill the home-indicator safe area.
             .padding(.top, safeArea.top)
             .padding(.leading, safeArea.leading)
             .padding(.trailing, safeArea.trailing)
-            .clipped()
             .environment(\.nighthawkWindowWidth, proxy.size.width)
             .environment(\.nighthawkContainerSafeAreaApplied, true)
         }
