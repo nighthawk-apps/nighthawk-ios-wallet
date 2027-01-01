@@ -125,7 +125,7 @@ extension ChatView {
         }
         .frame(height: channelBarHeight)
         .frame(maxWidth: .infinity)
-        .background(barColor(Asset.Colors.Nighthawk.navy.color.opacity(0.8)))
+        .background { barColor(Asset.Colors.Nighthawk.navy.color.opacity(0.8)).accessibilityHidden(true) }
         .clipped()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nighthawk.chat.channelBar")
