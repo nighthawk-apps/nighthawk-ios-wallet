@@ -100,8 +100,16 @@ extension UIView {
     }
 
     /// VoiceOver label of the identified control, including SwiftUI nodes that are not `UIView`s.
-    func receiveAccessibilityLabel(identifier: String) -> String? {
-        guard let object = findReceiveAccessibilityObject(identifier: identifier) else {
+    func receiveAccessibilityLabel(identifier: String, timeout: TimeInterval = 2.0) -> String? {
+        let deadline = Date().addingTimeInterval(timeout)
+        var found = findReceiveAccessibilityObject(identifier: identifier)
+        while found == nil, Date() < deadline {
+            setNeedsLayout()
+            layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            found = findReceiveAccessibilityObject(identifier: identifier)
+        }
+        guard let object = found else {
             return nil
         }
         if let label = object.accessibilityLabel, !label.isEmpty {
