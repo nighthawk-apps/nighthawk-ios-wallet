@@ -270,12 +270,14 @@ private final class ChannelBarScrollView: UIScrollView {
     private var startsAtLeadingRTLEdge = false
     private var lastAppliedMaxOffset: CGFloat = 0
     private var didApplyLTRStartingOffset = false
+    private var didApplyRTLStartingOffset = false
 
     func applyLayoutDirection(isRTL: Bool) {
         if startsAtLeadingRTLEdge != isRTL {
             startsAtLeadingRTLEdge = isRTL
             lastAppliedMaxOffset = 0
             didApplyLTRStartingOffset = false
+            didApplyRTLStartingOffset = false
             if !isRTL {
                 contentOffset = CGPoint(x: 0, y: contentOffset.y)
             }
@@ -296,10 +298,16 @@ private final class ChannelBarScrollView: UIScrollView {
             // open on the leading edge after channels arrive. Keep the start
             // pinned while content size settles, unless the user has scrolled.
             guard maxOffsetX > 0.5 else { return }
-            let stillAtPhysicalLeft = contentOffset.x < 0.5
-            let stillAtLeadingStart = lastAppliedMaxOffset > 0
-                && abs(contentOffset.x - lastAppliedMaxOffset) < 1.5
-            guard stillAtPhysicalLeft || stillAtLeadingStart else { return }
+            if !didApplyRTLStartingOffset {
+                contentOffset = CGPoint(x: maxOffsetX, y: contentOffset.y)
+                lastAppliedMaxOffset = maxOffsetX
+                didApplyRTLStartingOffset = true
+                return
+            }
+            // Physical left (offset 0) is the RTL trailing end. Re-pin only
+            // while the user is still resting at the leading start.
+            let stillAtLeadingStart = abs(contentOffset.x - lastAppliedMaxOffset) < 1.5
+            guard stillAtLeadingStart else { return }
             if abs(contentOffset.x - maxOffsetX) > 0.5 {
                 contentOffset = CGPoint(x: maxOffsetX, y: contentOffset.y)
             }

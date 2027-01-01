@@ -186,6 +186,54 @@ final class AccessibilityLayoutTests: XCTestCase {
         assertChannelBarStartingOffset(layoutDirection: .leftToRight)
     }
 
+    func testChannelBar_RTLScrollToTrailingEndDoesNotSnapBack() {
+        var chat = Chat.State()
+        chat.connectionState = .connectedDirect
+        for index in 1...8 {
+            chat.channels.append(Chat.State.Channel(name: "#overflow-channel-\(index)"))
+        }
+        let store = Store(initialState: chat) { Chat() }
+        let host = HomeViewTestHarness.host(
+            ChatView(store: store, isTabSelected: true, isCovered: false)
+                .environment(\.nighthawkWindowWidth, 393)
+                .environment(\.layoutDirection, .rightToLeft),
+            size: CGSize(width: 393, height: 852)
+        )
+
+        guard let scrollView = channelBarScrollView(in: host.view) else {
+            XCTFail("Missing the channel bar UIScrollView")
+            return
+        }
+        host.view.layoutIfNeeded()
+        scrollView.layoutIfNeeded()
+
+        let overflow = scrollView.contentSize.width - scrollView.bounds.width
+        XCTAssertGreaterThan(
+            overflow,
+            8,
+            "Channel bar needs overflow to test RTL trailing scroll, content: \(scrollView.contentSize), bounds: \(scrollView.bounds)"
+        )
+        XCTAssertEqual(
+            scrollView.contentOffset.x,
+            overflow,
+            accuracy: 1.5,
+            "RTL channel bar should open at the leading edge before the trailing scroll"
+        )
+
+        scrollView.contentOffset = CGPoint(x: 0, y: scrollView.contentOffset.y)
+        scrollView.setNeedsLayout()
+        scrollView.layoutIfNeeded()
+        host.view.setNeedsLayout()
+        host.view.layoutIfNeeded()
+
+        XCTAssertEqual(
+            scrollView.contentOffset.x,
+            0,
+            accuracy: 0.5,
+            "RTL channel bar snapped back after scrolling to the trailing end, offset: \(scrollView.contentOffset.x)"
+        )
+    }
+
     func testHomeView_TabBarBackgroundFillsBottomSafeArea() {
         let state = HomeTestSupport.makeState(selectedTab: .wallet)
         let store = Store(initialState: state) {
@@ -207,31 +255,30 @@ final class AccessibilityLayoutTests: XCTestCase {
             "Home host needs a bottom safe area to cover the home indicator"
         )
 
-        guard let tabBar = tabNode(
+        guard let tabButton = tabNode(
             in: host.view,
             title: L10n.Nighthawk.HomeScreen.chat,
             tab: "chat"
-        ) ?? HomeViewTestHarness.firstNode(in: host.view, identifier: "nighthawk.home.tabbar")
-        else {
-            XCTFail("Home is missing the tab bar")
+        ) else {
+            XCTFail("Home is missing the Chat tab")
             return
         }
 
-        let tabFrame: CGRect
-        if let bar = HomeViewTestHarness.firstNode(in: host.view, identifier: "nighthawk.home.tabbar") {
-            tabFrame = bar.frame(in: host.view)
-        } else {
-            tabFrame = tabBar.frame(in: host.view)
-        }
-        XCTAssertGreaterThan(tabFrame.height, 40, "Tab bar collapsed, frame: \(tabFrame)")
+        let tabButtonFrame = tabButton.frame(in: host.view)
+        XCTAssertGreaterThan(tabButtonFrame.height, 20, "Chat tab collapsed, frame: \(tabButtonFrame)")
         XCTAssertLessThanOrEqual(
-            tabFrame.maxY,
+            tabButtonFrame.maxY,
             host.view.bounds.maxY - safeBottom + 2,
-            "Tab buttons should sit above the home indicator, frame: \(tabFrame)"
+            "Tab buttons should sit above the home indicator, frame: \(tabButtonFrame)"
         )
 
+        let tabBar = HomeViewTestHarness.firstNode(in: host.view, identifier: "nighthawk.home.tabbar")
+        let tabFrame = tabBar?.frame(in: host.view) ?? tabButtonFrame
+        XCTAssertGreaterThan(tabFrame.height, 40, "Tab bar collapsed, frame: \(tabFrame)")
+
         if let tabBarView = host.view.findSubview(accessibilityIdentifier: "nighthawk.home.tabbar")
-            ?? (tabBar.object as? UIView) {
+            ?? (tabBar?.object as? UIView)
+            ?? (tabButton.object as? UIView) {
             XCTAssertFalse(
                 clippingAncestorCutsBottom(of: tabBarView, in: host.view),
                 "A clipping ancestor cuts the tab bar chrome off above the home indicator"
