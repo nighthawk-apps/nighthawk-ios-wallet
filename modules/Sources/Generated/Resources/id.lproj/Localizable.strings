@@ -313,7 +313,7 @@
 "nighthawk.receive.showQr" = "Tampilkan Kode QR";
 "nighthawk.receive.showQrDetail" = "Biarkan orang lain memindai untuk mengirim uang kepada Anda.";
 "nighthawk.receive.copyAddressDetail" = "Alamat dompet Anda akan disalin ke papan klip.";
-"nighthawk.settingsTab.display.theme.dark" = "Gelap";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "PERHATIAN: Ini memusnahkan dompet ini sepenuhnya — kata seed, sandi SQLCipher, dan basis data di perangkat. Dana tidak dapat dipulihkan tanpa seed. Tutup lalu buka ulang aplikasi sebelum membuat atau memulihkan dompet.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Musnahkan dompet";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "APAKAH ANDA YAKIN?";
@@ -971,3 +971,8 @@
 "nighthawk.chat.transportSessionDirect" = "sesi langsung";
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Balas ke: %@";
+"nighthawk.settingsTab.display.appearance.title" = "Tampilan";
+"nighthawk.settingsTab.display.appearance.dark" = "Gelap";
+"nighthawk.settingsTab.display.appearance.light" = "Terang";
+"nighthawk.settingsTab.display.appearance.system" = "Sistem";
+"nighthawk.walletTab.testnetBadge" = "Testnet";

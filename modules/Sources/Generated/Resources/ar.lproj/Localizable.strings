@@ -313,7 +313,7 @@
 "nighthawk.receive.showQr" = "إظهار رمز QR";
 "nighthawk.receive.showQrDetail" = "دع أحدًا يمسح الرمز ليرسل إليك أموالًا.";
 "nighthawk.receive.copyAddressDetail" = "سيُنسخ عنوان محفظتك إلى الحافظة.";
-"nighthawk.settingsTab.display.theme.dark" = "داكن";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "تحذير: يمحو هذه المحفظة بالكامل — كلمات البذور، وعبارة مرور SQLCipher، وقواعد البيانات على الجهاز. لا يمكن استعادة الأموال من دون البذرة. أغلق التطبيق وأعد تشغيل Nighthawk قبل إنشاء محفظة أو استعادتها.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "محو المحفظة نهائيًا";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "هل أنت متأكد؟";
@@ -972,3 +972,8 @@
 "nighthawk.chat.transportSessionDirect" = "جلسة مباشرة";
 "nighthawk.chat.transportMesh" = "شبكة متداخلة";
 "nighthawk.transferTab.addMemo.replyTo" = "الرد على: %@";
+"nighthawk.settingsTab.display.appearance.title" = "المظهر";
+"nighthawk.settingsTab.display.appearance.dark" = "داكن";
+"nighthawk.settingsTab.display.appearance.light" = "فاتح";
+"nighthawk.settingsTab.display.appearance.system" = "النظام";
+"nighthawk.walletTab.testnetBadge" = "Testnet";

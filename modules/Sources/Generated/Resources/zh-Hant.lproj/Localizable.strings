@@ -313,7 +313,7 @@
 "nighthawk.receive.showQr" = "顯示 QR 碼";
 "nighthawk.receive.showQrDetail" = "讓對方掃描即可傳送款項給你。";
 "nighthawk.receive.copyAddressDetail" = "錢包地址會複製到剪貼簿。";
-"nighthawk.settingsTab.display.theme.dark" = "深色";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "注意：會徹底銷毀這個錢包 — 助記詞、SQLCipher 密碼，以及裝置上的資料庫。沒有助記詞就無法取回資金。建立或還原錢包之前，請先關閉並重新啟動 App。";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "銷毀錢包";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "你確定嗎？";
@@ -997,3 +997,8 @@
 "nighthawk.chat.transportSessionDirect" = "工作階段直連";
 "nighthawk.chat.transportMesh" = "網格";
 "nighthawk.transferTab.addMemo.replyTo" = "回覆至：%@";
+"nighthawk.settingsTab.display.appearance.title" = "外觀";
+"nighthawk.settingsTab.display.appearance.dark" = "深色";
+"nighthawk.settingsTab.display.appearance.light" = "淺色";
+"nighthawk.settingsTab.display.appearance.system" = "系統";
+"nighthawk.walletTab.testnetBadge" = "測試網";

@@ -121,13 +121,16 @@ public enum NighthawkSetting {
         }
     }
 
-    public enum Theme: String, CaseIterable, Equatable, Identifiable, Hashable {
+    public enum Theme: CaseIterable, Equatable, Identifiable, Hashable, RawRepresentable {
         case `default`
         case dark
         case light
         case paper
         case midnight
         case cyberpunk
+
+        /// Fresh installs use Stealth (stored as `"dark"`).
+        public static let storedDefault: Theme = .dark
 
         public static var allCases: [Theme] {
             [.default, .cyberpunk, .dark, .midnight, .light, .paper]
@@ -155,16 +158,6 @@ public enum NighthawkSetting {
                 L10n.Nighthawk.SettingsTab.Display.Theme.paper
             case .midnight:
                 L10n.Nighthawk.SettingsTab.Display.Theme.midnight
-            }
-        }
-
-        /// The chosen theme fixes the color scheme; `default` is resolved first.
-        public var colorScheme: ColorScheme? {
-            switch self {
-            case .paper, .light:
-                .light
-            case .dark, .midnight, .cyberpunk, .default:
-                .dark
             }
         }
 
@@ -305,7 +298,7 @@ public extension NighthawkSetting.Theme {
         case .paper:
             Color(red: 0x0B / 255, green: 0x6E / 255, blue: 0x3D / 255)
         case .light:
-            Color(red: 0x1E / 255, green: 0x7E / 255, blue: 0x52 / 255)
+            Color(red: 0x0B / 255, green: 0x6E / 255, blue: 0x3D / 255)
         case .dark, .midnight:
             Color(red: 0x3D / 255, green: 0xDC / 255, blue: 0x97 / 255)
         }
@@ -318,7 +311,7 @@ public extension NighthawkSetting.Theme {
         case .paper:
             Color(red: 0x8A / 255, green: 0x50 / 255, blue: 0x00 / 255)
         case .light:
-            Color(red: 0xB2 / 255, green: 0x6A / 255, blue: 0x00 / 255)
+            Color(red: 0x8A / 255, green: 0x50 / 255, blue: 0x00 / 255)
         case .dark, .midnight:
             Color(red: 0xFF / 255, green: 0xB3 / 255, blue: 0x40 / 255)
         }
@@ -354,8 +347,8 @@ public final class NighthawkThemeController: ObservableObject {
     private nonisolated(unsafe) static var cachedTheme: NighthawkSetting.Theme = storedTheme()
 
     private nonisolated static func storedTheme() -> NighthawkSetting.Theme {
-        let raw = UserDefaults.standard.string(forKey: "darkfiTheme") ?? NighthawkSetting.Theme.default.rawValue
-        return NighthawkSetting.Theme(rawValue: raw) ?? .default
+        let raw = UserDefaults.standard.string(forKey: "darkfiTheme") ?? NighthawkSetting.Theme.storedDefault.rawValue
+        return NighthawkSetting.Theme(rawValue: raw) ?? .storedDefault
     }
 
     private static func systemIsDark() -> Bool {
@@ -374,6 +367,14 @@ public final class NighthawkThemeController: ObservableObject {
         didSet { Self.publish(theme) }
     }
 
+    /// Last stored choice, including System (`default`). Used for `preferredColorScheme`.
+    @Published public private(set) var storedTheme: NighthawkSetting.Theme
+
+    /// `nil` for System, `.dark` for Dark / Stealth, `.light` for Light.
+    public var preferredColorScheme: ColorScheme? {
+        storedTheme.preferredColorScheme
+    }
+
     /// Shares a resolved theme with nonisolated readers. `didSet` does not run
     /// during `init`, so the initializer calls this itself.
     private static func publish(_ theme: NighthawkSetting.Theme) {
@@ -385,6 +386,7 @@ public final class NighthawkThemeController: ObservableObject {
 
     init(stored: NighthawkSetting.Theme, systemIsDark: Bool) {
         let initial = stored.resolved(systemIsDark: systemIsDark)
+        storedTheme = stored
         theme = initial
         Self.publish(initial)
         NotificationCenter.default.addObserver(
@@ -412,6 +414,7 @@ public final class NighthawkThemeController: ObservableObject {
     }
 
     private func apply(_ stored: NighthawkSetting.Theme) {
+        storedTheme = stored
         let next = stored.resolved(systemIsDark: Self.systemIsDark())
         guard next != theme else { return }
         theme = next

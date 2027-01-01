@@ -8,7 +8,7 @@ Index for the Nighthawk iOS wallet. Versions and defaults are in the [README](..
 | [readme-extended.md](readme-extended.md) | Privacy design, build scripts, TLS pinning, sync modes, call privacy, known issues |
 | [Architecture.md](Architecture.md) | Swift packages, the native library, wallet and chat flow, storage |
 | [darkirc-ios.md](darkirc-ios.md) | How chat runs inside the app, and what happens in the background |
-| [security-threat-model.md](security-threat-model.md) | What is protected, how, and what is left |
+| [security-threat-model.md](security-threat-model.md) | What is protected, how, and what is left, including why mobile defaults to Nym while Desktop defaults to Tor |
 | [cache-encryption.md](cache-encryption.md) | Wallet database and block cache at rest |
 | [testnet-connection.md](testnet-connection.md) | Connecting to the public testnet or your own server |
 | [darkirc-testing.md](darkirc-testing.md) | DarkIRC tests post only in `#random` |

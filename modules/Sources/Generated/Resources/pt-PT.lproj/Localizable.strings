@@ -313,7 +313,7 @@
 "nighthawk.receive.showQr" = "Mostrar QR code";
 "nighthawk.receive.showQrDetail" = "Alguém pode escanear para enviar dinheiro para você.";
 "nighthawk.receive.copyAddressDetail" = "O endereço da carteira vai para a área de transferência.";
-"nighthawk.settingsTab.display.theme.dark" = "Escuro";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "CUIDADO: apaga esta carteira por completo — palavras-semente, senha do SQLCipher e bancos de dados no aparelho. Sem a semente, não dá para recuperar os fundos. Feche e abra o app de novo antes de criar ou restaurar uma carteira.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Destruir carteira";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "TEM CERTEZA?";
@@ -971,3 +971,8 @@
 "nighthawk.chat.transportSessionDirect" = "sessão directa";
 "nighthawk.chat.transportMesh" = "malha";
 "nighthawk.transferTab.addMemo.replyTo" = "Responder a: %@";
+"nighthawk.settingsTab.display.appearance.title" = "Aspeto";
+"nighthawk.settingsTab.display.appearance.dark" = "Escuro";
+"nighthawk.settingsTab.display.appearance.light" = "Claro";
+"nighthawk.settingsTab.display.appearance.system" = "Sistema";
+"nighthawk.walletTab.testnetBadge" = "Rede de testes";

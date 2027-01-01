@@ -313,7 +313,7 @@
 "nighthawk.receive.showQr" = "QR-code tonen";
 "nighthawk.receive.showQrDetail" = "Laat iemand scannen om je geld te sturen.";
 "nighthawk.receive.copyAddressDetail" = "Je walletadres wordt naar het klembord gekopieerd.";
-"nighthawk.settingsTab.display.theme.dark" = "Donker";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "LET OP: Vernietigt deze wallet volledig — seedwoorden, SQLCipher-wachtwoord en databases op het apparaat. Zonder je seed kun je tegoeden niet terugkrijgen. Sluit de app en start hem opnieuw voordat je een wallet aanmaakt of herstelt.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Wallet vernietigen";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "WEET JE HET ZEKER?";
@@ -997,3 +997,8 @@
 "nighthawk.chat.transportSessionDirect" = "sessie direct";
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Antwoord aan: %@";
+"nighthawk.settingsTab.display.appearance.title" = "Weergave";
+"nighthawk.settingsTab.display.appearance.dark" = "Donker";
+"nighthawk.settingsTab.display.appearance.light" = "Licht";
+"nighthawk.settingsTab.display.appearance.system" = "Systeem";
+"nighthawk.walletTab.testnetBadge" = "Testnet";

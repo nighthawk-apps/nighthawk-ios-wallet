@@ -79,7 +79,7 @@ public struct AppView: View {
             // screen is pushed so scene-phase checks do not relaunch the wallet.
             store.send(isEmpty ? .splash(.onAppear) : .splash(.onDisappear))
         }
-        .preferredColorScheme(themes.theme.colorScheme)
+        .preferredColorScheme(themes.preferredColorScheme)
         #if DEBUG
         .overlay {
             if ProcessInfo.processInfo.environment["NIGHTHAWK_FLOW_PREVIEW"] == "1" {
@@ -222,7 +222,7 @@ private extension AppView {
                     WelcomeView(store: store)
                 }
         }
-        .toolbarColorScheme(themes.theme.colorScheme, for: .navigationBar)
+        .toolbarColorScheme(themes.preferredColorScheme, for: .navigationBar)
     }
 
     func popVisible() {

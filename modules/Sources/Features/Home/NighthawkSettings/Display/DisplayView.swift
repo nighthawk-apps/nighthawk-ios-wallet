@@ -21,6 +21,8 @@ public struct DisplayView: View {
     public var body: some View {
         ScrollView([.vertical], showsIndicators: false) {
             VStack(alignment: .leading, spacing: 16) {
+                appearanceSection
+
                 themeSection
 
                 defaultHomeTabSection
@@ -52,6 +54,24 @@ private extension DisplayView {
         RadioSelectionList(
             options: NighthawkSetting.DefaultHomeTab.allCases,
             selection: $store.defaultHomeTab
+        ) { option in
+            HStack {
+                Text(option.label)
+                    .paragraphMedium(color: Asset.Colors.Nighthawk.textHeader.color)
+                Spacer()
+            }
+            .padding(.vertical, 12)
+        }
+    }
+
+    @ViewBuilder
+    var appearanceSection: some View {
+        Text(L10n.Nighthawk.SettingsTab.Display.Appearance.title)
+            .subtitleMedium(color: Asset.Colors.Nighthawk.parmaviolet.color)
+
+        RadioSelectionList(
+            options: NighthawkSetting.Appearance.allCases,
+            selection: $store.appearance
         ) { option in
             HStack {
                 Text(option.label)

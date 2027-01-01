@@ -373,18 +373,58 @@ final class SettingsTests: XCTestCase {
             $0.userStoredPreferences = prefs
         }
 
-        // No stored choice shows as System, which follows the system appearance.
-        await store.send(.onAppear)
+        await store.send(.onAppear) {
+            $0.theme = .default
+            $0.appearance = .system
+        }
 
         await store.send(.binding(.set(\.theme, .midnight))) {
             $0.theme = .midnight
+            $0.appearance = .dark
         }
         XCTAssertEqual(savedTheme, .midnight)
 
         await store.send(.binding(.set(\.theme, .default))) {
             $0.theme = .default
+            $0.appearance = .system
         }
         XCTAssertEqual(savedTheme, .default)
+    }
+
+    func testDisplayAppearanceSelectionPersistsMappedTheme() async {
+        var savedTheme: NighthawkSetting.Theme?
+        var prefs = UserPreferencesStorageClient.liveValue
+        prefs.theme = { .dark }
+        prefs.fiatCurrency = { .off }
+        prefs.defaultHomeTab = { .chat }
+        prefs.setTheme = { savedTheme = $0 }
+
+        let store = TestStore(
+            initialState: Display.State(),
+            reducer: Display.init
+        ) {
+            $0.userStoredPreferences = prefs
+        }
+
+        await store.send(.onAppear)
+
+        await store.send(.binding(.set(\.appearance, .light))) {
+            $0.appearance = .light
+            $0.theme = .light
+        }
+        XCTAssertEqual(savedTheme, .light)
+
+        await store.send(.binding(.set(\.appearance, .system))) {
+            $0.appearance = .system
+            $0.theme = .default
+        }
+        XCTAssertEqual(savedTheme, .default)
+
+        await store.send(.binding(.set(\.appearance, .dark))) {
+            $0.appearance = .dark
+            $0.theme = .dark
+        }
+        XCTAssertEqual(savedTheme, .dark)
     }
 
     func testDisplayFiatSelectionPersistsAndRefreshesPrice() async {
@@ -404,6 +444,7 @@ final class SettingsTests: XCTestCase {
 
         await store.send(.onAppear) {
             $0.theme = .cyberpunk
+            $0.appearance = .dark
         }
 
         await store.send(.binding(.set(\.selectedFiatCurrency, .eur))) {

@@ -73,7 +73,7 @@ enum ChatNickColor {
         case .pencil:
             return pencilPeers
         case nil:
-            return theme.colorScheme == .light ? lightPeers : darkPeers
+            return theme == .light || theme == .paper ? lightPeers : darkPeers
         }
     }
 

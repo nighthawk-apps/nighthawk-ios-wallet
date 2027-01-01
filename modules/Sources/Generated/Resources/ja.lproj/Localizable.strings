@@ -313,7 +313,7 @@
 "nighthawk.receive.showQr" = "QRコードを表示";
 "nighthawk.receive.showQrDetail" = "相手にスキャンしてもらうと、送金を受け取れます。";
 "nighthawk.receive.copyAddressDetail" = "ウォレットアドレスをクリップボードにコピーします。";
-"nighthawk.settingsTab.display.theme.dark" = "ダーク";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "注意: このウォレットを完全に消します。シードワード、SQLCipher のパス、端末内のデータベースが含まれます。シードがなければ資金は戻せません。ウォレットを作る、または復元する前に、アプリを閉じて起動し直してください。";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "ウォレットを完全消去";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "本当によろしいですか？";
@@ -997,3 +997,8 @@
 "nighthawk.chat.transportSessionDirect" = "直接セッション";
 "nighthawk.chat.transportMesh" = "メッシュ";
 "nighthawk.transferTab.addMemo.replyTo" = "返信先: %@";
+"nighthawk.settingsTab.display.appearance.title" = "外観";
+"nighthawk.settingsTab.display.appearance.dark" = "ダーク";
+"nighthawk.settingsTab.display.appearance.light" = "ライト";
+"nighthawk.settingsTab.display.appearance.system" = "システム";
+"nighthawk.walletTab.testnetBadge" = "Testnet";

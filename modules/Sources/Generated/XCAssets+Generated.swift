@@ -133,17 +133,19 @@ public final class ColorAsset {
 
     private static let paletteLock = NSLock()
     private static var _paletteOverride: PaletteOverride = {
-        switch UserDefaults.standard.string(forKey: "darkfiTheme") ?? "default" {
+        switch UserDefaults.standard.string(forKey: "darkfiTheme") ?? "dark" {
         case "light":
             return .light
         case "midnight":
             return .midnight
         case "paper":
             return .paper
-        case "dark":
+        case "dark", "stealth":
             return .none
-        default:
+        case "default", "cyberpunk":
             return .cyberpunk
+        default:
+            return .none
         }
     }()
 

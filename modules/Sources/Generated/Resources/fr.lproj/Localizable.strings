@@ -313,7 +313,7 @@
 "nighthawk.receive.showQr" = "Afficher le code QR";
 "nighthawk.receive.showQrDetail" = "Laissez quelqu'un scanner pour vous envoyer de l'argent.";
 "nighthawk.receive.copyAddressDetail" = "L'adresse de votre portefeuille sera copiée dans le presse-papiers.";
-"nighthawk.settingsTab.display.theme.dark" = "Sombre";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "ATTENTION : Anéantit complètement ce portefeuille — mots de récupération, mot de passe SQLCipher et bases de données sur l'appareil. Vous ne pouvez pas récupérer les fonds sans votre seed. Fermez et relancez l'app avant de créer ou de restaurer un portefeuille.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Anéantir le portefeuille";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "ÊTES-VOUS SÛR ?";
@@ -997,3 +997,8 @@
 "nighthawk.chat.transportSessionDirect" = "session directe";
 "nighthawk.chat.transportMesh" = "mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Répondre à : %@";
+"nighthawk.settingsTab.display.appearance.title" = "Apparence";
+"nighthawk.settingsTab.display.appearance.dark" = "Sombre";
+"nighthawk.settingsTab.display.appearance.light" = "Clair";
+"nighthawk.settingsTab.display.appearance.system" = "Système";
+"nighthawk.walletTab.testnetBadge" = "Testnet";

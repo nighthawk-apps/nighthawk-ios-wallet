@@ -357,7 +357,7 @@
 "nighthawk.receive.showQrDetail" = "Allow someone to scan the code to send money";
 "nighthawk.receive.copyAddress" = "DarkFi پتہ کاپی کریں";
 "nighthawk.receive.copyAddressDetail" = "Your wallet address will be copied to the clipboard.";
-"nighthawk.settingsTab.display.theme.dark" = "Dark";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.title" = "مقامی ڈیٹابیسز حذف کریں";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle" = "صرف آلے پر والیٹ DB اور سنک کیش ہٹاتا ہے۔ سیڈ الفاظ Keychain میں رہتے ہیں تاکہ دوبارہ کھول کر ریسکین کر سکیں۔ اگر نیٹو اپ گریڈ پرانا ڈیٹابیس نہ کھول سکے تو یہ استعمال کریں۔";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title" = "مقامی ڈیٹابیسز حذف کریں؟";
@@ -969,3 +969,8 @@
 "nighthawk.chat.transportSessionDirect" = "براہ راست سیشن";
 "nighthawk.chat.transportMesh" = "میش";
 "nighthawk.transferTab.addMemo.replyTo" = "جواب دیں: %@";
+"nighthawk.settingsTab.display.appearance.title" = "Appearance";
+"nighthawk.settingsTab.display.appearance.dark" = "Dark";
+"nighthawk.settingsTab.display.appearance.light" = "روشن";
+"nighthawk.settingsTab.display.appearance.system" = "Default";
+"nighthawk.walletTab.testnetBadge" = "ٹیسٹ نیٹ";

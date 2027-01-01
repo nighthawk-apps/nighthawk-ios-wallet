@@ -313,7 +313,7 @@
 "nighthawk.receive.showQr" = "QR कोड दिखाएँ";
 "nighthawk.receive.showQrDetail" = "किसी को स्कैन करने दें, ताकि वे आपको पैसे भेज सकें।";
 "nighthawk.receive.copyAddressDetail" = "आपका वॉलेट पता क्लिपबोर्ड पर कॉपी होगा।";
-"nighthawk.settingsTab.display.theme.dark" = "डार्क";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "सावधानी: यह वॉलेट पूरी तरह मिटा देता है — सीड शब्द, SQLCipher पास और डिवाइस पर डेटाबेस। सीड के बिना धन वापस नहीं मिल सकता। नया वॉलेट बनाने या बहाल करने से पहले ऐप बंद करके Nighthawk फिर खोलें।";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "वॉलेट मिटाएँ";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "क्या आप निश्चित हैं?";
@@ -997,3 +997,8 @@
 "nighthawk.chat.transportSessionDirect" = "सीधा सत्र";
 "nighthawk.chat.transportMesh" = "मेश";
 "nighthawk.transferTab.addMemo.replyTo" = "उत्तर दें: %@";
+"nighthawk.settingsTab.display.appearance.title" = "दिखावट";
+"nighthawk.settingsTab.display.appearance.dark" = "डार्क";
+"nighthawk.settingsTab.display.appearance.light" = "लाइट";
+"nighthawk.settingsTab.display.appearance.system" = "सिस्टम";
+"nighthawk.walletTab.testnetBadge" = "टेस्टनेट";

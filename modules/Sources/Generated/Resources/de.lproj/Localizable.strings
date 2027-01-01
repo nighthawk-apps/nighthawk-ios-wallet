@@ -313,7 +313,7 @@
 "nighthawk.receive.showQr" = "QR-Code anzeigen";
 "nighthawk.receive.showQrDetail" = "Lass jemanden scannen, um dir Geld zu senden.";
 "nighthawk.receive.copyAddressDetail" = "Deine Wallet-Adresse wird in die Zwischenablage kopiert.";
-"nighthawk.settingsTab.display.theme.dark" = "Dunkel";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "ACHTUNG: Vernichtet dieses Wallet vollständig — Seed-Wörter, SQLCipher-Passwort und die Datenbanken auf dem Gerät. Ohne deinen Seed kannst du kein Guthaben wiederherstellen. Schließe die App und starte sie neu, bevor du ein Wallet erstellst oder wiederherstellst.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Wallet vernichten";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "BIST DU SICHER?";
@@ -997,3 +997,8 @@
 "nighthawk.chat.transportSessionDirect" = "Sitzung direkt";
 "nighthawk.chat.transportMesh" = "Mesh";
 "nighthawk.transferTab.addMemo.replyTo" = "Antwort an: %@";
+"nighthawk.settingsTab.display.appearance.title" = "Darstellung";
+"nighthawk.settingsTab.display.appearance.dark" = "Dunkel";
+"nighthawk.settingsTab.display.appearance.light" = "Hell";
+"nighthawk.settingsTab.display.appearance.system" = "System";
+"nighthawk.walletTab.testnetBadge" = "Testnet";

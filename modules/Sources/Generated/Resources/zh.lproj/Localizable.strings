@@ -313,7 +313,7 @@
 "nighthawk.receive.showQr" = "显示二维码";
 "nighthawk.receive.showQrDetail" = "让对方扫一扫，把钱发给你。";
 "nighthawk.receive.copyAddressDetail" = "钱包地址将复制到剪贴板。";
-"nighthawk.settingsTab.display.theme.dark" = "深色";
+"nighthawk.settingsTab.display.theme.dark" = "Stealth";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "注意：这将彻底清除此钱包 — 助记词、SQLCipher 密码以及本机数据库。没有助记词就无法找回资金。创建或恢复钱包之前，请关闭并重新启动应用。";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "彻底清除钱包";
 "nighthawk.settingsTab.advanced.deleteWallet.alert.lastWarning.title" = "你确定吗？";
@@ -972,3 +972,8 @@
 "nighthawk.chat.transportSessionDirect" = "会话直连";
 "nighthawk.chat.transportMesh" = "网格";
 "nighthawk.transferTab.addMemo.replyTo" = "回复至：%@";
+"nighthawk.settingsTab.display.appearance.title" = "外观";
+"nighthawk.settingsTab.display.appearance.dark" = "深色";
+"nighthawk.settingsTab.display.appearance.light" = "浅色";
+"nighthawk.settingsTab.display.appearance.system" = "系统";
+"nighthawk.walletTab.testnetBadge" = "测试网";

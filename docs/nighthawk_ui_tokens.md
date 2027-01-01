@@ -31,11 +31,11 @@ Chat and Wallet share the same **selected-chip** shape language (translucent fil
 | Surface | Hue | Token | Do not use |
 |---------|-----|-------|------------|
 | Chat — Channels / Direct / `#channel` | Magenta / pink | `secondaryContainer` (Cyberpunk `#73266A`, Paper `#F0CFE4`) | Teal/cyan |
-| Wallet — **Request / Receive / Send** | Teal / cyan | `primary` (Cyberpunk `#5CE1FF`, Paper `#00667F`, Stealth accent teal) | Chat magenta |
+| Wallet — **Send / Receive / Request** | Teal / cyan | `primary` (Cyberpunk `#5CE1FF`, Paper `#00667F`, Stealth accent teal) | Chat magenta |
 
 **Why:** Magenta reads as messaging/chrome; teal/cyan is the money accent (balance CTAs, fees, transfers). Mixing them makes Wallet feel like Chat.
 
-Wallet hub labels are short: **Request**, **Receive**, **Send** (one horizontal row of three equal chips, that order). Keep longer “Send money” / “Receive money” copy for dedicated flow titles, not the hub chips.
+Wallet hub labels are short: **Send**, **Receive**, **Request** (one horizontal row of three equal chips, that order). Keep longer “Send money” / “Receive money” copy for dedicated flow titles, not the hub chips.
 
 Wallet QR: receive glyph stacked **above** scan on the **top-right**, with standard screen margin on top and trailing (`25`, matching Android `screen_standard_margin`).
 
@@ -48,7 +48,7 @@ Cyberpunk is neon chalk on a blackboard. Paper is the same hues in colored penci
 | Where | What it draws |
 |-------|---------------|
 | Main button | Solid color with a torn edge |
-| Wallet Request / Receive / Send, picked chips | Outline with hatching |
+| Wallet Send / Receive / Request, picked chips | Outline with hatching |
 | Other buttons, cards, fields, dialogs | One uneven outline on a flat ground |
 | Divider, top of the tab bar | One line |
 | Open tab | One short, thick stroke |
