@@ -86,6 +86,7 @@ extension ChatView {
             .padding(12)
         }
         .background(barColor(Asset.Colors.Nighthawk.navy.color.opacity(0.8)))
+        .accessibilityIdentifier("nighthawk.chat.channelColumn")
     }
 
     var channelThread: some View {
@@ -105,19 +106,35 @@ extension ChatView {
     }
 
     var channelBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        // A SwiftUI horizontal ScrollView ignores the safe column and lays its
+        // UIScrollView out at the full window width, under iPhone Duo's trailing
+        // status chrome. Host the pills in a UIScrollView that keeps the width
+        // SwiftUI proposes, which is already the safe column.
+        ClippedHorizontalScrollView {
             HStack(spacing: 12) {
                 ForEach(store.channels) { channel in
                     channelPill(channel)
+                        .fixedSize(horizontal: true, vertical: false)
                         .onTapGesture {
                             store.send(.channelSelected(channel))
                         }
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.vertical, 12)
         }
+        .frame(height: channelBarHeight)
+        .frame(maxWidth: .infinity)
         .background(barColor(Asset.Colors.Nighthawk.navy.color.opacity(0.8)))
+        .clipped()
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("nighthawk.chat.channelBar")
+    }
+
+    /// Channel pills grow with Dynamic Type. Keep the bar tall enough for the
+    /// padded pill instead of clipping the names at accessibility sizes.
+    private var channelBarHeight: CGFloat {
+        dynamicTypeSize.isAccessibilitySize ? 96 : 60
     }
 
     func channelPill(_ channel: Chat.State.Channel) -> some View {
@@ -126,6 +143,10 @@ extension ChatView {
             Text(channel.name)
                 .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
                 .foregroundColor(isSelected ? chatSelectionOnPink : Asset.Colors.Nighthawk.parmaviolet.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .truncationMode(.tail)
+                .accessibilityIdentifier("nighthawk.chat.channel.\(channel.id)")
 
             if channel.unreadCount > 0 {
                 Text("\(channel.unreadCount)")
@@ -156,5 +177,68 @@ extension ChatView {
                 )
             }
         }
+    }
+}
+
+/// Horizontal scroller whose UIKit view keeps the width SwiftUI proposes.
+/// SwiftUI's own horizontal `ScrollView` expands to the window and ignores the
+/// safe column, which parks channel pills under the Duo status chrome.
+private struct ClippedHorizontalScrollView<Content: View>: UIViewRepresentable {
+    var content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    func makeUIView(context: Context) -> UIScrollView {
+        let scrollView = UIScrollView()
+        scrollView.showsHorizontalScrollIndicator = false
+        scrollView.showsVerticalScrollIndicator = false
+        scrollView.alwaysBounceHorizontal = true
+        scrollView.clipsToBounds = true
+        scrollView.backgroundColor = .clear
+        scrollView.contentInsetAdjustmentBehavior = .never
+        scrollView.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        scrollView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        let host = UIHostingController(rootView: content)
+        host.view.backgroundColor = .clear
+        host.view.translatesAutoresizingMaskIntoConstraints = false
+        host.safeAreaRegions = []
+        host.sizingOptions = .intrinsicContentSize
+        scrollView.addSubview(host.view)
+        NSLayoutConstraint.activate([
+            host.view.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+            host.view.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            host.view.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            host.view.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+            host.view.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor),
+        ])
+        context.coordinator.host = host
+        return scrollView
+    }
+
+    func updateUIView(_ scrollView: UIScrollView, context: Context) {
+        context.coordinator.host?.rootView = content
+        scrollView.clipsToBounds = true
+    }
+
+    func sizeThatFits(
+        _ proposal: ProposedViewSize,
+        uiView: UIScrollView,
+        context: Context
+    ) -> CGSize? {
+        let width = proposal.width ?? uiView.bounds.width
+        let height = proposal.height ?? uiView.bounds.height
+        guard width > 0, height > 0 else { return nil }
+        return CGSize(width: width, height: height)
+    }
+
+    final class Coordinator {
+        var host: UIHostingController<Content>?
     }
 }

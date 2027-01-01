@@ -15,6 +15,10 @@ private struct NighthawkWindowWidthKey: EnvironmentKey {
     static let defaultValue: CGFloat = 0
 }
 
+private struct NighthawkContainerSafeAreaAppliedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     /// True when [NighthawkSplitContainer] is showing the secondary pane.
     public var nighthawkUsesCompanionPane: Bool {
@@ -26,6 +30,13 @@ extension EnvironmentValues {
     public var nighthawkWindowWidth: CGFloat {
         get { self[NighthawkWindowWidthKey.self] }
         set { self[NighthawkWindowWidthKey.self] = newValue }
+    }
+
+    /// True when a parent already padded the window safe area, including iPhone Duo's
+    /// trailing status chrome. Nested screens then skip a second inset.
+    public var nighthawkContainerSafeAreaApplied: Bool {
+        get { self[NighthawkContainerSafeAreaAppliedKey.self] }
+        set { self[NighthawkContainerSafeAreaAppliedKey.self] = newValue }
     }
 }
 

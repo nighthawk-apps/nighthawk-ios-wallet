@@ -52,6 +52,7 @@
 		A1B2C3D4E5F60718293A4B5E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* PrivacyInfo.xcprivacy */; };
 		B1C2D3E4F5A60002 /* HomeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A60001 /* HomeTests.swift */; };
 		B1C2D3E4F5A60004 /* HomeTabBarUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A60003 /* HomeTabBarUITests.swift */; };
+		A11YDT01F5A60002 /* AccessibilityLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11YDT01F5A60001 /* AccessibilityLayoutTests.swift */; };
 		B1C2D3E4F5A60006 /* HomeSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A60005 /* HomeSnapshotTests.swift */; };
 		B1C2D3E4F5A60008 /* UIView+Accessibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A60007 /* UIView+Accessibility.swift */; };
 		B1C2D3E4F5A60012 /* HomeTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A60013 /* HomeTestSupport.swift */; };
@@ -135,6 +136,7 @@
 		A1B2C3D4E5F60718293A4B5C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = stealth/Resources/PrivacyInfo.xcprivacy; sourceTree = SOURCE_ROOT; };
 		B1C2D3E4F5A60001 /* HomeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTests.swift; sourceTree = "<group>"; };
 		B1C2D3E4F5A60003 /* HomeTabBarUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTabBarUITests.swift; sourceTree = "<group>"; };
+		A11YDT01F5A60001 /* AccessibilityLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityLayoutTests.swift; sourceTree = "<group>"; };
 		B1C2D3E4F5A60005 /* HomeSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeSnapshotTests.swift; sourceTree = "<group>"; };
 		B1C2D3E4F5A60007 /* UIView+Accessibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIView+Accessibility.swift"; sourceTree = "<group>"; };
 		B1C2D3E4F5A60013 /* HomeTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeTestSupport.swift; sourceTree = "<group>"; };
@@ -413,6 +415,7 @@
 				B1C2D3E4F5A60001 /* HomeTests.swift */,
 				B1C2D3E4F5A60013 /* HomeTestSupport.swift */,
 				B1C2D3E4F5A60003 /* HomeTabBarUITests.swift */,
+				A11YDT01F5A60001 /* AccessibilityLayoutTests.swift */,
 			);
 			path = HomeTests;
 			sourceTree = "<group>";
@@ -650,6 +653,7 @@
 				B1C2D3E4F5A60002 /* HomeTests.swift in Sources */,
 				B1C2D3E4F5A60012 /* HomeTestSupport.swift in Sources */,
 				B1C2D3E4F5A60004 /* HomeTabBarUITests.swift in Sources */,
+				A11YDT01F5A60002 /* AccessibilityLayoutTests.swift in Sources */,
 				B1C2D3E4F5A60006 /* HomeSnapshotTests.swift in Sources */,
 				B1C2D3E4F5A60008 /* UIView+Accessibility.swift in Sources */,
 				9E3451C429C857DF00177D16 /* View+UIImage.swift in Sources */,

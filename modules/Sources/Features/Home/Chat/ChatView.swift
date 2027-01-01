@@ -41,11 +41,14 @@ struct ChatView: View {
     @CurrentSketch var sketch
     @ObservedObject var mesh = NighthawkMeshController.shared
     @Environment(\.nighthawkWindowWidth) var windowWidth
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: 0) {
             inboxBar
                 .padding(.top, chatWordmarkClearance)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("nighthawk.chat.inboxBar")
             callStatusBanner
             if store.callPhase == .active && store.callVideo {
                 callVideoStrip
@@ -165,7 +168,33 @@ struct ChatView: View {
             store.send(.scenePhaseChanged(newPhase))
             reportThreadShown()
         }
+        .modifier(ChatContainerSafeAreaPadding())
         .applyNighthawkBackground()
+    }
+}
+
+/// Keeps the chat column, including the channel bar, inside the safe width
+/// when HomeView has not already applied the window safe area. iPhone Duo
+/// parks 09:41 and the status icons on the trailing edge. GeometryReader on
+/// this OS is already laid out in the safe area and still reports those
+/// insets, so the column is framed to the reader size and clipped. A
+/// horizontal ScrollView would otherwise ignore `safeAreaPadding` and draw
+/// edge-to-edge.
+private struct ChatContainerSafeAreaPadding: ViewModifier {
+    @Environment(\.nighthawkContainerSafeAreaApplied) private var containerApplied
+
+    func body(content: Content) -> some View {
+        if containerApplied {
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .clipped()
+        } else {
+            GeometryReader { proxy in
+                content
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
+                    .clipped()
+            }
+        }
     }
 }
 
@@ -197,13 +226,51 @@ extension ChatView {
     }
 
     var inboxBar: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // Accessibility sizes give Channels and Direct the full header
+                // width. Sharing a row with the four 44-pt actions truncates them.
+                VStack(alignment: .leading, spacing: 8) {
+                    inboxTabPills
+                    HStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        inboxChromeActions
+                    }
+                }
+            } else {
+                HStack(spacing: 8) {
+                    inboxTabPills
+                    inboxChromeActions
+                }
+            }
+        }
+        .padding(.leading, sketch == nil ? 0 : 12)
+        .padding(.trailing, 4)
+        .background(barColor(Asset.Colors.Nighthawk.navy.color.opacity(0.55)))
+        .sheet(isPresented: $showPeers) {
+            connectionInfoSheet
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+    }
+
+    private var inboxTabPills: some View {
         HStack(spacing: 8) {
             ForEach(Chat.State.ChatTab.allCases, id: \.self) { tab in
                 Button(action: { store.send(.tabSelected(tab)) }) {
                     Text(tab.rawValue)
-                        .font(.custom(FontFamily.PulpDisplay.medium.name, size: 14))
+                        .font(.custom(
+                            FontFamily.PulpDisplay.medium.name,
+                            size: 14,
+                            relativeTo: .subheadline
+                        ))
                         .foregroundColor(store.selectedTab == tab ? chatSelectionOnPink : Asset.Colors.Nighthawk.parmaviolet.color)
-                        .padding(.horizontal, 12)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .allowsTightening(true)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 8)
                         .modify {
                             if let sketch {
                                 $0
@@ -219,54 +286,54 @@ extension ChatView {
                         }
                         .contentShape(Rectangle())
                 }
-            }
-            Spacer(minLength: 0)
-            // Equal-pitch trailing actions.
-            HStack(spacing: 0) {
-                // "+" opens a small menu: share your public key, or start a DM.
-                Menu {
-                    Button(action: { store.send(.sharePubkeyTapped) }) {
-                        Label(L10n.Nighthawk.Chat.menuPublicKey, systemImage: "key.fill")
-                    }
-                    Button(action: { store.send(.newDmTapped) }) {
-                        Label(L10n.Nighthawk.Chat.newDm, systemImage: "plus.bubble")
-                    }
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundColor(chatSelectionPinkBright)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel(L10n.Nighthawk.Chat.newDm)
-                chatChromeIconButton(
-                    systemName: "doc.text",
-                    label: L10n.Nighthawk.Chat.request
-                ) {
-                    store.send(.requestMoneyTapped)
-                }
-                chatChromeIconButton(
-                    systemName: "info.circle",
-                    label: L10n.Nighthawk.Chat.peers
-                ) {
-                    showPeers = true
-                }
-                chatChromeIconButton(
-                    systemName: "gearshape",
-                    label: L10n.Nighthawk.Chat.settings
-                ) {
-                    store.send(.settingsTapped)
-                }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity)
+                .accessibilityLabel(tab.rawValue)
+                .accessibilityIdentifier("nighthawk.chat.tab.\(tab.rawValue)")
             }
         }
-        .padding(.leading, sketch == nil ? 0 : 12)
-        .padding(.trailing, 4)
-        .background(barColor(Asset.Colors.Nighthawk.navy.color.opacity(0.55)))
-        .sheet(isPresented: $showPeers) {
-            connectionInfoSheet
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var inboxChromeActions: some View {
+        // Equal-pitch trailing actions.
+        HStack(spacing: 0) {
+            // "+" opens a small menu: share your public key, or start a DM.
+            Menu {
+                Button(action: { store.send(.sharePubkeyTapped) }) {
+                    Label(L10n.Nighthawk.Chat.menuPublicKey, systemImage: "key.fill")
+                }
+                Button(action: { store.send(.newDmTapped) }) {
+                    Label(L10n.Nighthawk.Chat.newDm, systemImage: "plus.bubble")
+                }
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundColor(chatSelectionPinkBright)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(L10n.Nighthawk.Chat.newDm)
+            chatChromeIconButton(
+                systemName: "doc.text",
+                label: L10n.Nighthawk.Chat.request
+            ) {
+                store.send(.requestMoneyTapped)
+            }
+            chatChromeIconButton(
+                systemName: "info.circle",
+                label: L10n.Nighthawk.Chat.peers
+            ) {
+                showPeers = true
+            }
+            chatChromeIconButton(
+                systemName: "gearshape",
+                label: L10n.Nighthawk.Chat.settings
+            ) {
+                store.send(.settingsTapped)
+            }
         }
+        .fixedSize(horizontal: true, vertical: false)
     }
 
     private func chatChromeIconButton(

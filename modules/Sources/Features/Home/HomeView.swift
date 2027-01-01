@@ -14,6 +14,7 @@ import Receive
 import SendFlow
 import SwiftUI
 import UIComponents
+import UIKit
 
 public struct HomeView: View {
     @Bindable var store: StoreOf<Home>
@@ -24,6 +25,7 @@ public struct HomeView: View {
         GeometryReader { proxy in
             // Wide windows use the leading rail. A narrow window keeps the bottom tabs.
             let useRail = NighthawkLayout.showsNavigationRail(windowWidth: proxy.size.width)
+            let safeArea = homeSafeAreaInsets(proxy)
             Group {
                 if useRail {
                     HStack(spacing: 0) {
@@ -56,7 +58,15 @@ public struct HomeView: View {
                         }
                 }
             }
+            // GeometryReader can propose the full window, including iPhone Duo's
+            // trailing status chrome. Pad from the resolved insets, then clip so a
+            // horizontal channel ScrollView cannot draw under 09:41 or the status icons.
+            .padding(.top, safeArea.top)
+            .padding(.leading, safeArea.leading)
+            .padding(.trailing, safeArea.trailing)
+            .clipped()
             .environment(\.nighthawkWindowWidth, proxy.size.width)
+            .environment(\.nighthawkContainerSafeAreaApplied, true)
         }
         .environment(\.nighthawkSuppressNestedBackground, true)
         .background {
@@ -147,6 +157,15 @@ public struct HomeView: View {
 
     public init(store: StoreOf<Home>) {
         self.store = store
+    }
+
+    /// Pad only the part of the reader that still sits under the status chrome.
+    /// GeometryReader on this OS is often already laid out inside the safe area
+    /// and still reports those insets, so applying them again shrinks the column
+    /// twice. iPhone Duo reports a zero top inset while 09:41 sits on the
+    /// trailing edge, so the trailing overlap is measured from the window too.
+    private func homeSafeAreaInsets(_ proxy: GeometryProxy) -> EdgeInsets {
+        NighthawkSafeAreaOverlap.remaining(proxy)
     }
 
     private func openPendingChatThread() {

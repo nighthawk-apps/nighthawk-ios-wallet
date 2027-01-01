@@ -49,7 +49,6 @@ struct NighthawkTabBar: View {
                 leadingRail
             }
         }
-        .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("nighthawk.home.tabbar")
     }
@@ -59,7 +58,7 @@ struct NighthawkTabBar: View {
             tabButtons
         }
         .frame(maxWidth: .infinity)
-        .frame(height: Constants.barHeight)
+        .frame(minHeight: Constants.barHeight)
         .background { chromeBackground.ignoresSafeArea(edges: [.bottom, .horizontal]) }
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
@@ -176,20 +175,31 @@ private struct TabBarItem: View {
                 )
                 .frame(width: 24, height: 24)
             Text(title)
-                .caption(
-                    color: isSelected
+                .font(.custom(
+                    FontFamily.DejaVuSansMono.regular.name,
+                    size: 12,
+                    relativeTo: .caption2
+                ))
+                .foregroundColor(
+                    isSelected
                         ? Asset.Colors.Nighthawk.peach.color
                         : unselectedColor
                 )
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.35)
+                .allowsTightening(true)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("nighthawk.home.tabLabel.\(title)")
         }
+        .padding(.horizontal, 3)
         .padding(.top, placement == .bottomBar ? 8 : 10)
         .padding(.bottom, placement == .bottomBar ? 4 : 8)
         // Fill the rail cell before drawing the marker. Overlaying the
         // content stack pins the line to the icon, so a short label (DEX)
         // sits further right than a wide one (Settings).
         .frame(maxWidth: .infinity)
+        .clipped()
         .overlay(alignment: placement == .bottomBar ? .top : .leading) {
             DrawnOrPlain { sketch in
                 // A short, thick stroke in the middle of the edge.
