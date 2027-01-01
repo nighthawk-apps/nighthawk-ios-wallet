@@ -135,14 +135,12 @@ final class I18nFixesTests: XCTestCase {
         XCTAssertTrue(summary.contains(L10n.Nighthawk.Chat.transportMesh), summary)
     }
 
-    func testAddMemoReplyToSuffixIsLocalized() {
+    func testAddMemoReplyToSuffixIsCanonicalEnglish() {
         var state = AddMemo.State(receiveAddress: DarkfiAddress(stringEncoded: "drk1self"))
         state.memo = "Kaffee & Kuchen"
         state.isIncludeReplyToChecked = true
-        XCTAssertEqual(
-            state.fullMemo,
-            "Kaffee & Kuchen\n\(L10n.Nighthawk.TransferTab.AddMemo.replyTo("drk1self"))"
-        )
+        XCTAssertEqual(state.fullMemo, "Kaffee & Kuchen\nReply to: drk1self")
+        XCTAssertEqual(ReplyToMemo.line(for: "drk1self"), "Reply to: drk1self")
     }
 
     /// Copy must recover the address from a memo written in any shipped language.
