@@ -21,6 +21,7 @@ public struct Receive {
             case copiedToClipboard
             case newAddressGenerated
             case generateFailed
+            case lookaheadLimitReached
         }
 
         public var toast: Toast?
@@ -51,6 +52,7 @@ public struct Receive {
         case generateNewAddressTapped
         case newAddressGenerated(String)
         case generateAddressFailed
+        case showLookaheadLimit
         case showQrCodeTapped
 
         @CasePathable
@@ -96,6 +98,9 @@ public struct Receive {
             case .generateAddressFailed:
                 state.isGenerating = false
                 state.toast = .generateFailed
+                return .none
+            case .showLookaheadLimit:
+                state.toast = .lookaheadLimitReached
                 return .none
             case .showQrCodeTapped:
                 guard !state.isGenerating else { return .none }

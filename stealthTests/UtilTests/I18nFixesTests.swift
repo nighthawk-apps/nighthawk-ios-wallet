@@ -43,7 +43,14 @@ final class I18nFixesTests: XCTestCase {
             "nighthawk.calls.sasCompare",
             "nighthawk.chat.transportSessionDirect",
             "nighthawk.chat.transportMesh",
-            "nighthawk.transferTab.addMemo.replyTo"
+            "nighthawk.transferTab.addMemo.replyTo",
+            "nighthawk.receive.generateNewAddress",
+            "nighthawk.receive.generateNewAddressDetail",
+            "nighthawk.receive.lookaheadLimitReached",
+            "nighthawk.transactionHistory.empty",
+            "nighthawk.walletTab.noTransactions",
+            "nighthawk.settingsTab.chatSettings.revealDmSecret",
+            "nighthawk.settingsTab.chatSettings.hideDmSecret"
         ]
         for key in keys {
             let english = try stringsValue(locale: "en", key: key)

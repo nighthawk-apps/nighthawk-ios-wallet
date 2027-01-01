@@ -87,6 +87,7 @@ public struct ReceiveView: View {
                     .padding(.horizontal, 25)
                     .padding(.top, 16)
                     .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(generatedAddress)
                     .accessibilityIdentifier("nighthawk.receive.generatedAddress")
             }
 
@@ -119,6 +120,16 @@ public struct ReceiveView: View {
                 AlertToast.nighthawkBanner(
                     type: .error(.red),
                     title: L10n.Nighthawk.Receive.generateFailed
+                )
+            }
+        )
+        .toast(
+            unwrapping: $store.toast,
+            case: \.lookaheadLimitReached,
+            alert: {
+                AlertToast.nighthawkBanner(
+                    type: .regular,
+                    title: L10n.Nighthawk.Receive.lookaheadLimitReached
                 )
             }
         )

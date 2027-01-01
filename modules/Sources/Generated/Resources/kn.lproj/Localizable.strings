@@ -109,6 +109,7 @@
 "nighthawk.walletTab.totalBalance" = "Total balance";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Recent activity";
+"nighthawk.walletTab.noTransactions" = "ಇನ್ನೂ ಯಾವುದೇ ವಹಿವಾಟುಗಳಿಲ್ಲ";
 "nighthawk.walletTab.viewTransactionHistory" = "View transaction history";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -118,6 +119,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transaction History";
+"nighthawk.transactionHistory.empty" = "ಇನ್ನೂ ಯಾವುದೇ ವಹಿವಾಟುಗಳಿಲ್ಲ";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Up-To-Date";
@@ -359,6 +361,9 @@
 "nighthawk.receive.showQrDetail" = "Let someone scan to send you money.";
 "nighthawk.receive.copyAddress" = "DarkFi ವಿಳಾಸವನ್ನು ನಕಲಿಸಿ";
 "nighthawk.receive.copyAddressDetail" = "Your wallet address will be copied to the clipboard.";
+"nighthawk.receive.generateNewAddress" = "ಹೊಸ ವಿಳಾಸ";
+"nighthawk.receive.generateNewAddressDetail" = "ಈ ವಾಲೆಟ್‌ಗೆ ಹೊಸ ಸ್ವೀಕರಣ ವಿಳಾಸವನ್ನು ಪಡೆಯಿರಿ.";
+"nighthawk.receive.lookaheadLimitReached" = "ಮರುಸ್ಥಾಪನೆ 5 ಹೆಚ್ಚುವರಿ ಸ್ವೀಕರಣ ವಿಳಾಸಗಳನ್ನು ಮರಳಿ ಪಡೆಯಬಹುದು. ಆ ವ್ಯಾಪ್ತಿಯ ವಿಳಾಸವನ್ನು ಮತ್ತೆ ಬಳಸಲಾಗುತ್ತದೆ.";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.title" = "ಸ್ಥಳೀಯ ಡೇಟಾಬೇಸ್‌ಗಳನ್ನು ಅಳಿಸಿ";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle" = "ಸಾಧನದಲ್ಲಿನ ವಾಲೆಟ್ DB ಮತ್ತು ಸಿಂಕ್ ಕ್ಯಾಶ್ ಮಾತ್ರ ತೆಗೆದುಹಾಕುತ್ತದೆ. ನಿಮ್ಮ ಸೀಡ್ ಪದಗಳು Keychain ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ, ಆದ್ದರಿಂದ ಮತ್ತೆ ತೆರೆದು ಮರುಸ್ಕ್ಯಾನ್ ಮಾಡಬಹುದು. ಹಳೆಯ ಡೇಟಾಬೇಸ್ ತೆರೆಯದ ನೇಟಿವ್ ಅಪ್‌ಗ್ರೇಡ್ ನಂತರ ಇದನ್ನು ಬಳಸಿ.";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title" = "ಸ್ಥಳೀಯ ಡೇಟಾಬೇಸ್‌ಗಳನ್ನು ಅಳಿಸುವುದೇ?";
@@ -737,6 +742,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "ಅಡ್ಡಹೆಸರು";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "ಪೀರ್ DM ಸಾರ್ವಜನಿಕ ಕೀ (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "ನನ್ನ DM ರಹಸ್ಯ ಕೀ (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "DM ರಹಸ್ಯವನ್ನು ತೋರಿಸಿ";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "DM ರಹಸ್ಯವನ್ನು ಮರೆಮಾಡಿ";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "ನನ್ನ DM ಕೀಪೇರ್ ರಚಿಸಿ";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "ನನ್ನ ಸಾರ್ವಜನಿಕ ಕೀ: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi ವಾಲೆಟ್ ವಿಳಾಸ (ಐಚ್ಛಿಕ)";

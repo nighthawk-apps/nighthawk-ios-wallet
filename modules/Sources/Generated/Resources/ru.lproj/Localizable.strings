@@ -119,6 +119,7 @@
 "nighthawk.walletTab.totalBalance" = "Общий баланс";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Недавняя активность";
+"nighthawk.walletTab.noTransactions" = "Пока нет транзакций";
 "nighthawk.walletTab.viewTransactionHistory" = "История транзакций";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -128,6 +129,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "История транзакций";
+"nighthawk.transactionHistory.empty" = "Пока нет транзакций";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Актуально";
@@ -313,6 +315,9 @@
 "nighthawk.receive.showQr" = "Показать QR-код";
 "nighthawk.receive.showQrDetail" = "Пусть кто-нибудь отсканирует код, чтобы отправить вам деньги.";
 "nighthawk.receive.copyAddressDetail" = "Адрес кошелька будет скопирован в буфер обмена.";
+"nighthawk.receive.generateNewAddress" = "Новый адрес";
+"nighthawk.receive.generateNewAddressDetail" = "Выведите новый адрес получения для этого кошелька.";
+"nighthawk.receive.lookaheadLimitReached" = "Восстановление находит 5 дополнительных адресов получения. Повторно используется адрес из этого окна.";
 "nighthawk.settingsTab.display.theme.dark" = "Тёмная";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "ОСТОРОЖНО: Полностью уничтожает этот кошелёк — сид-слова, пароль SQLCipher и базы данных на устройстве. Без сида средства не восстановить. Закройте приложение и запустите его снова, прежде чем создавать или восстанавливать кошелёк.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Уничтожить кошелёк";
@@ -534,6 +539,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "Псевдоним";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "Открытый ключ ЛС пира (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "Мой секретный ключ ЛС (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "Показать секрет ЛС";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "Скрыть секрет ЛС";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "Сгенерировать мою пару ключей ЛС";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "Мой открытый ключ: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "Адрес кошелька DarkFi (необязательно)";

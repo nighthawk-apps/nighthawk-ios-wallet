@@ -119,6 +119,7 @@
 "nighthawk.walletTab.totalBalance" = "Totaalsaldo";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Recente activiteit";
+"nighthawk.walletTab.noTransactions" = "Nog geen transacties";
 "nighthawk.walletTab.viewTransactionHistory" = "Transactiegeschiedenis bekijken";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -128,6 +129,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transactiegeschiedenis";
+"nighthawk.transactionHistory.empty" = "Nog geen transacties";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Bijgewerkt";
@@ -313,6 +315,9 @@
 "nighthawk.receive.showQr" = "QR-code tonen";
 "nighthawk.receive.showQrDetail" = "Laat iemand scannen om je geld te sturen.";
 "nighthawk.receive.copyAddressDetail" = "Je walletadres wordt naar het klembord gekopieerd.";
+"nighthawk.receive.generateNewAddress" = "Nieuw adres";
+"nighthawk.receive.generateNewAddressDetail" = "Leid een nieuw ontvangstadres af voor deze wallet.";
+"nighthawk.receive.lookaheadLimitReached" = "Herstel kan 5 extra ontvangstadressen terugvinden. Een adres uit dat venster wordt opnieuw gebruikt.";
 "nighthawk.settingsTab.display.theme.dark" = "Donker";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "LET OP: Vernietigt deze wallet volledig — seedwoorden, SQLCipher-wachtwoord en databases op het apparaat. Zonder je seed kun je tegoeden niet terugkrijgen. Sluit de app en start hem opnieuw voordat je een wallet aanmaakt of herstelt.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Wallet vernietigen";
@@ -558,6 +563,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "Bijnaam";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "Publieke DM-sleutel van peer (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "Mijn geheime DM-sleutel (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "DM-geheim tonen";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "DM-geheim verbergen";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "Mijn DM-sleutelpaar genereren";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "Mijn publieke sleutel: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi-walletadres (optioneel)";

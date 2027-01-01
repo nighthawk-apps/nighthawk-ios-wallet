@@ -8,6 +8,7 @@
 
 import Combine
 import ComposableArchitecture
+import Generated
 import MnemonicClient
 import Models
 import RecoveryPhraseDisplay
@@ -95,21 +96,26 @@ final class ReceiveAndSecretUxTests: XCTestCase {
             $0.sdkSynchronizer.generateNewAddress = { self.freshAddress }
         }
 
-        let host = HomeViewTestHarness.host(
+        let host = ReceiveViewTestHarness.host(
             ReceiveView(store: store.scope(state: \.receive, action: \.receive))
         )
         XCTAssertNotNil(
-            host.view.findSubview(accessibilityIdentifier: "nighthawk.receive.generateNewAddress"),
+            host.view.findReceiveSubview(accessibilityIdentifier: "nighthawk.receive.generateNewAddress"),
             "Receive screen must offer a New Address action"
         )
-        host.view.tapSubview(accessibilityIdentifier: "nighthawk.receive.generateNewAddress")
+        host.view.tapReceiveSubview(accessibilityIdentifier: "nighthawk.receive.generateNewAddress")
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))
 
         XCTAssertEqual(store.receive.generatedAddress, freshAddress)
         XCTAssertEqual(store.receive.receiveAddress?.stringEncoded, freshAddress)
         XCTAssertNotNil(
-            host.view.findSubview(accessibilityIdentifier: "nighthawk.receive.generatedAddress")
+            host.view.findReceiveSubview(accessibilityIdentifier: "nighthawk.receive.generatedAddress")
         )
+        let generatedLabel = host.view.receiveAccessibilityLabel(
+            identifier: "nighthawk.receive.generatedAddress"
+        )
+        XCTAssertEqual(generatedLabel, freshAddress)
+        XCTAssertFalse(generatedLabel?.isEmpty ?? true)
     }
 
     func testHomePersistsGeneratedReceiveAddress() async {
@@ -554,7 +560,7 @@ final class ReceiveAndSecretUxTests: XCTestCase {
         let store = Store(initialState: dialog) {
             ChatSettings.AddContactDialog()
         }
-        let host = HomeViewTestHarness.host(ChatSettingsAddContactSheet(store: store))
+        let host = ReceiveViewTestHarness.host(ChatSettingsAddContactSheet(store: store))
         let fields = textFields(in: host.view)
 
         XCTAssertFalse(fields.isEmpty, "Add-contact sheet should expose text fields")
@@ -569,9 +575,139 @@ final class ReceiveAndSecretUxTests: XCTestCase {
             )
         }
         let hasIdentifier =
-            host.view.findSubview(accessibilityIdentifier: "nighthawk.chatSettings.myDmSecret") != nil
+            host.view.findReceiveSubview(accessibilityIdentifier: "nighthawk.chatSettings.myDmSecret") != nil
             || fields.contains(where: { $0.isSecureTextEntry && $0.text == maskedSecret })
         XCTAssertTrue(hasIdentifier, "DM secret SecureField should be present and masked")
+        let revealLabel = host.view.receiveAccessibilityLabel(
+            identifier: "nighthawk.chatSettings.revealDmSecret"
+        )
+        XCTAssertEqual(revealLabel, L10n.Nighthawk.SettingsTab.ChatSettings.revealDmSecret)
+        XCTAssertFalse(revealLabel?.isEmpty ?? true)
+    }
+
+    func testHdLookaheadCapsDerivationAtFiveExtraAddresses() {
+        let primary = previousAddress
+        XCTAssertEqual(HdReceiveLookahead.window, 5)
+        XCTAssertTrue(
+            HdReceiveLookahead.canDeriveNewAddress(listed: [primary], primary: primary)
+        )
+
+        var listed = [primary]
+        for index in 1...4 {
+            listed.append("darkfi1hd_extra_\(index)")
+            XCTAssertTrue(
+                HdReceiveLookahead.canDeriveNewAddress(listed: listed, primary: primary),
+                "HD extra \(index) is still inside the restore lookahead window"
+            )
+        }
+
+        listed.append("darkfi1hd_extra_5")
+        XCTAssertEqual(
+            HdReceiveLookahead.extraHdAddresses(listed: listed, primary: primary).count,
+            5
+        )
+        XCTAssertFalse(
+            HdReceiveLookahead.canDeriveNewAddress(listed: listed, primary: primary),
+            "A sixth extra HD address would sit past HD_LOOKAHEAD and be unrecoverable"
+        )
+
+        listed.append("darkfi1hd_extra_6")
+        XCTAssertFalse(
+            HdReceiveLookahead.canDeriveNewAddress(listed: listed, primary: primary)
+        )
+        let reused = HdReceiveLookahead.reuseAddress(
+            listed: listed,
+            primary: primary,
+            current: "darkfi1hd_extra_5"
+        )
+        XCTAssertEqual(reused, "darkfi1hd_extra_1")
+        XCTAssertNotEqual(reused, "darkfi1hd_extra_6")
+        XCTAssertTrue(
+            HdReceiveLookahead.extraHdAddresses(listed: listed, primary: primary)
+                .prefix(HdReceiveLookahead.window)
+                .contains(reused ?? "")
+        )
+    }
+
+    func testHdLookaheadReuseWrapsInsideTheFiveAddressWindow() {
+        let primary = previousAddress
+        let extras = (1...5).map { "darkfi1hd_extra_\($0)" }
+        let listed = [primary] + extras
+
+        XCTAssertEqual(
+            HdReceiveLookahead.reuseAddress(
+                listed: listed,
+                primary: primary,
+                current: extras[0]
+            ),
+            extras[1]
+        )
+        XCTAssertEqual(
+            HdReceiveLookahead.reuseAddress(
+                listed: listed,
+                primary: primary,
+                current: extras[4]
+            ),
+            extras[0]
+        )
+        XCTAssertEqual(
+            HdReceiveLookahead.reuseAddress(
+                listed: listed,
+                primary: primary,
+                current: primary
+            ),
+            extras[0]
+        )
+    }
+
+    func testHomeReusesLookaheadAddressInsteadOfDerivingPastWindow() async {
+        let extras = (1...5).map { "darkfi1hd_extra_\($0)" }
+        let listed = [previousAddress] + extras
+        let probe = LookaheadProbe()
+        var initial = HomeTestSupport.makeState()
+        initial.$walletInfo.withLock {
+            $0.receiveAddress = DarkfiAddress(stringEncoded: extras[4])
+        }
+        initial.chat.receiveAddress = extras[4]
+        initial.transfer.destination = .receive(
+            .init(receiveAddress: DarkfiAddress(stringEncoded: extras[4]))
+        )
+        let store = TestStore(initialState: initial, reducer: Home.init) {
+            HomeTestSupport.configureDependencies(&$0)
+            $0.sdkSynchronizer.listAddresses = { listed }
+            $0.sdkSynchronizer.generateNewAddress = {
+                probe.deriveCount += 1
+                return "darkfi1hd_extra_6"
+            }
+            $0.sdkSynchronizer.pinReceiveAddress = { probe.pinned = $0 }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.transfer(.destination(.presented(.receive(.generateNewAddressTapped)))))
+        await store.receive(\.transfer.destination.receive.newAddressGenerated)
+        await store.receive(\.transfer.destination.receive.showLookaheadLimit)
+
+        XCTAssertEqual(probe.deriveCount, 0, "Must not derive HD index 6 past HD_LOOKAHEAD")
+        XCTAssertEqual(probe.pinned, extras[0])
+        XCTAssertEqual(store.state.walletInfo.receiveAddress?.stringEncoded, extras[0])
+        XCTAssertEqual(store.state.chat.receiveAddress, extras[0])
+        XCTAssertEqual(
+            store.state.transfer.destination?.receive?.toast,
+            .lookaheadLimitReached
+        )
+    }
+
+    func testShowLookaheadLimitSurfacesRestoreWarning() async {
+        let store = TestStore(
+            initialState: Receive.State(
+                receiveAddress: DarkfiAddress(stringEncoded: previousAddress)
+            ),
+            reducer: Receive.init
+        )
+
+        await store.send(.showLookaheadLimit) {
+            $0.toast = .lookaheadLimitReached
+        }
     }
 
     func testSeedConfirmationStaysOnScreenWithoutScrolling() {
@@ -597,16 +733,16 @@ final class ReceiveAndSecretUxTests: XCTestCase {
         }
 
         let size = CGSize(width: 393, height: 568)
-        let host = HomeViewTestHarness.host(
+        let host = ReceiveViewTestHarness.host(
             RecoveryPhraseDisplayView(store: store),
             size: size
         )
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
 
-        let continueFrame = host.view.frameOfAccessibilityElement(
+        let continueFrame = host.view.frameOfReceiveAccessibilityElement(
             identifier: "nighthawk.recoveryPhrase.continue"
         )
-        let confirmFrame = host.view.frameOfAccessibilityElement(
+        let confirmFrame = host.view.frameOfReceiveAccessibilityElement(
             identifier: "nighthawk.recoveryPhrase.confirmSaved"
         )
         XCTAssertNotNil(continueFrame, "Continue must be reachable on the seed screen")
@@ -644,17 +780,24 @@ final class ReceiveAndSecretUxTests: XCTestCase {
         let host = withDependencies {
             HomeTestSupport.configureDependencies(&$0)
         } operation: {
-            HomeViewTestHarness.host(WalletView(store: store))
+            ReceiveViewTestHarness.host(WalletView(store: store))
         }
 
         XCTAssertNotNil(
-            host.view.findSubview(accessibilityIdentifier: "nighthawk.wallet.viewTransactionHistory"),
+            host.view.findReceiveSubview(
+                accessibilityIdentifier: "nighthawk.wallet.viewTransactionHistory"
+            ),
             "Transaction history must stay reachable when the wallet has no events"
         )
         XCTAssertNotNil(
-            host.view.findSubview(accessibilityIdentifier: "nighthawk.wallet.historyEmpty"),
+            host.view.findReceiveSubview(accessibilityIdentifier: "nighthawk.wallet.historyEmpty"),
             "Empty wallet history must show a localized empty state"
         )
+        let emptyLabel = host.view.receiveAccessibilityLabel(
+            identifier: "nighthawk.wallet.historyEmpty"
+        )
+        XCTAssertEqual(emptyLabel, L10n.Nighthawk.WalletTab.noTransactions)
+        XCTAssertFalse(emptyLabel?.isEmpty ?? true)
     }
 
     func testTransactionHistoryShowsEmptyStateWhenThereAreNoEvents() {
@@ -669,13 +812,18 @@ final class ReceiveAndSecretUxTests: XCTestCase {
         let host = withDependencies {
             HomeTestSupport.configureDependencies(&$0)
         } operation: {
-            HomeViewTestHarness.host(TransactionHistoryView(store: store))
+            ReceiveViewTestHarness.host(TransactionHistoryView(store: store))
         }
 
         XCTAssertNotNil(
-            host.view.findSubview(accessibilityIdentifier: "nighthawk.transactionHistory.empty"),
+            host.view.findReceiveSubview(accessibilityIdentifier: "nighthawk.transactionHistory.empty"),
             "Transaction history must show a localized empty state"
         )
+        let emptyLabel = host.view.receiveAccessibilityLabel(
+            identifier: "nighthawk.transactionHistory.empty"
+        )
+        XCTAssertEqual(emptyLabel, L10n.Nighthawk.TransactionHistory.empty)
+        XCTAssertFalse(emptyLabel?.isEmpty ?? true)
     }
 
     private func textFields(in view: UIView) -> [UITextField] {
@@ -718,6 +866,12 @@ private struct ReceiveScreenHost {
             }
         }
     }
+}
+
+/// Records whether New Address derived a fresh HD index or reused a lookahead address.
+private final class LookaheadProbe: @unchecked Sendable {
+    var deriveCount = 0
+    var pinned: String?
 }
 
 /// Holds `generateNewAddress` until the test has tapped Show QR or dismissed Receive.

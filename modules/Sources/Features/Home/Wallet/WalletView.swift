@@ -542,6 +542,7 @@ private extension WalletView {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.vertical, 12)
                             .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(L10n.Nighthawk.WalletTab.noTransactions)
                             .accessibilityIdentifier("nighthawk.wallet.historyEmpty")
                     } else {
                         ForEach(store.walletInfo.walletEvents.prefix(2)) { walletEvent in

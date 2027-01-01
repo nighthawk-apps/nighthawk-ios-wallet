@@ -323,6 +323,7 @@
 "nighthawk.receive.copyAddressDetail" = "Your wallet address will be copied to the clipboard.";
 "nighthawk.receive.generateNewAddress" = "New Address";
 "nighthawk.receive.generateNewAddressDetail" = "Derive a fresh receive address for this wallet.";
+"nighthawk.receive.lookaheadLimitReached" = "Restore can recover 5 extra receive addresses. Reusing an address from that window.";
 "nighthawk.settingsTab.display.theme.dark" = "Dark";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "CAUTION: Completely nukes this wallet — seed words, SQLCipher pass, and on-device databases. You cannot recover funds without your seed. Close and relaunch the app before creating or restoring a wallet.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "Nuke wallet";
@@ -766,6 +767,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "Nickname";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "Peer DM public key (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "My DM secret key (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "Reveal DM secret";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "Hide DM secret";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "Generate my DM keypair";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "My public key: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi wallet address (optional)";

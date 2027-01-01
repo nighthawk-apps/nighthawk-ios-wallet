@@ -1113,6 +1113,8 @@ public enum L10n {
       public static let generateNewAddress = L10n.tr("Localizable", "nighthawk.receive.generateNewAddress", fallback: "New Address")
       /// Derive a fresh receive address for this wallet.
       public static let generateNewAddressDetail = L10n.tr("Localizable", "nighthawk.receive.generateNewAddressDetail", fallback: "Derive a fresh receive address for this wallet.")
+      /// Restore can recover 5 extra receive addresses. Reusing an address from that window.
+      public static let lookaheadLimitReached = L10n.tr("Localizable", "nighthawk.receive.lookaheadLimitReached", fallback: "Restore can recover 5 extra receive addresses. Reusing an address from that window.")
       /// New address generated
       public static let newAddressGenerated = L10n.tr("Localizable", "nighthawk.receive.newAddressGenerated", fallback: "New address generated")
       /// Receive money privately
@@ -1461,6 +1463,8 @@ public enum L10n {
         public static let generateDmKeys = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.generateDmKeys", fallback: "Generate my DM keys")
         /// Generate my DM keypair
         public static let generateKeypair = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.generateKeypair", fallback: "Generate my DM keypair")
+        /// Hide DM secret
+        public static let hideDmSecret = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.hideDmSecret", fallback: "Hide DM secret")
         /// Contact card QR
         public static let inviteQrTitle = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.inviteQrTitle", fallback: "Contact card QR")
         /// My DM secret key (Base58)
@@ -1479,6 +1483,8 @@ public enum L10n {
         public static let peerDmPubkeyPlaceholder = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder", fallback: "Peer DM public key (Base58)")
         /// Remove
         public static let remove = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.remove", fallback: "Remove")
+        /// Reveal DM secret
+        public static let revealDmSecret = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.revealDmSecret", fallback: "Reveal DM secret")
         /// Safety number
         public static let safetyNumber = L10n.tr("Localizable", "nighthawk.settingsTab.chatSettings.safetyNumber", fallback: "Safety number")
         /// Run darkirc inside the app

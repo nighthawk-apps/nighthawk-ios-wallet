@@ -407,6 +407,11 @@ struct ChatSettingsAddContactSheet: View {
                             Image(systemName: isSecretRevealed ? "eye.slash" : "eye")
                                 .foregroundColor(Asset.Colors.Nighthawk.peach.color)
                         }
+                        .accessibilityLabel(
+                            isSecretRevealed
+                                ? L10n.Nighthawk.SettingsTab.ChatSettings.hideDmSecret
+                                : L10n.Nighthawk.SettingsTab.ChatSettings.revealDmSecret
+                        )
                         .accessibilityIdentifier("nighthawk.chatSettings.revealDmSecret")
                     }
 

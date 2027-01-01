@@ -22,6 +22,7 @@ public struct TransactionHistoryView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 24)
                     .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(L10n.Nighthawk.TransactionHistory.empty)
                     .accessibilityIdentifier("nighthawk.transactionHistory.empty")
             } else {
                 LazyVStack {

@@ -119,6 +119,7 @@
 "nighthawk.walletTab.totalBalance" = "الرصيد الإجمالي";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "النشاط الأخير";
+"nighthawk.walletTab.noTransactions" = "لا توجد معاملات بعد";
 "nighthawk.walletTab.viewTransactionHistory" = "عرض سجل المعاملات";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -128,6 +129,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "سجل المعاملات";
+"nighthawk.transactionHistory.empty" = "لا توجد معاملات بعد";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "محدَّث";
@@ -313,6 +315,9 @@
 "nighthawk.receive.showQr" = "إظهار رمز QR";
 "nighthawk.receive.showQrDetail" = "دع أحدًا يمسح الرمز ليرسل إليك أموالًا.";
 "nighthawk.receive.copyAddressDetail" = "سيُنسخ عنوان محفظتك إلى الحافظة.";
+"nighthawk.receive.generateNewAddress" = "عنوان جديد";
+"nighthawk.receive.generateNewAddressDetail" = "اشتق عنوان استلام جديدًا لهذه المحفظة.";
+"nighthawk.receive.lookaheadLimitReached" = "يمكن للاستعادة استرجاع 5 عناوين استلام إضافية. يُعاد استخدام عنوان من تلك النافذة.";
 "nighthawk.settingsTab.display.theme.dark" = "داكن";
 "nighthawk.settingsTab.advanced.deleteWallet.subtitle" = "تحذير: يمحو هذه المحفظة بالكامل — كلمات البذور، وعبارة مرور SQLCipher، وقواعد البيانات على الجهاز. لا يمكن استعادة الأموال من دون البذرة. أغلق التطبيق وأعد تشغيل Nighthawk قبل إنشاء محفظة أو استعادتها.";
 "nighthawk.settingsTab.advanced.deleteWallet.title" = "محو المحفظة نهائيًا";
@@ -535,6 +540,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "الاسم المستعار";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "المفتاح العام للنظير في الرسائل المباشرة (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "مفتاحي السرّي للرسائل المباشرة (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "إظهار سر الرسائل الخاصة";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "إخفاء سر الرسائل الخاصة";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "إنشاء زوج مفاتيح الرسائل المباشرة";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "مفتاحي العام: ‎%@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "عنوان محفظة DarkFi (اختياري)";

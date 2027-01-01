@@ -109,6 +109,7 @@
 "nighthawk.walletTab.totalBalance" = "Total balance";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Recent activity";
+"nighthawk.walletTab.noTransactions" = "Engin viðskipti enn";
 "nighthawk.walletTab.viewTransactionHistory" = "View transaction history";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -118,6 +119,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transaction History";
+"nighthawk.transactionHistory.empty" = "Engin viðskipti enn";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Up-To-Date";
@@ -359,6 +361,9 @@
 "nighthawk.receive.showQrDetail" = "Let someone scan to send you money.";
 "nighthawk.receive.copyAddress" = "Afrita DarkFi-vistfang";
 "nighthawk.receive.copyAddressDetail" = "Your wallet address will be copied to the clipboard.";
+"nighthawk.receive.generateNewAddress" = "Nýtt heimilisfang";
+"nighthawk.receive.generateNewAddressDetail" = "Leiddu út nýtt móttökufang fyrir þetta veski.";
+"nighthawk.receive.lookaheadLimitReached" = "Endurheimt getur fundið 5 auka móttökuföng. Heimilisfang úr þeim glugga er endurnýtt.";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.title" = "Eyða staðbundnum gagnagrunnum";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle" = "Fjarlægir aðeins gagnagrunn veskisins og samstillingarskyndiminnið í tækinu. Fræorðin haldast í Lyklakippu svo þú getir opnað aftur og endurskannað. Notaðu þetta eftir uppfærslu forritsins sem getur ekki opnað eldri gagnagrunn.";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title" = "Eyða staðbundnum gagnagrunnum?";
@@ -737,6 +742,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "Gælunafn";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "Opinber DM-lykill jafningja (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "Minn DM-leynilykill (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "Sýna DM-leyndarmál";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "Fela DM-leyndarmál";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "Búa til DM-lyklapar mitt";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "Opinber lykill minn: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi-veskisvistfang (valfrjálst)";

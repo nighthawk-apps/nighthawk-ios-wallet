@@ -109,6 +109,7 @@
 "nighthawk.walletTab.totalBalance" = "Total balance";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Recent activity";
+"nighthawk.walletTab.noTransactions" = "இன்னும் பரிவர்த்தனைகள் இல்லை";
 "nighthawk.walletTab.viewTransactionHistory" = "View transaction history";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -118,6 +119,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transaction History";
+"nighthawk.transactionHistory.empty" = "இன்னும் பரிவர்த்தனைகள் இல்லை";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Up-To-Date";
@@ -359,6 +361,9 @@
 "nighthawk.receive.showQrDetail" = "Let someone scan to send you money.";
 "nighthawk.receive.copyAddress" = "DarkFi முகவரியை நகலெடு";
 "nighthawk.receive.copyAddressDetail" = "Your wallet address will be copied to the clipboard.";
+"nighthawk.receive.generateNewAddress" = "புதிய முகவரி";
+"nighthawk.receive.generateNewAddressDetail" = "இந்தப் பணப்பைக்கு புதிய பெறுதல் முகவரியை உருவாக்கு.";
+"nighthawk.receive.lookaheadLimitReached" = "மீட்டெடுப்பு 5 கூடுதல் பெறுதல் முகவரிகளை மீட்கும். அந்த வரம்பிலுள்ள முகவரி மீண்டும் பயன்படுத்தப்படுகிறது.";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.title" = "உள்ளக தரவுத்தளங்களை நீக்கு";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle" = "சாதனத்திலுள்ள வாலட் DB-யையும் ஒத்திசைவு கேச்சையும் மட்டுமே நீக்கும். விதைச் சொற்கள் Keychain-இல் இருக்கும், அதனால் மீண்டும் திறந்து மறுவருடல் செய்யலாம். பழைய தரவுத்தளத்தைத் திறக்க முடியாத நேட்டிவ் மேம்படுத்தலுக்குப் பிறகு இதைப் பயன்படுத்தவும்.";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title" = "உள்ளக தரவுத்தளங்களை நீக்கவா?";
@@ -737,6 +742,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "புனைப்பெயர்";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "பியர் DM பொது விசை (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "என் DM ரகசிய விசை (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "DM ரகசியத்தைக் காட்டு";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "DM ரகசியத்தை மறை";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "என் DM விசை இணையை உருவாக்கு";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "என் பொது விசை: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "DarkFi பணப்பை முகவரி (விருப்பம்)";

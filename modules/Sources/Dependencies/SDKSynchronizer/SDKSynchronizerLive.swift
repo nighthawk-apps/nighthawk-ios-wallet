@@ -174,13 +174,12 @@ extension SDKSynchronizerClient: DependencyKey {
             return DarkfiAddress(stringEncoded: addr)
         },
         generateNewAddress: {
-            guard let handle = WalletHandleManager.shared.handle else {
-                throw DarkfiError(message: "Wallet not initialized")
-            }
-            let address = try handle.generateNewAddress()
-            WalletHandleManager.shared.pinReceiveAddress(address)
-            return address
+            try WalletHandleManager.shared.generateOrReuseReceiveAddress()
         },
+        listAddresses: {
+            try WalletHandleManager.shared.listedReceiveAddresses()
+        },
+        pinReceiveAddress: WalletHandleManager.shared.pinReceiveAddress,
         getAllTransactions: {
             guard let handle = WalletHandleManager.shared.handle else { return [] }
             let records = try handle.listTransactions()

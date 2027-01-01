@@ -109,6 +109,7 @@
 "nighthawk.walletTab.totalBalance" = "Total balance";
 "nighthawk.walletTab.drk" = "DRK";
 "nighthawk.walletTab.recentActivity" = "Recent activity";
+"nighthawk.walletTab.noTransactions" = "Δεν υπάρχουν ακόμη συναλλαγές";
 "nighthawk.walletTab.viewTransactionHistory" = "View transaction history";
 
 // MARK: - Home Screen - Wallet tab - Addresses
@@ -118,6 +119,7 @@
 
 // MARK: - Home Screen - Transaction history
 "nighthawk.transactionHistory.title" = "Transaction History";
+"nighthawk.transactionHistory.empty" = "Δεν υπάρχουν ακόμη συναλλαγές";
 
 // MARK: - Sync message
 "nighthawk.sync.message.uptodate" = "Up-To-Date";
@@ -359,6 +361,9 @@
 "nighthawk.receive.showQrDetail" = "Let someone scan to send you money.";
 "nighthawk.receive.copyAddress" = "Αντιγραφή διεύθυνσης DarkFi";
 "nighthawk.receive.copyAddressDetail" = "Your wallet address will be copied to the clipboard.";
+"nighthawk.receive.generateNewAddress" = "Νέα διεύθυνση";
+"nighthawk.receive.generateNewAddressDetail" = "Παράγαγε μια νέα διεύθυνση λήψης για αυτό το πορτοφόλι.";
+"nighthawk.receive.lookaheadLimitReached" = "Η επαναφορά μπορεί να ανακτήσει 5 επιπλέον διευθύνσεις λήψης. Επαναχρησιμοποιείται μια διεύθυνση από αυτό το παράθυρο.";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.title" = "Διαγραφή τοπικών βάσεων δεδομένων";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.subtitle" = "Αφαιρεί μόνο τη βάση του πορτοφολιού στη συσκευή και την προσωρινή μνήμη συγχρονισμού. Οι λέξεις ανάκτησης μένουν στο Keychain, ώστε να το ανοίξετε ξανά και να σαρώσετε εκ νέου. Χρησιμοποιήστε το μετά από εγγενή αναβάθμιση που δεν μπορεί να ανοίξει παλαιότερη βάση.";
 "nighthawk.settingsTab.advanced.nukeLocalDatabases.alert.title" = "Διαγραφή τοπικών βάσεων δεδομένων;";
@@ -737,6 +742,8 @@
 "nighthawk.settingsTab.chatSettings.nickname" = "Ψευδώνυμο";
 "nighthawk.settingsTab.chatSettings.peerDmPubkeyPlaceholder" = "Δημόσιο κλειδί DM ομότιμου (Base58)";
 "nighthawk.settingsTab.chatSettings.myDmSecretPlaceholder" = "Μυστικό κλειδί DM μου (Base58)";
+"nighthawk.settingsTab.chatSettings.revealDmSecret" = "Εμφάνιση μυστικού DM";
+"nighthawk.settingsTab.chatSettings.hideDmSecret" = "Απόκρυψη μυστικού DM";
 "nighthawk.settingsTab.chatSettings.generateKeypair" = "Δημιουργία ζεύγους κλειδιών DM";
 "nighthawk.settingsTab.chatSettings.myPublicKeyValue" = "Το δημόσιο κλειδί μου: %@";
 "nighthawk.settingsTab.chatSettings.walletAddressOptional" = "Διεύθυνση πορτοφολιού DarkFi (προαιρετική)";
