@@ -15,7 +15,7 @@ public enum LightwalletTlsPin {
     public static let previousInfoPlistKey = "LightwalletTlsPinPreviousSha256"
 
     /// Default testnet lightwalletd.com (Cloudflare edge) TLS leaf SHA-256 pin (hex).
-    public static let testnetDefaultPinHex = "929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2"
+    public static let testnetDefaultPinHex = "83d425ec954124cfc9e52e4d81068f63a696c817e591cae7361ef8d07f3513b1"
 
     /// Resolve the primary lightwalletd leaf-cert SHA-256 pin (32 raw bytes).
     ///
