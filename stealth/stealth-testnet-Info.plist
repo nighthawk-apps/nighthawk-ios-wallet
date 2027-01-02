@@ -42,7 +42,7 @@
 	<key>DarkfiNetwork</key>
 	<string>testnet</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
+	<true/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LightwalletTlsPinPreviousSha256</key>
